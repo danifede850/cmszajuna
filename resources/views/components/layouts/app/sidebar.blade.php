@@ -17,6 +17,9 @@
                 </flux:navlist.group>
             </flux:navlist>
 
+            <livewire:dropdown />
+
+
             <flux:spacer />
 
             <flux:navlist variant="outline">
