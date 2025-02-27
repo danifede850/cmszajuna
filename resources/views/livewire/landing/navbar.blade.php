@@ -16,7 +16,7 @@
             </a>
         </div>
     </div>
-    <div class="bg-[#04324d] px-4">
+    <div class="bg-[#04324d] px-4" x-data="{ isOpen: false }">
         <div class="container mx-auto py-4 flex flex-col lg:flex-row lg:justify-end items-center">
             <ul class="hidden lg:flex items-center gap-2 text-white">
                 @foreach ($menu as $item)
@@ -32,12 +32,18 @@
                 </li>
                 @endforeach
             </ul>
-            <button wire:click="toggleMenu" class="lg:hidden p-1 bg-[#39a900] rounded-full size-8 ml-auto">
+            <button @click="isOpen = !isOpen" class="lg:hidden p-1 bg-[#39a900] rounded-full size-8 ml-auto">
                 <img src="https://zajuna.sena.edu.co/img/icons/hamburger-icon.svg" alt="Menu" class="size-full">
             </button>
             <div class="lg:hidden w-full">
-                @if ($isOpen)
-                <ul wire:transition.collapse class="flex flex-col items-start gap-2 text-white w-full">
+                <ul x-show="isOpen" 
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 transform scale-90"
+                    x-transition:enter-end="opacity-100 transform scale-100"
+                    x-transition:leave="transition ease-in duration-200"
+                    x-transition:leave-start="opacity-100 transform scale-100"
+                    x-transition:leave-end="opacity-0 transform scale-90"
+                    class="flex flex-col items-start gap-2 text-white w-full">
                     @foreach ($menu as $item)
                     <li>
                         <a class="flex items-center gap-2 hover:text-[#39a900]" href="{{ $item['url'] }}">
@@ -49,9 +55,7 @@
                     </li>
                     @endforeach
                 </ul>
-                @endif
             </div>
-
         </div>
     </div>
 </header>
