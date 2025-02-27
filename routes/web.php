@@ -3,9 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/{page?}', function ($page = 'home') {
+    return view('pagerender', ['page' => $page]);
+})->name('pagerender');
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
