@@ -119,6 +119,7 @@
 
         {{ $slot }}
 
+       
         @fluxScripts
     </body>
 </html>

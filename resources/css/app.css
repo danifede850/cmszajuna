@@ -1,4 +1,10 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+@plugin "preline/plugin";
+@source "node_modules/preline/dist/*.js";
+
+
+
+
 @import '../../vendor/livewire/flux/dist/flux.css';
 
 @source "../views";
@@ -44,7 +50,7 @@
 }
 
 [data-flux-label] {
-    @apply  !mb-0 !leading-tight;
+    @apply !mb-0 !leading-tight;
 }
 
 input:focus[data-flux-control],
