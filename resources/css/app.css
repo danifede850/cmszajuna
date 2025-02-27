@@ -1,9 +1,4 @@
 @import "tailwindcss";
-@plugin "preline/plugin";
-@source "node_modules/preline/dist/*.js";
-
-
-
 
 @import '../../vendor/livewire/flux/dist/flux.css';
 
