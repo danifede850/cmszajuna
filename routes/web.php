@@ -3,8 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::get('/{page?}', function ($page = 'home') {
-    return view('pagerender', ['page' => $page]);
+Route::get('/', function () {
+    return view('pagerender', ['page' => 'Inicio']);
 })->name('pagerender');
 
 Route::view('dashboard', 'dashboard')
