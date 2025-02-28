@@ -23,7 +23,16 @@
                 <li>
                     <a class="flex items-center gap-2 hover:text-[#39a900]" href="{{ $item['url'] }}">{{ $item['name'] }}
                         @if ($item['notification'])
-                        <img src="https://zajuna.sena.edu.co/img/icons/campana.png" alt="Notification" class="w-4 h-4">
+                        <img x-data="{ ring: true }"
+                             x-init="setInterval(() => {
+                                ring = true;
+                                setTimeout(() => ring = false, 1000);
+                             }, 3000)"
+                             :class="{ 'animate-[ring_1s_ease-in-out]': ring }"
+                             class="w-4 h-4 origin-top"
+                             style="transform-box: fill-box; transform-origin: top"
+                             src="https://zajuna.sena.edu.co/img/icons/campana.png" 
+                             alt="Notification">
                         @endif
                         @if (!$loop->last)
                         <span class="ml-1 text-white">|</span>
@@ -49,7 +58,16 @@
                         <a class="flex items-center gap-2 hover:text-[#39a900]" href="{{ $item['url'] }}">
                             {{ $item['name'] }}
                             @if ($item['notification'])
-                            <img src="https://zajuna.sena.edu.co/img/icons/campana.png" alt="Notification" class="w-4 h-4">
+                            <img x-data="{ ring: true }"
+                                 x-init="setInterval(() => {
+                                    ring = true;
+                                    setTimeout(() => ring = false, 1000);
+                                 }, 4000)"
+                                 :class="{ 'animate-[ring_1s_ease-in-out]': ring }"
+                                 class="w-4 h-4 origin-top"
+                                 style="transform-box: fill-box; transform-origin: top"
+                                 src="https://zajuna.sena.edu.co/img/icons/campana.png" 
+                                 alt="Notification">
                             @endif
                         </a>
                     </li>
