@@ -18,6 +18,7 @@
     <livewire:landing.navbar />
     {{ $slot }}
     @livewireScripts
+    <livewire:landing.footer />
 </body>
 
 </html>
