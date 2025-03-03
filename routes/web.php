@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Models\Page;
 use Livewire\Volt\Volt;
 
 Route::get('/', function () {
@@ -10,6 +11,11 @@ Route::get('/', function () {
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
+
+Route::get('/dashboard/pages/{page}', function ($page) {
+    $page = Page::where('id', $page)->first();
+    return view('dashboard.page', ['page' => $page]);
+})->name('dashboard.page');
 
 Route::get('/slider', function () {
     return view('slider'); // Si usas Blade
