@@ -1,12 +1,13 @@
 <div 
     x-data="{ 
         visible: @entangle('show'),
+        duration: @entangle('duration'),
         init() {
             this.$watch('visible', value => {
-                if (value && {{ $duration }} > 0) {
+                if (value === true && this.duration > 0) {
                     setTimeout(() => {
                         this.visible = false;
-                    }, {{ $duration }});
+                    }, this.duration);
                 }
             });
         },
