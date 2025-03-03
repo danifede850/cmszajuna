@@ -31,6 +31,13 @@ class PagesLinks extends Component
         
         $this->modal('create-page')->close();
         $this->pages = Page::all();
+        $this->dispatch('showToastMessage', [
+            'text' => 'Página creada correctamente',
+            'heading' => 'Página creada',
+            'variant' => 'success',
+            'position' => 'top-right',
+            'duration' => 5000,
+        ]);
     }
 
     public function toggleDropdown()

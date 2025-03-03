@@ -118,7 +118,8 @@
     </flux:header>
 
     {{ $slot }}
-
+    
+    <livewire:toast /> 
     @fluxScripts
 </body>
 
