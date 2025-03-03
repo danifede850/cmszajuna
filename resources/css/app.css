@@ -1,9 +1,4 @@
 @import "tailwindcss";
-@plugin "preline/plugin";
-@source "node_modules/preline/dist/*.js";
-
-
-
 
 @import '../../vendor/livewire/flux/dist/flux.css';
 
@@ -65,4 +60,12 @@ select:focus[data-flux-control] {
 
 * {
     interpolate-size: allow-keywords;
+}
+
+@keyframes ring {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(15deg); }
+    50% { transform: rotate(0deg); }
+    75% { transform: rotate(-15deg); }
+    100% { transform: rotate(0deg); }
 }
