@@ -1,9 +1,9 @@
 <flux:navlist.group heading="Paginas" expandable :expanded="false">
     @foreach($pages as $page)
-        <flux:navlist.item href="#">{{ $page->name }}</flux:navlist.item>
+        <flux:navlist.item href="{{ route('dashboard.page', $page->id) }}">{{ $page->name }}</flux:navlist.item>
     @endforeach
     <flux:modal.trigger name="create-page">
-        <flux:navlist.item href="#" icon="plus">Crear Página</flux:navlist.item>
+        <flux:navlist.item href="" icon="plus">Crear Página</flux:navlist.item>
     </flux:modal.trigger>
     <flux:modal name="create-page" class="md:w-96">
         <div class="space-y-6">
