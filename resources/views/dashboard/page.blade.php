@@ -27,7 +27,5 @@
         </div>
     </div>
     <flux:separator class="my-4" />
-    <div class="container mx-auto mt-4 p-12 flex items-center justify-center">
-        <flux:button>Agregar contenido</flux:button>
-    </div>
+    <livewire:page-builder :page="$page" />
 </x-layouts.app>
