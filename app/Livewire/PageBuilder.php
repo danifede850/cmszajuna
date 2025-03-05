@@ -9,6 +9,8 @@ class PageBuilder extends Component
     public $page;
     public $view;
 
+    protected $listeners = ['section-updated' => 'handleSectionUpdate'];
+
     public function mount()
     {
         $this->view = json_decode($this->page->view, true) ?? [];
@@ -23,10 +25,22 @@ class PageBuilder extends Component
             'data' => [],
         ];
         
-        // Crear una nueva copia del array y añadir la nueva sección
-        $currentView = $this->view;
-        $currentView[] = $newSection;
-        $this->view = $currentView;
+        $this->view[] = $newSection;
+    }
+
+    public function handleSectionUpdate($payload)
+    {
+        $path = explode('.', $payload['path']);
+        $current = &$this->view;
+        
+        foreach ($path as $key) {
+            if (!isset($current[$key])) {
+                return;
+            }
+            $current = &$current[$key];
+        }
+        
+        $current = $payload['data'];
     }
 
     public function render()

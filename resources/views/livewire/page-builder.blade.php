@@ -4,7 +4,7 @@
             <div wire:key="section-wrapper-{{ $index }}">
                 @livewire($render['type'], [
                     'data' => $render,
-                    'wire:key' => "section-{$index}"
+                    'path' => $index
                 ], key("section-{$index}"))
             </div>
         @endforeach
@@ -13,5 +13,6 @@
     <flux:button wire:click="addSection" icon="plus" class="container mx-auto w-full cursor-pointer">
         Agregar Sección
     </flux:button>
+
 
 </div>
