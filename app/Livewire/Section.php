@@ -7,10 +7,15 @@ use Livewire\Component;
 class Section extends Component
 {
     public $data;
-    public $path;
+    
+    protected $keepAlive = true;  // Esto ayuda a mantener el estado del componente
 
     public function mount()
     {
+        if (!isset($this->data['id'])) {
+            $this->data['id'] = uniqid();
+        }
+        
         if (!isset($this->data['data'])) {
             $this->data['data'] = [];
         }
@@ -19,26 +24,26 @@ class Section extends Component
     public function addSubSection()
     {
         $newSection = [
+            'id' => uniqid('subsection-'), // Prefijo para subsecciones
             'type' => 'section',
-            'colspan' => 1,
             'columns' => 1,
-            'data' => [],
+            'colspan' => 1,
+            'data' => []
         ];
-
-        if (!isset($this->data['data'])) {
-            $this->data['data'] = [];
-        }
         
-        $this->data['data'][] = $newSection;
-
+        $this->data['data'] = array_values([...($this->data['data'] ?? []), $newSection]);
+        
+        // Quitamos el ->self() para permitir que el evento se propague
         $this->dispatch('section-updated', [
-            'path' => $this->path,
-            'data' => $this->data
+            'sectionId' => $this->data['id'],
+            'newData' => $this->data
         ]);
     }
 
     public function render()
     {
-        return view('livewire.section');
+        return view('livewire.section')->with([
+            'subsections' => collect($this->data['data'] ?? [])->values()
+        ]);
     }
 }

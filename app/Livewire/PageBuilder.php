@@ -3,48 +3,69 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use App\Models\Page;
+use Livewire\Attributes\On;
 
 class PageBuilder extends Component
 {
     public $page;
-    public $view;
-
-    protected $listeners = ['section-updated' => 'handleSectionUpdate'];
+    public $pageData;
 
     public function mount()
     {
-        $this->view = json_decode($this->page->view, true) ?? [];
+        $this->pageData = $this->page->view ?? [];
     }
 
     public function addSection()
     {
         $newSection = [
+            'id' => uniqid('section-'),
             'type' => 'section',
-            'colspan' => 1,
             'columns' => 1,
-            'data' => [],
+            'colspan' => 1,
+            'data' => []
         ];
         
-        $this->view[] = $newSection;
+        $this->pageData = array_values([...$this->pageData, $newSection]);
     }
 
+    #[On('section-updated')]
     public function handleSectionUpdate($payload)
     {
-        $path = explode('.', $payload['path']);
-        $current = &$this->view;
+        $this->pageData = $this->findAndUpdateSection(
+            $this->pageData, 
+            $payload['sectionId'], 
+            $payload['newData']
+        );
+    }
+
+    private function findAndUpdateSection($data, $sectionId, $newData)
+    {
+        $updated = false;
         
-        foreach ($path as $key) {
-            if (!isset($current[$key])) {
-                return;
+        foreach ($data as $key => $section) {
+            if ($section['id'] === $sectionId) {
+                $data[$key] = $newData;
+                $updated = true;
+                break;
             }
-            $current = &$current[$key];
+            
+            if (!empty($section['data'])) {
+                $updatedData = $this->findAndUpdateSection($section['data'], $sectionId, $newData);
+                if ($updatedData !== $section['data']) {
+                    $data[$key]['data'] = $updatedData;
+                    $updated = true;
+                }
+            }
         }
         
-        $current = $payload['data'];
+        return $data;
     }
 
     public function render()
     {
-        return view('livewire.page-builder');
+        return view('livewire.page-builder')->with([
+            'sections' => collect($this->pageData)->values()
+        ]);
     }
 }
