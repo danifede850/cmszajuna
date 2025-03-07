@@ -19,7 +19,7 @@ class PageBuilder extends Component
     public function addSection()
     {
         $newSection = [
-            'id' => uniqid('section-'),
+            'id' => uniqid(),
             'type' => 'section',
             'columns' => 1,
             'colspan' => 1,

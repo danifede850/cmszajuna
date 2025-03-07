@@ -24,7 +24,7 @@ class Section extends Component
     public function addSubSection()
     {
         $newSection = [
-            'id' => uniqid('subsection-'), // Prefijo para subsecciones
+            'id' => uniqid(),
             'type' => 'section',
             'columns' => 1,
             'colspan' => 1,
@@ -33,7 +33,6 @@ class Section extends Component
         
         $this->data['data'] = array_values([...($this->data['data'] ?? []), $newSection]);
         
-        // Quitamos el ->self() para permitir que el evento se propague
         $this->dispatch('section-updated', [
             'sectionId' => $this->data['id'],
             'newData' => $this->data
