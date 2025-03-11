@@ -1,9 +1,15 @@
 <div class="space-y-4 flex flex-col gap-4">
-    @if(is_array($view))
-    @foreach ($view as $render)
-    @livewire($render['type'], ['data' => $render])
-    @endforeach
-    @endif
+   
+    <br>
+    {{ json_encode($pageData) }}
 
-    <flux:button icon="plus" class="container mx-auto w-full cursor-pointer"> Agregar Contenido</flux:button>
+    @foreach ($sections as $index => $section)
+        @livewire($section['type'], [
+            'data' => $section
+        ], key('section-' . $index))
+    @endforeach
+
+    <flux:button wire:click="addSection" icon="plus" class="container mx-auto w-full cursor-pointer">
+        Agregar Sección
+    </flux:button>
 </div>

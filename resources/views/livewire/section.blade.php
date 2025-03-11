@@ -1,14 +1,21 @@
 <div class="container mx-auto rounded-lg border border-dashed border-zinc-700 hover:border-zinc-500 p-4 space-y-4 col-span-{{ $data['colspan'] }}">
-    <div class="flex justify-between items-center gap-4">
-        <flux:heading class="mr-auto">{{ $data['type'] }}</flux:heading>
-        <flux:tooltip content="Configuración de la sección">
-                <flux:button size="sm" icon="cog-6-tooth" variant="ghost" inset />
-        </flux:tooltip>
-    </div>
-    <div class="grid grid-cols-{{ $data['columns'] }} gap-4">
-        @foreach ($data['data'] as $render)
-        @livewire($render['type'], ['data' => $render])
+    <flux:heading>{{ $data['type'] }}</flux:heading>
+    
+    {{-- Subsecciones --}}
+    <div class="pl-4 gap-4 grid grid-cols-{{ $data['columns'] }}">
+        @foreach ($data['data'] ?? [] as $subsection)
+            @livewire('section', 
+                ['data' => $subsection],
+                key('section-' . $subsection['id'])
+            )
         @endforeach
     </div>
-    <flux:button icon="plus" class="w-full cursor-pointer"> Agregar Contenido</flux:button>
+
+    <flux:button 
+        wire:click="addSubSection"
+        wire:loading.attr="disabled"
+        icon="plus" 
+        class="w-full cursor-pointer">
+        Agregar Subsección
+    </flux:button>
 </div>
