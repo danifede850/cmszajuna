@@ -21,6 +21,10 @@ Route::get('/slider', function () {
     return view('slider'); // Si usas Blade
 });
 
+Route::get('/menu', function () {
+    return view('menu'); // Si usas Blade
+});
+
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 

@@ -1,11 +1,11 @@
-<div class="bg-white max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-4 rounded-lg flex flex-col gap-4">
-    <div class="bg-gray-800 w-full p-4 rounded-lg">
-        <div class="flex items-center gap-2">
+<div class="bg-white w-full mx-auto px-4 sm:px-6 lg:px-8 p-4 rounded-lg flex flex-col gap-4">
+    <div class="bg-[#04324d] w-full p-4 rounded-lg">
+        <div class="flex items-center gap-2 text-white">
             <svg xmlns="http://www.w3.org/2000/svg" height="20" width="22.5" viewBox="0 0 576 512">
                 <path fill="#ffffff"
                     d="M160 32c-35.3 0-64 28.7-64 64v224c0 35.3 28.7 64 64 64h352c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H160zM396 138.7l96 144c4.9 7.4 5.4 16.8 1.2 24.6S480.9 320 472 320H256l-48 0H128c-9.2 0-17.6-5.3-21.6-13.6s-2.9-18.2 2.9-25.4l64-80c4.6-5.7 11.4-9 18.7-9s14.2 3.3 18.7 9l17.3 21.6 56-84c4.5-6.7 12-10.7 20-10.7s15.5 4 20 10.7zM192 128a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM48 120c0-13.3-10.7-24-24-24S0 106.7 0 120v224c0 75.1 60.9 136 136 136h320c13.3 0 24-10.7 24-24s-10.7-24-24-24H136c-48.6 0-88-39.4-88-88V120z" />
             </svg>
-            <p>Gestor de Slider</p>
+            <p >Gestor de Slider</p>
         </div>
     </div>
 
