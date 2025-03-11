@@ -29,6 +29,9 @@ Route::get('/slider', function () {
 Route::get('/menu', function () {
     return view('menu'); // Si usas Blade
 });
+Route::get('/VideoTwitterManager', function () {
+    return view('VideoTwitterManager'); // Si usas Blade
+});
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');

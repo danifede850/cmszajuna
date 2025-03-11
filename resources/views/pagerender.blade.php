@@ -4,6 +4,11 @@
         <livewire:menu-manager/>
         <livewire:slider/>
         <h1>form</h1>
+        
+    </div>
+    <div class="p-[20px] flex flex-col gap-4">
+        <livewire:separadores/>
+        <livewire:images/>
     </div>
 </x-layouts.landing>
 
