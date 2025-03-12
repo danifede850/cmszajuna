@@ -9,6 +9,9 @@
     <div class="p-[20px] flex flex-col gap-4">
         <livewire:separadores/>
         <livewire:images/>
+    <livewire:banners/>
+
+        
     </div>
 </x-layouts.landing>
 

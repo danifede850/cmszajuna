@@ -60,7 +60,7 @@
     <ul class="mt-6 space-y-4 p-4 flex flex-col gap-2">
         @foreach ($menuItems as $index => $item)
             <a href="{{ $item['url'] ?? '#' }}" target="_blank" class="block">
-                <li class="relative flex items-center p-4 rounded-lg shadow-lg cursor-pointer transition-all duration-300"
+                <li class="relative flex items-center p-2 rounded-xl shadow-lg cursor-pointer transition-all duration-300"
                     style="background: {{ $item['background'] }};"
                     onmouseover="this.style.background='{{ $item['hoverColor'] }}'"
                     onmouseout="this.style.background='{{ $item['background'] }}'">
