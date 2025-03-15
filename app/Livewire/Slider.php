@@ -15,6 +15,7 @@ class Slider extends Component
     public $preview;
     public $imageLink;
     public $slides = [];
+    public $previewMode = false; // Para activar/desactivar la previsualización
 
     public function mount()
     {
@@ -69,9 +70,15 @@ class Slider extends Component
         $this->slides = Slide::all()->toArray();
     }
 
+    public function togglePreview()
+    {
+        $this->previewMode = !$this->previewMode;
+    }
+
     public function render()
     {
-        return view('livewire.slider');
+        return view('livewire.slider', [
+            'previewMode' => $this->previewMode,
+        ]);
     }
 }
-
