@@ -13,7 +13,7 @@ class PageBuilder extends Component
 
     public function mount()
     {
-        $this->pageData = $this->page->view ?? [];
+        $this->pageData = is_array($this->page->view) ? [...$this->page->view] : [];
     }
 
     public function addSection()
@@ -38,7 +38,7 @@ class PageBuilder extends Component
             $payload['newData']
         );
     }
-
+    
     private function findAndUpdateSection($data, $sectionId, $newData)
     {
         $updated = false;
@@ -56,9 +56,9 @@ class PageBuilder extends Component
                     $data[$key]['data'] = $updatedData;
                     $updated = true;
                 }
-            }
+            }   
         }
-        
+
         return $data;
     }
 
