@@ -27,18 +27,15 @@ class PageBuilder extends Component
         ];
         
         $this->pageData = array_values([...$this->pageData, $newSection]);
-        $this->savePage();
-    }
 
-    private function savePage()
-    {
-        $this->page->view = $this->pageData;
-        $this->page->save();
     }
 
     #[On('section-updated')]
-    public function handleSectionUpdate($parentId, $data)
+    public function handleSectionUpdate($event)
     {
+        $parentId = $event['parentId'];
+        $data = $event['data'];
+        
         $this->pageData = $this->findAndUpdateSection(
             $this->pageData, 
             $parentId, 
@@ -46,27 +43,27 @@ class PageBuilder extends Component
         );
     }
 
-    private function findAndUpdateSection($data, $parentId, $newData)
+    private function findAndUpdateSection($sections, $parentId, $newData)
     {
         $updated = false;
         
-        foreach ($data as $key => $section) {
+        foreach ($sections as $key => $section) {
             if ($section['id'] === $parentId) {
-                $data[$key] = $newData;
+                $sections[$key] = $newData;
                 $updated = true;
                 break;
             }
             
             if (!empty($section['data'])) {
-                $data[$key]['data'] = $this->findAndUpdateSection($section['data'], $parentId, $newData);
+                $sections[$key]['data'] = $this->findAndUpdateSection($section['data'], $parentId, $newData);
                 
                 // Si se actualizó en un nivel más profundo, marcamos como actualizado
-                if ($data[$key]['data'] !== $section['data']) {
+                if ($sections[$key]['data'] !== $section['data']) {
                     $updated = true;
                 }
             }
         }
-        return $data;
+        return $sections;
     }
     
 
@@ -118,8 +115,6 @@ class PageBuilder extends Component
         $this->pageData = array_values(array_filter($this->pageData, function($section) use ($sectionId) {
             return $section['id'] !== $sectionId;
         }));
-
-        $this->savePage();
 
         $this->dispatch('showToastMessage', [
             'text' => 'Sección eliminada correctamente',
