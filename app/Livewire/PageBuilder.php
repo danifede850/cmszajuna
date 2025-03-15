@@ -62,6 +62,16 @@ class PageBuilder extends Component
         return $data;
     }
 
+    #[On('delete-section')]
+    public function deleteSection($sectionId)
+    {
+        // Eliminar la sección dentro de data pageData  
+        $this->pageData = array_filter($this->pageData, function($section) use ($sectionId) {
+            return $section['id'] !== $sectionId;
+        });
+    }
+    
+
     public function render()
     {
         return view('livewire.page-builder')->with([

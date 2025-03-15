@@ -102,11 +102,16 @@ class Section extends Component
         if (!$this->parentId) {
             // Si no hay padre, no hay quien procese la eliminación
             $this->dispatch('showToastMessage', [
-                'text' => 'No se puede eliminar la sección: No se encuentra el padre',
-                'variant' => 'error',
+                'text' => 'Sección eliminada correctamente',
+                'variant' => 'success',
                 'duration' => 3000
             ]);
-            return;
+            
+            $this->dispatch('delete-section', $this->data['id']);
+            $this->dispatch('section-updated', [
+                'sectionId' => $this->data['id'],
+                'newData' => $this->data
+            ]);
         }
         
         // Emitir evento específico para el padre

@@ -1,7 +1,7 @@
 <div class="space-y-4 flex flex-col gap-4">
    
     <br>
-    {{ json_encode($pageData) }}
+    <!-- {{ json_encode($pageData) }} -->
 
     @foreach ($sections as $index => $section)
         @livewire($section['type'], [
