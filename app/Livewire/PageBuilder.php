@@ -65,12 +65,21 @@ class PageBuilder extends Component
     #[On('delete-section')]
     public function deleteSection($sectionId)
     {
-        // Eliminar la sección dentro de data pageData  
+        //Eliminamos la sección de la página dentro de data de pageData
         $this->pageData = array_filter($this->pageData, function($section) use ($sectionId) {
             return $section['id'] !== $sectionId;
         });
+
+        $this->dispatch('showToastMessage', [
+            'text' => 'Sección eliminada correctamente',
+            'variant' => 'success',
+            'duration' => 3000
+        ]);
+
+        if (count($this->pageData) === 0) {
+            $this->pageData = [];
+        }
     }
-    
 
     public function render()
     {

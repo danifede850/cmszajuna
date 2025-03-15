@@ -97,17 +97,11 @@ class Section extends Component
      * Este método se ejecuta en el componente HIJO que desea ser eliminado
      */
     public function delete()
-    {
+    {   
+        $this->modal('delete-section-' . $this->data['id'])->close();
         // Verificar que este componente tenga un padre definido
         if (!$this->parentId) {
-            // Si no hay padre, no hay quien procese la eliminación
-            $this->dispatch('showToastMessage', [
-                'text' => 'Sección eliminada correctamente',
-                'variant' => 'success',
-                'duration' => 3000
-            ]);
-            
-            $this->dispatch('delete-section', $this->data['id']);
+            $this->dispatch('delete-section', $sectionId = $this->data['id']);
             $this->dispatch('section-updated', [
                 'sectionId' => $this->data['id'],
                 'newData' => $this->data
@@ -119,10 +113,6 @@ class Section extends Component
         // El parámetro es el ID de este componente para que el padre sepa cuál eliminar
         $this->dispatch("delete-data.{$this->parentId}", $this->data['id']);
         
-        // Cerrar modal si existe
-        if (method_exists($this, 'modal')) {
-            $this->modal('delete-section-' . $this->data['id'])->close();
-        }
     }
 
     public function updateData()
