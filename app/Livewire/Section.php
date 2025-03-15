@@ -22,11 +22,8 @@ class Section extends Component
         
         $this->data['data'] = array_values([...($this->data['data'] ?? []), $newSection]);
 
-        $this->dispatch('section-updated', [
-            'sectionId' => $this->data['id'],
-            'newData' => $this->data
-        ]);
-
+        // Usar el método updateData para emitir el evento
+        $this->updateData();
     }
 
     /**
@@ -57,8 +54,8 @@ class Section extends Component
         }));
 
         $this->dispatch('section-updated', [
-            'sectionId' => $this->data['id'],
-            'newData' => $this->data
+            'parentId' => $this->parentId,
+            'data' => $this->data
         ]);
 
         $this->dispatch('showToastMessage', [
@@ -79,8 +76,8 @@ class Section extends Component
         if (!$this->parentId) {
             $this->dispatch('delete-section', $sectionId = $this->data['id']);
             $this->dispatch('section-updated', [
-                'sectionId' => $this->data['id'],
-                'newData' => $this->data
+                'parentId' => $this->parentId,
+                'data' => $this->data
             ]);
         }
         
@@ -91,11 +88,22 @@ class Section extends Component
         
     }
 
-    public function updateData()
+    public function updateData($property = null, $value = null)
     {
+        // Si se proporcionan propiedad y valor, actualizar solo esa propiedad
+        if ($property !== null && $value !== null) {
+            $this->data[$property] = $value;
+        }
+        
         $this->dispatch('section-updated', [
-            'sectionId' => $this->data['id'],
-            'newData' => $this->data
+            'parentId' => $this->parentId,
+            'data' => $this->data
+        ]);
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Sección actualizada correctamente',
+            'variant' => 'success',
+            'duration' => 3000
         ]);
     }
 
