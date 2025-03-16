@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use App\Models\Page;
 use Livewire\Attributes\On;
 
 class PageBuilder extends Component
@@ -30,39 +29,34 @@ class PageBuilder extends Component
     }
 
     #[On('section-updated')]
-    public function handleSectionUpdate($event)
+    public function handleSectionUpdate($data)
     {
-        $parentId = $event['parentId'];
-        $data = $event['data'];
 
-        $this->pageData = $this->findAndUpdateSection(
-            $this->pageData,
-            $parentId,
-            $data
-        );
-    }
-
-    private function findAndUpdateSection($sections, $parentId, $newData)
-    {
-        $updated = false;
-
-        foreach ($sections as $key => $section) {
-            if ($section['id'] === $parentId) {
-                $sections[$key] = $newData;
-                $updated = true;
-                break;
-            }
-
-            if (!empty($section['data'])) {
-                $sections[$key]['data'] = $this->findAndUpdateSection($section['data'], $parentId, $newData);
-
-                // Si se actualizó en un nivel más profundo, marcamos como actualizado
-                if ($sections[$key]['data'] !== $section['data']) {
-                    $updated = true;
+        // Buscamos dentro de pageData el elemento que tenga el id igual a $data['id'] y reemplazamos el data de la sección con el data de $data
+        $this->pageData = array_map(function ($section) use ($data) {
+            if ($section['id'] === $data['id']) {
+                $section['data'] = $data['data'];
+                return $data;
+            } else {
+                if (isset($section['data']) && is_array($section['data'])) {
+                    $section['data'] = $this->recursiveUpdate($section['data'], $data);
                 }
             }
-        }
-        return $sections;
+            return $section;
+        }, $this->pageData);
+    }
+
+    private function recursiveUpdate($sections, $newData)
+    {
+        return array_map(function ($section) use ($newData) {
+            if ($section['id'] === $newData['id']) {
+                return $newData;
+            }
+            if (isset($section['data']) && is_array($section['data'])) {
+                $section['data'] = $this->recursiveUpdate($section['data'], $newData);
+            }
+            return $section;
+        }, $sections);
     }
 
 
