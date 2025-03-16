@@ -63,7 +63,8 @@ class PageBuilder extends Component
     #[On('delete-section')]
     public function deleteSection($sectionId)
     {
-        // Buscamos dentro de pageData el elemento que tenga id igual a sectionId y lo eliminamos
+
+        //borrarmos de pageData el elemento que tenga el id igual a $sectionId
         $this->pageData = array_values(array_filter($this->pageData, function ($section) use ($sectionId) {
             return $section['id'] !== $sectionId;
         }));

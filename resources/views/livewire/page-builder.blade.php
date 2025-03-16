@@ -3,10 +3,10 @@
     <br>
     {{ json_encode($pageData) }}
 
-    @foreach ($sections as $index => $section)
+    @foreach ($sections as $section)
         @livewire($section['type'], [
             'data' => $section
-        ], key('section-' . $index))
+        ], key('section-' . $section['id']))
     @endforeach
 
     <flux:button wire:click="addSection" icon="plus" class="container mx-auto w-full cursor-pointer">
