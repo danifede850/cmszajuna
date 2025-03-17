@@ -1,5 +1,5 @@
 <div class="p-4">
-    <div class="bg-[#e6e6e6] rounded-[50px] h-fit p-[50px] w-[80%] flex flex-col gap-4">
+    <div class="bg-[#e6e6e6] rounded-[50px] h-fit p-[50px] w-[90%] flex flex-col gap-4">
         <div class="flex gap-4 ">
             <a href="#" class="text-[#04324d] font-bold" onclick="mostrarFormulario('aprendices')">Ingreso curso Zajuna</a>
             <div class=" border-l-4 border-[#39a900] "></div>

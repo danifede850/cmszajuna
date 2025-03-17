@@ -3,7 +3,9 @@
         
         <livewire:menu-manager/>
         <livewire:slider/>
-        <livewire:login/>
+        <div class="flex justify-center items-center w-full">
+            <livewire:login/>
+        </div>
         
     </div>
     <div class="p-[20px] flex flex-col gap-4">
