@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use App\Models\Page;
 use Livewire\Attributes\On;
 
 class PageBuilder extends Component
@@ -25,52 +24,57 @@ class PageBuilder extends Component
             'colspan' => 1,
             'data' => []
         ];
-        
+
         $this->pageData = array_values([...$this->pageData, $newSection]);
     }
 
     #[On('section-updated')]
-    public function handleSectionUpdate($payload)
+    public function handleSectionUpdate($data)
     {
-        $this->pageData = $this->findAndUpdateSection(
-            $this->pageData, 
-            $payload['sectionId'], 
-            $payload['newData']
-        );
-    }
-    
-    private function findAndUpdateSection($data, $sectionId, $newData)
-    {
-        $updated = false;
-        
-        foreach ($data as $key => $section) {
-            if ($section['id'] === $sectionId) {
-                $data[$key] = $newData;
-                $updated = true;
-                break;
-            }
-            
-            if (!empty($section['data'])) {
-                $updatedData = $this->findAndUpdateSection($section['data'], $sectionId, $newData);
-                if ($updatedData !== $section['data']) {
-                    $data[$key]['data'] = $updatedData;
-                    $updated = true;
-                }
-            }   
-        }
 
-        return $data;
+        // Buscamos dentro de pageData el elemento que tenga el id igual a $data['id'] y reemplazamos el data de la sección con el data de $data
+        $this->pageData = array_map(function ($section) use ($data) {
+            if ($section['id'] === $data['id']) {
+                $section['data'] = $data['data'];
+                return $data;
+            } else {
+                if (isset($section['data']) && is_array($section['data'])) {
+                    $section['data'] = $this->recursiveUpdate($section['data'], $data);
+                }
+            }
+            return $section;
+        }, $this->pageData);
     }
+
+    private function recursiveUpdate($sections, $newData)
+    {
+        return array_map(function ($section) use ($newData) {
+            if ($section['id'] === $newData['id']) {
+                return $newData;
+            }
+            if (isset($section['data']) && is_array($section['data'])) {
+                $section['data'] = $this->recursiveUpdate($section['data'], $newData);
+            }
+            return $section;
+        }, $sections);
+    }
+
 
     #[On('delete-section')]
     public function deleteSection($sectionId)
     {
-        // Eliminar la sección dentro de data pageData  
-        $this->pageData = array_filter($this->pageData, function($section) use ($sectionId) {
+
+        //borrarmos de pageData el elemento que tenga el id igual a $sectionId
+        $this->pageData = array_values(array_filter($this->pageData, function ($section) use ($sectionId) {
             return $section['id'] !== $sectionId;
-        });
+        }));
+
+        $this->dispatch('showToastMessage', [
+            'text' => 'Sección eliminada correctamente',
+            'variant' => 'success',
+            'duration' => 3000
+        ]);
     }
-    
 
     public function render()
     {

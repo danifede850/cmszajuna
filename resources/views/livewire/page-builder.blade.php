@@ -1,12 +1,12 @@
-<div class="space-y-4 flex flex-col gap-4">
-   
-    <br>
-    <!-- {{ json_encode($pageData) }} -->
+<div class="space-y-4 flex flex-col gap-4 overflow-y-auto max-h-[calc(100vh-10rem)]">
 
-    @foreach ($sections as $index => $section)
+    <br>
+    <!-- { json_encode($pageData) }} -->
+
+    @foreach ($sections as $section)
         @livewire($section['type'], [
             'data' => $section
-        ], key('section-' . $index))
+        ], key('section-' . $section['id']))
     @endforeach
 
     <flux:button wire:click="addSection" icon="plus" class="container mx-auto w-full cursor-pointer">
