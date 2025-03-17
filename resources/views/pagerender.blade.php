@@ -3,7 +3,7 @@
         
         <livewire:menu-manager/>
         <livewire:slider/>
-        <h1>form</h1>
+        <livewire:login/>
         
     </div>
     <div class="p-[20px] flex flex-col gap-4">
