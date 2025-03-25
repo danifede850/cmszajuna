@@ -14,6 +14,13 @@ class MenuManager extends Component
     public $hoverColor;
     public $url;
     public $editingIndex = null;
+    public $previewMode = false;
+    public $menuWidth = 'w-full'; // Valor por defecto
+
+    public function togglePreview()
+    {
+        $this->previewMode = !$this->previewMode;
+    }
 
     public function addItem()
     {
@@ -25,6 +32,7 @@ class MenuManager extends Component
                 'iconBackground' => $this->iconBackground,
                 'hoverColor' => $this->hoverColor ?? '#ffffff',
                 'url' => $this->url ?? '#',
+                'width' => $this->menuWidth,
             ];
             $this->editingIndex = null;
         } else {
@@ -35,6 +43,7 @@ class MenuManager extends Component
                 'iconBackground' => $this->iconBackground,
                 'hoverColor' => $this->hoverColor ?? '#ffffff',
                 'url' => $this->url ?? '#',
+                'width' => $this->menuWidth,
             ];
         }
 
@@ -49,6 +58,7 @@ class MenuManager extends Component
         $this->iconBackground = $this->menuItems[$index]['iconBackground'];
         $this->hoverColor = $this->menuItems[$index]['hoverColor'] ?? '#ffffff';
         $this->url = $this->menuItems[$index]['url'] ?? '#';
+        $this->menuWidth = $this->menuItems[$index]['width'] ?? 'w-full';
         $this->editingIndex = $index;
     }
 
@@ -56,6 +66,11 @@ class MenuManager extends Component
     {
         unset($this->menuItems[$index]);
         $this->menuItems = array_values($this->menuItems);
+    }
+
+    public function setMenuWidth($width)
+    {
+        $this->menuWidth = $width;
     }
 
     public function render()
