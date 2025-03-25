@@ -33,20 +33,26 @@
                     >
                         @foreach ($slides as $index => $slide)
                             <div class="w-full flex-shrink-0 relative">
-                                <img 
-                                    src="{{ asset($slide['image_path']) }}" 
-                                    alt="Slide {{ $index + 1 }}" 
-                                    class="w-full"
-                                    style="height: 280px;"
-                                >
                                 @if($slide['image_link'])
                                     <a 
                                         href="{{ $slide['image_link'] }}" 
                                         target="_blank"
-                                        class="absolute bottom-4 right-4 bg-black bg-opacity-50 text-white px-4 py-2 rounded hover:bg-opacity-75 transition"
+                                        class="block w-full h-full cursor-pointer"
                                     >
-                                        Ver más
+                                        <img 
+                                            src="{{ asset($slide['image_path']) }}" 
+                                            alt="Slide {{ $index + 1 }}" 
+                                            class="w-full"
+                                            style="height: 350px;"
+                                        >
                                     </a>
+                                @else
+                                    <img 
+                                        src="{{ asset($slide['image_path']) }}" 
+                                        alt="Slide {{ $index + 1 }}" 
+                                        class="w-full"
+                                        style="height: 350px;"
+                                    >
                                 @endif
                             </div>
                         @endforeach

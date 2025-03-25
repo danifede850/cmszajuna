@@ -41,9 +41,9 @@ class Slider extends Component
 
         $path = $this->image->store('uploads', 'public');
 
-        // Guardar en la base de datos
+        // Guardar en la base de datos - guardamos la ruta relativa
         $slide = Slide::create([
-            'image_path' => Storage::url($path),
+            'image_path' => 'storage/' . $path,  // Guardamos la ruta relativa
             'image_link' => $this->imageLink,
         ]);
 
@@ -60,8 +60,8 @@ class Slider extends Component
         $slide = Slide::find($this->slides[$index]['id']);
 
         if ($slide) {
-            // Eliminar imagen del almacenamiento
-            Storage::delete(str_replace('/storage/', '', $slide->image_path));
+            // Eliminar imagen del almacenamiento - ajustamos la ruta
+            Storage::delete('public/' . str_replace('storage/', '', $slide->image_path));
 
             // Eliminar de la base de datos
             $slide->delete();
