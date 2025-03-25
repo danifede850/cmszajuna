@@ -1,66 +1,170 @@
-<div class="p-4">
-    <h2 class="text-xl font-bold mb-4">Gestor de Slider</h2>
-
-    <!-- Botón para activar/desactivar previsualización -->
-    <button wire:click="togglePreview" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-700 transition">
-        {{ $previewMode ? 'Ocultar Previsualización' : 'Ver Previsualización' }}
-    </button>
-
-    <!-- Previsualización de imágenes -->
+<div>
     @if($previewMode)
-        <div class="mt-4 border border-gray-300 p-4 rounded">
-            <h2 class="text-lg font-semibold mb-2">Previsualización del Slider</h2>
-            <div class="flex space-x-4 overflow-x-auto">
-                @foreach ($slides as $slide)
-                    <div class="w-64 h-40 bg-gray-200 rounded overflow-hidden">
-                        <img src="{{ asset($slide['image_path']) }}" alt="Slide" class="w-full h-full object-cover">
+        <div class="relative max-w-6xl mx-auto">
+            <!-- Botón para volver -->
+            <button 
+                wire:click="togglePreview" 
+                class="mb-8 inline-flex items-center text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Volver al gestor
+            </button>
+
+            <div 
+                x-data="{ 
+                    activeSlide: @entangle('currentSlide'),
+                    init() {
+                        this.startAutoplay();
+                    },
+                    startAutoplay() {
+                        setInterval(() => {
+                            $wire.nextSlide();
+                        }, 5000);
+                    }
+                }"
+                class="relative"
+            >
+                <div class="relative overflow-hidden rounded-lg shadow-lg">
+                    <div 
+                        class="flex transition-transform duration-1000 ease-in-out" 
+                        style="transform: translateX(-{{ $currentSlide * 100 }}%)"
+                    >
+                        @foreach ($slides as $index => $slide)
+                            <div class="w-full flex-shrink-0 relative">
+                                <img 
+                                    src="{{ asset($slide['image_path']) }}" 
+                                    alt="Slide {{ $index + 1 }}" 
+                                    class="w-full"
+                                    style="height: 280px;"
+                                >
+                                @if($slide['image_link'])
+                                    <a 
+                                        href="{{ $slide['image_link'] }}" 
+                                        target="_blank"
+                                        class="absolute bottom-4 right-4 bg-black bg-opacity-50 text-white px-4 py-2 rounded hover:bg-opacity-75 transition"
+                                    >
+                                        Ver más
+                                    </a>
+                                @endif
+                            </div>
+                        @endforeach
                     </div>
-                @endforeach
+                </div>
+
+                <!-- Indicadores de diapositiva -->
+                @if(count($slides) > 1)
+                    <div class="flex justify-center space-x-2 mt-4">
+                        @foreach ($slides as $index => $slide)
+                            <button 
+                                wire:click="goToSlide({{ $index }})"
+                                class="w-3 h-3 rounded-full transition-all duration-300 {{ $currentSlide === $index ? 'bg-blue-500 scale-110' : 'bg-gray-300 hover:bg-gray-400' }}"
+                                aria-label="Ir a diapositiva {{ $index + 1 }}"
+                            ></button>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+    @else
+        <div class="p-4">
+            <h2 class="text-xl font-bold mb-4">Gestor de Slider</h2>
+
+            <div class="flex space-x-4 mb-4">
+                <button 
+                    type="button"
+                    wire:click="togglePreview"
+                    class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-700 transition"
+                >
+                    Ver Previsualización
+                </button>
+            </div>
+
+            <!-- Formulario para subir imágenes -->
+            <form wire:submit.prevent="addSlide" class="mt-6 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Subir Imagen:</label>
+                    <div class="text-sm text-gray-500 mb-2">
+                        Tamaño recomendado: 662 x 350 píxeles o proporcional
+                        <br>
+                        Tamaño máximo del archivo: 2 MB (2048 KB)
+                    </div>
+                    <input 
+                        type="file" 
+                        wire:model="image"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        accept="image/*"
+                    >
+                    @error('image') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
+                </div>
+
+                <!-- Vista previa de la imagen seleccionada -->
+                @if ($preview)
+                    <div class="mb-4">
+                        <p class="text-gray-700 dark:text-gray-300 font-medium mb-2">Previsualización:</p>
+                        <div class="max-w-xl rounded-lg overflow-hidden">
+                            <img 
+                                src="{{ $preview }}" 
+                                class="w-full"
+                                style="height: 350px;"
+                            >
+                        </div>
+                    </div>
+                @endif
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Enlace (opcional):</label>
+                    <input 
+                        type="text" 
+                        wire:model="imageLink"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="https://ejemplo.com"
+                    >
+                    @error('imageLink') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
+                </div>
+
+                <button 
+                    type="submit"
+                    class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                    Agregar Imagen
+                </button>
+            </form>
+
+            <!-- Lista de imágenes guardadas -->
+            <div class="mt-6">
+                <h2 class="text-lg font-semibold mb-4">Imágenes en el Slider</h2>
+                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($slides as $index => $slide)
+                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
+                            <img 
+                                src="{{ asset($slide['image_path']) }}" 
+                                alt="Slide {{ $index + 1 }}"
+                                class="w-full"
+                                style="height: 150px;"
+                            >
+                            <div class="p-4">
+                                <div class="flex items-center justify-between">
+                                    <a 
+                                        href="{{ $slide['image_link'] }}" 
+                                        target="_blank"
+                                        class="text-blue-500 hover:text-blue-700 truncate flex-1"
+                                    >
+                                        {{ $slide['image_link'] ?: 'Sin enlace' }}
+                                    </a>
+                                    <button 
+                                        wire:click="removeSlide({{ $index }})"
+                                        class="ml-2 bg-red-500 text-white px-3 py-1 rounded hover:bg-red-700 transition"
+                                    >
+                                        Eliminar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </div>
     @endif
-
-    <!-- Formulario para subir imágenes -->
-    <form wire:submit.prevent="addSlide" class="mt-4">
-        <div class="mb-4">
-            <label class="block text-gray-700">Subir Imagen:</label>
-            <input type="file" wire:model="image" class="mt-2 border rounded p-2 w-full">
-            @error('image') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-        </div>
-
-        <!-- Vista previa de la imagen seleccionada -->
-        @if ($preview)
-            <div class="mb-4">
-                <p class="text-gray-700">Previsualización:</p>
-                <img src="{{ $preview }}" class="w-64 h-40 rounded mt-2">
-            </div>
-        @endif
-
-        <div class="mb-4">
-            <label class="block text-gray-700">Enlace (opcional):</label>
-            <input type="text" wire:model="imageLink" class="mt-2 border rounded p-2 w-full">
-        </div>
-
-        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
-            Agregar Imagen
-        </button>
-    </form>
-
-    <!-- Lista de imágenes guardadas -->
-    <div class="mt-6">
-        <h2 class="text-lg font-semibold">Imágenes en el Slider</h2>
-        <ul class="mt-2">
-            @foreach ($slides as $index => $slide)
-                <li class="flex items-center justify-between bg-gray-100 p-2 rounded mt-2">
-                    <img src="{{ asset($slide['image_path']) }}" alt="Slide" class="w-20 h-12 object-cover rounded">
-                    <a href="{{ $slide['image_link'] }}" target="_blank" class="text-blue-500 underline">
-                        {{ $slide['image_link'] ?: 'Sin enlace' }}
-                    </a>
-                    <button wire:click="removeSlide({{ $index }})" class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-700 transition">
-                        Eliminar
-                    </button>
-                </li>
-            @endforeach
-        </ul>
-    </div>
 </div>
