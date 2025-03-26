@@ -43,7 +43,7 @@
                                             src="{{ asset($slide['image_path']) }}" 
                                             alt="Slide {{ $index + 1 }}" 
                                             class="w-full"
-                                            style="height: 350px;"
+                                            style="height: 270px;"
                                         >
                                     </a>
                                 @else
@@ -51,7 +51,7 @@
                                         src="{{ asset($slide['image_path']) }}" 
                                         alt="Slide {{ $index + 1 }}" 
                                         class="w-full"
-                                        style="height: 350px;"
+                                        style="height: 280px;"
                                     >
                                 @endif
                             </div>
