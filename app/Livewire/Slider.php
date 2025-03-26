@@ -15,7 +15,8 @@ class Slider extends Component
     public $preview;
     public $imageLink;
     public $slides = [];
-    public $previewMode = false; // Para activar/desactivar la previsualización
+    public $previewMode = false;
+    public $currentSlide = 0;
 
     public function mount()
     {
@@ -34,15 +35,15 @@ class Slider extends Component
     public function addSlide()
     {
         $this->validate([
-            'image' => 'required|image|max:1024',
+            'image' => 'required|image|max:2048',
             'imageLink' => 'nullable|url',
         ]);
 
         $path = $this->image->store('uploads', 'public');
 
-        // Guardar en la base de datos
+        // Guardar en la base de datos - guardamos la ruta relativa
         $slide = Slide::create([
-            'image_path' => Storage::url($path),
+            'image_path' => 'storage/' . $path,  // Guardamos la ruta relativa
             'image_link' => $this->imageLink,
         ]);
 
@@ -59,8 +60,8 @@ class Slider extends Component
         $slide = Slide::find($this->slides[$index]['id']);
 
         if ($slide) {
-            // Eliminar imagen del almacenamiento
-            Storage::delete(str_replace('/storage/', '', $slide->image_path));
+            // Eliminar imagen del almacenamiento - ajustamos la ruta
+            Storage::delete('public/' . str_replace('storage/', '', $slide->image_path));
 
             // Eliminar de la base de datos
             $slide->delete();
@@ -68,17 +69,43 @@ class Slider extends Component
 
         // Recargar los slides desde la base de datos
         $this->slides = Slide::all()->toArray();
+        
+        // Ajustar el currentSlide si es necesario
+        if ($this->currentSlide >= count($this->slides)) {
+            $this->currentSlide = max(0, count($this->slides) - 1);
+        }
     }
 
     public function togglePreview()
     {
         $this->previewMode = !$this->previewMode;
+        $this->currentSlide = 0;
+        $this->dispatch('preview-toggled');
+    }
+
+    public function nextSlide()
+    {
+        if (count($this->slides) > 1) {
+            $this->currentSlide = ($this->currentSlide + 1) % count($this->slides);
+        }
+    }
+
+    public function previousSlide()
+    {
+        if (count($this->slides) > 1) {
+            $this->currentSlide = ($this->currentSlide - 1 + count($this->slides)) % count($this->slides);
+        }
+    }
+
+    public function goToSlide($index)
+    {
+        if ($index >= 0 && $index < count($this->slides)) {
+            $this->currentSlide = $index;
+        }
     }
 
     public function render()
     {
-        return view('livewire.slider', [
-            'previewMode' => $this->previewMode,
-        ]);
+        return view('livewire.slider');
     }
 }
