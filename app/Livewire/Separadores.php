@@ -16,6 +16,8 @@ class Separadores extends Component
     public $iconBackground = '#4CAF50';
     public $textColor = '#FFFFFF'; // Nuevo atributo para el color del texto
     public $customIcon;
+    public $previewSeparator = null; // Variable para controlar la visualización del separador
+    public $separatorVisibility = []; // Array para controlar la visibilidad de cada separador
 
     public function addSeparator()
     {
@@ -28,6 +30,9 @@ class Separadores extends Component
             'customIcon' => $this->customIcon ? $this->customIcon->store('icons', 'public') : null,
         ];
 
+        // Añadir el estado de visibilidad para el nuevo separador (por defecto visible)
+        $this->separatorVisibility[] = true;
+
         // Restablecer los valores después de agregar un separador
         $this->separatorName = '';
         $this->separatorColor = '#0b3556';
@@ -35,6 +40,27 @@ class Separadores extends Component
         $this->iconBackground = '#4CAF50';
         $this->textColor = '#FFFFFF';
         $this->customIcon = null;
+    }
+
+    public function viewSeparator($index)
+    {
+        if (isset($this->separators[$index])) {
+            $this->previewSeparator = $index;
+        }
+    }
+
+    public function returnToEdit()
+    {
+        $this->previewSeparator = null;
+    }
+
+    public function toggleSeparatorVisibility($index)
+    {
+        // Verificar que el índice existe
+        if (isset($this->separatorVisibility[$index])) {
+            // Invertir el estado de visibilidad
+            $this->separatorVisibility[$index] = !$this->separatorVisibility[$index];
+        }
     }
 
     public function render()
