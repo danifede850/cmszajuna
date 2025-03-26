@@ -18,6 +18,11 @@ Route::middleware(['auth'])->group(function () {
         $page = Page::where('id', $page)->first();
         return view('dashboard.page', ['page' => $page]);
     })->name('dashboard.page');
+
+    // Editor
+    Route::get('/dashboard/editor', function () {
+        return view('dashboard.editor');
+    })->name('dashboard.editor');
 });
 
 
