@@ -125,19 +125,15 @@
                 return 'id_' + Math.random().toString(36).substr(2, 9);
             };
             
-            this.showToast = function(message, duration) {
-                // Implementación simple de toast
-                const toast = document.createElement('div');
-                toast.className = 'fixed bottom-4 right-4 bg-zinc-800 text-white dark:bg-blue-600 px-4 py-2 rounded shadow-lg z-50';
-                toast.textContent = message;
-                document.body.appendChild(toast);
-                
-                setTimeout(() => {
-                    toast.classList.add('opacity-0', 'transition-opacity');
-                    setTimeout(() => {
-                        document.body.removeChild(toast);
-                    }, 300);
-                }, duration);
+            this.showToast = function(message, duration = 3000, variant = 'success') {
+                // Usar el componente Toast de Livewire con formato correcto de parámetros
+                Livewire.dispatch('showToastMessage', { 
+                    params: {
+                        text: message,
+                        variant: variant,
+                        duration: duration
+                    }
+                });
             };
             
             // Nueva función para editar elemento

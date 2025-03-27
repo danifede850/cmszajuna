@@ -7,6 +7,15 @@
                 
                 // Cerrar el modal de confirmación usando Flux
                 $flux.modal('confirm-clear').close();
+                
+                // Mostrar toast usando el componente Livewire con formato correcto de parámetros
+                Livewire.dispatch('showToastMessage', { 
+                    params: {
+                        text: 'Contenido eliminado correctamente',
+                        variant: 'success',
+                        duration: 3000
+                    }
+                });
             }
         }">
         <!-- Editor Header -->
@@ -56,6 +65,9 @@
         </flux:modal>
     </div>
 
+    <!-- Componente Toast de Livewire -->
+    <livewire:toast />
+
     <script>
         document.getElementById('save-page').addEventListener('click', function() {
             // Recuperar el estado del editor desde localStorage
@@ -64,10 +76,14 @@
             // Aquí puedes implementar la lógica para guardar el estado en la base de datos
             // Por ejemplo, mediante una petición AJAX
             
-            alert('Estado del editor guardado en localStorage. Implementa la función para guardar en la base de datos.');
-            
-            // También podrías redirigir a otra página después de guardar
-            // window.location.href = '/dashboard';
+            // Mostrar toast usando el componente Livewire con formato correcto de parámetros
+            Livewire.dispatch('showToastMessage', { 
+                params: {
+                    text: 'Estado del editor guardado en localStorage',
+                    variant: 'success',
+                    duration: 3000
+                }
+            });
         });
     </script>
 </x-layouts.app>
