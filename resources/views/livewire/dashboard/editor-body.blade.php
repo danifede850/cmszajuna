@@ -19,6 +19,16 @@
                 localStorage.setItem('editor-page', JSON.stringify(value));
             });
             
+            // Añadir listener para deseleccionar al hacer clic fuera
+            document.addEventListener('click', (e) => {
+                // Si el clic fue dentro del editor o dentro del modal, no hacer nada
+                if (this.$el.contains(e.target) || (this.showEditModal && document.querySelector('.inline-block.align-bottom') && document.querySelector('.inline-block.align-bottom').contains(e.target))) {
+                    return;
+                }
+                // Deseleccionar el elemento
+                this.clearSelection();
+            });
+            
             // Definir métodos para manipular la estructura
             this.addContent = function(item, parentId) {
                 // Asignar ID único al nuevo elemento
@@ -246,11 +256,29 @@
                 
                 return null;
             };
+            
+            this.clearSelection = function() {
+                this.selectedItem = null;
+            };
+            
+            // Método para seleccionar un elemento
+            this.selectItem = function(itemId) {
+                this.selectedItem = itemId;
+            };
+            
+            // Modificación del listener del documento
+            document.addEventListener('keydown', (e) => {
+                // Deseleccionar con tecla Escape
+                if (e.key === 'Escape' && this.selectedItem) {
+                    this.clearSelection();
+                }
+            });
         }
     }"
     x-init="init"
     @keydown.alt.up="selectedItem && moveItem(selectedItem, 'up')"
     @keydown.alt.down="selectedItem && moveItem(selectedItem, 'down')"
+    @keydown.escape="clearSelection()"
     tabindex="0"
 >
     <pre x-show="false" x-text="JSON.stringify(page, null, 2)"></pre>
@@ -267,9 +295,9 @@
                         <!-- Cabecera de la sección o componente -->
                         <div class="bg-zinc-100 dark:bg-zinc-800 p-2 flex justify-between items-center rounded-t border border-zinc-200 dark:border-zinc-700" 
                             :class="{'ring-2 ring-blue-500 dark:ring-blue-400': selectedItem === item.id}"
-                            @click="selectedItem = item.id">
+                            @click.stop="selectItem(item.id)">
                             <div class="flex items-center">
-                                <span class="font-medium text-zinc-800 dark:text-white" x-text="`${item.type} (${item.columns} columna${item.columns > 1 ? 's' : ''}, colspan: ${item.colspan})`"></span>
+                                <span class="font-medium text-zinc-800 dark:text-white" x-text="`${item.type} (${item.columns} columna${item.columns > 1 ? 's' : ''})`"></span>
                             </div>
                             <div class="flex space-x-2">
                                 <button @click="moveItem(item.id, 'up')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover arriba">
@@ -313,8 +341,8 @@
                                         <div :class="`col-span-${subItem.colspan}`" class="border border-dashed border-zinc-300 dark:border-zinc-600 p-2 rounded bg-zinc-50 dark:bg-zinc-800">
                                             <div class="bg-zinc-100 dark:bg-zinc-700 p-2 mb-2 flex justify-between items-center rounded border border-zinc-200 dark:border-zinc-600"
                                                 :class="{'ring-2 ring-blue-500 dark:ring-blue-400': selectedItem === subItem.id}"
-                                                @click.stop="selectedItem = subItem.id">
-                                                <span class="text-zinc-800 dark:text-white font-medium" x-text="`${subItem.type} (colspan: ${subItem.colspan})`"></span>
+                                                @click.stop="selectItem(subItem.id)">
+                                                <span class="text-zinc-800 dark:text-white font-medium" x-text="`${subItem.type} (${subItem.columns} columna${subItem.columns > 1 ? 's' : ''}, colspan: ${subItem.colspan})`"></span>
                                                 <div class="flex space-x-1">
                                                     <button @click.stop="moveItem(subItem.id, 'up')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover arriba">
                                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -351,8 +379,8 @@
                                                         <div :class="`col-span-${nestedItem.colspan}`" class="border border-dotted border-zinc-300 dark:border-zinc-600 p-1 rounded bg-zinc-50 dark:bg-zinc-700">
                                                             <div class="flex justify-between items-center p-1 border border-zinc-200 dark:border-zinc-600 rounded bg-zinc-100 dark:bg-zinc-600"
                                                                 :class="{'ring-2 ring-blue-500 dark:ring-blue-400': selectedItem === nestedItem.id}"
-                                                                @click.stop="selectedItem = nestedItem.id">
-                                                                <span class="text-zinc-800 dark:text-white" x-text="nestedItem.type"></span>
+                                                                @click.stop="selectItem(nestedItem.id)">
+                                                                <span class="text-zinc-800 dark:text-white" x-text="`${nestedItem.type} (colspan: ${nestedItem.colspan})`"></span>
                                                                 <div class="flex space-x-1">
                                                                     <button @click.stop="moveItem(nestedItem.id, 'up')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover arriba">
                                                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -462,7 +490,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>
-                <strong>Tip:</strong> Selecciona un elemento haciendo clic en él y usa <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded border border-gray-300 dark:border-gray-700 font-mono text-xs">Alt + ↑</kbd> y <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded border border-gray-300 dark:border-gray-700 font-mono text-xs">Alt + ↓</kbd> para mover elementos.
+                <strong>Tip:</strong> Selecciona un elemento haciendo clic en él y usa <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded border border-gray-300 dark:border-gray-700 font-mono text-xs">Alt + ↑</kbd> y <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded border border-gray-300 dark:border-gray-700 font-mono text-xs">Alt + ↓</kbd> para mover elementos. Presiona <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded border border-gray-300 dark:border-gray-700 font-mono text-xs">Esc</kbd> o haz clic fuera para deseleccionar.
             </span>
         </div>
     </div>
