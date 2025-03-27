@@ -11,9 +11,8 @@
     <div class="p-[20px] flex flex-col gap-4">
         <livewire:separadores/>
         <livewire:images/>
-    <livewire:banners/>
-
-        
+        <livewire:banners/>
+        <livewire:video-twitter-manager/>
     </div>
 </x-layouts.landing>
 
