@@ -6,6 +6,7 @@
         tempColumns: 1,
         tempColspan: 1,
         selectedItem: null,
+        items: JSON.parse(localStorage.getItem('editor-page') || '[]'),
         
         init() {
             // Cargar desde localStorage al iniciar si existe
@@ -273,6 +274,11 @@
                     this.clearSelection();
                 }
             });
+            
+            // Agregar listener para el evento clear-editor-page
+            window.addEventListener('clear-editor-page', () => {
+                this.clearPage();
+            });
         }
     }"
     x-init="init"
@@ -285,10 +291,6 @@
     
     <template x-if="page && page.length > 0">
         <div>
-        <div class="flex justify-end mb-4">
-                <button @click="clearPage" class="bg-red-500 hover:bg-red-600 text-white dark:bg-red-500 dark:hover:bg-red-600 px-4 py-2 rounded text-sm font-medium shadow">Limpiar todo</button>
-            </div>
-            
             <template x-for="item in page" :key="item.id">
                 <div class="mb-4">
                     <div x-data="{ collapsed: false }">
