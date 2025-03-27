@@ -5,6 +5,7 @@
         showEditModal: false,
         tempColumns: 1,
         tempColspan: 1,
+        selectedItem: null,
         
         init() {
             // Cargar desde localStorage al iniciar si existe
@@ -186,15 +187,77 @@
                     this.showToast('Error: No se pudo eliminar el elemento', 3000);
                 }
             };
+            
+            // Función para mover elementos con las flechas
+            this.moveItem = function(itemId, direction) {
+                // Buscar el elemento y su contexto (array padre)
+                const result = this.findItemAndParent(itemId);
+                if (!result) return;
+                
+                const { item, parent, index } = result;
+                
+                // Calcular nueva posición según la dirección
+                let newIndex;
+                if (direction === 'up' && index > 0) {
+                    newIndex = index - 1;
+                } else if (direction === 'down' && index < parent.length - 1) {
+                    newIndex = index + 1;
+                } else {
+                    // No se puede mover en esa dirección
+                    return;
+                }
+                
+                // Eliminar el elemento de su posición actual
+                parent.splice(index, 1);
+                // Insertarlo en la nueva posición
+                parent.splice(newIndex, 0, item);
+                
+                // Seleccionar el elemento movido para mantener el foco
+                this.selectedItem = itemId;
+                
+                this.showToast(`Elemento movido ${direction === 'up' ? 'arriba' : 'abajo'}`, 1500);
+            };
+            
+            // Función para encontrar un elemento y su contexto
+            this.findItemAndParent = function(itemId, items = null, parentArray = null) {
+                // Si no se proporciona items, usar this.page
+                if (items === null) {
+                    items = this.page;
+                    parentArray = this.page;
+                }
+                
+                // Recorrer todos los elementos del nivel actual
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    
+                    // Si encontramos el ID, devolver el elemento, su array padre y su índice
+                    if (item.id === itemId) {
+                        return { item, parent: parentArray, index: i };
+                    }
+                    
+                    // Si el elemento tiene hijos en 'data', buscar recursivamente
+                    if (item.data && Array.isArray(item.data)) {
+                        const found = this.findItemAndParent(itemId, item.data, item.data);
+                        if (found) {
+                            return found;
+                        }
+                    }
+                }
+                
+                return null;
+            };
         }
     }"
     x-init="init"
+    @keydown.alt.up="selectedItem && moveItem(selectedItem, 'up')"
+    @keydown.alt.down="selectedItem && moveItem(selectedItem, 'down')"
+    tabindex="0"
 >
     <pre x-show="false" x-text="JSON.stringify(page, null, 2)"></pre>
     
     <template x-if="page && page.length > 0">
         <div>
-            <div class="flex justify-end mb-4">
+        <div class="flex justify-end mb-4">
                 <button @click="clearPage" class="bg-red-500 hover:bg-red-600 text-white dark:bg-red-500 dark:hover:bg-red-600 px-4 py-2 rounded text-sm font-medium shadow">Limpiar todo</button>
             </div>
             
@@ -202,11 +265,23 @@
                 <div class="mb-4">
                     <div x-data="{ collapsed: false }">
                         <!-- Cabecera de la sección o componente -->
-                        <div class="bg-zinc-100 dark:bg-zinc-800 p-2 flex justify-between items-center rounded-t border border-zinc-200 dark:border-zinc-700">
+                        <div class="bg-zinc-100 dark:bg-zinc-800 p-2 flex justify-between items-center rounded-t border border-zinc-200 dark:border-zinc-700" 
+                            :class="{'ring-2 ring-blue-500 dark:ring-blue-400': selectedItem === item.id}"
+                            @click="selectedItem = item.id">
                             <div class="flex items-center">
                                 <span class="font-medium text-zinc-800 dark:text-white" x-text="`${item.type} (${item.columns} columna${item.columns > 1 ? 's' : ''}, colspan: ${item.colspan})`"></span>
                             </div>
                             <div class="flex space-x-2">
+                                <button @click="moveItem(item.id, 'up')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover arriba">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                    </svg>
+                                </button>
+                                <button @click="moveItem(item.id, 'down')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover abajo">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
                                 <button @click="editItem(item.id)" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Editar propiedades">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -236,20 +311,32 @@
                                 <template x-if="item.data && item.data.length > 0">
                                     <template x-for="subItem in item.data" :key="subItem.id">
                                         <div :class="`col-span-${subItem.colspan}`" class="border border-dashed border-zinc-300 dark:border-zinc-600 p-2 rounded bg-zinc-50 dark:bg-zinc-800">
-                                            <div class="bg-zinc-100 dark:bg-zinc-700 p-2 mb-2 flex justify-between items-center rounded border border-zinc-200 dark:border-zinc-600">
+                                            <div class="bg-zinc-100 dark:bg-zinc-700 p-2 mb-2 flex justify-between items-center rounded border border-zinc-200 dark:border-zinc-600"
+                                                :class="{'ring-2 ring-blue-500 dark:ring-blue-400': selectedItem === subItem.id}"
+                                                @click.stop="selectedItem = subItem.id">
                                                 <span class="text-zinc-800 dark:text-white font-medium" x-text="`${subItem.type} (colspan: ${subItem.colspan})`"></span>
                                                 <div class="flex space-x-1">
-                                                    <button @click="editItem(subItem.id)" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Editar propiedades">
+                                                    <button @click.stop="moveItem(subItem.id, 'up')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover arriba">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                                        </svg>
+                                                    </button>
+                                                    <button @click.stop="moveItem(subItem.id, 'down')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover abajo">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                                        </svg>
+                                                    </button>
+                                                    <button @click.stop="editItem(subItem.id)" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Editar propiedades">
                                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                         </svg>
                                                     </button>
-                                                    <button @click="deleteItem(subItem.id)" class="text-red-600 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200 p-1" title="Eliminar">
+                                                    <button @click.stop="deleteItem(subItem.id)" class="text-red-600 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200 p-1" title="Eliminar">
                                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                         </svg>
                                                     </button>
-                                                    <button @click="addContent({type: 'section', columns: 1, colspan: 1}, subItem.id)" class="text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200 p-1" title="Añadir">
+                                                    <button @click.stop="addContent({type: 'section', columns: 1, colspan: 1}, subItem.id)" class="text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200 p-1" title="Añadir">
                                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                                         </svg>
@@ -262,15 +349,27 @@
                                                 <div :class="`grid grid-cols-${subItem.columns} gap-2`">
                                                     <template x-for="nestedItem in subItem.data" :key="nestedItem.id">
                                                         <div :class="`col-span-${nestedItem.colspan}`" class="border border-dotted border-zinc-300 dark:border-zinc-600 p-1 rounded bg-zinc-50 dark:bg-zinc-700">
-                                                            <div class="flex justify-between items-center p-1 border border-zinc-200 dark:border-zinc-600 rounded bg-zinc-100 dark:bg-zinc-600">
+                                                            <div class="flex justify-between items-center p-1 border border-zinc-200 dark:border-zinc-600 rounded bg-zinc-100 dark:bg-zinc-600"
+                                                                :class="{'ring-2 ring-blue-500 dark:ring-blue-400': selectedItem === nestedItem.id}"
+                                                                @click.stop="selectedItem = nestedItem.id">
                                                                 <span class="text-zinc-800 dark:text-white" x-text="nestedItem.type"></span>
                                                                 <div class="flex space-x-1">
-                                                                    <button @click="editItem(nestedItem.id)" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Editar propiedades">
+                                                                    <button @click.stop="moveItem(nestedItem.id, 'up')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover arriba">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                                                        </svg>
+                                                                    </button>
+                                                                    <button @click.stop="moveItem(nestedItem.id, 'down')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover abajo">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                                                        </svg>
+                                                                    </button>
+                                                                    <button @click.stop="editItem(nestedItem.id)" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Editar propiedades">
                                                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                                         </svg>
                                                                     </button>
-                                                                    <button @click="deleteItem(nestedItem.id)" class="text-red-600 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200 p-1" title="Eliminar">
+                                                                    <button @click.stop="deleteItem(nestedItem.id)" class="text-red-600 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200 p-1" title="Eliminar">
                                                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                                         </svg>
@@ -354,5 +453,17 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
         </button>
+    </div>
+    
+    <!-- Instrucciones para uso de teclado -->
+    <div class="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-800 rounded p-3 mb-4 text-sm text-blue-700 dark:text-blue-200">
+        <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>
+                <strong>Tip:</strong> Selecciona un elemento haciendo clic en él y usa <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded border border-gray-300 dark:border-gray-700 font-mono text-xs">Alt + ↑</kbd> y <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded border border-gray-300 dark:border-gray-700 font-mono text-xs">Alt + ↓</kbd> para mover elementos.
+            </span>
+        </div>
     </div>
 </div>
