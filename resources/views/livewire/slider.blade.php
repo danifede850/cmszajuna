@@ -87,6 +87,13 @@
                 </button>
             </div>
 
+            <!-- Mensaje de éxito -->
+            @if(session()->has('message'))
+                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4" role="alert">
+                    <p>{{ session('message') }}</p>
+                </div>
+            @endif
+
             <!-- Formulario para subir imágenes -->
             <form wire:submit.prevent="addSlide" class="mt-6 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm">
                 <div class="mb-4">
@@ -141,9 +148,45 @@
             <!-- Lista de imágenes guardadas -->
             <div class="mt-6">
                 <h2 class="text-lg font-semibold mb-4">Imágenes en el Slider</h2>
-                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div 
+                    id="sortable-slides" 
+                    class="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+                    x-data="{
+                        sortableInstance: null,
+                        init() {
+                            // Check if SortableJS is already loaded
+                            if (typeof Sortable !== 'undefined') {
+                                this.initSortable();
+                            } else {
+                                // Load SortableJS dynamically
+                                const script = document.createElement('script');
+                                script.src = 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js';
+                                script.onload = () => this.initSortable();
+                                document.head.appendChild(script);
+                            }
+                        },
+                        initSortable() {
+                            this.sortableInstance = new Sortable(this.$el, {
+                                animation: 150,
+                                ghostClass: 'bg-blue-100',
+                                onEnd: function(evt) {
+                                    // Actualizar el orden de los slides en Livewire
+                                    @this.updateSlidesOrder(
+                                        Array.from(evt.to.children).map(item => item.getAttribute('data-id'))
+                                    );
+                                }
+                            });
+                        }
+                    }"
+                >
                     @foreach ($slides as $index => $slide)
-                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
+                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden cursor-move" data-id="{{ $slide['id'] ?? 'temp-'.$index }}">
+                            <div class="p-2 flex items-center bg-gray-100 dark:bg-gray-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16" />
+                                </svg>
+                                <span class="text-sm text-gray-600 dark:text-gray-300">Arrastrar para reordenar</span>
+                            </div>
                             <img 
                                 src="{{ asset($slide['image_path']) }}" 
                                 alt="Slide {{ $index + 1 }}"
@@ -159,17 +202,32 @@
                                     >
                                         {{ $slide['image_link'] ?: 'Sin enlace' }}
                                     </a>
-                                    <button 
-                                        wire:click="removeSlide({{ $index }})"
-                                        class="ml-2 bg-red-500 text-white px-3 py-1 rounded hover:bg-red-700 transition"
-                                    >
-                                        Eliminar
-                                    </button>
+                                    <div class="flex ml-2">
+                                        <button 
+                                            wire:click="removeSlide({{ $index }})"
+                                            class="ml-1 bg-red-500 text-white px-3 py-1 rounded hover:bg-red-700 transition"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     @endforeach
                 </div>
+
+                <!-- Botón para guardar el orden -->
+                @if(count($slides) > 1)
+                    <div class="mt-6 flex justify-end">
+                        <button 
+                            wire:click="saveOrder"
+                            id="save-order-button"
+                            class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+                        >
+                            Guardar Orden
+                        </button>
+                    </div>
+                @endif
             </div>
         </div>
     @endif
