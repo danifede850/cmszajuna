@@ -322,7 +322,7 @@
                                     <span x-show="!collapsed">▼</span>
                                     <span x-show="collapsed">►</span>
                                 </button>
-                                <button @click="addContent({type: 'section', columns: 1, colspan: 1}, item.id)" class="text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200 p-1">
+                                <button @click.stop="$dispatch('update-parent-id', { parentId: item.id })" class="text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200 p-1">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                     </svg>
@@ -337,10 +337,11 @@
                                 <template x-if="item.data && item.data.length > 0">
                                     <template x-for="subItem in item.data" :key="subItem.id">
                                         <div :class="`col-span-${subItem.colspan}`" class="border border-dashed border-zinc-300 dark:border-zinc-600 p-2 rounded bg-zinc-50 dark:bg-zinc-800">
+                                            <!-- Encabezado del elemento anidado -->
                                             <div class="bg-zinc-100 dark:bg-zinc-700 p-2 mb-2 flex justify-between items-center rounded border border-zinc-200 dark:border-zinc-600"
                                                 :class="{'ring-2 ring-blue-500 dark:ring-blue-400': selectedItem === subItem.id}"
                                                 @click.stop="selectItem(subItem.id)">
-                                                <span class="text-zinc-800 dark:text-white font-medium" x-text="`${subItem.type} (${subItem.columns} columna${subItem.columns > 1 ? 's' : ''}, colspan: ${subItem.colspan})`"></span>
+                                                <span class="text-zinc-800 dark:text-white font-medium" x-text="`${subItem.type} ${subItem.type === 'image' ? '(imagen)' : '('+subItem.columns+' columna'+(subItem.columns > 1 ? 's' : '')+')'}, colspan: ${subItem.colspan}`"></span>
                                                 <div class="flex space-x-1">
                                                     <button @click.stop="moveItem(subItem.id, 'up')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover arriba">
                                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -362,47 +363,81 @@
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                         </svg>
                                                     </button>
-                                                    <button @click.stop="addContent({type: 'section', columns: 1, colspan: 1}, subItem.id)" class="text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200 p-1" title="Añadir">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                                        </svg>
-                                                    </button>
+                                                    <!-- Solo mostrar botón de añadir si es una sección -->
+                                                    <template x-if="subItem.type === 'section'">
+                                                        <button @click.stop="$dispatch('update-parent-id', { parentId: subItem.id })" class="text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200 p-1" title="Añadir">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                                            </svg>
+                                                        </button>
+                                                    </template>
                                                 </div>
                                             </div>
                                             
-                                            <!-- Elementos anidados (recursivamente) -->
-                                            <template x-if="subItem.data && subItem.data.length > 0">
-                                                <div :class="`grid grid-cols-${subItem.columns} gap-2`">
-                                                    <template x-for="nestedItem in subItem.data" :key="nestedItem.id">
-                                                        <div :class="`col-span-${nestedItem.colspan}`" class="border border-dotted border-zinc-300 dark:border-zinc-600 p-1 rounded bg-zinc-50 dark:bg-zinc-700">
-                                                            <div class="flex justify-between items-center p-1 border border-zinc-200 dark:border-zinc-600 rounded bg-zinc-100 dark:bg-zinc-600"
-                                                                :class="{'ring-2 ring-blue-500 dark:ring-blue-400': selectedItem === nestedItem.id}"
-                                                                @click.stop="selectItem(nestedItem.id)">
-                                                                <span class="text-zinc-800 dark:text-white" x-text="`${nestedItem.type} (colspan: ${nestedItem.colspan})`"></span>
-                                                                <div class="flex space-x-1">
-                                                                    <button @click.stop="moveItem(nestedItem.id, 'up')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover arriba">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                                                                        </svg>
-                                                                    </button>
-                                                                    <button @click.stop="moveItem(nestedItem.id, 'down')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover abajo">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                                                        </svg>
-                                                                    </button>
-                                                                    <button @click.stop="editItem(nestedItem.id)" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Editar propiedades">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                                        </svg>
-                                                                    </button>
-                                                                    <button @click.stop="deleteItem(nestedItem.id)" class="text-red-600 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200 p-1" title="Eliminar">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                                        </svg>
-                                                                    </button>
+                                            <!-- Contenido específico según el tipo de componente -->
+                                            <template x-if="subItem.type === 'section'">
+                                                <!-- Elementos anidados (recursivamente) -->
+                                                <template x-if="subItem.data && subItem.data.length > 0">
+                                                    <div :class="`grid grid-cols-${subItem.columns} gap-2`">
+                                                        <template x-for="nestedItem in subItem.data" :key="nestedItem.id">
+                                                            <div :class="`col-span-${nestedItem.colspan}`" class="border border-dotted border-zinc-300 dark:border-zinc-600 p-1 rounded bg-zinc-50 dark:bg-zinc-700">
+                                                                <div class="flex justify-between items-center p-1 border border-zinc-200 dark:border-zinc-600 rounded bg-zinc-100 dark:bg-zinc-600"
+                                                                    :class="{'ring-2 ring-blue-500 dark:ring-blue-400': selectedItem === nestedItem.id}"
+                                                                    @click.stop="selectItem(nestedItem.id)">
+                                                                    <span class="text-zinc-800 dark:text-white" x-text="`${nestedItem.type} ${nestedItem.type === 'image' ? '' : '(colspan: '+nestedItem.colspan+')'}`"></span>
+                                                                    <div class="flex space-x-1">
+                                                                        <button @click.stop="moveItem(nestedItem.id, 'up')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover arriba">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                                                            </svg>
+                                                                        </button>
+                                                                        <button @click.stop="moveItem(nestedItem.id, 'down')" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Mover abajo">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                                                            </svg>
+                                                                        </button>
+                                                                        <button @click.stop="editItem(nestedItem.id)" class="text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white p-1" title="Editar propiedades">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                                            </svg>
+                                                                        </button>
+                                                                        <button @click.stop="deleteItem(nestedItem.id)" class="text-red-600 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200 p-1" title="Eliminar">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                                            </svg>
+                                                                        </button>
+                                                                    </div>
                                                                 </div>
+                                                                
+                                                                <!-- Contenido de imagen si es de tipo image -->
+                                                                <template x-if="nestedItem.type === 'image'">
+                                                                    <div class="mt-2 p-2 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded">
+                                                                        <template x-if="nestedItem.url">
+                                                                            <a :href="nestedItem.url" target="_blank" class="block">
+                                                                                <img :src="'/storage/images/' + nestedItem.image" alt="Imagen" class="max-w-full h-auto rounded transition-opacity hover:opacity-90">
+                                                                            </a>
+                                                                        </template>
+                                                                        <template x-if="!nestedItem.url">
+                                                                            <img :src="'/storage/images/' + nestedItem.image" alt="Imagen" class="max-w-full h-auto rounded">
+                                                                        </template>
+                                                                    </div>
+                                                                </template>
                                                             </div>
-                                                        </div>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </template>
+                                            
+                                            <!-- Renderizar imagen si el tipo es image -->
+                                            <template x-if="subItem.type === 'image'">
+                                                <div class="p-2 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded">
+                                                    <template x-if="subItem.url">
+                                                        <a :href="subItem.url" target="_blank" class="block">
+                                                            <img :src="'/storage/images/' + subItem.image" alt="Imagen" class="max-w-full h-auto rounded transition-opacity hover:opacity-90">
+                                                        </a>
+                                                    </template>
+                                                    <template x-if="!subItem.url">
+                                                        <img :src="'/storage/images/' + subItem.image" alt="Imagen" class="max-w-full h-auto rounded">
                                                     </template>
                                                 </div>
                                             </template>
@@ -424,7 +459,7 @@
             </svg>
             <h2 class="text-xl font-semibold mt-2 text-zinc-900 dark:text-white">No hay contenido</h2>
             <p class="text-zinc-500 dark:text-zinc-300 mt-1">Comienza añadiendo una sección</p>
-            <button @click="addContent({type: 'section', columns: 1, colspan: 1})" class="mt-4 bg-blue-500 hover:bg-blue-600 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-medium px-4 py-2 rounded shadow transition-colors">
+            <button @click.stop="$dispatch('update-parent-id', { parentId: null })" class="mt-4 bg-blue-500 hover:bg-blue-600 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-medium px-4 py-2 rounded shadow transition-colors">
                 Añadir sección
             </button>
         </div>
@@ -445,17 +480,37 @@
                                 Editar propiedades del elemento
                             </h3>
                             <div class="mt-2 space-y-4">
-                                <div>
-                                    <label for="columns" class="block text-sm font-medium text-zinc-700 dark:text-white">Columnas (1-12)</label>
-                                    <input type="number" id="columns" x-model="tempColumns" min="1" max="12" class="mt-1 block w-full border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm py-2 px-3 bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                                </div>
-                                <div>
-                                    <label for="colspan" class="block text-sm font-medium text-zinc-700 dark:text-white">Colspan (1-12)</label>
-                                    <input type="number" id="colspan" x-model="tempColspan" min="1" max="12" class="mt-1 block w-full border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm py-2 px-3 bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                                </div>
-                                <div x-show="editingItem && editingItem.type === 'section'" class="p-2 bg-yellow-50 dark:bg-yellow-900 rounded text-sm">
-                                    <p class="text-yellow-700 dark:text-yellow-200">Nota: Al cambiar el número de columnas, asegúrate de que los elementos hijos tengan valores apropiados de colspan.</p>
-                                </div>
+                                <!-- Campos para tipo section -->
+                                <template x-if="editingItem && editingItem.type === 'section'">
+                                    <div>
+                                        <div>
+                                            <label for="columns" class="block text-sm font-medium text-zinc-700 dark:text-white">Columnas (1-12)</label>
+                                            <input type="number" id="columns" x-model="tempColumns" min="1" max="12" class="mt-1 block w-full border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm py-2 px-3 bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                        </div>
+                                        <div class="mt-4">
+                                            <label for="colspan" class="block text-sm font-medium text-zinc-700 dark:text-white">Colspan (1-12)</label>
+                                            <input type="number" id="colspan" x-model="tempColspan" min="1" max="12" class="mt-1 block w-full border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm py-2 px-3 bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                        </div>
+                                        <div class="p-2 bg-yellow-50 dark:bg-yellow-900 rounded text-sm mt-4">
+                                            <p class="text-yellow-700 dark:text-yellow-200">Nota: Al cambiar el número de columnas, asegúrate de que los elementos hijos tengan valores apropiados de colspan.</p>
+                                        </div>
+                                    </div>
+                                </template>
+                                
+                                <!-- Campos para tipo image -->
+                                <template x-if="editingItem && editingItem.type === 'image'">
+                                    <div>
+                                        <div>
+                                            <label for="image-url" class="block text-sm font-medium text-zinc-700 dark:text-white">URL del enlace</label>
+                                            <input type="url" id="image-url" x-model="editingItem.url" placeholder="https://example.com" class="mt-1 block w-full border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm py-2 px-3 bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                            <p class="mt-1 text-xs text-zinc-500">URL opcional para convertir la imagen en un enlace</p>
+                                        </div>
+                                        <div class="mt-4">
+                                            <label for="image-colspan" class="block text-sm font-medium text-zinc-700 dark:text-white">Colspan (1-12)</label>
+                                            <input type="number" id="image-colspan" x-model="editingItem.colspan" min="1" max="12" class="mt-1 block w-full border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm py-2 px-3 bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
                         </div>
                     </div>
@@ -474,7 +529,7 @@
     
     <!-- Botón flotante para añadir contenido a nivel raíz -->
     <div class="fixed bottom-4 right-4">
-        <button @click="addContent({type: 'section', columns: 1, colspan: 1})" class="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-medium p-4 rounded-full shadow-lg transition-colors">
+        <button @click.stop="$dispatch('update-parent-id', { parentId: null })" class="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-medium p-4 rounded-full shadow-lg transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
@@ -492,4 +547,7 @@
             </span>
         </div>
     </div>
+    
+    <!-- Modal para añadir componentes -->
+    <x-editor.add-component-modal />
 </div>
