@@ -16,32 +16,11 @@ class Slider extends Component
     public $slides = [];
     public $previewMode = false;
     public $currentSlide = 0;
-    
-    // File where we'll store slides data
-    protected $slidesFilePath = 'slider/slides.json';
 
     public function mount()
     {
-        // Load slides from JSON file
-        $this->loadSlides();
-    }
-
-    protected function loadSlides()
-    {
-        if (Storage::disk('public')->exists($this->slidesFilePath)) {
-            $this->slides = json_decode(Storage::disk('public')->get($this->slidesFilePath), true) ?: [];
-        } else {
-            $this->slides = [];
-        }
-    }
-
-    protected function saveSlides()
-    {
-        // Create the directory if it doesn't exist
-        Storage::disk('public')->makeDirectory(dirname($this->slidesFilePath), 0755, true, true);
-        
-        // Save slides to JSON file
-        Storage::disk('public')->put($this->slidesFilePath, json_encode($this->slides));
+        // Initialize with empty slides array
+        $this->slides = [];
     }
 
     public function updatedImage()
@@ -64,15 +43,12 @@ class Slider extends Component
         // Create a unique ID for this slide
         $slideId = uniqid();
         
-        // Add to slides array
+        // Add to slides array (in memory only)
         $this->slides[] = [
             'id' => $slideId,
             'image_path' => 'storage/' . $path,
             'image_link' => $this->imageLink,
         ];
-
-        // Save slides to file
-        $this->saveSlides();
 
         // Reset fields
         session()->flash('message', 'Imagen añadida al slider.');
@@ -82,14 +58,8 @@ class Slider extends Component
     public function removeSlide($index)
     {
         if (isset($this->slides[$index])) {
-            // Delete the image file
-            Storage::delete('public/' . str_replace('storage/', '', $this->slides[$index]['image_path']));
-            
             // Remove from array
             array_splice($this->slides, $index, 1);
-            
-            // Save updated slides
-            $this->saveSlides();
             
             // Adjust currentSlide if needed
             if ($this->currentSlide >= count($this->slides)) {
@@ -154,15 +124,14 @@ class Slider extends Component
         // Update slides array if all slides are accounted for
         if (count($orderedSlides) === count($this->slides)) {
             $this->slides = $orderedSlides;
-            session()->flash('message', 'Orden actualizado. Haga clic en "Guardar Orden" para guardar permanentemente.');
+            session()->flash('message', 'Orden actualizado.');
         }
     }
     
     public function saveOrder()
     {
-        // Save current slides order
-        $this->saveSlides();
-        session()->flash('message', 'Orden guardado correctamente.');
+        // Just show a message, no actual saving
+        session()->flash('message', 'Orden guardado correctamente (solo en memoria).');
     }
 
     public function render()
