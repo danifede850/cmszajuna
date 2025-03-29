@@ -603,34 +603,165 @@
                                                                             <template x-for="subNestedItem in itemData.data" :key="subNestedItem.id">
                                                                                 <div :class="'col-span-' + (subNestedItem.colspan || 1)">
                                                                                     <!-- Aquí renderizamos un nivel más profundo, mostrando solo básico -->
-                                                                                    <div class="p-2 border border-zinc-200 dark:border-zinc-700 rounded-lg" x-data="{ itemData: subNestedItem }">
-                                                                                        <!-- Renderizado simple para nivel profundo -->
-                                                                                        <template x-if="itemData.type === 'image'">
-                                                                                            <div class="text-center p-1">
-                                                                                                <span class="text-xs">Imagen: </span>
-                                                                                                <span class="text-xs" x-text="itemData.image || 'Sin imagen'"></span>
-                                                                                            </div>
-                                                                                        </template>
-                                                                                        <template x-if="itemData.type === 'video'">
-                                                                                            <div class="text-center p-1">
-                                                                                                <span class="text-xs">Video: </span>
-                                                                                                <span class="text-xs" x-text="itemData.videoUrl || 'Sin URL'"></span>
-                                                                                            </div>
-                                                                                        </template>
-                                                                                        <template x-if="itemData.type === 'section'">
-                                                                                            <div class="text-center p-1">
-                                                                                                <span class="text-xs">Sección anidada: </span>
-                                                                                                <span class="text-xs" x-text="itemData.columns + ' columnas'"></span>
-                                                                                                <div class="mt-1">
-                                                                                                    <button 
-                                                                                                        @click.stop="$dispatch('update-parent-id', { parentId: itemData.id })" 
-                                                                                                        class="text-xs px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
-                                                                                                    >
-                                                                                                        Añadir
-                                                                                                    </button>
+                                                                                    <div class="p-2 border border-zinc-200 dark:border-zinc-700 rounded-lg relative group" x-data="{ itemData: subNestedItem }">
+                                                                                        <!-- Controles del componente para tercer nivel -->
+                                                                                        <div 
+                                                                                            class="absolute -top-3 -right-3 flex invisible group-hover:visible z-10"
+                                                                                            :class="{ 'visible': selectedItem === itemData.id }"
+                                                                                        >
+                                                                                            <button 
+                                                                                                @click.stop="moveItem(itemData.id, 'up')" 
+                                                                                                title="Mover arriba"
+                                                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs mr-1"
+                                                                                            >
+                                                                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                                                                                </svg>
+                                                                                            </button>
+                                                                                            
+                                                                                            <button 
+                                                                                                @click.stop="moveItem(itemData.id, 'down')" 
+                                                                                                title="Mover abajo"
+                                                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs mr-1"
+                                                                                            >
+                                                                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                                                                                </svg>
+                                                                                            </button>
+                                                                                            
+                                                                                            <button 
+                                                                                                @click.stop="editItem(itemData.id)" 
+                                                                                                title="Editar propiedades"
+                                                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs mr-1"
+                                                                                            >
+                                                                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                                                                </svg>
+                                                                                            </button>
+                                                                                            
+                                                                                            <button 
+                                                                                                @click.stop="deleteItem(itemData.id)" 
+                                                                                                title="Eliminar"
+                                                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs"
+                                                                                            >
+                                                                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                                                                </svg>
+                                                                                            </button>
+                                                                                        </div>
+                                                                                        
+                                                                                        <!-- Contenedor para selección -->
+                                                                                        <div 
+                                                                                            @click.stop="selectItem(itemData.id)" 
+                                                                                            class="transition-all duration-150 border border-transparent rounded-lg"
+                                                                                            :class="{ 'border-blue-400 dark:border-blue-400 ring-2 ring-blue-300 dark:ring-blue-700': selectedItem === itemData.id }"
+                                                                                        >
+                                                                                            <!-- Renderizado completo para nivel profundo -->
+                                                                                            <template x-if="itemData.type === 'image'">
+                                                                                                <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-800 shadow-sm overflow-hidden">
+                                                                                                    <!-- Vista previa de la imagen -->
+                                                                                                    <template x-if="itemData.image">
+                                                                                                        <div class="relative aspect-video">
+                                                                                                            <!-- Link wrapper si hay URL definida -->
+                                                                                                            <template x-if="itemData.url && itemData.url.trim() !== ''">
+                                                                                                                <a :href="itemData.url" target="_blank" class="block w-full h-full">
+                                                                                                                    <div class="absolute inset-0 bg-contain bg-center bg-no-repeat" :style="'background-image: url(' + itemData.image + ')'"></div>
+                                                                                                                    <div class="absolute top-0 right-0 m-2 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
+                                                                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                                                                                                        </svg>
+                                                                                                                        Link
+                                                                                                                    </div>
+                                                                                                                </a>
+                                                                                                            </template>
+                                                                                                            
+                                                                                                            <!-- Imagen sin link -->
+                                                                                                            <template x-if="!itemData.url || itemData.url.trim() === ''">
+                                                                                                                <div class="absolute inset-0 bg-contain bg-center bg-no-repeat" :style="'background-image: url(' + itemData.image + ')'"></div>
+                                                                                                            </template>
+                                                                                                        </div>
+                                                                                                    </template>
+                                                                                                    
+                                                                                                    <!-- Mensaje cuando no hay imagen -->
+                                                                                                    <template x-if="!itemData.image">
+                                                                                                        <div class="aspect-video flex flex-col justify-center items-center p-4 bg-zinc-50 dark:bg-zinc-900">
+                                                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-zinc-400 dark:text-zinc-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                                                                            </svg>
+                                                                                                            <p class="text-xs text-zinc-500 dark:text-zinc-400 text-center">No hay imagen</p>
+                                                                                                        </div>
+                                                                                                    </template>
+                                                                                                    
+                                                                                                    <!-- Pie con información -->
+                                                                                                    <div class="p-1 border-t border-zinc-200 dark:border-zinc-700 flex justify-between items-center">
+                                                                                                        <div class="flex items-center">
+                                                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-zinc-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                                                                            </svg>
+                                                                                                            <span class="text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-xs" x-text="itemData.alt || 'Sin descripción'"></span>
+                                                                                                        </div>
+                                                                                                        <div>
+                                                                                                            <span class="text-xs text-zinc-400 dark:text-zinc-500" x-text="'Col: ' + (itemData.colspan || 1)"></span>
+                                                                                                        </div>
+                                                                                                    </div>
                                                                                                 </div>
-                                                                                            </div>
-                                                                                        </template>
+                                                                                            </template>
+                                                                                            
+                                                                                            <template x-if="itemData.type === 'video'">
+                                                                                                <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-800 shadow-sm overflow-hidden">
+                                                                                                    <!-- Vista previa del video -->
+                                                                                                    <template x-if="itemData.videoUrl">
+                                                                                                        <div class="relative aspect-video">
+                                                                                                            <iframe 
+                                                                                                                class="absolute inset-0 w-full h-full" 
+                                                                                                                :src="formatVideoUrl(itemData.videoUrl)" 
+                                                                                                                frameborder="0" 
+                                                                                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                                                                                                allowfullscreen>
+                                                                                                            </iframe>
+                                                                                                        </div>
+                                                                                                    </template>
+                                                                                                    
+                                                                                                    <!-- Mensaje cuando no hay URL de video -->
+                                                                                                    <template x-if="!itemData.videoUrl">
+                                                                                                        <div class="aspect-video flex flex-col justify-center items-center p-4 bg-zinc-50 dark:bg-zinc-900">
+                                                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-zinc-400 dark:text-zinc-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                                                                                            </svg>
+                                                                                                            <p class="text-xs text-zinc-500 dark:text-zinc-400 text-center">No hay video</p>
+                                                                                                        </div>
+                                                                                                    </template>
+                                                                                                    
+                                                                                                    <!-- Pie con información -->
+                                                                                                    <div class="p-1 border-t border-zinc-200 dark:border-zinc-700 flex justify-between items-center">
+                                                                                                        <div class="flex items-center">
+                                                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-zinc-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                                                                                            </svg>
+                                                                                                            <span class="text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-xs" x-text="getVideoProvider(itemData.videoUrl)"></span>
+                                                                                                        </div>
+                                                                                                        <div>
+                                                                                                            <span class="text-xs text-zinc-400 dark:text-zinc-500" x-text="'Col: ' + (itemData.colspan || 1)"></span>
+                                                                                                        </div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </template>
+                                                                                            
+                                                                                            <template x-if="itemData.type === 'section'">
+                                                                                                <div class="text-center p-1">
+                                                                                                    <span class="text-xs">Sección anidada: </span>
+                                                                                                    <span class="text-xs" x-text="itemData.columns + ' columnas'"></span>
+                                                                                                    <div class="mt-1">
+                                                                                                        <button 
+                                                                                                            @click.stop="$dispatch('update-parent-id', { parentId: itemData.id })" 
+                                                                                                            class="text-xs px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+                                                                                                        >
+                                                                                                            Añadir
+                                                                                                        </button>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </template>
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </template>
@@ -678,17 +809,17 @@
                                                                     <!-- Mensaje cuando no hay imagen -->
                                                                     <template x-if="!itemData.image">
                                                                         <div class="aspect-video flex flex-col justify-center items-center p-4 bg-zinc-50 dark:bg-zinc-900">
-                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-zinc-400 dark:text-zinc-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-zinc-400 dark:text-zinc-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                                                             </svg>
-                                                                            <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center">No hay imagen disponible</p>
+                                                                            <p class="text-xs text-zinc-500 dark:text-zinc-400 text-center">No hay imagen</p>
                                                                         </div>
                                                                     </template>
                                                                     
                                                                     <!-- Pie con información -->
-                                                                    <div class="p-2 border-t border-zinc-200 dark:border-zinc-700 flex justify-between items-center">
+                                                                    <div class="p-1 border-t border-zinc-200 dark:border-zinc-700 flex justify-between items-center">
                                                                         <div class="flex items-center">
-                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-zinc-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-zinc-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                                                             </svg>
                                                                             <span class="text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-xs" x-text="itemData.alt || 'Sin descripción'"></span>
@@ -719,17 +850,17 @@
                                                                     <!-- Mensaje cuando no hay URL de video -->
                                                                     <template x-if="!itemData.videoUrl">
                                                                         <div class="aspect-video flex flex-col justify-center items-center p-4 bg-zinc-50 dark:bg-zinc-900">
-                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-zinc-400 dark:text-zinc-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-zinc-400 dark:text-zinc-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                                                                             </svg>
-                                                                            <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center">No hay video disponible</p>
+                                                                            <p class="text-xs text-zinc-500 dark:text-zinc-400 text-center">No hay video</p>
                                                                         </div>
                                                                     </template>
                                                                     
                                                                     <!-- Pie con información -->
-                                                                    <div class="p-2 border-t border-zinc-200 dark:border-zinc-700 flex justify-between items-center">
+                                                                    <div class="p-1 border-t border-zinc-200 dark:border-zinc-700 flex justify-between items-center">
                                                                         <div class="flex items-center">
-                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-zinc-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-zinc-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                                                                             </svg>
                                                                             <span class="text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-xs" x-text="getVideoProvider(itemData.videoUrl)"></span>
@@ -791,7 +922,7 @@
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-zinc-400 dark:text-zinc-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                             </svg>
-                                            <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center">No hay imagen disponible</p>
+                                            <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center">No hay imagen</p>
                                         </div>
                                     </template>
                                     
@@ -829,10 +960,10 @@
                                     <!-- Mensaje cuando no hay URL de video -->
                                     <template x-if="!itemData.videoUrl">
                                         <div class="aspect-video flex flex-col justify-center items-center p-4 bg-zinc-50 dark:bg-zinc-900">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-zinc-400 dark:text-zinc-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-zinc-400 dark:text-zinc-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                                             </svg>
-                                            <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center">No hay video disponible</p>
+                                            <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center">No hay video</p>
                                         </div>
                                     </template>
                                     
