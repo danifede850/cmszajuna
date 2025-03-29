@@ -42,16 +42,16 @@
                                         <img 
                                             src="{{ asset($slide['image_path']) }}" 
                                             alt="Slide {{ $index + 1 }}" 
-                                            class="w-full"
-                                            style="height: 270px;"
+                                            class="w-full object-cover object-center"
+                                            style="aspect-ratio: 16 / 9;"
                                         >
                                     </a>
                                 @else
                                     <img 
                                         src="{{ asset($slide['image_path']) }}" 
                                         alt="Slide {{ $index + 1 }}" 
-                                        class="w-full"
-                                        style="height: 280px;"
+                                        class="w-full object-cover object-center"
+                                        style="aspect-ratio: 16 / 9;"
                                     >
                                 @endif
                             </div>
@@ -119,8 +119,8 @@
                         <div class="max-w-xl rounded-lg overflow-hidden">
                             <img 
                                 src="{{ $preview }}" 
-                                class="w-full"
-                                style="height: 350px;"
+                                class="w-full object-cover object-center"
+                                style="aspect-ratio: 16 / 9;"
                             >
                         </div>
                     </div>
@@ -190,8 +190,8 @@
                             <img 
                                 src="{{ asset($slide['image_path']) }}" 
                                 alt="Slide {{ $index + 1 }}"
-                                class="w-full"
-                                style="height: 150px;"
+                                class="w-full object-cover object-center"
+                                style="aspect-ratio: 16 / 9;"
                             >
                             <div class="p-4">
                                 <div class="flex items-center justify-between">
