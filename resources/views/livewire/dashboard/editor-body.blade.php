@@ -6,6 +6,7 @@
         tempColumns: 1,
         tempColspan: 1,
         selectedItem: null,
+        uploadedImage: null,
 
         // Registro central de componentes disponibles
         components: [
@@ -30,7 +31,7 @@
                 url: '', // url de la imagen
                 alt: '', // texto alternativo de la imagen
                 render: 'image', // Nombre del componente a renderizar
-                editable: ['colspan', 'url', 'alt'] // Propiedades editables en el modal
+                editable: ['colspan', 'url', 'alt', 'image'] // Propiedades editables en el modal
             },
             {
                 type: 'video',
@@ -222,6 +223,13 @@
                             // Aplicar cambios
                             this.editingItem.columns = this.tempColumns;
                             this.editingItem.colspan = this.tempColspan;
+                        }
+                        
+                        // Procesar la carga de imágenes si es necesario
+                        if (this.editingItem.type === 'image' && this.uploadedImage) {
+                            // Obtener el nombre de archivo o URL de la imagen cargada
+                            this.editingItem.image = this.uploadedImage;
+                            this.uploadedImage = null; // Limpiar después de usar
                         }
                     }
                     
@@ -852,6 +860,29 @@
                                         <!-- Campos para tipo image -->
                                         <template x-if="editingItem.type === 'image'">
                                             <div>
+                                                <div class="mb-4">
+                                                    <label class="block text-sm font-medium text-zinc-700 dark:text-white mb-1">Imagen actual</label>
+                                                    <div class="relative aspect-video mb-2 bg-zinc-100 dark:bg-zinc-700 rounded overflow-hidden">
+                                                        <template x-if="editingItem.image">
+                                                            <div class="absolute inset-0 bg-contain bg-center bg-no-repeat" :style="'background-image: url(' + editingItem.image + ')'"></div>
+                                                        </template>
+                                                        <template x-if="!editingItem.image">
+                                                            <div class="flex items-center justify-center h-full">
+                                                                <span class="text-zinc-500 dark:text-zinc-400">No hay imagen</span>
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                    
+                                                    <label class="block text-sm font-medium text-zinc-700 dark:text-white">Reemplazar imagen</label>
+                                                    <input 
+                                                        type="file" 
+                                                        accept="image/*" 
+                                                        @change="uploadedImage = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null" 
+                                                        class="mt-1 block w-full text-sm text-zinc-900 border border-zinc-300 rounded-lg cursor-pointer bg-zinc-50 dark:text-zinc-400 focus:outline-none dark:bg-zinc-700 dark:border-zinc-600 dark:placeholder-zinc-400"
+                                                    >
+                                                    <p class="mt-1 text-xs text-zinc-500">Selecciona una nueva imagen para reemplazar la actual</p>
+                                                </div>
+                                                
                                                 <div>
                                                     <label for="image-url" class="block text-sm font-medium text-zinc-700 dark:text-white">URL del enlace</label>
                                                     <input type="url" id="image-url" x-model="editingItem.url" placeholder="https://example.com" class="mt-1 block w-full border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm py-2 px-3 bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">

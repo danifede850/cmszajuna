@@ -5,6 +5,8 @@
         parentId: null,
         modalOpen: false,
         activeTab: 'sections',
+        showingForm: null,
+        selectedFile: null,
         availableComponents: [],
         
         init() {
@@ -16,15 +18,19 @@
                 this.availableComponents = $data.components || [];
                 // Abrir el modal directamente
                 this.modalOpen = true;
+                this.showingForm = null;
+                this.selectedFile = null;
             });
         },
         
         close() {
             this.modalOpen = false;
+            this.showingForm = null;
+            this.selectedFile = null;
         },
         
         showForm(formName) {
-            // Se mantiene por compatibilidad, pero no se usa
+            this.showingForm = formName;
         },
         
         addSection(columns) {
@@ -51,6 +57,12 @@
                 return;
             }
 
+            // Para imágenes, mostrar el formulario de carga
+            if (componentType === 'image') {
+                this.showForm('image');
+                return;
+            }
+
             // Clonar y añadir directamente el componente a la estructura
             const newComponent = JSON.parse(JSON.stringify(componentToAdd));
             
@@ -59,6 +71,46 @@
             
             // Añadir el componente al editor
             $data.addContent(newComponent, this.parentId);
+            
+            // Cerrar el modal
+            this.close();
+        },
+        
+        addImageWithFile() {
+            // Validar que se haya seleccionado una imagen
+            if (!this.selectedFile) {
+                Livewire.dispatch('showToastMessage', { 
+                    params: {
+                        text: 'Debes seleccionar una imagen',
+                        variant: 'error',
+                        duration: 3000
+                    }
+                });
+                return;
+            }
+            
+            // Obtener el componente base de tipo imagen
+            const imageTemplate = this.availableComponents.find(c => c.type === 'image');
+            if (!imageTemplate) {
+                Livewire.dispatch('showToastMessage', { 
+                    params: {
+                        text: 'Plantilla de imagen no encontrada',
+                        variant: 'error',
+                        duration: 3000
+                    }
+                });
+                return;
+            }
+            
+            // Crear el objeto de bloque de imagen basado en la plantilla
+            const newImage = JSON.parse(JSON.stringify(imageTemplate));
+            newImage.id = $data.generateUniqueId();
+            
+            // Asignar la URL de la imagen (generar una URL para el archivo seleccionado)
+            newImage.image = URL.createObjectURL(this.selectedFile);
+            
+            // Añadir el componente al editor
+            $data.addContent(newImage, this.parentId);
             
             // Cerrar el modal
             this.close();
@@ -109,10 +161,10 @@
                 <!-- Tabs de componentes -->
                 <div class="p-4">
                     <div class="flex border-b border-zinc-200 dark:border-zinc-700 mb-4">
-                        <button @click="activeTab = 'sections'" :class="{ 'border-blue-500 text-blue-600 dark:text-blue-400': activeTab === 'sections', 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400': activeTab !== 'sections' }" class="px-4 py-2 border-b-2 font-medium text-sm">
+                        <button @click="activeTab = 'sections'; showingForm = null" :class="{ 'border-blue-500 text-blue-600 dark:text-blue-400': activeTab === 'sections', 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400': activeTab !== 'sections' }" class="px-4 py-2 border-b-2 font-medium text-sm">
                             Secciones
                         </button>
-                        <button @click="activeTab = 'content'" :class="{ 'border-blue-500 text-blue-600 dark:text-blue-400': activeTab === 'content', 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400': activeTab !== 'content' }" class="px-4 py-2 border-b-2 font-medium text-sm">
+                        <button @click="activeTab = 'content'; showingForm = null" :class="{ 'border-blue-500 text-blue-600 dark:text-blue-400': activeTab === 'content', 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400': activeTab !== 'content' }" class="px-4 py-2 border-b-2 font-medium text-sm">
                             Contenido
                         </button>
                     </div>
@@ -154,7 +206,7 @@
                     </div>
                     
                     <div x-show="activeTab === 'content'" class="space-y-4">
-                        <div class="grid grid-cols-2 gap-3">
+                        <div x-show="!showingForm" class="grid grid-cols-2 gap-3">
                             <!-- Generación dinámica de componentes disponibles -->
                             <template x-for="component in availableComponents.filter(c => c.type !== 'section')" :key="component.type">
                                 <div class="p-3 border border-zinc-200 dark:border-zinc-700 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-700 flex flex-col items-center cursor-pointer" @click="addComponent(component.type)">
@@ -172,6 +224,39 @@
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" x-text="component.description || (component.type === 'image' ? 'Cargar imagen' : 'Insertar componente')"></p>
                                 </div>
                             </template>
+                        </div>
+                        
+                        <!-- Formulario para imágenes -->
+                        <div x-show="showingForm === 'image'" class="space-y-4 p-4 border border-zinc-200 dark:border-zinc-700 rounded-lg">
+                            <h4 class="text-base font-medium text-zinc-900 dark:text-white">Cargar imagen</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-zinc-700 dark:text-white mb-1">
+                                        Selecciona una imagen
+                                    </label>
+                                    <input 
+                                        type="file" 
+                                        accept="image/*" 
+                                        @change="selectedFile = $event.target.files[0]" 
+                                        class="mt-1 block w-full text-sm text-zinc-900 border border-zinc-300 rounded-lg cursor-pointer bg-zinc-50 dark:text-zinc-400 focus:outline-none dark:bg-zinc-700 dark:border-zinc-600 dark:placeholder-zinc-400"
+                                    >
+                                </div>
+                                
+                                <div class="flex space-x-2 pt-3">
+                                    <button 
+                                        @click="showingForm = null" 
+                                        class="px-3 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-600 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-700"
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button 
+                                        @click="addImageWithFile()" 
+                                        class="px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 rounded-md shadow-sm"
+                                    >
+                                        Añadir imagen
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
