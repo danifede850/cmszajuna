@@ -9,5 +9,5 @@ class Slide extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['image_path', 'image_link'];
+    protected $fillable = ['image_path', 'image_link', 'type', 'embed_code'];
 }
