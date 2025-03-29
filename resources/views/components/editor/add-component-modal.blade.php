@@ -9,12 +9,15 @@
         imageLink: '',
         videoUrl: '',
         showingForm: null,
+        availableComponents: [],
         
         init() {
             // Escuchar el evento para actualizar el parentId
             window.addEventListener('update-parent-id', (event) => {
                 console.log('Evento recibido', event.detail);
                 this.parentId = event.detail?.parentId || null;
+                // Obtener los componentes disponibles del componente principal
+                this.availableComponents = $data.components || [];
                 // Abrir el modal directamente
                 this.modalOpen = true;
                 // Reiniciar el formulario visible
@@ -44,6 +47,38 @@
             this.close();
         },
         
+        addComponent(componentType) {
+            // Buscar el componente en la lista de componentes disponibles
+            const componentToAdd = this.availableComponents.find(c => c.type === componentType);
+            if (!componentToAdd) {
+                Livewire.dispatch('showToastMessage', { 
+                    params: {
+                        text: 'Tipo de componente no encontrado',
+                        variant: 'error',
+                        duration: 3000
+                    }
+                });
+                return;
+            }
+
+            // Si es una imagen, mostrar el formulario de imagen
+            if (componentType === 'image') {
+                this.showForm('image');
+                return;
+            }
+
+            // Si es un video, mostrar el formulario de video
+            if (componentType === 'video') {
+                this.showForm('video');
+                return;
+            }
+
+            // Para otros tipos de componentes, clonar y añadir directamente
+            const newComponent = JSON.parse(JSON.stringify(componentToAdd));
+            $data.addContent(newComponent, this.parentId);
+            this.close();
+        },
+        
         addImageBlock() {
             // Validar que se haya seleccionado una imagen
             if (!this.selectedFile) {
@@ -62,14 +97,23 @@
             // En este ejemplo simplemente usamos el nombre del archivo
             const imageFileName = this.selectedFile.name;
             
-            // Crear el objeto de bloque de imagen
-            const imageBlock = {
-                type: 'image',
-                colspan: 1,
-                id: $data.generateUniqueId(),
-                image: imageFileName,
-                url: this.imageLink
-            };
+            // Obtener el componente base de tipo imagen
+            const imageTemplate = this.availableComponents.find(c => c.type === 'image');
+            if (!imageTemplate) {
+                Livewire.dispatch('showToastMessage', { 
+                    params: {
+                        text: 'Plantilla de imagen no encontrada',
+                        variant: 'error',
+                        duration: 3000
+                    }
+                });
+                return;
+            }
+            
+            // Crear el objeto de bloque de imagen basado en la plantilla
+            const imageBlock = JSON.parse(JSON.stringify(imageTemplate));
+            imageBlock.image = imageFileName;
+            imageBlock.url = this.imageLink;
             
             // Añadir el bloque al editor
             $data.addContent(imageBlock, this.parentId);
@@ -198,23 +242,23 @@
                     
                     <div x-show="activeTab === 'content'" class="space-y-4">
                         <div x-show="!showingForm" class="grid grid-cols-2 gap-3">
-                            <!-- Imagen (Botón) -->
-                            <div class="p-3 border border-zinc-200 dark:border-zinc-700 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-700 flex flex-col items-center cursor-pointer" @click="showForm('image')">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-zinc-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                <span class="text-base font-medium">Imagen</span>
-                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Cargar imagen</p>
-                            </div>
-                            
-                            <!-- Video (Botón) -->
-                            <div class="p-3 border border-zinc-200 dark:border-zinc-700 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-700 flex flex-col items-center cursor-pointer" @click="showForm('video')">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-zinc-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                </svg>
-                                <span class="text-base font-medium">Video</span>
-                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Insertar video</p>
-                            </div>
+                            <!-- Generación dinámica de componentes disponibles -->
+                            <template x-for="component in availableComponents.filter(c => c.type !== 'section')" :key="component.type">
+                                <div class="p-3 border border-zinc-200 dark:border-zinc-700 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-700 flex flex-col items-center cursor-pointer" @click="addComponent(component.type)">
+                                    <template x-if="component.type === 'image'">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-zinc-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </template>
+                                    <template x-if="component.type === 'video'">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-zinc-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                        </svg>
+                                    </template>
+                                    <span class="text-base font-medium" x-text="component.name || component.type"></span>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" x-text="component.description || (component.type === 'image' ? 'Cargar imagen' : 'Insertar componente')"></p>
+                                </div>
+                            </template>
                         </div>
                         
                         <!-- Formulario para imágenes -->
@@ -270,7 +314,7 @@
                                     <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                                         URL del video (YouTube, Vimeo, etc.)
                                     </label>
-                                    <input type="url" x-model="videoUrl" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" class="mt-1 block w-full px-3 py-2 bg-white dark:bg-zinc-700 border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                                    <input type="url" x-model="videoUrl" placeholder="https://www.youtube.com/watch?v=..." class="mt-1 block w-full px-3 py-2 bg-white dark:bg-zinc-700 border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
                                 </div>
                                 
                                 <div class="flex space-x-2 pt-2">
