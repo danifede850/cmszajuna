@@ -439,14 +439,17 @@
                 <div x-data="{ itemData: item }">
                     <!-- Componente genérico - primer nivel - necesitamos renderizar directamente, no podemos usar componentes blade con x-for -->
                     <div 
-                        class="relative group border border-transparent transition-all duration-150 hover:border-gray-300 dark:hover:border-gray-600 rounded overflow-visible"
+                        class="relative border border-transparent transition-all duration-150 hover:border-gray-300 dark:hover:border-gray-600 rounded overflow-visible"
                         @click.stop="selectItem(itemData.id)"
                         :class="{ 'border-blue-400 dark:border-blue-400 ring-2 ring-blue-300 dark:ring-blue-700': selectedItem === itemData.id }"
+                        x-data="{ hovering: false }"
+                        @mouseover.stop="hovering = true"
+                        @mouseout.stop="hovering = false"
                     >
                         <!-- Controles del componente - Visibles solo al hover o cuando está seleccionado -->
                         <div 
-                            class="absolute -top-3 -right-3 flex invisible group-hover:visible z-10"
-                            :class="{ 'visible': selectedItem === itemData.id }"
+                            class="absolute -top-3 -right-3 flex invisible z-10"
+                            :class="{ 'visible': selectedItem === itemData.id || hovering }"
                         >
                             <button 
                                 @click.stop="moveItem(itemData.id, 'up')" 
@@ -524,17 +527,21 @@
                                             <template x-for="nestedItem in itemData.data" :key="nestedItem.id">
                                                 <div :class="'col-span-' + (nestedItem.colspan || 1)" x-data="{ itemData: nestedItem }">
                                                     <!-- Renderizado recursivo de componentes anidados -->
-                                                    <div class="relative group border border-transparent transition-all duration-150 hover:border-gray-300 dark:hover:border-gray-600 rounded overflow-visible"
+                                                    <div class="relative border border-transparent transition-all duration-150 hover:border-gray-300 dark:hover:border-gray-600 rounded overflow-visible"
                                                         @click.stop="selectItem(itemData.id)"
-                                                        :class="{ 'border-blue-400 dark:border-blue-400 ring-2 ring-blue-300 dark:ring-blue-700': selectedItem === itemData.id }">
+                                                        :class="{ 'border-blue-400 dark:border-blue-400 ring-2 ring-blue-300 dark:ring-blue-700': selectedItem === itemData.id }"
+                                                        x-data="{ hovering: false }"
+                                                        @mouseover.stop="hovering = true"
+                                                        @mouseout.stop="hovering = false">
                                                         
                                                         <!-- Controles del componente anidado -->
-                                                        <div class="absolute -top-3 -right-3 flex invisible group-hover:visible z-10"
-                                                            :class="{ 'visible': selectedItem === itemData.id }">
+                                                        <div class="absolute -top-3 -right-3 flex invisible z-10"
+                                                            :class="{ 'visible': selectedItem === itemData.id || hovering }">
                                                             <button 
                                                                 @click.stop="moveItem(itemData.id, 'up')" 
                                                                 title="Mover arriba"
-                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs mr-1">
+                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs mr-1"
+                                                            >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
                                                                 </svg>
@@ -543,7 +550,8 @@
                                                             <button 
                                                                 @click.stop="moveItem(itemData.id, 'down')" 
                                                                 title="Mover abajo"
-                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs mr-1">
+                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs mr-1"
+                                                            >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                                                 </svg>
@@ -552,7 +560,8 @@
                                                             <button 
                                                                 @click.stop="editItem(itemData.id)" 
                                                                 title="Editar propiedades"
-                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs mr-1">
+                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs mr-1"
+                                                            >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                                 </svg>
@@ -561,7 +570,8 @@
                                                             <button 
                                                                 @click.stop="deleteItem(itemData.id)" 
                                                                 title="Eliminar"
-                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs">
+                                                                class="bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 p-1 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 transition-colors text-xs"
+                                                            >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                                 </svg>
@@ -603,11 +613,14 @@
                                                                             <template x-for="subNestedItem in itemData.data" :key="subNestedItem.id">
                                                                                 <div :class="'col-span-' + (subNestedItem.colspan || 1)">
                                                                                     <!-- Aquí renderizamos un nivel más profundo, mostrando solo básico -->
-                                                                                    <div class="p-2 border border-zinc-200 dark:border-zinc-700 rounded-lg relative group" x-data="{ itemData: subNestedItem }">
+                                                                                    <div class="p-2 border border-zinc-200 dark:border-zinc-700 rounded-lg relative" 
+                                                                                        x-data="{ itemData: subNestedItem, hovering: false }"
+                                                                                        @mouseover.stop="hovering = true"
+                                                                                        @mouseout.stop="hovering = false">
                                                                                         <!-- Controles del componente para tercer nivel -->
                                                                                         <div 
-                                                                                            class="absolute -top-3 -right-3 flex invisible group-hover:visible z-10"
-                                                                                            :class="{ 'visible': selectedItem === itemData.id }"
+                                                                                            class="absolute -top-3 -right-3 flex invisible z-10"
+                                                                                            :class="{ 'visible': selectedItem === itemData.id || hovering }"
                                                                                         >
                                                                                             <button 
                                                                                                 @click.stop="moveItem(itemData.id, 'up')" 
