@@ -5,10 +5,6 @@
         parentId: null,
         modalOpen: false,
         activeTab: 'sections',
-        selectedFile: null,
-        imageLink: '',
-        videoUrl: '',
-        showingForm: null,
         availableComponents: [],
         
         init() {
@@ -20,21 +16,15 @@
                 this.availableComponents = $data.components || [];
                 // Abrir el modal directamente
                 this.modalOpen = true;
-                // Reiniciar el formulario visible
-                this.showingForm = null;
             });
         },
         
         close() {
             this.modalOpen = false;
-            this.selectedFile = null;
-            this.imageLink = '';
-            this.videoUrl = '';
-            this.showingForm = null;
         },
         
         showForm(formName) {
-            this.showingForm = formName;
+            // Se mantiene por compatibilidad, pero no se usa
         },
         
         addSection(columns) {
@@ -61,91 +51,14 @@
                 return;
             }
 
-            // Si es una imagen, mostrar el formulario de imagen
-            if (componentType === 'image') {
-                this.showForm('image');
-                return;
-            }
-
-            // Si es un video, mostrar el formulario de video
-            if (componentType === 'video') {
-                this.showForm('video');
-                return;
-            }
-
-            // Para otros tipos de componentes, clonar y añadir directamente
+            // Clonar y añadir directamente el componente a la estructura
             const newComponent = JSON.parse(JSON.stringify(componentToAdd));
+            
+            // Asignar ID y cualquier otro atributo inicial necesario
+            newComponent.id = $data.generateUniqueId();
+            
+            // Añadir el componente al editor
             $data.addContent(newComponent, this.parentId);
-            this.close();
-        },
-        
-        addImageBlock() {
-            // Validar que se haya seleccionado una imagen
-            if (!this.selectedFile) {
-                // Mostrar error
-                Livewire.dispatch('showToastMessage', { 
-                    params: {
-                        text: 'Debes seleccionar una imagen',
-                        variant: 'error',
-                        duration: 3000
-                    }
-                });
-                return;
-            }
-            
-            // Simular la carga de la imagen (en un entorno real, esta función cargaría el archivo al servidor)
-            // En este ejemplo simplemente usamos el nombre del archivo
-            const imageFileName = this.selectedFile.name;
-            
-            // Obtener el componente base de tipo imagen
-            const imageTemplate = this.availableComponents.find(c => c.type === 'image');
-            if (!imageTemplate) {
-                Livewire.dispatch('showToastMessage', { 
-                    params: {
-                        text: 'Plantilla de imagen no encontrada',
-                        variant: 'error',
-                        duration: 3000
-                    }
-                });
-                return;
-            }
-            
-            // Crear el objeto de bloque de imagen basado en la plantilla
-            const imageBlock = JSON.parse(JSON.stringify(imageTemplate));
-            imageBlock.image = imageFileName;
-            imageBlock.url = this.imageLink;
-            
-            // Añadir el bloque al editor
-            $data.addContent(imageBlock, this.parentId);
-            
-            // Cerrar el modal
-            this.close();
-        },
-        
-        addVideoBlock() {
-            // Validar que se haya ingresado una URL de video
-            if (!this.videoUrl) {
-                // Mostrar error
-                Livewire.dispatch('showToastMessage', { 
-                    params: {
-                        text: 'Debes ingresar una URL de video',
-                        variant: 'error',
-                        duration: 3000
-                    }
-                });
-                return;
-            }
-            
-            // Crear el objeto de bloque de video
-            const videoBlock = {
-                type: 'video',
-                colspan: 1,
-                id: $data.generateUniqueId(),
-                videoUrl: this.videoUrl
-            };
-            
-            // Añadir el bloque al editor
-            $data.addContent(videoBlock, this.parentId);
             
             // Cerrar el modal
             this.close();
@@ -196,10 +109,10 @@
                 <!-- Tabs de componentes -->
                 <div class="p-4">
                     <div class="flex border-b border-zinc-200 dark:border-zinc-700 mb-4">
-                        <button @click="activeTab = 'sections'; showingForm = null" :class="{ 'border-blue-500 text-blue-600 dark:text-blue-400': activeTab === 'sections', 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400': activeTab !== 'sections' }" class="px-4 py-2 border-b-2 font-medium text-sm">
+                        <button @click="activeTab = 'sections'" :class="{ 'border-blue-500 text-blue-600 dark:text-blue-400': activeTab === 'sections', 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400': activeTab !== 'sections' }" class="px-4 py-2 border-b-2 font-medium text-sm">
                             Secciones
                         </button>
-                        <button @click="activeTab = 'content'; showingForm = null" :class="{ 'border-blue-500 text-blue-600 dark:text-blue-400': activeTab === 'content', 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400': activeTab !== 'content' }" class="px-4 py-2 border-b-2 font-medium text-sm">
+                        <button @click="activeTab = 'content'" :class="{ 'border-blue-500 text-blue-600 dark:text-blue-400': activeTab === 'content', 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400': activeTab !== 'content' }" class="px-4 py-2 border-b-2 font-medium text-sm">
                             Contenido
                         </button>
                     </div>
@@ -241,7 +154,7 @@
                     </div>
                     
                     <div x-show="activeTab === 'content'" class="space-y-4">
-                        <div x-show="!showingForm" class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-2 gap-3">
                             <!-- Generación dinámica de componentes disponibles -->
                             <template x-for="component in availableComponents.filter(c => c.type !== 'section')" :key="component.type">
                                 <div class="p-3 border border-zinc-200 dark:border-zinc-700 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-700 flex flex-col items-center cursor-pointer" @click="addComponent(component.type)">
@@ -259,73 +172,6 @@
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" x-text="component.description || (component.type === 'image' ? 'Cargar imagen' : 'Insertar componente')"></p>
                                 </div>
                             </template>
-                        </div>
-                        
-                        <!-- Formulario para imágenes -->
-                        <div x-show="showingForm === 'image'" class="mt-4 p-4 border border-zinc-200 dark:border-zinc-700 rounded-lg">
-                            <div class="flex justify-between items-center mb-3">
-                                <h4 class="text-sm font-medium text-zinc-900 dark:text-white">Añadir imagen</h4>
-                                <button @click="showingForm = null" class="text-zinc-400 hover:text-zinc-500">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
-                            </div>
-                            
-                            <div class="space-y-3">
-                                <div>
-                                    <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-                                        Imagen
-                                    </label>
-                                    <input type="file" accept="image/*" @change="selectedFile = $event.target.files[0]" class="block w-full text-sm text-zinc-900 border border-zinc-300 rounded-lg cursor-pointer bg-zinc-50 dark:text-zinc-400 focus:outline-none dark:bg-zinc-700 dark:border-zinc-600 dark:placeholder-zinc-400">
-                                </div>
-                                
-                                <div>
-                                    <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-                                        URL del enlace (opcional)
-                                    </label>
-                                    <input type="url" x-model="imageLink" placeholder="https://example.com" class="mt-1 block w-full px-3 py-2 bg-white dark:bg-zinc-700 border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
-                                </div>
-                                
-                                <div class="flex space-x-2 pt-2">
-                                    <button type="button" @click="showingForm = null" class="px-3 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-600 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-700">
-                                        Cancelar
-                                    </button>
-                                    <button type="button" @click="addImageBlock()" class="px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 rounded-md shadow-sm">
-                                        Añadir imagen
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Formulario para videos -->
-                        <div x-show="showingForm === 'video'" class="mt-4 p-4 border border-zinc-200 dark:border-zinc-700 rounded-lg">
-                            <div class="flex justify-between items-center mb-3">
-                                <h4 class="text-sm font-medium text-zinc-900 dark:text-white">Añadir video</h4>
-                                <button @click="showingForm = null" class="text-zinc-400 hover:text-zinc-500">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
-                            </div>
-                            
-                            <div class="space-y-3">
-                                <div>
-                                    <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-                                        URL del video (YouTube, Vimeo, etc.)
-                                    </label>
-                                    <input type="url" x-model="videoUrl" placeholder="https://www.youtube.com/watch?v=..." class="mt-1 block w-full px-3 py-2 bg-white dark:bg-zinc-700 border border-zinc-300 dark:border-zinc-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
-                                </div>
-                                
-                                <div class="flex space-x-2 pt-2">
-                                    <button type="button" @click="showingForm = null" class="px-3 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-600 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-700">
-                                        Cancelar
-                                    </button>
-                                    <button type="button" @click="addVideoBlock()" class="px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 rounded-md shadow-sm">
-                                        Añadir video
-                                    </button>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
