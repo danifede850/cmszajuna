@@ -57,12 +57,6 @@
                 return;
             }
 
-            // Para imágenes, mostrar el formulario de carga
-            if (componentType === 'image') {
-                this.showForm('image');
-                return;
-            }
-
             // Clonar y añadir directamente el componente a la estructura
             const newComponent = JSON.parse(JSON.stringify(componentToAdd));
             
@@ -224,39 +218,6 @@
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" x-text="component.description || (component.type === 'image' ? 'Cargar imagen' : 'Insertar componente')"></p>
                                 </div>
                             </template>
-                        </div>
-                        
-                        <!-- Formulario para imágenes -->
-                        <div x-show="showingForm === 'image'" class="space-y-4 p-4 border border-zinc-200 dark:border-zinc-700 rounded-lg">
-                            <h4 class="text-base font-medium text-zinc-900 dark:text-white">Cargar imagen</h4>
-                            <div class="space-y-3">
-                                <div>
-                                    <label class="block text-sm font-medium text-zinc-700 dark:text-white mb-1">
-                                        Selecciona una imagen
-                                    </label>
-                                    <input 
-                                        type="file" 
-                                        accept="image/*" 
-                                        @change="selectedFile = $event.target.files[0]" 
-                                        class="mt-1 block w-full text-sm text-zinc-900 border border-zinc-300 rounded-lg cursor-pointer bg-zinc-50 dark:text-zinc-400 focus:outline-none dark:bg-zinc-700 dark:border-zinc-600 dark:placeholder-zinc-400"
-                                    >
-                                </div>
-                                
-                                <div class="flex space-x-2 pt-3">
-                                    <button 
-                                        @click="showingForm = null" 
-                                        class="px-3 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-600 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-700"
-                                    >
-                                        Cancelar
-                                    </button>
-                                    <button 
-                                        @click="addImageWithFile()" 
-                                        class="px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 rounded-md shadow-sm"
-                                    >
-                                        Añadir imagen
-                                    </button>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
