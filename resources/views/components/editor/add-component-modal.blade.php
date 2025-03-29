@@ -5,8 +5,6 @@
         parentId: null,
         modalOpen: false,
         activeTab: 'sections',
-        showingForm: null,
-        selectedFile: null,
         availableComponents: [],
         
         init() {
@@ -18,19 +16,11 @@
                 this.availableComponents = $data.components || [];
                 // Abrir el modal directamente
                 this.modalOpen = true;
-                this.showingForm = null;
-                this.selectedFile = null;
             });
         },
         
         close() {
             this.modalOpen = false;
-            this.showingForm = null;
-            this.selectedFile = null;
-        },
-        
-        showForm(formName) {
-            this.showingForm = formName;
         },
         
         addSection(columns) {
@@ -65,46 +55,6 @@
             
             // Añadir el componente al editor
             $data.addContent(newComponent, this.parentId);
-            
-            // Cerrar el modal
-            this.close();
-        },
-        
-        addImageWithFile() {
-            // Validar que se haya seleccionado una imagen
-            if (!this.selectedFile) {
-                Livewire.dispatch('showToastMessage', { 
-                    params: {
-                        text: 'Debes seleccionar una imagen',
-                        variant: 'error',
-                        duration: 3000
-                    }
-                });
-                return;
-            }
-            
-            // Obtener el componente base de tipo imagen
-            const imageTemplate = this.availableComponents.find(c => c.type === 'image');
-            if (!imageTemplate) {
-                Livewire.dispatch('showToastMessage', { 
-                    params: {
-                        text: 'Plantilla de imagen no encontrada',
-                        variant: 'error',
-                        duration: 3000
-                    }
-                });
-                return;
-            }
-            
-            // Crear el objeto de bloque de imagen basado en la plantilla
-            const newImage = JSON.parse(JSON.stringify(imageTemplate));
-            newImage.id = $data.generateUniqueId();
-            
-            // Asignar la URL de la imagen (generar una URL para el archivo seleccionado)
-            newImage.image = URL.createObjectURL(this.selectedFile);
-            
-            // Añadir el componente al editor
-            $data.addContent(newImage, this.parentId);
             
             // Cerrar el modal
             this.close();
@@ -200,7 +150,7 @@
                     </div>
                     
                     <div x-show="activeTab === 'content'" class="space-y-4">
-                        <div x-show="!showingForm" class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-2 gap-3">
                             <!-- Generación dinámica de componentes disponibles -->
                             <template x-for="component in availableComponents.filter(c => c.type !== 'section')" :key="component.type">
                                 <div class="p-3 border border-zinc-200 dark:border-zinc-700 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-700 flex flex-col items-center cursor-pointer" @click="addComponent(component.type)">
@@ -215,7 +165,7 @@
                                         </svg>
                                     </template>
                                     <span class="text-base font-medium" x-text="component.name || component.type"></span>
-                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" x-text="component.description || (component.type === 'image' ? 'Cargar imagen' : 'Insertar componente')"></p>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" x-text="component.description || (component.type === 'image' ? 'Insertar imagen' : 'Insertar componente')"></p>
                                 </div>
                             </template>
                         </div>
