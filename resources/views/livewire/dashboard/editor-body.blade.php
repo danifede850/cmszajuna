@@ -79,11 +79,56 @@
             
             // Funciones de utilidad para el procesamiento de video
             this.formatVideoUrl = function(url) {
-                return Alpine.$videoHelpers.formatVideoUrl(url);
+                // Verificar si existe Alpine.$videoHelpers, sino implementar una versión fallback
+                if (typeof Alpine !== 'undefined' && Alpine.$videoHelpers) {
+                    return Alpine.$videoHelpers.formatVideoUrl(url);
+                }
+                
+                // Implementación fallback
+                if (!url) return '';
+                
+                // YouTube
+                if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                    let videoId = '';
+                    if (url.includes('youtube.com/watch?v=')) {
+                        videoId = url.split('v=')[1];
+                        const ampersandPosition = videoId.indexOf('&');
+                        if (ampersandPosition !== -1) {
+                            videoId = videoId.substring(0, ampersandPosition);
+                        }
+                    } else if (url.includes('youtu.be/')) {
+                        videoId = url.split('youtu.be/')[1];
+                    }
+                    return `https://www.youtube.com/embed/${videoId}`;
+                }
+                
+                // Vimeo
+                if (url.includes('vimeo.com')) {
+                    let videoId = url.split('vimeo.com/')[1];
+                    return `https://player.vimeo.com/video/${videoId}`;
+                }
+                
+                return url;
             };
             
             this.getVideoProvider = function(url) {
-                return Alpine.$videoHelpers.getVideoProvider(url);
+                // Verificar si existe Alpine.$videoHelpers, sino implementar una versión fallback
+                if (typeof Alpine !== 'undefined' && Alpine.$videoHelpers) {
+                    return Alpine.$videoHelpers.getVideoProvider(url);
+                }
+                
+                // Implementación fallback
+                if (!url) return 'Video sin URL';
+                
+                if (url.includes('youtube') || url.includes('youtu.be')) {
+                    return 'YouTube';
+                }
+                
+                if (url.includes('vimeo')) {
+                    return 'Vimeo';
+                }
+                
+                return 'Video externo';
             };
             
             // Métodos para manipular la estructura
@@ -1029,4 +1074,5 @@
             </div>
         </div>
     </div>
+
 </div>
