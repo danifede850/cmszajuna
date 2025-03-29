@@ -7,6 +7,7 @@
         tempColspan: 1,
         selectedItem: null,
         uploadedImage: null,
+        itemToDelete: null,
 
         // Registro central de componentes disponibles
         components: [
@@ -241,7 +242,19 @@
             
             // Función para eliminar un elemento
             this.deleteItem = function(itemId) {
+                // En lugar de borrar de inmediato, mostrar el modal de confirmación
+                this.itemToDelete = itemId;
+                
+                // Lanzar el evento personalizado para abrir el modal
+                window.dispatchEvent(new CustomEvent('open-delete-modal'));
+            };
+            
+            // Función real para ejecutar la eliminación después de confirmar
+            this.confirmDeleteItem = function() {
+                if (!this.itemToDelete) return;
+                
                 let found = false;
+                const itemId = this.itemToDelete;
                 
                 const removeFromArray = (array) => {
                     for (let i = 0; i < array.length; i++) {
@@ -267,6 +280,9 @@
                 } else {
                     this.showToast('Error: No se pudo eliminar el elemento', 3000);
                 }
+                
+                // Limpiar el ID del elemento a eliminar
+                this.itemToDelete = null;
             };
             
             // Función para mover elementos con las flechas
@@ -953,4 +969,64 @@
     
     <!-- Modal para añadir componentes -->
     <x-editor.add-component-modal />
+
+    <!-- Modal de confirmación para eliminar -->
+    <div
+        x-data="{ 
+            open: false,
+            init() {
+                window.addEventListener('open-delete-modal', () => {
+                    this.open = true;
+                });
+            }
+        }"
+        x-init="init"
+        x-show="open"
+        class="fixed inset-0 z-[60] overflow-y-auto"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        style="display: none;"
+    >
+        <!-- Overlay de fondo -->
+        <div class="fixed inset-0 bg-black bg-opacity-50" @click="open = false"></div>
+        
+        <!-- Modal -->
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div 
+                class="relative bg-white dark:bg-zinc-800 rounded-lg max-w-md w-full mx-auto shadow-xl p-6 space-y-6"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 transform scale-95"
+                x-transition:enter-end="opacity-100 transform scale-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 transform scale-100"
+                x-transition:leave-end="opacity-0 transform scale-95"
+                @click.outside="open = false"
+            >
+                <div>
+                    <h3 class="text-lg font-medium text-zinc-900 dark:text-white">¿Eliminar elemento?</h3>
+                    <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Estás a punto de eliminar este elemento.</p>
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400">Esta acción no puede revertirse.</p>
+                </div>
+                
+                <div class="flex justify-end space-x-3">
+                    <button 
+                        @click="open = false" 
+                        class="px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-600 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-700"
+                    >
+                        Cancelar
+                    </button>
+                    <button 
+                        @click="open = false; $data.confirmDeleteItem()" 
+                        class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 rounded-md shadow-sm"
+                    >
+                        Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
