@@ -5,7 +5,6 @@ namespace App\Livewire;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Slide;
 
 class Slider extends Component
 {
@@ -17,11 +16,32 @@ class Slider extends Component
     public $slides = [];
     public $previewMode = false;
     public $currentSlide = 0;
+    
+    // File where we'll store slides data
+    protected $slidesFilePath = 'slider/slides.json';
 
     public function mount()
     {
-        // Cargar los slides desde la base de datos
-        $this->slides = Slide::all()->toArray();
+        // Load slides from JSON file
+        $this->loadSlides();
+    }
+
+    protected function loadSlides()
+    {
+        if (Storage::disk('public')->exists($this->slidesFilePath)) {
+            $this->slides = json_decode(Storage::disk('public')->get($this->slidesFilePath), true) ?: [];
+        } else {
+            $this->slides = [];
+        }
+    }
+
+    protected function saveSlides()
+    {
+        // Create the directory if it doesn't exist
+        Storage::disk('public')->makeDirectory(dirname($this->slidesFilePath), 0755, true, true);
+        
+        // Save slides to JSON file
+        Storage::disk('public')->put($this->slidesFilePath, json_encode($this->slides));
     }
 
     public function updatedImage()
@@ -41,38 +61,42 @@ class Slider extends Component
 
         $path = $this->image->store('uploads', 'public');
 
-        // Guardar en la base de datos - guardamos la ruta relativa
-        $slide = Slide::create([
-            'image_path' => 'storage/' . $path,  // Guardamos la ruta relativa
+        // Create a unique ID for this slide
+        $slideId = uniqid();
+        
+        // Add to slides array
+        $this->slides[] = [
+            'id' => $slideId,
+            'image_path' => 'storage/' . $path,
             'image_link' => $this->imageLink,
-        ]);
+        ];
 
-        // Actualizar lista de slides
-        $this->slides[] = $slide->toArray();
+        // Save slides to file
+        $this->saveSlides();
 
-        // Resetear campos
+        // Reset fields
         session()->flash('message', 'Imagen añadida al slider.');
         $this->reset('image', 'preview', 'imageLink');
     }
 
     public function removeSlide($index)
     {
-        $slide = Slide::find($this->slides[$index]['id']);
-
-        if ($slide) {
-            // Eliminar imagen del almacenamiento - ajustamos la ruta
-            Storage::delete('public/' . str_replace('storage/', '', $slide->image_path));
-
-            // Eliminar de la base de datos
-            $slide->delete();
-        }
-
-        // Recargar los slides desde la base de datos
-        $this->slides = Slide::all()->toArray();
-        
-        // Ajustar el currentSlide si es necesario
-        if ($this->currentSlide >= count($this->slides)) {
-            $this->currentSlide = max(0, count($this->slides) - 1);
+        if (isset($this->slides[$index])) {
+            // Delete the image file
+            Storage::delete('public/' . str_replace('storage/', '', $this->slides[$index]['image_path']));
+            
+            // Remove from array
+            array_splice($this->slides, $index, 1);
+            
+            // Save updated slides
+            $this->saveSlides();
+            
+            // Adjust currentSlide if needed
+            if ($this->currentSlide >= count($this->slides)) {
+                $this->currentSlide = max(0, count($this->slides) - 1);
+            }
+            
+            session()->flash('message', 'Imagen eliminada del slider.');
         }
     }
 
@@ -104,64 +128,10 @@ class Slider extends Component
         }
     }
 
-    public function moveSlideUp($index)
-    {
-        if ($index > 0) {
-            // Intercambiar posiciones en el array
-            $temp = $this->slides[$index];
-            $this->slides[$index] = $this->slides[$index - 1];
-            $this->slides[$index - 1] = $temp;
-            
-            // Opcional: Emitir un mensaje de éxito
-            session()->flash('message', 'Orden de las imágenes actualizado.');
-        }
-    }
-
-    public function moveSlideDown($index)
-    {
-        if ($index < count($this->slides) - 1) {
-            // Intercambiar posiciones en el array
-            $temp = $this->slides[$index];
-            $this->slides[$index] = $this->slides[$index + 1];
-            $this->slides[$index + 1] = $temp;
-            
-            // Opcional: Emitir un mensaje de éxito
-            session()->flash('message', 'Orden de las imágenes actualizado.');
-        }
-    }
-
-    public function saveOrder()
-    {
-        // Si no tenemos la columna position en la base de datos, podemos usar otro enfoque:
-        // 1. Primero eliminamos todas las entradas
-        // 2. Luego las recreamos en el nuevo orden
-        
-        // Obtener todos los slides actuales
-        $currentSlides = $this->slides;
-        
-        // Eliminar todos los slides de la base de datos
-        Slide::truncate();
-        
-        // Recrear los slides en el orden actual
-        foreach ($currentSlides as $slide) {
-            Slide::create([
-                'image_path' => $slide['image_path'],
-                'image_link' => $slide['image_link']
-            ]);
-        }
-        
-        // Recargar los slides desde la base de datos
-        $this->slides = Slide::all()->toArray();
-        
-        // Emitir mensaje de éxito
-        session()->flash('message', 'Nuevo orden guardado permanentemente.');
-    }
-
     public function updateSlidesOrder($slideIds)
     {
-        // Reorganizar el array de slides según el nuevo orden
+        // Reorganize slides array based on new order
         $orderedSlides = [];
-        $allSlides = collect($this->slides);
         
         foreach ($slideIds as $idOrTemp) {
             // Check if it's a temporary ID (starting with 'temp-')
@@ -171,19 +141,28 @@ class Slider extends Component
                     $orderedSlides[] = $this->slides[$index];
                 }
             } else {
-                // It's a regular ID
-                $slide = $allSlides->firstWhere('id', (int)$idOrTemp);
-                if ($slide) {
-                    $orderedSlides[] = $slide;
+                // Find by ID
+                foreach ($this->slides as $slide) {
+                    if ($slide['id'] == $idOrTemp) {
+                        $orderedSlides[] = $slide;
+                        break;
+                    }
                 }
             }
         }
         
-        // Actualizar el array de slides
+        // Update slides array if all slides are accounted for
         if (count($orderedSlides) === count($this->slides)) {
             $this->slides = $orderedSlides;
             session()->flash('message', 'Orden actualizado. Haga clic en "Guardar Orden" para guardar permanentemente.');
         }
+    }
+    
+    public function saveOrder()
+    {
+        // Save current slides order
+        $this->saveSlides();
+        session()->flash('message', 'Orden guardado correctamente.');
     }
 
     public function render()

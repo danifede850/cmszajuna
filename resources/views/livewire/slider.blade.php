@@ -42,16 +42,14 @@
                                         <img 
                                             src="{{ asset($slide['image_path']) }}" 
                                             alt="Slide {{ $index + 1 }}" 
-                                            class="w-full object-cover object-center"
-                                            style="aspect-ratio: 16 / 9;"
+                                            class="w-full h-[270px] object-cover object-center"
                                         >
                                     </a>
                                 @else
                                     <img 
                                         src="{{ asset($slide['image_path']) }}" 
                                         alt="Slide {{ $index + 1 }}" 
-                                        class="w-full object-cover object-center"
-                                        style="aspect-ratio: 16 / 9;"
+                                        class="w-full h-[300px] object-cover object-center"
                                     >
                                 @endif
                             </div>
@@ -119,8 +117,7 @@
                         <div class="max-w-xl rounded-lg overflow-hidden">
                             <img 
                                 src="{{ $preview }}" 
-                                class="w-full object-cover object-center"
-                                style="aspect-ratio: 16 / 9;"
+                                class="w-full h-[350px] object-cover object-center"
                             >
                         </div>
                     </div>
@@ -190,8 +187,7 @@
                             <img 
                                 src="{{ asset($slide['image_path']) }}" 
                                 alt="Slide {{ $index + 1 }}"
-                                class="w-full object-cover object-center"
-                                style="aspect-ratio: 16 / 9;"
+                                class="w-full h-[150px] object-cover object-center"
                             >
                             <div class="p-4">
                                 <div class="flex items-center justify-between">
