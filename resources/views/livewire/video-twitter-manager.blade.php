@@ -49,12 +49,14 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Ancho</label>
-                    <input type="text" wire:model="embedWidth" placeholder="100%" class="w-full border rounded-lg p-2">
+                    <input type="text" wire:model="embedWidth" placeholder="100%, 500px, 50vw, 30em, 1/2..." class="w-full border rounded-lg p-2">
+                    <p class="text-xs text-gray-500 mt-1">Acepta cualquier unidad CSS (px, %, vw, em) o fracciones (1/2)</p>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Alto</label>
-                    <input type="text" wire:model="embedHeight" placeholder="400px" class="w-full border rounded-lg p-2">
+                    <input type="text" wire:model="embedHeight" placeholder="600px, 80%, 50vh, 20em, 2/3..." class="w-full border rounded-lg p-2">
+                    <p class="text-xs text-gray-500 mt-1">Acepta cualquier unidad CSS (px, %, vh, em) o fracciones (2/3)</p>
                 </div>
             </div>
 
@@ -263,12 +265,14 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Ancho</label>
-                    <input type="text" id="quickEditWidth" class="w-full border rounded-lg p-2">
+                    <input type="text" id="quickEditWidth" placeholder="100%, 500px, 50vw, 30em, 1/2..." class="w-full border rounded-lg p-2">
+                    <p class="text-xs text-gray-500 mt-1">Acepta cualquier unidad CSS (px, %, vw, em) o fracciones (1/2)</p>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Alto</label>
-                    <input type="text" id="quickEditHeight" class="w-full border rounded-lg p-2">
+                    <input type="text" id="quickEditHeight" placeholder="600px, 80%, 50vh, 20em, 2/3..." class="w-full border rounded-lg p-2">
+                    <p class="text-xs text-gray-500 mt-1">Acepta cualquier unidad CSS (px, %, vh, em) o fracciones (2/3)</p>
                 </div>
             </div>
             
