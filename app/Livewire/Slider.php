@@ -19,7 +19,7 @@ class Slider extends Component
 
     public function mount()
     {
-        // Initialize with empty slides array
+        // Inicializar con un array vacío de slides (solo en memoria)
         $this->slides = [];
     }
 
@@ -38,7 +38,8 @@ class Slider extends Component
             'imageLink' => 'nullable|url',
         ]);
 
-        $path = $this->image->store('uploads', 'public');
+        // Guardar la imagen en una carpeta específica para el slider (temporal)
+        $path = $this->image->store('slider/temp', 'public');
 
         // Create a unique ID for this slide
         $slideId = uniqid();
@@ -47,6 +48,7 @@ class Slider extends Component
         $this->slides[] = [
             'id' => $slideId,
             'image_path' => 'storage/' . $path,
+            'original_path' => $path, // Guardar la ruta original para borrar el archivo después
             'image_link' => $this->imageLink,
         ];
 
@@ -58,6 +60,11 @@ class Slider extends Component
     public function removeSlide($index)
     {
         if (isset($this->slides[$index])) {
+            // Eliminar el archivo de imagen del almacenamiento
+            if (isset($this->slides[$index]['original_path'])) {
+                Storage::disk('public')->delete($this->slides[$index]['original_path']);
+            }
+            
             // Remove from array
             array_splice($this->slides, $index, 1);
             
@@ -89,6 +96,12 @@ class Slider extends Component
         if (count($this->slides) > 1) {
             $this->currentSlide = ($this->currentSlide - 1 + count($this->slides)) % count($this->slides);
         }
+    }
+
+    // Alias para mantener compatibilidad con el componente frontend
+    public function prevSlide()
+    {
+        $this->previousSlide();
     }
 
     public function goToSlide($index)
@@ -130,8 +143,14 @@ class Slider extends Component
     
     public function saveOrder()
     {
-        // Just show a message, no actual saving
+        // Solo mostrar un mensaje de confirmación (sin guardar nada)
         session()->flash('message', 'Orden guardado correctamente (solo en memoria).');
+    }
+    
+    // Método que se ejecuta cuando el componente se destruye
+    public function dehydrate()
+    {
+        // No hacemos nada aquí, lo que significa que los slides no se guardarán entre sesiones
     }
 
     public function render()

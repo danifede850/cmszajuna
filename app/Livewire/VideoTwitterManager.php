@@ -128,8 +128,16 @@ class VideoTwitterManager extends Component
         // Procesar dimensiones
         $width = $this->processInputDimension($this->embedWidth);
         $height = $this->processInputDimension($this->embedHeight);
-
-        return "<iframe width=\"{$width}\" height=\"{$height}\" src=\"https://www.youtube.com/embed/{$videoId}\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" allowfullscreen></iframe>";
+        
+        // Crear un contenedor para manejar correctamente porcentajes en la altura
+        if (strpos($height, '%') !== false) {
+            // Si es porcentaje, usar un div con el padding-bottom correcto para mantener proporción 16:9
+            // pero permitiendo altura personalizada
+            return "<div style=\"position:relative;width:{$width};height:{$height};\"><iframe style=\"position:absolute;top:0;left:0;width:100%;height:100%;\" src=\"https://www.youtube.com/embed/{$videoId}\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" allowfullscreen></iframe></div>";
+        } else {
+            // Si es una altura fija, usar el iframe directamente
+            return "<iframe width=\"{$width}\" height=\"{$height}\" src=\"https://www.youtube.com/embed/{$videoId}\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" allowfullscreen></iframe>";
+        }
     }
 
     /**
@@ -144,12 +152,19 @@ class VideoTwitterManager extends Component
         $width = $this->processInputDimension($this->embedWidth);
         $height = $this->processInputDimension($this->embedHeight);
         
+        // Determinar el estilo de altura para manejar porcentajes correctamente
+        $heightStyle = '';
+        if (strpos($height, '%') !== false) {
+            $heightStyle = 'style="height:' . $height . ';min-height:500px;" ';
+            $height = '100%'; // Usar 100% en el atributo height del iframe
+        }
+        
         // Si es solo un nombre de usuario (con o sin @)
         if (preg_match('/^@?([a-zA-Z0-9_]+)$/', $url, $matches)) {
             $username = $matches[1];
             
-            // Crear un iframe directo - solución más confiable
-            return '<iframe src="https://syndication.twitter.com/srv/timeline-profile/screen-name/' . $username . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+            // Crear un iframe directo con soporte para altura en porcentaje
+            return '<iframe ' . $heightStyle . 'src="https://syndication.twitter.com/srv/timeline-profile/screen-name/' . $username . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
         }
         
         // Si contiene x.com, normalizar a twitter.com
@@ -160,7 +175,7 @@ class VideoTwitterManager extends Component
             preg_match('/twitter\.com\/(?:[^\/]+)\/status\/(\d+)/', $url, $matches);
             if (isset($matches[1])) {
                 $tweetId = $matches[1];
-                return '<iframe src="https://platform.twitter.com/embed/Tweet.html?id=' . $tweetId . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+                return '<iframe ' . $heightStyle . 'src="https://platform.twitter.com/embed/Tweet.html?id=' . $tweetId . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
             }
         }
         
@@ -170,7 +185,7 @@ class VideoTwitterManager extends Component
             
             // Si parece ser un perfil (no contiene /status/, /lists/, etc.)
             if (!strpos($url, '/status/') && !strpos($url, '/lists/') && !strpos($url, '/search')) {
-                return '<iframe src="https://syndication.twitter.com/srv/timeline-profile/screen-name/' . $username . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+                return '<iframe ' . $heightStyle . 'src="https://syndication.twitter.com/srv/timeline-profile/screen-name/' . $username . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
             }
         }
         
@@ -180,7 +195,7 @@ class VideoTwitterManager extends Component
             if (isset($matches[1]) && isset($matches[2])) {
                 $username = $matches[1];
                 $listSlug = $matches[2];
-                return '<iframe src="https://syndication.twitter.com/srv/timeline-list/owned_lists/' . $username . '/' . $listSlug . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+                return '<iframe ' . $heightStyle . 'src="https://syndication.twitter.com/srv/timeline-list/owned_lists/' . $username . '/' . $listSlug . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
             }
         }
         
@@ -189,7 +204,7 @@ class VideoTwitterManager extends Component
             preg_match('/twitter\.com\/search\?q=([^&]+)/', $url, $matches);
             if (isset($matches[1])) {
                 $query = urlencode($matches[1]);
-                return '<iframe src="https://syndication.twitter.com/srv/timeline-search/query/' . $query . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+                return '<iframe ' . $heightStyle . 'src="https://syndication.twitter.com/srv/timeline-search/query/' . $query . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
             }
         }
         
@@ -197,7 +212,7 @@ class VideoTwitterManager extends Component
         if (preg_match('/twitter\.com\/([a-zA-Z0-9_]+)/', $url, $matches)) {
             $username = $matches[1] ?? '';
             if ($username) {
-                return '<iframe src="https://syndication.twitter.com/srv/timeline-profile/screen-name/' . $username . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+                return '<iframe ' . $heightStyle . 'src="https://syndication.twitter.com/srv/timeline-profile/screen-name/' . $username . '" height="' . $height . '" width="' . $width . '" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
             }
         }
         
@@ -251,9 +266,17 @@ class VideoTwitterManager extends Component
         // Extraer el ID del post de Instagram
         if (preg_match('/instagram\.com\/p\/([a-zA-Z0-9_-]+)/', $this->embedUrl, $matches)) {
             $postId = $matches[1];
-            // Procesar ancho
+            
+            // Procesar dimensiones
             $width = $this->processInputDimension($this->embedWidth);
-            return "<blockquote class=\"instagram-media\" data-instgrm-permalink=\"{$this->embedUrl}\" data-instgrm-version=\"14\" style=\"width:{$width}; max-width:100%; min-width:326px;\"></blockquote><script async src=\"//www.instagram.com/embed.js\"></script>";
+            $height = $this->processInputDimension($this->embedHeight);
+            
+            // Si la altura es un porcentaje, crear un contenedor con la altura deseada
+            if (strpos($height, '%') !== false) {
+                return "<div style=\"width:{$width};height:{$height};overflow:auto;min-height:450px;\"><blockquote class=\"instagram-media\" data-instgrm-permalink=\"{$this->embedUrl}\" data-instgrm-version=\"14\" style=\"width:100%; max-width:100%; min-width:326px;\"></blockquote><script async src=\"//www.instagram.com/embed.js\"></script></div>";
+            } else {
+                return "<blockquote class=\"instagram-media\" data-instgrm-permalink=\"{$this->embedUrl}\" data-instgrm-version=\"14\" style=\"width:{$width}; max-width:100%; min-width:326px; height:{$height};\"></blockquote><script async src=\"//www.instagram.com/embed.js\"></script>";
+            }
         }
         return null;
     }
@@ -266,9 +289,17 @@ class VideoTwitterManager extends Component
         // Extraer el ID del video de TikTok
         if (preg_match('/tiktok\.com\/@[^\/]+\/video\/(\d+)/', $this->embedUrl, $matches)) {
             $videoId = $matches[1];
-            // Procesar ancho
+            
+            // Procesar dimensiones
             $width = $this->processInputDimension($this->embedWidth);
-            return "<blockquote class=\"tiktok-embed\" cite=\"{$this->embedUrl}\" data-video-id=\"{$videoId}\" style=\"width:{$width}; max-width:100%;\"></blockquote><script async src=\"https://www.tiktok.com/embed.js\"></script>";
+            $height = $this->processInputDimension($this->embedHeight);
+            
+            // Si la altura es un porcentaje, crear un contenedor con la altura deseada
+            if (strpos($height, '%') !== false) {
+                return "<div style=\"width:{$width};height:{$height};overflow:auto;min-height:600px;\"><blockquote class=\"tiktok-embed\" cite=\"{$this->embedUrl}\" data-video-id=\"{$videoId}\" style=\"width:100%; max-width:100%;\"></blockquote><script async src=\"https://www.tiktok.com/embed.js\"></script></div>";
+            } else {
+                return "<blockquote class=\"tiktok-embed\" cite=\"{$this->embedUrl}\" data-video-id=\"{$videoId}\" style=\"width:{$width}; height:{$height}; max-width:100%;\"></blockquote><script async src=\"https://www.tiktok.com/embed.js\"></script>";
+            }
         }
         return null;
     }
