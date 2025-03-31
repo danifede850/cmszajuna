@@ -174,10 +174,8 @@
             <div class="border-t pt-4">
                 <!-- Renderizado seguro del código HTML embebido -->
                 @if($embeds[$previewEmbed]['type'] === 'twitter')
-                <div class="twitter-embed-container" id="twitter-embed-container" style="width: {{ $embeds[$previewEmbed]['width'] }}; height: {{ $embeds[$previewEmbed]['height'] }};">
+                <div id="twitter-embed-container" style="min-height:600px;">
                     {!! $embeds[$previewEmbed]['code'] !!}
-                    <!-- Iframe directo como fallback si el script no carga -->
-                    <iframe id="twitter-widget-0" scrolling="yes" frameborder="0" allowtransparency="true" allowfullscreen="true" class="twitter-timeline twitter-timeline-rendered" style="position: static; visibility: visible; display: block; width: 100%; height: {{ $embeds[$previewEmbed]['height'] }}; padding: 0px; overflow-y: auto;" title="Twitter Timeline" src="https://syndication.twitter.com/srv/timeline-profile/screen-name/SENAComunica?dnt=false&embedId=twitter-widget-0&features=eyJ0ZndfdGltZWxpbmVfbGlzdCI6eyJidWNrZXQiOltdLCJ2ZXJzaW9uIjpudWxsfSwidGZ3X2ZvbGxvd2VyX2NvdW50X3N1bnNldCI6eyJidWNrZXQiOnRydWUsInZlcnNpb24iOm51bGx9LCJ0ZndfdHdlZXRfZWRpdF9iYWNrZW5kIjp7ImJ1Y2tldCI6Im9uIiwidmVyc2lvbiI6bnVsbH0sInRmd19yZWZzcmNfc2Vzc2lvbiI6eyJidWNrZXQiOiJvbiIsInZlcnNpb24iOm51bGx9LCJ0ZndfZm9zbnJfc29mdF9pbnRlcnZlbnRpb25zX2VuYWJsZWQiOnsiYnVja2V0Ijoib24iLCJ2ZXJzaW9uIjpudWxsfSwidGZ3X21peGVkX21lZGlhXzE1ODk3Ijp7ImJ1Y2tldCI6InRyZWF0bWVudCIsInZlcnNpb24iOm51bGx9LCJ0ZndfdXNlX3Byb2ZpbGVfaW1hZ2Vfc2hhcGVfZW5hYmxlZCI6eyJidWNrZXQiOiJvbiIsInZlcnNpb24iOm51bGx9LCJ0ZndfdmlkZW9faGxzX2R5bmFtaWNfbWFuaWZlc3RzXzE1MDgyIjp7ImJ1Y2tldCI6InRydWVfYml0cmF0ZSIsInZlcnNpb24iOm51bGx9LCJ0ZndfbGVnYWN5X3RpbWVsaW5lX3N1bnNldCI6eyJidWNrZXQiOnRydWUsInZlcnNpb24iOm51bGx9LCJ0ZndfdHdlZXRfZWRpdF9mcm9udGVuZCI6eyJidWNrZXQiOiJvbiIsInZlcnNpb24iOm51bGx9fQ%3D%3D&frame=false&hideBorder=false&hideFooter=false&hideHeader=false&hideScrollBar=false&lang=es&origin=https%3A%2F%2Fpublish.twitter.com%2F&sessionId=88a3d3bbc9d534eb4a5130a0e4e2624150f8552a&showHeader=true&showReplies=false&transparent=false&widgetsVersion=aaf4084522e3a%3A1674595607486"></iframe>
                 </div>
                 @elseif($embeds[$previewEmbed]['type'] === 'instagram')
                 <div class="instagram-embed-container" style="width: {{ $embeds[$previewEmbed]['width'] }}; max-width: 100%;">
@@ -224,23 +222,6 @@
             height: 100%;
         }
         
-        /* Contenedor para Twitter timeline */
-        .twitter-embed-container {
-            width: 100%;
-            height: 600px;
-            overflow-y: auto;
-            border: 1px solid #e1e8ed;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-        
-        /* Estilos para el iframe de Twitter */
-        .twitter-embed-container iframe {
-            width: 100% !important;
-            height: 100% !important;
-            overflow-y: auto !important;
-        }
-        
         /* Contenedor para Instagram */
         .instagram-embed-container {
             width: 100%;
@@ -256,7 +237,6 @@
         }
         
         /* Estilos específicos para embeds sociales */
-        .twitter-tweet, 
         .instagram-media, 
         .tiktok-embed {
             margin: 0 auto !important;
@@ -303,7 +283,7 @@
         </div>
     </div>
     
-    <!-- Script para recargar el widget de Twitter con Livewire -->
+    <!-- Script para el componente -->
     <script>
         // Variables para el modal
         let currentEditIndex = null;
@@ -313,16 +293,16 @@
             currentEditIndex = index;
             const modal = document.getElementById('quickEditModal');
             
-            // Obtener los datos del embed
-            @this.get('embeds').then(embeds => {
-                const embed = embeds[index];
+            // Obtener los datos del embed directamente desde el componente
+            const embed = @this.$wire.embeds[index];
+            if (embed) {
                 document.getElementById('quickEditTitle').value = embed.title;
                 document.getElementById('quickEditWidth').value = embed.width;
                 document.getElementById('quickEditHeight').value = embed.height;
-                
-                // Mostrar el modal
-                modal.classList.remove('hidden');
-            });
+            }
+            
+            // Mostrar el modal
+            modal.classList.remove('hidden');
         }
         
         function closeQuickEditModal() {
@@ -337,29 +317,19 @@
                 const width = document.getElementById('quickEditWidth').value;
                 const height = document.getElementById('quickEditHeight').value;
                 
-                // Llamar al método de Livewire para actualizar
-                @this.call('updateEmbedQuick', currentEditIndex, title, width, height);
+                // Llamar al método de Livewire para actualizar (Livewire 3)
+                @this.$wire.updateEmbedQuick(currentEditIndex, title, width, height);
                 
                 // Cerrar el modal
                 closeQuickEditModal();
             }
         }
         
-        document.addEventListener('livewire:load', function() {
-            Livewire.hook('message.processed', function() {
-                if (document.querySelector('.twitter-embed-container') && typeof twttr !== 'undefined') {
-                    // Remover scripts antiguos
-                    document.querySelectorAll('.twitter-embed-container script').forEach(function(script) {
-                        script.remove();
-                    });
-                    
-                    // Agregar el script de Twitter nuevamente
-                    var script = document.createElement('script');
-                    script.src = 'https://platform.twitter.com/widgets.js';
-                    script.async = true;
-                    script.charset = 'utf-8';
-                    document.querySelector('.twitter-embed-container').appendChild(script);
-                }
+        // Hooks de Livewire
+        document.addEventListener('livewire:init', function() {
+            // Evento específico para la adición de embeds
+            Livewire.on('twitter-widget-added', event => {
+                console.log("Embed añadido o actualizado", event);
             });
         });
         

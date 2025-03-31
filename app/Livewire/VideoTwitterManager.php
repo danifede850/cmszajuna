@@ -31,7 +31,8 @@ class VideoTwitterManager extends Component
         
         // Cambiar la validación de URL según el tipo de contenido seleccionado
         if ($this->embedType === 'twitter') {
-            $rules['embedUrl'] = 'required'; // Para Twitter, permitir cualquier formato incluyendo solo nombres de usuario
+            // Para Twitter, permitir cualquier URL de Twitter/X o nombre de usuario
+            $rules['embedUrl'] = 'required';
         } else {
             $rules['embedUrl'] = 'required|url'; // Para otros tipos, requerir una URL válida
         }
@@ -71,10 +72,14 @@ class VideoTwitterManager extends Component
             // Si no estamos editando, agregar un nuevo embed
             $embedData['id'] = count($this->embeds) + 1;
             $this->embeds[] = $embedData;
+            session()->flash('message', 'Contenido agregado correctamente');
         }
 
         // Reiniciar los campos
         $this->reset(['embedUrl', 'embedTitle', 'editingEmbedIndex']);
+        
+        // Forzar una actualización del componente
+        $this->dispatch('twitter-widget-added', ['type' => $this->embedType]);
     }
 
     /**
@@ -128,40 +133,68 @@ class VideoTwitterManager extends Component
      */
     protected function generateTwitterEmbed()
     {
-        // Si es una URL de timeline o perfil
-        if (preg_match('/twitter\.com\/([a-zA-Z0-9_]+)(?:\/lists\/([a-zA-Z0-9_]+))?\/?$/', $this->embedUrl, $matches)) {
+        // Limpiar la URL de espacios y caracteres especiales
+        $url = trim($this->embedUrl);
+        
+        // Si es solo un nombre de usuario (con o sin @)
+        if (preg_match('/^@?([a-zA-Z0-9_]+)$/', $url, $matches)) {
             $username = $matches[1];
-            $listId = $matches[2] ?? null;
             
-            if ($listId) {
-                // Timeline de una lista específica
-                return '<a class="twitter-timeline" href="https://twitter.com/' . $username . '/lists/' . $listId . '" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Lista de Twitter</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
-            } else {
-                // Timeline de un usuario
-                return '<a class="twitter-timeline" href="https://twitter.com/' . $username . '" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Tweets by ' . $username . '</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+            // Crear un iframe directo - solución más confiable
+            return '<iframe src="https://syndication.twitter.com/srv/timeline-profile/screen-name/' . $username . '" height="600" width="100%" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+        }
+        
+        // Si contiene x.com, normalizar a twitter.com
+        $url = str_replace('x.com', 'twitter.com', $url);
+        
+        // Para tweets individuales
+        if (strpos($url, '/status/') !== false) {
+            preg_match('/twitter\.com\/(?:[^\/]+)\/status\/(\d+)/', $url, $matches);
+            if (isset($matches[1])) {
+                $tweetId = $matches[1];
+                return '<iframe src="https://platform.twitter.com/embed/Tweet.html?id=' . $tweetId . '" height="600" width="100%" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
             }
         }
         
-        // Si es un tweet individual
-        if (preg_match('/twitter\.com\/[^\/]+\/status\/(\d+)/', $this->embedUrl, $matches)) {
-            $tweetId = $matches[1];
-            return '<blockquote class="twitter-tweet" data-width="' . $this->embedWidth . '" data-dnt="true"><a href="' . $this->embedUrl . '"></a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
-        }
-        
-        // Si es solo un nombre de usuario (sin URL)
-        if (preg_match('/^@?([a-zA-Z0-9_]+)$/', $this->embedUrl, $matches)) {
+        // Extraer el nombre de usuario si es una URL de perfil
+        if (preg_match('/twitter\.com\/([a-zA-Z0-9_]+)/', $url, $matches)) {
             $username = $matches[1];
-            return '<a class="twitter-timeline" href="https://twitter.com/' . $username . '" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Tweets by ' . $username . '</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+            
+            // Si parece ser un perfil (no contiene /status/, /lists/, etc.)
+            if (!strpos($url, '/status/') && !strpos($url, '/lists/') && !strpos($url, '/search')) {
+                return '<iframe src="https://syndication.twitter.com/srv/timeline-profile/screen-name/' . $username . '" height="600" width="100%" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+            }
         }
         
-        // Si es una búsqueda
-        if (preg_match('/twitter\.com\/search\?q=([^&]+)/', $this->embedUrl, $matches)) {
-            $searchQuery = urlencode($matches[1]);
-            return '<a class="twitter-timeline" href="https://twitter.com/search?q=' . $searchQuery . '" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Resultados de búsqueda de Twitter</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+        // Si es una lista
+        if (strpos($url, '/lists/') !== false) {
+            preg_match('/twitter\.com\/([^\/]+)\/lists\/([^\/\?]+)/', $url, $matches);
+            if (isset($matches[1]) && isset($matches[2])) {
+                $username = $matches[1];
+                $listSlug = $matches[2];
+                return '<iframe src="https://syndication.twitter.com/srv/timeline-list/owned_lists/' . $username . '/' . $listSlug . '" height="600" width="100%" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+            }
         }
         
-        // Si no coincide con ningún patrón, mostrar un mensaje de error
-        session()->flash('error', 'URL de Twitter no válida. Por favor, ingresa una URL de tweet, perfil, lista o búsqueda de Twitter.');
+        // Para búsquedas
+        if (strpos($url, '/search') !== false) {
+            preg_match('/twitter\.com\/search\?q=([^&]+)/', $url, $matches);
+            if (isset($matches[1])) {
+                $query = urlencode($matches[1]);
+                return '<iframe src="https://syndication.twitter.com/srv/timeline-search/query/' . $query . '" height="600" width="100%" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+            }
+        }
+        
+        // Para cualquier otra URL de Twitter, intentamos obtener el nombre de usuario nuevamente
+        if (preg_match('/twitter\.com\/([a-zA-Z0-9_]+)/', $url, $matches)) {
+            $username = $matches[1] ?? '';
+            if ($username) {
+                return '<iframe src="https://syndication.twitter.com/srv/timeline-profile/screen-name/' . $username . '" height="600" width="100%" allowtransparency="true" frameborder="0" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+            }
+        }
+        
+        // Fallback: para cualquier otra URL, mostramos un mensaje de error
+        session()->flash('error', 'No se pudo generar el timeline para la URL proporcionada. Por favor, intenta con un nombre de usuario (ej. @usuario) o URL de perfil (ej. twitter.com/usuario).');
         return null;
     }
 
