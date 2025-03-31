@@ -128,25 +128,41 @@ class VideoTwitterManager extends Component
      */
     protected function generateTwitterEmbed()
     {
-        // Para timeline, usar el formato estándar
-        if (strpos(strtolower($this->embedUrl), 'timeline') !== false || strpos(strtolower($this->embedTitle), 'timeline') !== false) {
-            return '<a class="twitter-timeline" href="https://twitter.com/SENAComunica?ref_src=twsrc%5Etfw" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Tweets by SENAComunica</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
-        }
-        
-        // Si es una URL de usuario, crear timeline para ese usuario
-        if (preg_match('/twitter\.com\/([a-zA-Z0-9_]+)\/?$/', $this->embedUrl, $matches) || preg_match('/^@?([a-zA-Z0-9_]+)$/', $this->embedUrl, $matches)) {
+        // Si es una URL de timeline o perfil
+        if (preg_match('/twitter\.com\/([a-zA-Z0-9_]+)(?:\/lists\/([a-zA-Z0-9_]+))?\/?$/', $this->embedUrl, $matches)) {
             $username = $matches[1];
-            return '<a class="twitter-timeline" href="https://twitter.com/' . $username . '?ref_src=twsrc%5Etfw" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Tweets by ' . $username . '</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+            $listId = $matches[2] ?? null;
+            
+            if ($listId) {
+                // Timeline de una lista específica
+                return '<a class="twitter-timeline" href="https://twitter.com/' . $username . '/lists/' . $listId . '" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Lista de Twitter</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+            } else {
+                // Timeline de un usuario
+                return '<a class="twitter-timeline" href="https://twitter.com/' . $username . '" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Tweets by ' . $username . '</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+            }
         }
         
-        // Para tweets individuales
+        // Si es un tweet individual
         if (preg_match('/twitter\.com\/[^\/]+\/status\/(\d+)/', $this->embedUrl, $matches)) {
             $tweetId = $matches[1];
             return '<blockquote class="twitter-tweet" data-width="' . $this->embedWidth . '" data-dnt="true"><a href="' . $this->embedUrl . '"></a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
         }
         
-        // Valor por defecto
-        return '<a class="twitter-timeline" href="https://twitter.com/SENAComunica?ref_src=twsrc%5Etfw" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Tweets by SENAComunica</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+        // Si es solo un nombre de usuario (sin URL)
+        if (preg_match('/^@?([a-zA-Z0-9_]+)$/', $this->embedUrl, $matches)) {
+            $username = $matches[1];
+            return '<a class="twitter-timeline" href="https://twitter.com/' . $username . '" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Tweets by ' . $username . '</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+        }
+        
+        // Si es una búsqueda
+        if (preg_match('/twitter\.com\/search\?q=([^&]+)/', $this->embedUrl, $matches)) {
+            $searchQuery = urlencode($matches[1]);
+            return '<a class="twitter-timeline" href="https://twitter.com/search?q=' . $searchQuery . '" data-width="' . $this->embedWidth . '" data-height="' . $this->embedHeight . '">Resultados de búsqueda de Twitter</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+        }
+        
+        // Si no coincide con ningún patrón, mostrar un mensaje de error
+        session()->flash('error', 'URL de Twitter no válida. Por favor, ingresa una URL de tweet, perfil, lista o búsqueda de Twitter.');
+        return null;
     }
 
     /**
