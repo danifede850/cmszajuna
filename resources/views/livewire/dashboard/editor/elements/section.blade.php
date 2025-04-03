@@ -11,4 +11,21 @@
             </div>
         @endfor
     @endif
+    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-96">
+        <div class="space-y-6" x-data="{
+            columns: {{ $content['columns'] }},
+            colspan: {{ $content['colspan'] }},
+        }">
+            <div>
+                <flux:heading size="lg">Editar sección</flux:heading>
+                <flux:text class="mt-2">Haz cambios a la sección.</flux:text>
+            </div>
+            <flux:input label="Columnas" placeholder="columnas" x-model="columns" type="number" max="12" min="1" />
+            <flux:input label="Colspan" placeholder="colspan" x-model="colspan" type="number" max="12" min="1" />
+            <div class="flex">
+                <flux:spacer />
+                <flux:button type="submit" variant="primary" @click="$dispatch('edit-element', {id: {{ $content['id'] }}, object: {columns: columns, colspan: colspan}}), $flux.modal('edit-element-{{ $content['id'] }}').close()">Guardar cambios</flux:button>
+            </div>
+        </div>
+    </flux:modal>
 </x-dashboard.editor.card-elements>

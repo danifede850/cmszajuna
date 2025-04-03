@@ -72,7 +72,8 @@
         this.pageContent = editorPage;
         $flux.modal('add-content').close();
         window.location.reload();
-    }
+    },
+
 }">
     <flux:modal.trigger name="add-content-{{ $contentId }}">
         <flux:button icon="plus" :size="$size" :variant="$variant">{{ !$size ? "Añadir contenido" : "" }}</flux:button>
