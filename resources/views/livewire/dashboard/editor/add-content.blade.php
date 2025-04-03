@@ -1,5 +1,6 @@
 <div x-data="{
     activeTab: 'section',
+    parentId: @entangle('contentId'),
 
     elements:[
         {
@@ -33,20 +34,50 @@
         window.location.reload();
     },
     
-    addSection(columns) {
-        const sectionElement = {...this.elements.find(element => element.type === 'section'), columns: columns, id: Date.now() + Math.random()};
+    findParentAndAddSection(editorPage, parentId, newSection) {
+        for (let i = 0; i < editorPage.length; i++) {
+            if (editorPage[i].id === parentId) {
+                if (!editorPage[i].data) {
+                    editorPage[i].data = [];
+                }
+                editorPage[i].data.push(newSection);
+                return true;
+            }
+            if (editorPage[i].data && editorPage[i].data.length > 0) {
+                if (this.findParentAndAddSection(editorPage[i].data, parentId, newSection)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    },
+
+    addSection(columns, parentId) {
+        const sectionElement = {
+            ...this.elements.find(element => element.type === 'section'), 
+            columns: columns, 
+            id: Math.floor(10000000 + Math.random() * 90000000),
+            data: []
+        };
+        
         const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
-        editorPage.push(sectionElement);
+        
+        if (!parentId) {
+            editorPage.push(sectionElement);
+        } else {
+            this.findParentAndAddSection(editorPage, parentId, sectionElement);
+        }
+        
         localStorage.setItem('editor-page', JSON.stringify(editorPage));
         this.pageContent = editorPage;
         $flux.modal('add-content').close();
         window.location.reload();
     }
-}" @add-content.window="addContent($event.detail)" @add-section.window="addSection($event.detail.columns)">
-    <flux:modal.trigger name="add-content">
-        <flux:button icon="plus">Añadir contenido</flux:button>
+}">
+    <flux:modal.trigger name="add-content-{{ $contentId }}">
+        <flux:button icon="plus" :size="$size" :variant="$variant">{{ !$size ? "Añadir contenido" : "" }}</flux:button>
     </flux:modal.trigger>
-    <flux:modal name="add-content" class="md:w-1/2">
+    <flux:modal name="add-content-{{ $contentId }}" class="md:w-1/2">
         <div class="space-y-6">
             <div>
                 <flux:heading size="lg">Añadir contenido</flux:heading>
@@ -61,14 +92,14 @@
                 <flux:heading size="lg">Sección</flux:heading>
                 <flux:text class="mt-2">Selecciona el tipo de sección que deseas añadir.</flux:text>
                 <div class="grid grid-cols-2 gap-4">
-                    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" @click="$dispatch('add-section', {columns: 1})">
+                    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addSection(1, parentId)">
                         <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center mb-2">
                             <div class="w-3/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
                         </div>
                         <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Una columna</p>
                     </div>
                     
-                    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" @click="$dispatch('add-section', {columns: 2})">
+                    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addSection(2, parentId)">
                         <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center gap-2 mb-2">
                             <div class="w-1/2 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
                             <div class="w-1/2 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
@@ -76,7 +107,7 @@
                         <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Dos columnas</p>
                     </div>
                     
-                    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" @click="$dispatch('add-section', {columns: 3})">
+                    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addSection(3, parentId)">
                         <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center gap-1 mb-2">
                             <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
                             <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
@@ -85,7 +116,7 @@
                         <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Tres columnas</p>
                     </div>
                     
-                    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" @click="$dispatch('add-section', {columns: 4})">
+                    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addSection(4, parentId)">
                         <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center gap-1 mb-2">
                             <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
                             <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
