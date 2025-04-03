@@ -7,7 +7,7 @@ x-data="{
     <div class="col-span-full flex justify-between items-center p-3 bg-zinc-50 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700">
         <div class="flex items-center gap-2">
             <div class="flex items-center justify-center rounded-full w-8 h-8 bg-accent/10 text-accent">
-                <i class="fas fa-columns text-sm"></i>
+                <flux:icon name="layout-panel-top" class="w-4 h-4" />
             </div>
             <flux:heading size="sm" class="text-zinc-800 dark:text-zinc-200 font-semibold">{{ $content['type'] }} <span class="text-xs text-zinc-500 dark:text-zinc-400 ml-2">{{ $content['columns'] }} columna(s)</span></flux:heading>
         </div>
