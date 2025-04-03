@@ -5,7 +5,7 @@
     elements:[
         {
             type: 'section',
-            icon: 'section',
+            icon: 'layout-panel-top',
             columns: 1,
             colspan: 1,
             data: [],
