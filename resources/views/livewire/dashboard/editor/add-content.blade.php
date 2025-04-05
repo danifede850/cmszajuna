@@ -18,21 +18,7 @@
             alt: '',
             redirect: '',
         },
-        {
-            type: 'menu',
-            icon: 'menu',
-            colspan: 1,
-            data: [
-                {
-                    icon: 'link',
-                    text: 'Enlace',
-                    href: '',
-                    colorPrimary: 'blue',
-                    colorSecondary: 'blue',
-                },
-            ],
-        },
-    ],|
+    ],
 
     changeTab(tab) {
         this.activeTab = tab;
