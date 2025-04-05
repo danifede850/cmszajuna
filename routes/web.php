@@ -23,6 +23,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/editor', function () {
         return view('dashboard.editor');
     })->name('dashboard.editor');
+    
+    // Gestor de Navegación
+    Route::get('/dashboard/navbar', function () {
+        return view('dashboard.navbar.index');
+    })->name('dashboard.navbar');
 });
 
 

@@ -16,6 +16,7 @@
         <flux:navlist class="w-64" heading="Landing Zajuna">
             <flux:navlist.group heading="Landing Zajuna">
                 <flux:navlist.item href="#" icon="home">Inicio</flux:navlist.item>
+                <flux:navlist.item href="{{ route('dashboard.navbar') }}" icon="bars-3" wire:navigate>Gestión de Navegación</flux:navlist.item>
                 <livewire:pages-links />
             </flux:navlist.group>
         </flux:navlist>
