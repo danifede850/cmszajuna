@@ -102,16 +102,29 @@
     addElement(type, parentId) {
         const newElement = {...this.elements.find(element => element.type === type), id: this.generateId()};
         const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
-        if (parentId) {
-            const parentElement = editorPage.find(element => element.id === parentId);
-            if (parentElement) {
-                if (!parentElement.data) {
-                    parentElement.data = [];
+        
+        const findParentAndAddElement = (elements, targetId, element) => {
+            for (let i = 0; i < elements.length; i++) {
+                if (elements[i].id === targetId) {
+                    if (!elements[i].data) {
+                        elements[i].data = [];
+                    }
+                    elements[i].data.push(element);
+                    return true;
                 }
-                parentElement.data.push(newElement);
+                if (elements[i].data && elements[i].data.length > 0) {
+                    if (findParentAndAddElement(elements[i].data, targetId, element)) {
+                        return true;
+                    }
+                }
             }
-        } else {
+            return false;
+        };
+
+        if (!parentId) {
             editorPage.push(newElement);
+        } else {
+            findParentAndAddElement(editorPage, parentId, newElement);
         }
         
         localStorage.setItem('editor-page', JSON.stringify(editorPage));
