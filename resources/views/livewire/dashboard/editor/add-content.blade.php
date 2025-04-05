@@ -14,9 +14,9 @@
             type: 'image',
             icon: 'image',
             colspan: 1,
-            image: '',
-            redirect: '',
+            src: '',
             alt: '',
+            redirect: '',
         },
     ],
 
@@ -24,8 +24,12 @@
         this.activeTab = tab;
     },
 
+    generateId() {
+        return Math.floor(10000000 + Math.random() * 90000000);
+    },
+
     addContent(element) {
-        const newContent = {...element, id: Date.now() + Math.random()};
+        const newContent = {...element, id: this.generateId()};
         const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
         editorPage.push(newContent);
         localStorage.setItem('editor-page', JSON.stringify(editorPage));
@@ -56,7 +60,7 @@
         const sectionElement = {
             ...this.elements.find(element => element.type === 'section'), 
             columns: columns, 
-            id: Math.floor(10000000 + Math.random() * 90000000),
+            id: this.generateId(),
             data: []
         };
         
@@ -66,6 +70,27 @@
             editorPage.push(sectionElement);
         } else {
             this.findParentAndAddSection(editorPage, parentId, sectionElement);
+        }
+        
+        localStorage.setItem('editor-page', JSON.stringify(editorPage));
+        this.pageContent = editorPage;
+        $flux.modal('add-content').close();
+        window.location.reload();
+    },
+
+    addElement(type, parentId) {
+        const newElement = {...this.elements.find(element => element.type === type), id: this.generateId()};
+        const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
+        if (parentId) {
+            const parentElement = editorPage.find(element => element.id === parentId);
+            if (parentElement) {
+                if (!parentElement.data) {
+                    parentElement.data = [];
+                }
+                parentElement.data.push(newElement);
+            }
+        } else {
+            editorPage.push(newElement);
         }
         
         localStorage.setItem('editor-page', JSON.stringify(editorPage));
@@ -133,7 +158,7 @@
                 <flux:text class="mt-2">Selecciona el tipo de elemento que deseas añadir.</flux:text>
                 <div class="grid grid-cols-2 gap-4">
                     <template x-for="element in elements.filter(el => el.type !== 'section')" :key="element.type">
-                        <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" @click="$dispatch('add-content', element)">
+                        <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addElement(element.type, parentId)">
                             <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center mb-2">
                                 <div class="w-3/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 flex items-center justify-center">
                                     <span class="text-zinc-500 dark:text-zinc-400 capitalize" x-text="element.type"></span>
