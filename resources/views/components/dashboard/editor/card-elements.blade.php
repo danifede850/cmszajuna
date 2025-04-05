@@ -1,5 +1,5 @@
 @props(['content', 'icon'])
-<div class="grid grid-cols-{{ $content['columns'] ?? 1 }} col-span-{{ $content['colspan'] ?? 1 }} gap-1 border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 h-fit"
+<div class="grid grid-cols-{{ $content['columns'] ?? 1 }} col-span-{{ $content['colspan'] ?? 1 }} border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit"
     x-data="{
     content: @entangle('content').live,
 
@@ -92,63 +92,64 @@
     },
 
 }" @edit-element.window="editElement($event.detail.id, $event.detail.object)">
-    <div
-        class="col-span-full flex justify-between overflow-y-auto items-center p-3 bg-zinc-50 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700">
-        <div class="flex items-center gap-2">
-            <div class="flex items-center justify-center rounded-full w-8 h-8 bg-accent/10 text-accent">
-                <flux:icon :name="$icon" class="w-4 h-4" />
-            </div>
-            <flux:heading size="sm" class="text-zinc-800 dark:text-zinc-200 font-semibold capitalize">{{ $content['type'] }}
-                @if (isset($content['columns']))
-                    <span class="text-xs text-zinc-500 dark:text-zinc-400 ml-2">{{ $content['columns'] }} columna(s)</span>
-                @endif
-                @if (isset($content['colspan']))
-                    <span class="text-xs text-zinc-500 dark:text-zinc-400 ml-2">{{ $content['colspan'] }} Espacios</span>
-                @endif
-            </flux:heading>
-        </div>
-        <div class="flex gap-2 items-center">
-            <!-- #region bottones para cambiar de posicion -->
-            <flux:button size="xs" icon="arrow-up" variant="ghost"
-                class="hover:text-accent transition-colors duration-200"
-                x-on:click="moveElementUp({{ $content['id'] }})">
-            </flux:button>
-            <flux:button size="xs" icon="arrow-down" variant="ghost"
-                class="hover:text-accent transition-colors duration-200"
-                x-on:click="moveElementDown({{ $content['id'] }})">
-            </flux:button>
-            <flux:button size="xs" icon="pencil" variant="ghost"
-                class="hover:text-accent transition-colors duration-200"
-                x-on:click="$flux.modal('edit-element-' + {{ $content['id'] }}).show()">
-            </flux:button>
-            <flux:modal.trigger name="delete-element-{{ $content['id'] }}">
-                <flux:button size="xs" icon="trash" variant="ghost"
-                    class="hover:text-red-500 transition-colors duration-200"></flux:button>
-            </flux:modal.trigger>
-
-            @if ($content['type'] === 'section')
-                <livewire:dashboard.editor.add-content :contentId="$content['id']" size="xs" variant="ghost" />
-            @endif
-
-            <flux:modal name="delete-element-{{ $content['id'] }}" class="min-w-[22rem]">
-                <div class="space-y-6">
-                    <div>
-                        <flux:heading size="lg">¿Estas seguro de querer eliminar este elemento?</flux:heading>
-                        <flux:text class="mt-2">
-                            <p>Esta acción no se puede revertir.</p>
-                        </flux:text>
-                    </div>
-                    <div class="flex gap-2">
-                        <flux:spacer />
-                        <flux:modal.close>
-                            <flux:button variant="ghost">Cancel</flux:button>
-                        </flux:modal.close>
-                        <flux:button type="submit" variant="danger" x-on:click="removeElement({{ $content['id'] }})">
-                            Eliminar elemento</flux:button>
-                    </div>
+        <div
+            class="col-span-full flex justify-between overflow-y-auto items-center p-3 bg-zinc-50 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700">
+            <div class="flex items-center gap-2">
+                <div class="flex items-center justify-center rounded-full w-8 h-8 bg-accent/10 text-accent">
+                    <flux:icon :name="$icon" class="w-4 h-4" />
                 </div>
-            </flux:modal>
+                <flux:heading size="sm" class="text-zinc-800 dark:text-zinc-200 font-semibold capitalize">
+                    {{ $content['type'] }}
+                    @if (isset($content['columns']))
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400 ml-2">{{ $content['columns'] }} columna(s)</span>
+                    @endif
+                    @if (isset($content['colspan']))
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400 ml-2">{{ $content['colspan'] }} Espacios</span>
+                    @endif
+                </flux:heading>
+            </div>
+            <div class="flex gap-2 items-center">
+                <!-- #region bottones para cambiar de posicion -->
+                <flux:button size="xs" icon="arrow-up" variant="ghost"
+                    class="hover:text-accent transition-colors duration-200"
+                    x-on:click="moveElementUp({{ $content['id'] }})">
+                </flux:button>
+                <flux:button size="xs" icon="arrow-down" variant="ghost"
+                    class="hover:text-accent transition-colors duration-200"
+                    x-on:click="moveElementDown({{ $content['id'] }})">
+                </flux:button>
+                <flux:button size="xs" icon="pencil" variant="ghost"
+                    class="hover:text-accent transition-colors duration-200"
+                    x-on:click="$flux.modal('edit-element-' + {{ $content['id'] }}).show()">
+                </flux:button>
+                <flux:modal.trigger name="delete-element-{{ $content['id'] }}">
+                    <flux:button size="xs" icon="trash" variant="ghost"
+                        class="hover:text-red-500 transition-colors duration-200"></flux:button>
+                </flux:modal.trigger>
+
+                @if ($content['type'] === 'section')
+                    <livewire:dashboard.editor.add-content :contentId="$content['id']" size="xs" variant="ghost" />
+                @endif
+
+                <flux:modal name="delete-element-{{ $content['id'] }}" class="min-w-[22rem]">
+                    <div class="space-y-6">
+                        <div>
+                            <flux:heading size="lg">¿Estas seguro de querer eliminar este elemento?</flux:heading>
+                            <flux:text class="mt-2">
+                                <p>Esta acción no se puede revertir.</p>
+                            </flux:text>
+                        </div>
+                        <div class="flex gap-2">
+                            <flux:spacer />
+                            <flux:modal.close>
+                                <flux:button variant="ghost">Cancel</flux:button>
+                            </flux:modal.close>
+                            <flux:button type="submit" variant="danger" x-on:click="removeElement({{ $content['id'] }})">
+                                Eliminar elemento</flux:button>
+                        </div>
+                    </div>
+                </flux:modal>
+            </div>
         </div>
-    </div>
     {{ $slot }}
 </div>

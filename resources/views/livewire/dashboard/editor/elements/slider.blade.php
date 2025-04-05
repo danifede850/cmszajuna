@@ -43,19 +43,19 @@
                             <img 
                                 src="{{ $slide['image'] }}" 
                                 alt="{{ $slide['alt'] ?? 'Slide ' . ($index + 1) }}" 
-                                class="w-full object-cover h-[250px]"
+                                class="w-full object-contain max-h-full"
                             />
                         </a>
                     @else
                         <img 
                             src="{{ $slide['image'] }}" 
                             alt="{{ $slide['alt'] ?? 'Slide ' . ($index + 1) }}" 
-                            class="w-full object-cover h-[250px]"
+                            class="w-full object-contain max-h-full"
                         />
                     @endif
                 </div>
             @empty
-                <div class="w-full flex-shrink-0 bg-zinc-100 dark:bg-zinc-800 h-[250px] flex items-center justify-center">
+                <div class="w-full flex-shrink-0 bg-zinc-100 dark:bg-zinc-800 aspect-video flex items-center justify-center">
                     <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en el slider</p>
                 </div>
             @endforelse
