@@ -11,10 +11,12 @@ class NavbarManager extends Component
     public $newItemLabel = '';
     public $newItemUrl = '';
     public $newItemTarget = '_self';
+    public $newItemHasBell = false;
     public $editingItem = null;
     public $editItemLabel = '';
     public $editItemUrl = '';
     public $editItemTarget = '_self';
+    public $editItemHasBell = false;
     
     public function mount()
     {
@@ -34,21 +36,24 @@ class NavbarManager extends Component
                     'label' => 'Inicio',
                     'url' => '/',
                     'target' => '_self',
-                    'active' => true
+                    'active' => true,
+                    'has_bell' => false
                 ],
                 [
                     'id' => uniqid(),
                     'label' => 'Acerca de',
                     'url' => '/about',
                     'target' => '_self',
-                    'active' => true
+                    'active' => true,
+                    'has_bell' => false
                 ],
                 [
                     'id' => uniqid(),
                     'label' => 'Contacto',
                     'url' => '/contact',
                     'target' => '_self',
-                    'active' => true
+                    'active' => true,
+                    'has_bell' => false
                 ]
             ];
             
@@ -86,13 +91,14 @@ class NavbarManager extends Component
             'label' => $this->newItemLabel,
             'url' => $this->newItemUrl,
             'target' => $this->newItemTarget,
-            'active' => true
+            'active' => true,
+            'has_bell' => $this->newItemHasBell
         ];
         
         $this->saveNavbarItems();
         
         // Resetear los campos
-        $this->reset(['newItemLabel', 'newItemUrl', 'newItemTarget']);
+        $this->reset(['newItemLabel', 'newItemUrl', 'newItemTarget', 'newItemHasBell']);
     }
     
     public function editItem($itemId)
@@ -103,6 +109,7 @@ class NavbarManager extends Component
                 $this->editItemLabel = $item['label'];
                 $this->editItemUrl = $item['url'];
                 $this->editItemTarget = $item['target'];
+                $this->editItemHasBell = $item['has_bell'] ?? false;
                 break;
             }
         }
@@ -119,17 +126,18 @@ class NavbarManager extends Component
             $this->navItems[$this->editingItem]['label'] = $this->editItemLabel;
             $this->navItems[$this->editingItem]['url'] = $this->editItemUrl;
             $this->navItems[$this->editingItem]['target'] = $this->editItemTarget;
+            $this->navItems[$this->editingItem]['has_bell'] = $this->editItemHasBell;
             
             $this->saveNavbarItems();
             
             // Resetear los campos
-            $this->reset(['editingItem', 'editItemLabel', 'editItemUrl', 'editItemTarget']);
+            $this->reset(['editingItem', 'editItemLabel', 'editItemUrl', 'editItemTarget', 'editItemHasBell']);
         }
     }
     
     public function cancelEdit()
     {
-        $this->reset(['editingItem', 'editItemLabel', 'editItemUrl', 'editItemTarget']);
+        $this->reset(['editingItem', 'editItemLabel', 'editItemUrl', 'editItemTarget', 'editItemHasBell']);
     }
     
     public function deleteItem($itemId)
@@ -149,6 +157,18 @@ class NavbarManager extends Component
         foreach ($this->navItems as $index => $item) {
             if ($item['id'] == $itemId) {
                 $this->navItems[$index]['active'] = !$item['active'];
+                break;
+            }
+        }
+        
+        $this->saveNavbarItems();
+    }
+    
+    public function toggleBell($itemId)
+    {
+        foreach ($this->navItems as $index => $item) {
+            if ($item['id'] == $itemId) {
+                $this->navItems[$index]['has_bell'] = !($item['has_bell'] ?? false);
                 break;
             }
         }
