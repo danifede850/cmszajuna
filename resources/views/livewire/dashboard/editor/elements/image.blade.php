@@ -14,7 +14,7 @@
     @endif
     <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-96 overflow-hidden">
         <div class="space-y-6" x-data="{
-            src: '{{ $content['src'] }}',
+            src: @entangle('content.src'),
             alt: '{{ $content['alt'] }}',
             redirect: '{{ $content['redirect'] }}',
             colspan: {{ $content['colspan'] }},
@@ -30,7 +30,7 @@
             <div class="flex">
                 <flux:spacer />
                 <flux:button type="submit" variant="primary"
-                    @click="$dispatch('edit-element', {id: {{ $content['id'] }}, object: {src: {{ $content['src'] }}, alt: alt, redirect: redirect, colspan: colspan}}), $flux.modal('edit-element-{{ $content['id'] }}').close()">
+                    @click="$dispatch('edit-element', {id: {{ $content['id'] }}, object: {src: src, alt: alt, redirect: redirect, colspan: colspan}}), $flux.modal('edit-element-{{ $content['id'] }}').close()">
                     Guardar cambios</flux:button>
             </div>
         </div>

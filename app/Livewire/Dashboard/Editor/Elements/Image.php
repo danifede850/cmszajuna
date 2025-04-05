@@ -3,9 +3,11 @@
 namespace App\Livewire\Dashboard\Editor\Elements;
 
 use Livewire\Component;
-
+use Livewire\WithFileUploads;
 class Image extends Component
 {
+    use WithFileUploads;
+
     public $content;
 
     public $parentId;
@@ -15,9 +17,13 @@ class Image extends Component
 
     public function updatedSrc()
     {
-        $this->dispatch('image-uploaded', [
-            'url' => $this->src
+        $this->validate([
+            'src' => 'required|image|max:2048',
         ]);
+
+        $this->src->store('images', 'public');
+
+        $this->content['src'] = asset('storage/images/' . $this->src->hashName());
     }
 
     public function render()
