@@ -39,6 +39,17 @@
             text: '',
             separatorIcon: '',
         },
+        {
+            type: 'login',
+            icon: 'user-circle',
+            colspan: 1,
+        },
+        {
+            type: 'slider',
+            icon: 'gallery-thumbnails',
+            colspan: 1,
+            slides: [],
+        },
     ],
 
     changeTab(tab) {

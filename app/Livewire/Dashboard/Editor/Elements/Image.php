@@ -18,7 +18,7 @@ class Image extends Component
     public function updatedSrc()
     {
         $this->validate([
-            'src' => 'required|image|max:2048',
+            'src' => 'required|mimes:jpg,jpeg,png,svg,webp|max:2048',
         ]);
 
         $this->src->store('images', 'public');
