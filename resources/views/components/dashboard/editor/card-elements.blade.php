@@ -98,7 +98,7 @@
             <div class="flex items-center justify-center rounded-full w-8 h-8 bg-accent/10 text-accent">
                 <flux:icon :name="$icon" class="w-4 h-4" />
             </div>
-            <flux:heading size="sm" class="text-zinc-800 dark:text-zinc-200 font-semibold">{{ $content['type'] }}
+            <flux:heading size="sm" class="text-zinc-800 dark:text-zinc-200 font-semibold capitalize">{{ $content['type'] }}
                 @if (isset($content['columns']))
                     <span class="text-xs text-zinc-500 dark:text-zinc-400 ml-2">{{ $content['columns'] }} columna(s)</span>
                 @endif
