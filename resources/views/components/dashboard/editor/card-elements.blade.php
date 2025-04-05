@@ -1,5 +1,5 @@
 @props(['content', 'icon'])
-<div class="grid grid-cols-{{ $content['columns'] ?? 1 }} col-span-{{ $content['colspan'] ?? 1 }} gap-4 border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-4"
+<div class="grid grid-cols-{{ $content['columns'] ?? 1 }} col-span-{{ $content['colspan'] ?? 1 }} gap-1 border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 h-fit"
     x-data="{
     content: @entangle('content').live,
 
@@ -93,7 +93,7 @@
 
 }" @edit-element.window="editElement($event.detail.id, $event.detail.object)">
     <div
-        class="col-span-full flex justify-between items-center p-3 bg-zinc-50 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700">
+        class="col-span-full flex justify-between overflow-y-auto items-center p-3 bg-zinc-50 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700">
         <div class="flex items-center gap-2">
             <div class="flex items-center justify-center rounded-full w-8 h-8 bg-accent/10 text-accent">
                 <flux:icon :name="$icon" class="w-4 h-4" />

@@ -50,6 +50,12 @@
             colspan: 1,
             slides: [],
         },
+        {
+            type: 'menu',
+            icon: 'menu',
+            colspan: 1,
+            items: [],
+        },
     ],
 
     changeTab(tab) {
