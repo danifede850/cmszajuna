@@ -1,4 +1,4 @@
-<div class="col-span-{{ $content['colspan'] ?? 1 }}">
+<x-landing.elements :content="$content">
     <div class="flex flex-col space-y-2">
         <!-- Slider utilizando Alpine.js -->
         <div 
@@ -101,4 +101,4 @@
             </template>
         </div>
     </div>
-</div>
+</x-landing.elements>
