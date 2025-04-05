@@ -1,6 +1,4 @@
-<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']" x-data="{
-    src: @entangle('content'),
-}">
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
     @if ($content['src'] != '')
         <iframe class="w-full aspect-video" src="{{ $content['src'] }}"
             title="YouTube video player" frameborder="0"
@@ -22,8 +20,8 @@
             colspan: @entangle('content.colspan'),
         }">
             <div>
-                <flux:heading size="lg">Editar imagen</flux:heading>
-                <flux:text class="mt-2">Haz cambios a la imagen.</flux:text>
+                <flux:heading size="lg">Editar Youtube</flux:heading>
+                <flux:text class="mt-2">Haz cambios al video de Youtube.</flux:text>
             </div>
             <flux:input label="URL del video" placeholder="URL del video" x-model="src" />
             <flux:input label="Colspan" placeholder="colspan" x-model="colspan" type="number" max="12" min="1" />

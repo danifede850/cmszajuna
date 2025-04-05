@@ -25,6 +25,20 @@
             src: '',
             alt: '',
         },
+        {
+            type: 'twitter',
+            icon: 'twitter',
+            colspan: 1,
+            src: '',
+            alt: '',
+        },
+        {
+            type: 'separator',
+            icon: 'table-rows-split',
+            colspan: 1,
+            text: '',
+            separatorIcon: '',
+        },
     ],
 
     changeTab(tab) {
