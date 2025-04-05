@@ -18,6 +18,13 @@
             alt: '',
             redirect: '',
         },
+        {
+            type: 'youtube',
+            icon: 'youtube',
+            colspan: 1,
+            src: '',
+            alt: '',
+        },
     ],
 
     changeTab(tab) {
