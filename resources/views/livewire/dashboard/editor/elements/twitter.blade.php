@@ -1,6 +1,6 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
     @if ($content['src'] != '')
-        <div class="w-full aspect-video">
+        <div class="w-full aspect-video overflow-hidden">
             <a class="twitter-timeline" data-lang="es" href="{{ $content['src'] }}"></a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
         </div>
     @else
