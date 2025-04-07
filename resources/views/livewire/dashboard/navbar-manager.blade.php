@@ -331,13 +331,13 @@
                 
                 <div class="mt-4 border border-gray-200 dark:border-zinc-700 rounded-lg p-4">
                     <!-- Navbar horizontal -->
-                    <div class="bg-white dark:bg-zinc-800 py-3 px-4 rounded">
+                    <div class="bg-[#04324d] py-3 px-4 rounded">
                         <div class="flex flex-wrap items-center">
                             @forelse ($navItems as $item)
                                 @if ($item['active'])
                                     <a 
                                         href="javascript:void(0)" 
-                                        class="mr-4 py-2 px-3 rounded hover:bg-gray-100 dark:hover:bg-zinc-700 font-medium text-sm flex items-center transition-colors duration-200"
+                                        class="mr-4 py-2 px-3 rounded hover:bg-[#0a4a7a] font-medium text-sm flex items-center transition-colors duration-200 text-white"
                                     >
                                         <span>{{ $item['label'] }}</span>
                                         @if ($item['target'] === '_blank')
@@ -353,23 +353,93 @@
                                     </a>
                                 @endif
                             @empty
-                                <p class="text-gray-500 dark:text-zinc-400 text-center py-2 w-full">
+                                <p class="text-gray-300 text-center py-2 w-full">
                                     Sin elementos para mostrar
                                 </p>
                             @endforelse
                         </div>
                     </div>
                     
+                    <!-- Separador horizontal entre vistas -->
+                    <hr class="border-gray-600 my-6">
+                    
                     <!-- Vista móvil colapsada -->
-                    <div class="mt-6 border-t border-gray-200 dark:border-zinc-700 pt-4">
+                    <div class="mt-6 pt-4">
                         <div class="text-base font-semibold text-gray-700 dark:text-zinc-300">Vista en móvil</div>
-                        <div class="mt-2 bg-white dark:bg-zinc-800 p-2 rounded">
-                            <button class="w-full flex items-center justify-between py-2 px-3 text-gray-700 dark:text-zinc-300">
-                                <span>Menú</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                                </svg>
-                            </button>
+                        <div class="mt-2 bg-[#04324d] rounded overflow-hidden" x-data="{ isOpen: false }">
+                            <!-- Encabezado móvil -->
+                            <div class="flex items-center justify-between p-3">
+                                <div class="flex items-center">
+                                    <!-- Logo y nombre eliminados -->
+                                </div>
+                                <button 
+                                    @click="isOpen = !isOpen" 
+                                    class="p-1 rounded-md hover:bg-[#0a4a7a] transition-colors duration-200"
+                                >
+                                    <svg 
+                                        xmlns="http://www.w3.org/2000/svg" 
+                                        class="h-6 w-6 text-white" 
+                                        fill="none" 
+                                        viewBox="0 0 24 24" 
+                                        stroke="currentColor"
+                                    >
+                                        <path 
+                                            x-show="!isOpen"
+                                            stroke-linecap="round" 
+                                            stroke-linejoin="round" 
+                                            stroke-width="2" 
+                                            d="M4 6h16M4 12h16M4 18h16" 
+                                        />
+                                        <path 
+                                            x-show="isOpen"
+                                            stroke-linecap="round" 
+                                            stroke-linejoin="round" 
+                                            stroke-width="2" 
+                                            d="M6 18L18 6M6 6l12 12" 
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <!-- Separador horizontal -->
+                            <hr class="border-gray-600">
+                            
+                            <!-- Menú móvil desplegable -->
+                            <div 
+                                x-show="isOpen" 
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 transform -translate-y-2"
+                                x-transition:enter-end="opacity-100 transform translate-y-0"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100 transform translate-y-0"
+                                x-transition:leave-end="opacity-0 transform -translate-y-2"
+                                class="py-2"
+                            >
+                                @forelse ($navItems as $item)
+                                    @if ($item['active'])
+                                        <a 
+                                            href="javascript:void(0)" 
+                                            class="block py-2 px-4 text-white hover:bg-[#0a4a7a] transition-colors duration-200 flex items-center"
+                                        >
+                                            <span>{{ $item['label'] }}</span>
+                                            @if ($item['target'] === '_blank')
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                                </svg>
+                                            @endif
+                                            @if (isset($item['has_bell']) && $item['has_bell'])
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                                </svg>
+                                            @endif
+                                        </a>
+                                    @endif
+                                @empty
+                                    <p class="text-gray-300 text-center py-2">
+                                        Sin elementos para mostrar
+                                    </p>
+                                @endforelse
+                            </div>
                         </div>
                     </div>
                 </div>
