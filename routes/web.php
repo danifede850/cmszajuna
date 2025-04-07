@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Models\Page;
 use Livewire\Volt\Volt;
+use App\Http\Controllers\FileManagerController;
 
 Route::get('/', function () {
     return view('pagerender', ['page' => 'Inicio']);
@@ -23,6 +24,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/editor', function () {
         return view('dashboard.editor');
     })->name('dashboard.editor');
+    
+    // Gestor de archivos
+    Route::get('/dashboard/filemanager', [FileManagerController::class, 'index'])->name('dashboard.filemanager');
 });
 
 

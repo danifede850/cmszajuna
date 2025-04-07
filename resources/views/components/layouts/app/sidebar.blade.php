@@ -18,6 +18,12 @@
                 <flux:navlist.item href="#" icon="home">Inicio</flux:navlist.item>
                 <livewire:pages-links />
             </flux:navlist.group>
+            
+            <flux:navlist.group heading="Herramientas">
+                <flux:navlist.item href="{{ route('dashboard.filemanager') }}" icon="folder" wire:navigate>
+                    Gestor de archivos
+                </flux:navlist.item>
+            </flux:navlist.group>
         </flux:navlist>
 
 
