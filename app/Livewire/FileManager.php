@@ -28,6 +28,8 @@ class FileManager extends Component
     public ?string $selectedItem = null;
     public ?string $selectedItemType = null;
     public ?string $newName = null;
+    public ?string $moveDestination = null;
+    public array $itemsToMove = [];
     
     // Mensajes
     public ?string $successMessage = null;
@@ -277,5 +279,90 @@ class FileManager extends Component
     {
         $this->successMessage = null;
         $this->errorMessage = null;
+    }
+
+    public function getMoveDestinations(): array
+    {
+        $destinations = [];
+        $destinations[''] = '/ (Raíz)';
+        
+        // Obtener todas las carpetas
+        $allFiles = $this->fileManagerService->getAllDirectories();
+        
+        foreach ($allFiles as $directory) {
+            // Evitar la carpeta actual
+            if ($directory === $this->currentDirectory) {
+                continue;
+            }
+            
+            // Formatear el nombre para mostrar
+            $displayName = $directory === '' ? '/ (Raíz)' : $directory;
+            $destinations[$directory] = $displayName;
+        }
+        
+        return $destinations;
+    }
+
+    public function prepareMove(array $items): void
+    {
+        $this->resetMessages();
+        $this->itemsToMove = $items;
+        $this->moveDestination = '';
+    }
+    
+    public function moveItems(): void
+    {
+        $this->resetMessages();
+        
+        if (empty($this->itemsToMove)) {
+            $this->errorMessage = "No hay elementos seleccionados para mover.";
+            return;
+        }
+        
+        if ($this->moveDestination === null) {
+            $this->errorMessage = "Debes seleccionar un destino.";
+            return;
+        }
+        
+        try {
+            $moved = 0;
+            $errors = 0;
+            
+            foreach ($this->itemsToMove as $path) {
+                $basename = basename($path);
+                $destination = $this->moveDestination === '' 
+                    ? $basename 
+                    : $this->moveDestination . '/' . $basename;
+                
+                // Evitar mover una carpeta dentro de sí misma
+                if (str_starts_with($destination, $path . '/')) {
+                    $errors++;
+                    continue;
+                }
+                
+                $result = $this->fileManagerService->move($path, $destination);
+                
+                if ($result) {
+                    $moved++;
+                } else {
+                    $errors++;
+                }
+            }
+            
+            if ($moved > 0) {
+                $this->successMessage = "{$moved} elemento(s) movido(s) correctamente.";
+                if ($errors > 0) {
+                    $this->successMessage .= " {$errors} elemento(s) no se pudieron mover.";
+                }
+                $this->loadFiles();
+            } elseif ($errors > 0) {
+                $this->errorMessage = "No se pudieron mover los elementos seleccionados.";
+            }
+            
+            $this->itemsToMove = [];
+            $this->moveDestination = null;
+        } catch (Exception $e) {
+            $this->errorMessage = $e->getMessage();
+        }
     }
 } 

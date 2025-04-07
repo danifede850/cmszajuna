@@ -78,6 +78,12 @@
                 <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     <span x-text="selectedItems.length"></span> elementos seleccionados
                 </span>
+                <flux:button @click="$flux.modal('move-selected').show(); $wire.prepareMove(selectedItems)" variant="ghost" color="primary" size="sm">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                    </svg>
+                    Mover
+                </flux:button>
                 <flux:button @click="$flux.modal('delete-selected').show()" variant="ghost" color="danger" size="sm">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m4-10l-1 1m-3-1l-1 1m-4-1l-1 1m-1 5h14"></path>
@@ -283,6 +289,7 @@
         <flux:modal.trigger name="create-directory"></flux:modal.trigger>
         <flux:modal.trigger name="rename-item"></flux:modal.trigger>
         <flux:modal.trigger name="delete-item"></flux:modal.trigger>
+        <flux:modal.trigger name="move-selected"></flux:modal.trigger>
     </div>
 
     <!-- Modal de previsualización de archivos -->
@@ -409,6 +416,41 @@
                 Eliminar
             </flux:button>
         </div>
+    </flux:modal>
+
+    <!-- Modal para mover elementos -->
+    <flux:modal name="move-selected" class="max-w-md w-full">
+        <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-4">Mover elementos</h3>
+        <form wire:submit="moveItems">
+            <div class="mb-4">
+                <p class="text-zinc-600 dark:text-zinc-400 mb-4">
+                    Selecciona la carpeta de destino para mover <span x-text="selectedItems.length"></span> elemento(s).
+                </p>
+                <input type="hidden" wire:model="moveDestination" value="">
+                <flux:select
+                    wire:model="moveDestination"
+                    label="Destino"
+                    placeholder="Selecciona la carpeta destino"
+                >
+                    <option value="">/ (Raíz)</option>
+                    @foreach($this->getMoveDestinations() as $dir => $name)
+                        @if($dir !== '')
+                            <option value="{{ $dir }}">{{ $name }}</option>
+                        @endif
+                    @endforeach
+                </flux:select>
+            </div>
+            <div class="flex justify-end gap-3">
+                <flux:modal.close>
+                    <flux:button color="neutral">
+                        Cancelar
+                    </flux:button>
+                </flux:modal.close>
+                <flux:button type="submit" color="primary">
+                    Mover
+                </flux:button>
+            </div>
+        </form>
     </flux:modal>
 
     <style>

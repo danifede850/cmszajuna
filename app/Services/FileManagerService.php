@@ -103,7 +103,13 @@ class FileManagerService
     public function delete(string $path): bool
     {
         try {
-            if (Storage::disk($this->disk)->directoryExists($path)) {
+            if (!Storage::disk($this->disk)->exists($path)) {
+                return false;
+            }
+
+            $isDirectory = Storage::disk($this->disk)->directoryExists($path);
+            
+            if ($isDirectory) {
                 return Storage::disk($this->disk)->deleteDirectory($path);
             } else {
                 return Storage::disk($this->disk)->delete($path);
@@ -164,5 +170,68 @@ class FileManagerService
         $name = Str::slug($name);
         
         return $name . '_' . time() . '.' . $extension;
+    }
+
+    public function getAllDirectories(): array
+    {
+        try {
+            $directories = [''];  // Raíz
+            $this->scanDirectories('', $directories);
+            return $directories;
+        } catch (Exception $e) {
+            throw new Exception("Error al obtener directorios: " . $e->getMessage());
+        }
+    }
+    
+    private function scanDirectories(string $path, array &$directories): void
+    {
+        $contents = Storage::disk($this->disk)->directories($path);
+        
+        foreach ($contents as $dir) {
+            $directories[] = $dir;
+            $this->scanDirectories($dir, $directories);
+        }
+    }
+    
+    public function move(string $source, string $destination): bool
+    {
+        try {
+            // Verificar si el origen existe
+            if (!Storage::disk($this->disk)->exists($source)) {
+                return false;
+            }
+            
+            // Verificar si el destino ya existe
+            if (Storage::disk($this->disk)->exists($destination)) {
+                return false;
+            }
+            
+            // Es un directorio
+            if (Storage::disk($this->disk)->directoryExists($source)) {
+                // Crear directorio destino
+                Storage::disk($this->disk)->makeDirectory($destination);
+                
+                // Copiar todos los archivos
+                foreach (Storage::disk($this->disk)->files($source) as $file) {
+                    $fileName = basename($file);
+                    Storage::disk($this->disk)->copy($file, $destination . '/' . $fileName);
+                }
+                
+                // Copiar subdirectorios recursivamente
+                foreach (Storage::disk($this->disk)->directories($source) as $dir) {
+                    $dirName = basename($dir);
+                    $this->move($dir, $destination . '/' . $dirName);
+                }
+                
+                // Eliminar directorio original
+                return Storage::disk($this->disk)->deleteDirectory($source);
+            } 
+            // Es un archivo
+            else {
+                return Storage::disk($this->disk)->move($source, $destination);
+            }
+        } catch (Exception $e) {
+            throw new Exception("Error al mover: " . $e->getMessage());
+        }
     }
 } 
