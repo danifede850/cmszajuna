@@ -31,6 +31,10 @@ class FileManager extends Component
     public ?string $moveDestination = null;
     public array $itemsToMove = [];
     
+    // Propiedades para ordenación
+    public string $sortField = 'name';
+    public string $sortDirection = 'asc';
+    
     // Mensajes
     public ?string $successMessage = null;
     public ?string $errorMessage = null;
@@ -60,6 +64,7 @@ class FileManager extends Component
     {
         try {
             $this->files = $this->fileManagerService->getFiles($this->currentDirectory);
+            $this->sortFiles();
             $this->updateParentDirectory();
         } catch (Exception $e) {
             $this->errorMessage = $e->getMessage();
@@ -364,5 +369,56 @@ class FileManager extends Component
         } catch (Exception $e) {
             $this->errorMessage = $e->getMessage();
         }
+    }
+
+    public function sortFiles(): void
+    {
+        // Estabilizar la ordenación manteniendo las carpetas siempre arriba
+        usort($this->files, function ($a, $b) {
+            // Si uno es directorio y otro es archivo, el directorio va primero
+            if ($a['type'] === 'directory' && $b['type'] !== 'directory') {
+                return -1;
+            }
+            if ($a['type'] !== 'directory' && $b['type'] === 'directory') {
+                return 1;
+            }
+            
+            // Si ambos son del mismo tipo, ordenar según el campo y dirección elegidos
+            $aValue = $a[$this->sortField] ?? '';
+            $bValue = $b[$this->sortField] ?? '';
+            
+            // Manejo especial para algunos campos
+            if ($this->sortField === 'size' && is_numeric($aValue) && is_numeric($bValue)) {
+                return $this->sortDirection === 'asc' 
+                    ? $aValue <=> $bValue 
+                    : $bValue <=> $aValue;
+            }
+            
+            if ($this->sortField === 'last_modified') {
+                return $this->sortDirection === 'asc' 
+                    ? $aValue <=> $bValue 
+                    : $bValue <=> $aValue;
+            }
+            
+            // Ordenación de cadenas por defecto, case-insensitive
+            return $this->sortDirection === 'asc' 
+                ? strcasecmp($aValue, $bValue) 
+                : strcasecmp($bValue, $aValue);
+        });
+    }
+    
+    public function sortBy(string $field): void
+    {
+        // Si hacemos clic en el campo que ya está ordenado, cambiamos la dirección
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            // De lo contrario, cambiamos el campo y ponemos la dirección en asc
+            $this->sortField = $field;
+            $this->sortDirection = 'asc';
+        }
+        
+        // Ordenar los archivos actuales
+        $this->sortFiles();
     }
 } 

@@ -175,10 +175,94 @@
                             >
                         </div>
                     </th>
-                    <th scope="col" class="sticky top-0 z-10 border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8">Nombre</th>
-                    <th scope="col" class="sticky top-0 z-10 hidden border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter sm:table-cell">Tipo</th>
-                    <th scope="col" class="sticky top-0 z-10 hidden border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter lg:table-cell">Tamaño</th>
-                    <th scope="col" class="sticky top-0 z-10 border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter">Última modificación</th>
+                    <th scope="col" class="sticky top-0 z-10 border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8">
+                        <button wire:click="sortBy('name')" class="flex items-center gap-1 group">
+                            Nombre
+                            <span class="inline-flex">
+                                @if($sortField === 'name')
+                                    @if($sortDirection === 'asc')
+                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                        </svg>
+                                    @else
+                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    @endif
+                                @else
+                                    <svg class="w-4 h-4 text-zinc-400 opacity-0 group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                    </svg>
+                                @endif
+                            </span>
+                        </button>
+                    </th>
+                    <th scope="col" class="sticky top-0 z-10 hidden border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter sm:table-cell">
+                        <button wire:click="sortBy('type')" class="flex items-center gap-1 group">
+                            Tipo
+                            <span class="inline-flex">
+                                @if($sortField === 'type')
+                                    @if($sortDirection === 'asc')
+                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                        </svg>
+                                    @else
+                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    @endif
+                                @else
+                                    <svg class="w-4 h-4 text-zinc-400 opacity-0 group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                    </svg>
+                                @endif
+                            </span>
+                        </button>
+                    </th>
+                    <th scope="col" class="sticky top-0 z-10 hidden border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter lg:table-cell">
+                        <button wire:click="sortBy('size')" class="flex items-center gap-1 group">
+                            Tamaño
+                            <span class="inline-flex">
+                                @if($sortField === 'size')
+                                    @if($sortDirection === 'asc')
+                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                        </svg>
+                                    @else
+                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    @endif
+                                @else
+                                    <svg class="w-4 h-4 text-zinc-400 opacity-0 group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                    </svg>
+                                @endif
+                            </span>
+                        </button>
+                    </th>
+                    <th scope="col" class="sticky top-0 z-10 border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter">
+                        <button wire:click="sortBy('last_modified')" class="flex items-center gap-1 group">
+                            Última modificación
+                            <span class="inline-flex">
+                                @if($sortField === 'last_modified')
+                                    @if($sortDirection === 'asc')
+                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                        </svg>
+                                    @else
+                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    @endif
+                                @else
+                                    <svg class="w-4 h-4 text-zinc-400 opacity-0 group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                    </svg>
+                                @endif
+                            </span>
+                        </button>
+                    </th>
                     <th scope="col" class="sticky top-0 z-10 border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 py-3.5 pl-3 pr-4 backdrop-blur backdrop-filter sm:pr-6 lg:pr-8">
                         <span class="sr-only">Acciones</span>
                     </th>
