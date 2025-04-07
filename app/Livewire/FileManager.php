@@ -199,6 +199,43 @@ class FileManager extends Component
         $this->newName = basename($path);
     }
 
+    public function deleteSelected(array $items): void
+    {
+        $this->resetMessages();
+        
+        if (empty($items)) {
+            $this->errorMessage = "No hay elementos seleccionados para eliminar.";
+            return;
+        }
+
+        try {
+            $deleted = 0;
+            $errors = 0;
+            
+            foreach ($items as $path) {
+                $result = $this->fileManagerService->delete($path);
+                
+                if ($result) {
+                    $deleted++;
+                } else {
+                    $errors++;
+                }
+            }
+            
+            if ($deleted > 0) {
+                $this->successMessage = "{$deleted} elemento(s) eliminado(s) correctamente.";
+                if ($errors > 0) {
+                    $this->successMessage .= " {$errors} elemento(s) no se pudieron eliminar.";
+                }
+                $this->loadFiles();
+            } elseif ($errors > 0) {
+                $this->errorMessage = "No se pudieron eliminar los elementos seleccionados.";
+            }
+        } catch (Exception $e) {
+            $this->errorMessage = $e->getMessage();
+        }
+    }
+
     public function getFileUrl(string $path): string
     {
         return $this->fileManagerService->getFileUrl($path);

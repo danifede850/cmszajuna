@@ -3,7 +3,12 @@
     showRenameModal: false,
     showDeleteConfirmation: false,
     uploadingFiles: false,
-    previewUrl: null
+    previewUrl: null,
+    selectedItems: [],
+    selectAll: false,
+    get hasSelection() {
+        return this.selectedItems.length > 0;
+    }
 }">
     <!-- Cabecera y selector de disco -->
     <div class="p-4 border-b border-zinc-200 dark:border-zinc-700">
@@ -68,6 +73,25 @@
     <!-- Acciones -->
     <div class="p-4 border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="flex gap-2 flex-wrap">
+            <!-- Acciones masivas -->
+            <div x-show="hasSelection" x-cloak class="flex gap-2 mr-4 items-center">
+                <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    <span x-text="selectedItems.length"></span> elementos seleccionados
+                </span>
+                <flux:button @click="$flux.modal('delete-selected').show()" variant="ghost" color="danger" size="sm">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m4-10l-1 1m-3-1l-1 1m-4-1l-1 1m-1 5h14"></path>
+                    </svg>
+                    Eliminar
+                </flux:button>
+                <flux:button @click="selectedItems = []" variant="ghost" color="neutral" size="sm">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    Cancelar
+                </flux:button>
+            </div>
+
             <!-- Subir archivos -->
             <label 
                 x-data="{ 
@@ -125,9 +149,26 @@
 
     <!-- Lista de archivos -->
     <div class="p-4 overflow-x-auto">
-        <table class="min-w-full border-separate border-spacing-0">
+        <table class="min-w-full border-separate border-spacing-0" x-ref="fileTable">
             <thead class="bg-zinc-50 dark:bg-zinc-900">
                 <tr>
+                    <th scope="col" class="sticky top-0 z-10 border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter w-10">
+                        <div class="flex items-center">
+                            <input 
+                                type="checkbox" 
+                                class="h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-600 dark:border-zinc-700 dark:bg-zinc-900"
+                                @click="
+                                    selectAll = !selectAll;
+                                    if (selectAll) {
+                                        selectedItems = Array.from($refs.fileTable.querySelectorAll('input[x-ref=fileCheckboxes]')).map(el => el.value);
+                                    } else {
+                                        selectedItems = [];
+                                    }
+                                "
+                                :checked="selectAll"
+                            >
+                        </div>
+                    </th>
                     <th scope="col" class="sticky top-0 z-10 border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8">Nombre</th>
                     <th scope="col" class="sticky top-0 z-10 hidden border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter sm:table-cell">Tipo</th>
                     <th scope="col" class="sticky top-0 z-10 hidden border-b border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 bg-opacity-75 dark:bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100 backdrop-blur backdrop-filter lg:table-cell">Tamaño</th>
@@ -142,7 +183,19 @@
                     <tr 
                         wire:key="{{ $file['path'] }}" 
                         class="group hover:bg-zinc-50 dark:hover:bg-zinc-700"
+                        :class="{'bg-blue-50 dark:bg-blue-900/20': selectedItems.includes('{{ $file['path'] }}')}"
                     >
+                        <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm">
+                            <div class="flex items-center">
+                                <input 
+                                    type="checkbox" 
+                                    class="h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-600 dark:border-zinc-700 dark:bg-zinc-900"
+                                    value="{{ $file['path'] }}"
+                                    x-model="selectedItems"
+                                    x-ref="fileCheckboxes"
+                                >
+                            </div>
+                        </td>
                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-zinc-900 dark:text-zinc-100 sm:pl-6 lg:pl-8">
                             <div class="flex items-center">
                                 @if($file['type'] === 'directory')
@@ -215,7 +268,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-6 py-8 text-center text-zinc-500 dark:text-zinc-400">
+                        <td colspan="6" class="px-6 py-8 text-center text-zinc-500 dark:text-zinc-400">
                             <p>No hay archivos en este directorio.</p>
                         </td>
                     </tr>
@@ -334,6 +387,25 @@
                 </flux:button>
             </flux:modal.close>
             <flux:button wire:click="deleteItem" @click="$flux.modal('delete-item').close()" color="danger">
+                Eliminar
+            </flux:button>
+        </div>
+    </flux:modal>
+
+    <!-- Modal de confirmación para eliminar selección -->
+    <flux:modal name="delete-selected" class="max-w-md w-full">
+        <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-2">Confirmar eliminación múltiple</h3>
+        <p class="text-zinc-600 dark:text-zinc-400 mb-4">
+            ¿Estás seguro de que deseas eliminar <span x-text="selectedItems.length"></span> elementos seleccionados? 
+            Esta acción no se puede deshacer.
+        </p>
+        <div class="flex justify-end gap-3">
+            <flux:modal.close>
+                <flux:button color="neutral">
+                    Cancelar
+                </flux:button>
+            </flux:modal.close>
+            <flux:button wire:click="deleteMultiple()" @click="$wire.deleteSelected(selectedItems).then(() => { selectedItems = []; $flux.modal('delete-selected').close(); })" color="danger">
                 Eliminar
             </flux:button>
         </div>
