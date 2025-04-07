@@ -16,7 +16,6 @@
         <flux:navlist class="w-64" heading="Landing Zajuna">
             <flux:navlist.group heading="Landing Zajuna">
                 <flux:navlist.item href="#" icon="home">Inicio</flux:navlist.item>
-                <livewire:pages-links />
             </flux:navlist.group>
             
             <flux:navlist.group heading="Herramientas">

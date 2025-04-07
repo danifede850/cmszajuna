@@ -15,11 +15,6 @@ Route::view('dashboard', 'dashboard')
 
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard/pages/{page}', function ($page) {
-        $page = Page::where('id', $page)->first();
-        return view('dashboard.page', ['page' => $page]);
-    })->name('dashboard.page');
-
     // Editor
     Route::get('/dashboard/editor', function () {
         return view('dashboard.editor');
