@@ -419,28 +419,60 @@
     </flux:modal>
 
     <!-- Modal para mover elementos -->
-    <flux:modal name="move-selected" class="max-w-md w-full">
+    <flux:modal name="move-selected" class="max-w-xl w-full">
         <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-4">Mover elementos</h3>
         <form wire:submit="moveItems">
             <div class="mb-4">
                 <p class="text-zinc-600 dark:text-zinc-400 mb-4">
                     Selecciona la carpeta de destino para mover <span x-text="selectedItems.length"></span> elemento(s).
                 </p>
+                
                 <input type="hidden" wire:model="moveDestination" value="">
-                <flux:select
-                    wire:model="moveDestination"
-                    label="Destino"
-                    placeholder="Selecciona la carpeta destino"
-                >
-                    <option value="">/ (Raíz)</option>
-                    @foreach($this->getMoveDestinations() as $dir => $name)
-                        @if($dir !== '')
-                            <option value="{{ $dir }}">{{ $name }}</option>
-                        @endif
-                    @endforeach
-                </flux:select>
+                
+                <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg max-h-60 overflow-y-auto">
+                    <!-- Opción de carpeta raíz -->
+                    <div 
+                        class="p-3 flex items-center cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+                        :class="{'bg-blue-50 dark:bg-blue-900/20': $wire.moveDestination === ''}"
+                        @click="$wire.set('moveDestination', '')"
+                    >
+                        <svg class="w-5 h-5 mr-3 text-yellow-500 dark:text-yellow-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path>
+                        </svg>
+                        <span class="font-medium text-zinc-900 dark:text-zinc-100">/ (Raíz)</span>
+                    </div>
+                    
+                    <!-- Lista de carpetas disponibles -->
+                    <div class="border-t border-zinc-200 dark:border-zinc-700">
+                        @foreach($this->getMoveDestinations() as $dir => $name)
+                            @if($dir !== '')
+                                <div 
+                                    class="p-3 flex items-center cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+                                    :class="{'bg-blue-50 dark:bg-blue-900/20': $wire.moveDestination === '{{ $dir }}'}"
+                                    @click="$wire.set('moveDestination', '{{ $dir }}')"
+                                >
+                                    <svg class="w-5 h-5 mr-3 text-yellow-500 dark:text-yellow-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path>
+                                    </svg>
+                                    <span class="text-zinc-700 dark:text-zinc-300">{{ $name }}</span>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+                
+                <!-- Destino seleccionado -->
+                <div class="mt-3 p-3 border border-zinc-200 dark:border-zinc-700 rounded-lg bg-zinc-50 dark:bg-zinc-800">
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400">Destino seleccionado:</p>
+                    <div class="flex items-center mt-1">
+                        <svg class="w-5 h-5 mr-2 text-yellow-500 dark:text-yellow-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path>
+                        </svg>
+                        <span class="font-medium text-zinc-900 dark:text-zinc-100" x-text="$wire.moveDestination === '' ? '/ (Raíz)' : $wire.moveDestination"></span>
+                    </div>
+                </div>
             </div>
-            <div class="flex justify-end gap-3">
+            <div class="flex justify-end gap-3 mt-6">
                 <flux:modal.close>
                     <flux:button color="neutral">
                         Cancelar
