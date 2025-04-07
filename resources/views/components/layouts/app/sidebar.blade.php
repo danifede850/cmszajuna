@@ -20,6 +20,9 @@
             </flux:navlist.group>
             
             <flux:navlist.group heading="Herramientas">
+                <flux:navlist.item href="{{ route('dashboard.editor') }}" icon="pencil-square" wire:navigate>
+                    Editor de páginas
+                </flux:navlist.item>
                 <flux:navlist.item href="{{ route('dashboard.filemanager') }}" icon="folder" wire:navigate>
                     Gestor de archivos
                 </flux:navlist.item>
