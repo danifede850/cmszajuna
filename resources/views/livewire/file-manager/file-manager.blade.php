@@ -69,6 +69,7 @@
     @files-deleted.window="closePreviewAndReset(); $wire.refreshFiles()"
     @file-extracted.window="$wire.refreshFiles()"
     @files-moved.window="closePreviewAndReset(); $wire.refreshFiles()"
+    @close-upload-modal.window="showUploadModal = false"
 >
     <div class="flex flex-col h-full">
         <!-- Barra superior con controles -->
@@ -407,33 +408,36 @@
         >
             <h2 class="text-base font-semibold mb-2">Subir archivo</h2>
             
-            <div class="mb-3">
-                <input 
-                    type="file" 
-                    wire:model.live="fileUpload"
-                    x-ref="fileInput"
-                    class="w-full text-sm px-2 py-1 border rounded dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-                >
-                @error('fileUpload') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-            </div>
-            
-            <div class="flex justify-end space-x-1">
-                <button 
-                    type="button"
-                    @click="showUploadModal = false"
-                    class="px-3 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
-                >
-                    Cancelar
-                </button>
-                <button 
-                    type="button"
-                    wire:click="uploadFile"
-                    @click="showUploadModal = false"
-                    class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
-                >
-                    Subir
-                </button>
-            </div>
+            <form wire:submit="uploadFile">
+                <div class="mb-3">
+                    <input 
+                        type="file" 
+                        wire:model="fileUpload"
+                        x-ref="fileInput"
+                        class="w-full text-sm px-2 py-1 border rounded dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                    >
+                    @error('fileUpload') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                </div>
+                
+                <div class="flex justify-end space-x-1">
+                    <button 
+                        type="button"
+                        @click="showUploadModal = false"
+                        class="px-3 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                    >
+                        Cancelar
+                    </button>
+                    <button 
+                        type="submit"
+                        class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                        wire:loading.attr="disabled"
+                        wire:loading.class="opacity-75"
+                    >
+                        <span wire:loading.remove wire:target="uploadFile">Subir</span>
+                        <span wire:loading wire:target="uploadFile">Subiendo...</span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
     

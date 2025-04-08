@@ -230,6 +230,9 @@ class FileManager extends Component
         $this->reset('fileUpload');
         $this->refreshFiles();
         $this->dispatch('file-uploaded', ['message' => 'Archivo subido correctamente']);
+        
+        // Cerrar el modal de carga de archivos
+        $this->dispatch('close-upload-modal');
     }
 
     public function createDirectory()
