@@ -24,6 +24,9 @@ class FileManager extends Component
     public $sortDirection = 'asc';
     public $searchTerm = '';
     public $disk = 'public';
+    public $moveToPath = '';
+    public $movingFiles = false;
+    public $directoryTree = [];
     
     protected $listeners = [
         'refreshFileManager' => 'refreshFiles',
@@ -42,39 +45,86 @@ class FileManager extends Component
         $this->files = [];
         $this->directories = [];
         
-        $contents = Storage::disk($this->disk)->files($this->currentPath);
-        $directories = Storage::disk($this->disk)->directories($this->currentPath);
-        
-        // Procesar archivos
-        foreach ($contents as $path) {
-            $mimeType = '';
-            try {
-                $mimeType = mime_content_type(Storage::disk($this->disk)->path($path));
-            } catch (\Exception $e) {
-                $mimeType = 'application/octet-stream';
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath);
+            $directories = Storage::disk($this->disk)->directories($this->currentPath);
+            
+            // Procesar archivos
+            foreach ($contents as $path) {
+                // Verificar que el archivo realmente existe antes de procesarlo
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                try {
+                    $size = Storage::disk($this->disk)->size($path);
+                    $lastModified = Storage::disk($this->disk)->lastModified($path);
+                    $mimeType = '';
+                    
+                    try {
+                        $mimeType = mime_content_type(Storage::disk($this->disk)->path($path));
+                    } catch (\Exception $e) {
+                        $mimeType = 'application/octet-stream';
+                    }
+                    
+                    $fileUrl = '';
+                    // Solo generar URL si el disco es público
+                    if ($this->disk === 'public') {
+                        $fileUrl = $this->getFileUrl($path);
+                    }
+                    
+                    $this->files[] = [
+                        'name' => basename($path),
+                        'path' => $path,
+                        'size' => $this->formatSize($size),
+                        'last_modified' => $lastModified,
+                        'extension' => File::extension($path),
+                        'mime_type' => $mimeType,
+                        'url' => $fileUrl,
+                    ];
+                } catch (\Exception $e) {
+                    // Si hay un error al procesar este archivo, lo omitimos
+                    continue;
+                }
             }
             
-            $this->files[] = [
-                'name' => basename($path),
-                'path' => $path,
-                'size' => $this->formatSize(Storage::disk($this->disk)->size($path)),
-                'last_modified' => Storage::disk($this->disk)->lastModified($path),
-                'extension' => File::extension($path),
-                'mime_type' => $mimeType,
-                'url' => $this->getFileUrl($path),
-            ];
+            // Procesar directorios
+            foreach ($directories as $path) {
+                // Verificar que el directorio realmente existe
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                $this->directories[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                    'last_modified' => 0, // Los directorios no tienen esta propiedad directamente
+                ];
+            }
+            
+            $this->sortItems();
+            
+            // Limpiar cualquier archivo seleccionado que ya no existe
+            if (count($this->selectedFiles) > 0) {
+                $this->selectedFiles = array_filter($this->selectedFiles, function($path) {
+                    // Para directorios (terminan con /)
+                    if (Str::endsWith($path, '/')) {
+                        $dirPath = rtrim($path, '/');
+                        return Storage::disk($this->disk)->exists($dirPath);
+                    }
+                    
+                    // Para archivos
+                    return Storage::disk($this->disk)->exists($path);
+                });
+            }
+            
+        } catch (\Exception $e) {
+            // Si hay un error al acceder al directorio actual, regresamos al directorio raíz
+            if (!empty($this->currentPath)) {
+                $this->currentPath = '';
+                $this->refreshFiles();
+            }
         }
-        
-        // Procesar directorios
-        foreach ($directories as $path) {
-            $this->directories[] = [
-                'name' => basename($path),
-                'path' => $path,
-                'last_modified' => 0, // Los directorios no tienen esta propiedad directamente
-            ];
-        }
-        
-        $this->sortItems();
     }
 
     protected function getFileUrl($path)
@@ -399,6 +449,141 @@ class FileManager extends Component
         } else {
             $this->dispatch('files-error', ['message' => 'Error al extraer archivo ZIP']);
         }
+    }
+
+    public function startMovingFiles()
+    {
+        if (empty($this->selectedFiles)) {
+            $this->dispatch('files-error', ['message' => 'Selecciona al menos un archivo para mover']);
+            return;
+        }
+        
+        $this->movingFiles = true;
+        $this->moveToPath = $this->currentPath;
+        $this->buildDirectoryTree();
+    }
+    
+    protected function buildDirectoryTree()
+    {
+        $this->directoryTree = [];
+        $this->addDirectoryToTree('', 'Root');
+        
+        $allDirectories = Storage::disk($this->disk)->allDirectories();
+        sort($allDirectories);
+        
+        foreach ($allDirectories as $dir) {
+            $dirName = basename($dir);
+            $this->addDirectoryToTree($dir, $dirName);
+        }
+    }
+    
+    protected function addDirectoryToTree($path, $name)
+    {
+        // No añadir a destinos posibles los directorios que están seleccionados para mover
+        foreach ($this->selectedFiles as $selectedPath) {
+            if (Str::endsWith($selectedPath, '/') && ($path == rtrim($selectedPath, '/') || Str::startsWith($path, rtrim($selectedPath, '/').'/'))) {
+                return; // No añadir este directorio porque está seleccionado o es subdirectorio de uno seleccionado
+            }
+        }
+        
+        $this->directoryTree[] = [
+            'path' => $path,
+            'name' => $name,
+            'full_path' => $path ? $path : '/',
+        ];
+    }
+    
+    public function moveFiles()
+    {
+        if (empty($this->selectedFiles)) {
+            $this->dispatch('files-error', ['message' => 'No hay archivos seleccionados para mover']);
+            return;
+        }
+        
+        $destinationExists = true;
+        if (!empty($this->moveToPath)) {
+            // Verificar si el destino existe
+            if (!Storage::disk($this->disk)->exists($this->moveToPath) && !empty($this->moveToPath)) {
+                $destinationExists = Storage::disk($this->disk)->makeDirectory($this->moveToPath);
+            }
+        }
+        
+        if (!$destinationExists) {
+            $this->dispatch('files-error', ['message' => 'No se pudo crear el directorio de destino']);
+            return;
+        }
+        
+        $movedCount = 0;
+        
+        foreach ($this->selectedFiles as $path) {
+            $baseName = basename(rtrim($path, '/'));
+            $newPath = empty($this->moveToPath) ? $baseName : $this->moveToPath . '/' . $baseName;
+            
+            // Verificar si el archivo/directorio ya existe en el destino
+            if (Storage::disk($this->disk)->exists($newPath) || Storage::disk($this->disk)->exists($newPath.'/')) {
+                if (Str::endsWith($path, '/')) {
+                    $baseName = $baseName . '_' . time(); // Añadir timestamp para evitar duplicados
+                    $newPath = empty($this->moveToPath) ? $baseName : $this->moveToPath . '/' . $baseName;
+                } else {
+                    $pathInfo = pathinfo($baseName);
+                    $extension = isset($pathInfo['extension']) ? '.' . $pathInfo['extension'] : '';
+                    $fileName = isset($pathInfo['filename']) ? $pathInfo['filename'] : $baseName;
+                    $baseName = $fileName . '_' . time() . $extension;
+                    $newPath = empty($this->moveToPath) ? $baseName : $this->moveToPath . '/' . $baseName;
+                }
+            }
+            
+            try {
+                if (Str::endsWith($path, '/')) {
+                    // Es un directorio
+                    $dirPath = rtrim($path, '/');
+                    
+                    // Mover todos los archivos del directorio
+                    $allFiles = $this->getAllFilesInDirectory($dirPath);
+                    foreach ($allFiles as $file) {
+                        $relativePath = Str::after($file, $dirPath . '/');
+                        $fileDestination = $newPath . '/' . $relativePath;
+                        
+                        // Crear directorio destino si no existe
+                        $fileDestDir = dirname($fileDestination);
+                        if (!Storage::disk($this->disk)->exists($fileDestDir)) {
+                            Storage::disk($this->disk)->makeDirectory($fileDestDir);
+                        }
+                        
+                        // Copiar archivo y luego eliminar el original
+                        Storage::disk($this->disk)->copy($file, $fileDestination);
+                    }
+                    
+                    // Eliminar directorio original y sus subdirectorios
+                    Storage::disk($this->disk)->deleteDirectory($dirPath);
+                    $movedCount++;
+                } else {
+                    // Es un archivo
+                    Storage::disk($this->disk)->copy($path, $newPath);
+                    Storage::disk($this->disk)->delete($path);
+                    $movedCount++;
+                }
+            } catch (\Exception $e) {
+                continue; // Continuar con el siguiente archivo si hay error
+            }
+        }
+        
+        $this->selectedFiles = [];
+        $this->movingFiles = false;
+        $this->refreshFiles();
+        
+        if ($movedCount > 0) {
+            $this->dispatch('files-moved', ['message' => $movedCount . ' elemento(s) movido(s) correctamente']);
+        } else {
+            $this->dispatch('files-error', ['message' => 'No se pudo mover ningún elemento']);
+        }
+    }
+    
+    public function cancelMove()
+    {
+        $this->movingFiles = false;
+        $this->moveToPath = '';
+        $this->directoryTree = [];
     }
 
     public function render()

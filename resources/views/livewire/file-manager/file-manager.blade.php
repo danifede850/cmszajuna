@@ -54,11 +54,21 @@
                 this.$refs.fileInput.files = event.dataTransfer.files;
                 this.$wire.uploadFile();
             }
+        },
+        
+        // Métodos para limpiar referencias a archivos obsoletos
+        closePreviewAndReset() {
+            this.showPreviewModal = false;
+            this.previewFile = null;
         }
     }"
     @dragover.prevent="isDragging = true"
     @dragleave.prevent="isDragging = false"
     @drop.prevent="handleFileDrop($event)"
+    @file-uploaded.window="$wire.refreshFiles()"
+    @files-deleted.window="closePreviewAndReset(); $wire.refreshFiles()"
+    @file-extracted.window="$wire.refreshFiles()"
+    @files-moved.window="closePreviewAndReset(); $wire.refreshFiles()"
 >
     <div class="flex flex-col h-full">
         <!-- Barra superior con controles -->
@@ -101,6 +111,17 @@
                     class="px-2 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700 transition-colors"
                 >
                     <i class="fas fa-folder-plus mr-1"></i> Nuevo
+                </button>
+                
+                <!-- Botón de mover (solo visible si hay seleccionados) -->
+                <button 
+                    type="button"
+                    x-show="$wire.selectedFiles.length > 0"
+                    x-cloak
+                    wire:click="startMovingFiles"
+                    class="px-2 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors"
+                >
+                    <i class="fas fa-exchange-alt mr-1"></i> Mover
                 </button>
                 
                 <!-- Botón de comprimir (solo visible si hay seleccionados) -->
@@ -407,6 +428,7 @@
                 <button 
                     type="button"
                     wire:click="uploadFile"
+                    @click="showUploadModal = false"
                     class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
                 >
                     Subir
@@ -448,6 +470,7 @@
                 <button 
                     type="button"
                     wire:click="createDirectory"
+                    @click="showCreateDirModal = false"
                     class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
                 >
                     Crear
@@ -464,11 +487,11 @@
     >
         <div 
             class="bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-w-2xl w-full p-3 dark:text-zinc-100"
-            @click.outside="showPreviewModal = false"
+            @click.outside="closePreviewAndReset()"
         >
             <div class="flex justify-between mb-2">
                 <h2 class="text-base font-semibold" x-text="previewFile?.name"></h2>
-                <button @click="showPreviewModal = false" class="text-gray-500 dark:text-zinc-400 hover:text-gray-700 dark:hover:text-zinc-200">
+                <button @click="closePreviewAndReset()" class="text-gray-500 dark:text-zinc-400 hover:text-gray-700 dark:hover:text-zinc-200">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -526,7 +549,7 @@
                     <!-- Botón para extraer archivos (sólo para archivos zip) -->
                     <button 
                         x-show="previewFile && isArchive(previewFile.extension)"
-                        @click="$wire.extractArchive(previewFile.path); showPreviewModal = false"
+                        @click="$wire.extractArchive(previewFile.path); closePreviewAndReset()"
                         class="px-2 py-1 text-sm bg-yellow-600 text-white rounded hover:bg-yellow-700 transition-colors"
                     >
                         <i class="fas fa-file-import mr-1"></i> Extraer
@@ -582,6 +605,59 @@
         </div>
     </div>
     
+    <!-- Modal de mover archivos -->
+    <div 
+        x-show="$wire.movingFiles" 
+        x-cloak
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+    >
+        <div 
+            class="bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-w-md w-full p-3 dark:text-zinc-100"
+        >
+            <h2 class="text-base font-semibold mb-2">Mover {{ count($selectedFiles) }} elemento(s)</h2>
+            
+            <div class="mb-3">
+                <label class="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-1">
+                    Selecciona el destino:
+                </label>
+                
+                <div class="max-h-60 overflow-y-auto border rounded dark:border-zinc-600 p-2">
+                    @foreach($directoryTree as $dir)
+                        <div 
+                            wire:click="$set('moveToPath', '{{ $dir['path'] }}')"
+                            class="py-1 px-2 hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer rounded text-sm flex items-center {{ $moveToPath === $dir['path'] ? 'bg-blue-100 dark:bg-blue-900/20' : '' }}"
+                        >
+                            <i class="fas fa-folder text-yellow-400 mr-1"></i>
+                            <span class="truncate">{{ $dir['full_path'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+                
+                <div class="mt-2 text-xs text-gray-500 dark:text-zinc-400 flex items-center">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <span>Destino seleccionado: <span class="font-medium">{{ $moveToPath ? $moveToPath : 'Root' }}</span></span>
+                </div>
+            </div>
+            
+            <div class="flex justify-end space-x-1">
+                <button 
+                    type="button"
+                    wire:click="cancelMove"
+                    class="px-3 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                >
+                    Cancelar
+                </button>
+                <button 
+                    type="button"
+                    wire:click="moveFiles"
+                    class="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors"
+                >
+                    Mover
+                </button>
+            </div>
+        </div>
+    </div>
+    
     <!-- Notificaciones con Alpine -->
     <div 
         x-data="{ 
@@ -600,6 +676,7 @@
         @files-deleted.window="add($event.detail.message)"
         @file-compressed.window="add($event.detail.message)"
         @file-extracted.window="add($event.detail.message)"
+        @files-moved.window="add($event.detail.message)"
         @files-error.window="add($event.detail.message, 'error')"
         class="fixed bottom-4 right-4 z-50"
     >
