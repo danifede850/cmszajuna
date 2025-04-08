@@ -13,6 +13,15 @@ class Pages extends Seeder
      */
     public function run(): void
     {
+        // Solo ejecutar si no hay páginas existentes
+        if (Page::count() > 0) {
+            // Si ya existen páginas, solo actualizamos el orden si no está establecido
+            $pages = Page::whereNull('order')->orWhere('order', 0)->get();
+            foreach ($pages as $index => $page) {
+                $page->update(['order' => $index + 1]);
+            }
+            return;
+        }
 
         $pages = [
             'Inicio',
@@ -23,9 +32,10 @@ class Pages extends Seeder
             'Soporte',
         ];
 
-        foreach ($pages as $page) {
+        foreach ($pages as $index => $page) {
             Page::create([
                 'name' => $page,
+                'order' => $index + 1,
             ]);
         }
     }

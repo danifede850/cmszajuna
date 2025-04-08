@@ -14,7 +14,7 @@ class Header extends Component
 
     public function mount()
     {
-        $this->pages = Page::all();
+        $this->pages = Page::orderBy('order')->get();
     }
 
     public function savePage()
@@ -26,6 +26,9 @@ class Header extends Component
         try {
             $page = Page::find($this->pageId);
             
+            // Guardar el orden actual
+            $currentOrder = $page->order;
+            
             // Asegurar que $this->view sea un array
             if (empty($this->view) || !is_array($this->view)) {
                 $this->view = [];
@@ -33,6 +36,11 @@ class Header extends Component
             
             $page->view = $this->view;
             $page->save();
+            
+            // Asegurar que se mantiene el orden
+            if ($page->order != $currentOrder) {
+                $page->update(['order' => $currentOrder]);
+            }
 
             $this->dispatch('showToastMessage', [
                 'text' => 'Página guardada correctamente',
