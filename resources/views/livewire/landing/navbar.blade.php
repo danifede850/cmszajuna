@@ -19,10 +19,14 @@
     <div class="bg-[#04324d] px-4" x-data="{ isOpen: false }">
         <div class="container mx-auto py-4 flex flex-col lg:flex-row lg:justify-end items-center">
             <ul class="hidden lg:flex items-center gap-2 text-white">
-                @foreach ($menu as $item)
+                @foreach ($menu as $index => $item)
                 <li>
-                    <a class="flex items-center gap-2 hover:text-[#39a900]" href="{{ $item['url'] }}">{{ $item['name'] }}
-                        @if ($item['notification'])
+                    <a class="flex items-center gap-2 hover:text-[#39a900]" 
+                       href="{{ $item->url }}" 
+                       target="{{ $item->target }}"
+                    >
+                        {{ $item->name }}
+                        @if ($item->notification)
                         <img x-data="{ ring: true }"
                              x-init="setInterval(() => {
                                 ring = true;
@@ -33,6 +37,11 @@
                              style="transform-box: fill-box; transform-origin: top"
                              src="https://zajuna.sena.edu.co/img/icons/campana.png" 
                              alt="Notification">
+                        @endif
+                        @if ($item->target === '_blank')
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
                         @endif
                         @if (!$loop->last)
                         <span class="ml-1 text-white">|</span>
@@ -55,9 +64,12 @@
                     class="flex flex-col items-start gap-2 text-white w-full">
                     @foreach ($menu as $item)
                     <li>
-                        <a class="flex items-center gap-2 hover:text-[#39a900]" href="{{ $item['url'] }}">
-                            {{ $item['name'] }}
-                            @if ($item['notification'])
+                        <a class="flex items-center gap-2 hover:text-[#39a900]" 
+                           href="{{ $item->url }}"
+                           target="{{ $item->target }}"
+                        >
+                            {{ $item->name }}
+                            @if ($item->notification)
                             <img x-data="{ ring: true }"
                                  x-init="setInterval(() => {
                                     ring = true;
@@ -68,6 +80,11 @@
                                  style="transform-box: fill-box; transform-origin: top"
                                  src="https://zajuna.sena.edu.co/img/icons/campana.png" 
                                  alt="Notification">
+                            @endif
+                            @if ($item->target === '_blank')
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
                             @endif
                         </a>
                     </li>

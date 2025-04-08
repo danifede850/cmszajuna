@@ -112,8 +112,8 @@
                             @forelse ($navItems as $index => $item)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        {{ $item['label'] }}
-                                        @if(isset($item['has_bell']) && $item['has_bell'])
+                                        {{ $item['name'] }}
+                                        @if(isset($item['notification']) && $item['notification'])
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500 inline-block ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                             </svg>
@@ -149,17 +149,17 @@
                                             <button 
                                                 wire:click="toggleBell('{{ $item['id'] }}')" 
                                                 class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none"
-                                                :class="{{ isset($item['has_bell']) && $item['has_bell'] ? 'true' : 'false' }} ? 'bg-yellow-500' : 'bg-gray-200 dark:bg-zinc-700'"
+                                                :class="{{ isset($item['notification']) && $item['notification'] ? 'true' : 'false' }} ? 'bg-yellow-500' : 'bg-gray-200 dark:bg-zinc-700'"
                                             >
                                                 <span class="sr-only">Toggle bell icon</span>
                                                 <span 
                                                     aria-hidden="true" 
                                                     class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
-                                                    :class="{{ isset($item['has_bell']) && $item['has_bell'] ? 'true' : 'false' }} ? 'translate-x-5' : 'translate-x-0'"
+                                                    :class="{{ isset($item['notification']) && $item['notification'] ? 'true' : 'false' }} ? 'translate-x-5' : 'translate-x-0'"
                                                 ></span>
                                             </button>
                                             <span class="ml-2 text-sm text-gray-500 dark:text-zinc-400">
-                                                {{ isset($item['has_bell']) && $item['has_bell'] ? 'Visible' : 'Oculta' }}
+                                                {{ isset($item['notification']) && $item['notification'] ? 'Visible' : 'Oculta' }}
                                             </span>
                                         </div>
                                     </td>
@@ -289,7 +289,7 @@
                                 <flux:modal name="delete-item-{{ $item['id'] }}" class="max-w-md">
                                     <div class="p-6 space-y-4">
                                         <flux:heading size="lg">Confirmar eliminación</flux:heading>
-                                        <p class="text-gray-600 dark:text-zinc-300">¿Estás seguro de que deseas eliminar el elemento "{{ $item['label'] }}"?</p>
+                                        <p class="text-gray-600 dark:text-zinc-300">¿Estás seguro de que deseas eliminar el elemento "{{ $item['name'] }}"?</p>
                                         
                                         <div class="flex justify-end space-x-2">
                                             <flux:modal.close>
@@ -339,13 +339,13 @@
                                         href="javascript:void(0)" 
                                         class="mr-4 py-2 px-3 rounded hover:bg-[#0a4a7a] font-medium text-sm flex items-center transition-colors duration-200 text-white"
                                     >
-                                        <span>{{ $item['label'] }}</span>
+                                        <span>{{ $item['name'] }}</span>
                                         @if ($item['target'] === '_blank')
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                             </svg>
                                         @endif
-                                        @if (isset($item['has_bell']) && $item['has_bell'])
+                                        @if (isset($item['notification']) && $item['notification'])
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500 inline ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                             </svg>
@@ -421,13 +421,13 @@
                                             href="javascript:void(0)" 
                                             class="block py-2 px-4 text-white hover:bg-[#0a4a7a] transition-colors duration-200 flex items-center"
                                         >
-                                            <span>{{ $item['label'] }}</span>
+                                            <span>{{ $item['name'] }}</span>
                                             @if ($item['target'] === '_blank')
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                                 </svg>
                                             @endif
-                                            @if (isset($item['has_bell']) && $item['has_bell'])
+                                            @if (isset($item['notification']) && $item['notification'])
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                                 </svg>

@@ -13,14 +13,13 @@
             <x-app-logo class="size-8" href="#"></x-app-logo>
         </a>
 
-        <flux:navlist class="w-64" heading="Landing Zajuna">
-            <flux:navlist.group heading="Landing Zajuna">
-                <flux:navlist.item href="#" icon="home">Inicio</flux:navlist.item>
-            </flux:navlist.group>
-            
+        <flux:navlist class="w-64">            
             <flux:navlist.group heading="Herramientas">
                 <flux:navlist.item href="{{ route('dashboard.editor') }}" icon="pencil-square" wire:navigate>
                     Editor de páginas
+                </flux:navlist.item>
+                <flux:navlist.item href="{{ route('dashboard.navbar') }}" icon="bars-3" wire:navigate>
+                    Gestor de navegación
                 </flux:navlist.item>
                 <flux:navlist.item href="{{ route('dashboard.filemanager') }}" icon="folder" wire:navigate>
                     Gestor de archivos
@@ -30,8 +29,6 @@
 
 
         <flux:spacer />
-
-
 
         <!-- Desktop User Menu -->
         <flux:dropdown position="bottom" align="start">
