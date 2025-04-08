@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
+use ZipArchive;
 
 class FileManager extends Component
 {
@@ -313,6 +314,91 @@ class FileManager extends Component
     public function toggleViewMode()
     {
         $this->viewMode = $this->viewMode === 'grid' ? 'list' : 'grid';
+    }
+
+    public function compressFiles()
+    {
+        if (empty($this->selectedFiles)) {
+            $this->dispatch('files-error', ['message' => 'Selecciona al menos un archivo para comprimir']);
+            return;
+        }
+
+        $zipName = 'compressed_' . time() . '.zip';
+        $zipPath = $this->currentPath ? $this->currentPath . '/' . $zipName : $zipName;
+        $fullZipPath = Storage::disk($this->disk)->path($zipPath);
+        
+        $zip = new ZipArchive();
+        
+        if ($zip->open($fullZipPath, ZipArchive::CREATE) === true) {
+            $basePath = Storage::disk($this->disk)->path('');
+            
+            foreach ($this->selectedFiles as $path) {
+                $realPath = Storage::disk($this->disk)->path($path);
+                $relativeName = basename($path);
+                
+                // Si es un directorio (termina con '/')
+                if (Str::endsWith($path, '/')) {
+                    $allFiles = $this->getAllFilesInDirectory($path);
+                    foreach ($allFiles as $file) {
+                        $relativeFilePath = Str::substr($file, Str::length($this->currentPath) + 1);
+                        $fullFilePath = Storage::disk($this->disk)->path($file);
+                        $zip->addFile($fullFilePath, $relativeFilePath);
+                    }
+                } else {
+                    $zip->addFile($realPath, $relativeName);
+                }
+            }
+            
+            $zip->close();
+            
+            $this->selectedFiles = [];
+            $this->refreshFiles();
+            $this->dispatch('file-compressed', ['message' => 'Archivos comprimidos correctamente']);
+        } else {
+            $this->dispatch('files-error', ['message' => 'Error al crear archivo ZIP']);
+        }
+    }
+    
+    protected function getAllFilesInDirectory($dir)
+    {
+        $dir = rtrim($dir, '/');
+        $files = [];
+        
+        $dirContents = Storage::disk($this->disk)->files($dir);
+        $files = array_merge($files, $dirContents);
+        
+        $directories = Storage::disk($this->disk)->directories($dir);
+        foreach ($directories as $directory) {
+            $dirFiles = $this->getAllFilesInDirectory($directory);
+            $files = array_merge($files, $dirFiles);
+        }
+        
+        return $files;
+    }
+    
+    public function extractArchive($path)
+    {
+        $extension = strtolower(File::extension($path));
+        
+        if (!in_array($extension, ['zip'])) {
+            $this->dispatch('files-error', ['message' => 'Sólo se pueden extraer archivos ZIP']);
+            return;
+        }
+        
+        $fullZipPath = Storage::disk($this->disk)->path($path);
+        $extractToPath = Storage::disk($this->disk)->path($this->currentPath);
+        
+        $zip = new ZipArchive();
+        
+        if ($zip->open($fullZipPath) === true) {
+            $zip->extractTo($extractToPath);
+            $zip->close();
+            
+            $this->refreshFiles();
+            $this->dispatch('file-extracted', ['message' => 'Archivo extraído correctamente']);
+        } else {
+            $this->dispatch('files-error', ['message' => 'Error al extraer archivo ZIP']);
+        }
     }
 
     public function render()

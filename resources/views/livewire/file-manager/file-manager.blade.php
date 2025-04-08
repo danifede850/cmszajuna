@@ -33,12 +33,17 @@
             return ['txt', 'html', 'css', 'js', 'json'].includes(extension.toLowerCase());
         },
         
+        isArchive(extension) {
+            return ['zip', 'rar', 'tar', 'gz'].includes(extension.toLowerCase());
+        },
+        
         getIconClass(extension) {
             if (this.isImage(extension)) return 'fa-file-image';
             if (this.isVideo(extension)) return 'fa-file-video';
             if (this.isAudio(extension)) return 'fa-file-audio';
             if (this.isPdf(extension)) return 'fa-file-pdf';
             if (this.isText(extension)) return 'fa-file-code';
+            if (this.isArchive(extension)) return 'fa-file-archive';
             
             return 'fa-file';
         },
@@ -96,6 +101,17 @@
                     class="px-2 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700 transition-colors"
                 >
                     <i class="fas fa-folder-plus mr-1"></i> Nuevo
+                </button>
+                
+                <!-- Botón de comprimir (solo visible si hay seleccionados) -->
+                <button 
+                    type="button"
+                    x-show="$wire.selectedFiles.length > 0"
+                    x-cloak
+                    wire:click="compressFiles"
+                    class="px-2 py-1 text-sm bg-yellow-600 text-white rounded hover:bg-yellow-700 transition-colors"
+                >
+                    <i class="fas fa-file-archive mr-1"></i> Comprimir
                 </button>
                 
                 <!-- Botón de eliminar (solo visible si hay seleccionados) -->
@@ -486,8 +502,14 @@
                         <iframe :src="previewFile.url" class="w-full h-80"></iframe>
                     </div>
                     
+                    <!-- Archivos comprimidos -->
+                    <div x-show="isArchive(previewFile.extension)" class="text-center py-6">
+                        <i class="fas fa-file-archive text-3xl text-yellow-400 mb-1"></i>
+                        <p class="text-sm text-gray-500 dark:text-zinc-400">Archivo comprimido</p>
+                    </div>
+                    
                     <!-- Archivos no compatibles con vista previa -->
-                    <div x-show="!isImage(previewFile.extension) && !isVideo(previewFile.extension) && !isAudio(previewFile.extension) && !isPdf(previewFile.extension)" class="text-center py-6">
+                    <div x-show="!isImage(previewFile.extension) && !isVideo(previewFile.extension) && !isAudio(previewFile.extension) && !isPdf(previewFile.extension) && !isArchive(previewFile.extension)" class="text-center py-6">
                         <i class="fas text-3xl text-gray-400 dark:text-zinc-300 mb-1" :class="getIconClass(previewFile.extension)"></i>
                         <p class="text-sm text-gray-500 dark:text-zinc-400">No hay vista previa disponible para este tipo de archivo</p>
                     </div>
@@ -501,6 +523,15 @@
                 </div>
                 
                 <div class="flex space-x-1">
+                    <!-- Botón para extraer archivos (sólo para archivos zip) -->
+                    <button 
+                        x-show="previewFile && isArchive(previewFile.extension)"
+                        @click="$wire.extractArchive(previewFile.path); showPreviewModal = false"
+                        class="px-2 py-1 text-sm bg-yellow-600 text-white rounded hover:bg-yellow-700 transition-colors"
+                    >
+                        <i class="fas fa-file-import mr-1"></i> Extraer
+                    </button>
+
                     <a 
                         :href="previewFile?.url" 
                         download
@@ -567,6 +598,9 @@
         @file-uploaded.window="add($event.detail.message)"
         @directory-created.window="add($event.detail.message)"
         @files-deleted.window="add($event.detail.message)"
+        @file-compressed.window="add($event.detail.message)"
+        @file-extracted.window="add($event.detail.message)"
+        @files-error.window="add($event.detail.message, 'error')"
         class="fixed bottom-4 right-4 z-50"
     >
         <template x-for="notification in notifications" :key="notification.id">
