@@ -21,9 +21,6 @@
                 <flux:navlist.item href="{{ route('dashboard.navbar') }}" icon="bars-3" wire:navigate>
                     Gestor de navegación
                 </flux:navlist.item>
-                <flux:navlist.item href="{{ route('dashboard.filemanager') }}" icon="folder" wire:navigate>
-                    Gestor de archivos
-                </flux:navlist.item>
             </flux:navlist.group>
         </flux:navlist>
 

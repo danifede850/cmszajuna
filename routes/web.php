@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use App\Models\Page;
 use Livewire\Volt\Volt;
-use App\Http\Controllers\FileManagerController;
 
 Route::get('/', function () {
     return view('pagerender', ['page' => 'Inicio']);
@@ -25,8 +24,7 @@ Route::middleware(['auth'])->group(function () {
         return view('dashboard.navbar.index');
     })->name('dashboard.navbar');
     
-    // Gestor de archivos
-    Route::get('/dashboard/filemanager', [FileManagerController::class, 'index'])->name('dashboard.filemanager');
+    // La ruta del gestor de archivos ha sido eliminada
 });
 
 
