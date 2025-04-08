@@ -24,7 +24,10 @@ Route::middleware(['auth'])->group(function () {
         return view('dashboard.navbar.index');
     })->name('dashboard.navbar');
     
-    // La ruta del gestor de archivos ha sido eliminada
+    // Gestor de Archivos
+    Route::get('/dashboard/file-manager', function () {
+        return view('dashboard.file-manager');
+    })->name('dashboard.file-manager');
 });
 
 

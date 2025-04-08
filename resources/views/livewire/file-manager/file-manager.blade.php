@@ -1,0 +1,603 @@
+<div 
+    class="w-full h-full bg-white dark:bg-zinc-800 rounded-lg shadow-sm"
+    x-data="{
+        showUploadModal: false,
+        showCreateDirModal: false,
+        showPreviewModal: false,
+        previewFile: null,
+        confirmDelete: false,
+        isDragging: false,
+        
+        openPreview(file) {
+            this.previewFile = file;
+            this.showPreviewModal = true;
+        },
+        
+        isImage(extension) {
+            return ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(extension.toLowerCase());
+        },
+        
+        isVideo(extension) {
+            return ['mp4', 'webm', 'ogg'].includes(extension.toLowerCase());
+        },
+        
+        isAudio(extension) {
+            return ['mp3', 'wav'].includes(extension.toLowerCase());
+        },
+        
+        isPdf(extension) {
+            return extension.toLowerCase() === 'pdf';
+        },
+        
+        isText(extension) {
+            return ['txt', 'html', 'css', 'js', 'json'].includes(extension.toLowerCase());
+        },
+        
+        getIconClass(extension) {
+            if (this.isImage(extension)) return 'fa-file-image';
+            if (this.isVideo(extension)) return 'fa-file-video';
+            if (this.isAudio(extension)) return 'fa-file-audio';
+            if (this.isPdf(extension)) return 'fa-file-pdf';
+            if (this.isText(extension)) return 'fa-file-code';
+            
+            return 'fa-file';
+        },
+        
+        handleFileDrop(event) {
+            this.isDragging = false;
+            if (event.dataTransfer.files.length) {
+                this.$refs.fileInput.files = event.dataTransfer.files;
+                this.$wire.uploadFile();
+            }
+        }
+    }"
+    @dragover.prevent="isDragging = true"
+    @dragleave.prevent="isDragging = false"
+    @drop.prevent="handleFileDrop($event)"
+>
+    <div class="flex flex-col h-full">
+        <!-- Barra superior con controles -->
+        <div class="p-2 border-b border-gray-200 dark:border-zinc-700 flex justify-between items-center">
+            <div class="flex items-center">
+                <h1 class="text-base font-semibold text-gray-800 dark:text-zinc-100">Gestor de Archivos</h1>
+                
+                <!-- Selector de disco -->
+                <div class="ml-3">
+                    <select wire:model.live="disk" class="text-sm rounded border-gray-300 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                        <option value="public">Público</option>
+                        <option value="local">Local</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex space-x-1">
+                <!-- Botón para alternar vista -->
+                <button 
+                    type="button"
+                    wire:click="toggleViewMode"
+                    class="px-2 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                >
+                    <i class="fas {{ $viewMode === 'grid' ? 'fa-list' : 'fa-th' }}"></i>
+                </button>
+                
+                <!-- Botón de subida de archivos -->
+                <button 
+                    type="button"
+                    @click="showUploadModal = true"
+                    class="px-2 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                >
+                    <i class="fas fa-upload mr-1"></i> Subir
+                </button>
+                
+                <!-- Botón de crear directorio -->
+                <button 
+                    type="button"
+                    @click="showCreateDirModal = true"
+                    class="px-2 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700 transition-colors"
+                >
+                    <i class="fas fa-folder-plus mr-1"></i> Nuevo
+                </button>
+                
+                <!-- Botón de eliminar (solo visible si hay seleccionados) -->
+                <button 
+                    type="button"
+                    x-show="$wire.selectedFiles.length > 0"
+                    x-cloak
+                    @click="confirmDelete = true"
+                    class="px-2 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
+                >
+                    <i class="fas fa-trash mr-1"></i> Eliminar
+                </button>
+            </div>
+        </div>
+        
+        <!-- Barra de navegación y búsqueda -->
+        <div class="p-2 border-b border-gray-200 dark:border-zinc-700 flex justify-between items-center">
+            <div class="flex items-center space-x-1">
+                <!-- Botón de regresar -->
+                <button 
+                    type="button"
+                    wire:click="goToParentDirectory"
+                    class="px-2 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                >
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                
+                <!-- Ruta actual -->
+                <div class="text-xs text-gray-600 dark:text-zinc-300">
+                    <span wire:click="navigateTo('')" class="cursor-pointer hover:underline">Root</span>
+                    @if($currentPath)
+                        @foreach(explode('/', $currentPath) as $index => $folder)
+                            <span class="mx-1">/</span>
+                            <span 
+                                wire:click="navigateTo('{{ implode('/', array_slice(explode('/', $currentPath), 0, $index + 1)) }}')"
+                                class="cursor-pointer hover:underline"
+                            >
+                                {{ $folder }}
+                            </span>
+                        @endforeach
+                    @endif
+                </div>
+            </div>
+            
+            <!-- Búsqueda -->
+            <div class="w-1/3">
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        wire:model.live.debounce.500ms="searchTerm" 
+                        placeholder="Buscar..."
+                        class="w-full text-sm rounded border-gray-300 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 pl-8 py-1"
+                    >
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-2">
+                        <i class="fas fa-search text-gray-400 dark:text-zinc-400 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contenido principal -->
+        <div class="flex-grow overflow-auto p-2 dark:bg-zinc-800">
+            <!-- Zona de drop para archivos -->
+            <div 
+                x-show="isDragging"
+                x-cloak
+                class="absolute inset-0 bg-blue-500 bg-opacity-20 flex items-center justify-center border-2 border-blue-500 border-dashed z-10 rounded-lg"
+            >
+                <div class="text-center text-blue-500 dark:text-blue-400">
+                    <i class="fas fa-cloud-upload-alt text-3xl mb-1"></i>
+                    <p class="text-base">Suelta aquí para subir</p>
+                </div>
+            </div>
+            
+            <!-- Mensaje si no hay archivos -->
+            @if(empty($directories) && empty($files))
+                <div class="flex flex-col items-center justify-center h-full text-gray-500 dark:text-zinc-400">
+                    <i class="fas fa-folder-open text-3xl mb-1"></i>
+                    <p class="text-sm">No hay archivos ni directorios</p>
+                </div>
+            @else
+                <!-- Vista en cuadrícula -->
+                @if($viewMode === 'grid')
+                    <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-2">
+                        <!-- Directorios -->
+                        @foreach($directories as $directory)
+                            <div 
+                                class="border border-gray-200 dark:border-zinc-700 rounded p-2 flex flex-col items-center hover:bg-gray-50 dark:hover:bg-zinc-700 cursor-pointer transition-colors dark:text-zinc-100"
+                                :class="{'border-blue-500 bg-blue-50 dark:bg-blue-900/20': $wire.selectedFiles.includes('{{ $directory['path'] }}/')}"
+                            >
+                                <div class="relative">
+                                    <i class="fas fa-folder text-xl text-yellow-400"></i>
+                                    <div 
+                                        class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
+                                        wire:click.stop="toggleSelect('{{ $directory['path'] }}', true)"
+                                    >
+                                        <i 
+                                            class="fas text-xs" 
+                                            :class="$wire.selectedFiles.includes('{{ $directory['path'] }}/') ? 'fa-check text-blue-500' : 'fa-plus text-gray-400 dark:text-zinc-400'"
+                                        ></i>
+                                    </div>
+                                </div>
+                                <div 
+                                    class="mt-1 text-center w-full truncate text-xs"
+                                    wire:click="navigateTo('{{ $directory['path'] }}')"
+                                >
+                                    {{ $directory['name'] }}
+                                </div>
+                            </div>
+                        @endforeach
+                        
+                        <!-- Archivos -->
+                        @foreach($files as $file)
+                            <div 
+                                class="border border-gray-200 dark:border-zinc-700 rounded p-2 flex flex-col items-center hover:bg-gray-50 dark:hover:bg-zinc-700 cursor-pointer transition-colors relative dark:text-zinc-100"
+                                :class="{'border-blue-500 bg-blue-50 dark:bg-blue-900/20': $wire.selectedFiles.includes('{{ $file['path'] }}')}"
+                            >
+                                <div class="relative">
+                                    <!-- Mostrar miniatura para imágenes -->
+                                    @if(in_array(strtolower($file['extension']), ['jpg', 'jpeg', 'png', 'gif', 'webp']))
+                                        <img 
+                                            src="{{ $file['url'] }}" 
+                                            alt="{{ $file['name'] }}" 
+                                            class="w-10 h-10 object-cover"
+                                            @click="openPreview($wire.files[{{ $loop->index }}])"
+                                        >
+                                    @else
+                                        <!-- Icono para otros tipos de archivo -->
+                                        <i 
+                                            class="fas text-xl text-gray-400 dark:text-zinc-300" 
+                                            :class="getIconClass('{{ $file['extension'] }}')"
+                                            @click="openPreview($wire.files[{{ $loop->index }}])"
+                                        ></i>
+                                    @endif
+                                    
+                                    <div 
+                                        class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
+                                        wire:click.stop="toggleSelect('{{ $file['path'] }}')"
+                                    >
+                                        <i 
+                                            class="fas text-xs" 
+                                            :class="$wire.selectedFiles.includes('{{ $file['path'] }}') ? 'fa-check text-blue-500' : 'fa-plus text-gray-400 dark:text-zinc-400'"
+                                        ></i>
+                                    </div>
+                                </div>
+                                <div 
+                                    class="mt-1 text-center w-full truncate text-xs"
+                                    @click="openPreview($wire.files[{{ $loop->index }}])"
+                                >
+                                    {{ $file['name'] }}
+                                </div>
+                                <div class="text-[10px] text-gray-500 dark:text-zinc-400">{{ $file['size'] }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <!-- Vista en lista -->
+                    <table class="min-w-full text-sm divide-y divide-gray-200 dark:divide-zinc-700">
+                        <thead class="bg-gray-50 dark:bg-zinc-700">
+                            <tr>
+                                <th class="w-8 px-2 py-1">
+                                    <!-- Seleccionar todos -->
+                                    <input 
+                                        type="checkbox" 
+                                        class="rounded border-gray-300 dark:border-zinc-600 dark:bg-zinc-800 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                                        @click="$wire.selectedFiles.length === {{ count($directories) + count($files) }} ? $wire.clearSelection() : $wire.selectAll()"
+                                        :checked="$wire.selectedFiles.length === {{ count($directories) + count($files) }} && {{ count($directories) + count($files) }} > 0"
+                                    >
+                                </th>
+                                <th 
+                                    class="px-2 py-1 text-left text-xs font-medium text-gray-500 dark:text-zinc-300 uppercase tracking-wider cursor-pointer"
+                                    wire:click="setSort('name')"
+                                >
+                                    Nombre
+                                    @if($sortBy === 'name')
+                                        <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ml-1"></i>
+                                    @endif
+                                </th>
+                                <th 
+                                    class="px-2 py-1 text-left text-xs font-medium text-gray-500 dark:text-zinc-300 uppercase tracking-wider cursor-pointer"
+                                    wire:click="setSort('size')"
+                                >
+                                    Tamaño
+                                    @if($sortBy === 'size')
+                                        <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ml-1"></i>
+                                    @endif
+                                </th>
+                                <th 
+                                    class="px-2 py-1 text-left text-xs font-medium text-gray-500 dark:text-zinc-300 uppercase tracking-wider cursor-pointer"
+                                    wire:click="setSort('date')"
+                                >
+                                    Modificado
+                                    @if($sortBy === 'date')
+                                        <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ml-1"></i>
+                                    @endif
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white dark:bg-zinc-800 divide-y divide-gray-200 dark:divide-zinc-700">
+                            <!-- Directorios -->
+                            @foreach($directories as $directory)
+                                <tr class="hover:bg-gray-50 dark:hover:bg-zinc-700 dark:text-zinc-100 text-xs" :class="{'bg-blue-50 dark:bg-blue-900/20': $wire.selectedFiles.includes('{{ $directory['path'] }}/')}">
+                                    <td class="px-2 py-1">
+                                        <input 
+                                            type="checkbox" 
+                                            class="rounded border-gray-300 dark:border-zinc-600 dark:bg-zinc-800 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                                            wire:model.live="selectedFiles"
+                                            value="{{ $directory['path'] }}/"
+                                        >
+                                    </td>
+                                    <td class="px-2 py-1">
+                                        <div class="flex items-center">
+                                            <i class="fas fa-folder text-yellow-400 mr-1"></i>
+                                            <span 
+                                                class="font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                                                wire:click="navigateTo('{{ $directory['path'] }}')"
+                                            >
+                                                {{ $directory['name'] }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="px-2 py-1"><span class="text-gray-400 dark:text-zinc-500">—</span></td>
+                                    <td class="px-2 py-1"><span class="text-gray-400 dark:text-zinc-500">—</span></td>
+                                </tr>
+                            @endforeach
+                            
+                            <!-- Archivos -->
+                            @foreach($files as $file)
+                                <tr class="hover:bg-gray-50 dark:hover:bg-zinc-700 dark:text-zinc-100 text-xs" :class="{'bg-blue-50 dark:bg-blue-900/20': $wire.selectedFiles.includes('{{ $file['path'] }}')}">
+                                    <td class="px-2 py-1">
+                                        <input 
+                                            type="checkbox" 
+                                            class="rounded border-gray-300 dark:border-zinc-600 dark:bg-zinc-800 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                                            wire:model.live="selectedFiles"
+                                            value="{{ $file['path'] }}"
+                                        >
+                                    </td>
+                                    <td class="px-2 py-1">
+                                        <div class="flex items-center">
+                                            <i 
+                                                class="fas mr-1" 
+                                                :class="getIconClass('{{ $file['extension'] }}')"
+                                            ></i>
+                                            <span 
+                                                class="font-medium hover:underline cursor-pointer"
+                                                @click="openPreview($wire.files[{{ $loop->index }}])"
+                                            >
+                                                {{ $file['name'] }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="px-2 py-1">{{ $file['size'] }}</td>
+                                    <td class="px-2 py-1">{{ date('d/m/Y H:i', $file['last_modified']) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endif
+            @endif
+        </div>
+    </div>
+    
+    <!-- Modal de subida de archivos -->
+    <div 
+        x-show="showUploadModal" 
+        x-cloak
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+    >
+        <div 
+            class="bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-w-md w-full p-3 dark:text-zinc-100"
+            @click.outside="showUploadModal = false"
+        >
+            <h2 class="text-base font-semibold mb-2">Subir archivo</h2>
+            
+            <div class="mb-3">
+                <input 
+                    type="file" 
+                    wire:model.live="fileUpload"
+                    x-ref="fileInput"
+                    class="w-full text-sm px-2 py-1 border rounded dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                >
+                @error('fileUpload') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+            </div>
+            
+            <div class="flex justify-end space-x-1">
+                <button 
+                    type="button"
+                    @click="showUploadModal = false"
+                    class="px-3 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                >
+                    Cancelar
+                </button>
+                <button 
+                    type="button"
+                    wire:click="uploadFile"
+                    class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                >
+                    Subir
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de crear directorio -->
+    <div 
+        x-show="showCreateDirModal" 
+        x-cloak
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+    >
+        <div 
+            class="bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-w-md w-full p-3 dark:text-zinc-100"
+            @click.outside="showCreateDirModal = false"
+        >
+            <h2 class="text-base font-semibold mb-2">Crear directorio</h2>
+            
+            <div class="mb-3">
+                <input 
+                    type="text" 
+                    wire:model.live="newDirectoryName"
+                    placeholder="Nombre del directorio"
+                    class="w-full text-sm px-2 py-1 border rounded dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                >
+                @error('newDirectoryName') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+            </div>
+            
+            <div class="flex justify-end space-x-1">
+                <button 
+                    type="button"
+                    @click="showCreateDirModal = false"
+                    class="px-3 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                >
+                    Cancelar
+                </button>
+                <button 
+                    type="button"
+                    wire:click="createDirectory"
+                    class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                >
+                    Crear
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de vista previa -->
+    <div 
+        x-show="showPreviewModal" 
+        x-cloak
+        class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+    >
+        <div 
+            class="bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-w-2xl w-full p-3 dark:text-zinc-100"
+            @click.outside="showPreviewModal = false"
+        >
+            <div class="flex justify-between mb-2">
+                <h2 class="text-base font-semibold" x-text="previewFile?.name"></h2>
+                <button @click="showPreviewModal = false" class="text-gray-500 dark:text-zinc-400 hover:text-gray-700 dark:hover:text-zinc-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="mb-3 text-center">
+                <!-- Vista previa según tipo de archivo -->
+                <template x-if="previewFile">
+                    <!-- Imágenes -->
+                    <div x-show="isImage(previewFile.extension)">
+                        <img :src="previewFile.url" :alt="previewFile.name" class="max-h-80 mx-auto">
+                    </div>
+                    
+                    <!-- Video -->
+                    <div x-show="isVideo(previewFile.extension)">
+                        <video controls class="max-h-80 mx-auto">
+                            <source :src="previewFile.url" :type="'video/' + previewFile.extension">
+                            Tu navegador no soporta la reproducción de video.
+                        </video>
+                    </div>
+                    
+                    <!-- Audio -->
+                    <div x-show="isAudio(previewFile.extension)">
+                        <audio controls class="w-full">
+                            <source :src="previewFile.url" :type="'audio/' + previewFile.extension">
+                            Tu navegador no soporta la reproducción de audio.
+                        </audio>
+                    </div>
+                    
+                    <!-- PDF -->
+                    <div x-show="isPdf(previewFile.extension)">
+                        <iframe :src="previewFile.url" class="w-full h-80"></iframe>
+                    </div>
+                    
+                    <!-- Archivos no compatibles con vista previa -->
+                    <div x-show="!isImage(previewFile.extension) && !isVideo(previewFile.extension) && !isAudio(previewFile.extension) && !isPdf(previewFile.extension)" class="text-center py-6">
+                        <i class="fas text-3xl text-gray-400 dark:text-zinc-300 mb-1" :class="getIconClass(previewFile.extension)"></i>
+                        <p class="text-sm text-gray-500 dark:text-zinc-400">No hay vista previa disponible para este tipo de archivo</p>
+                    </div>
+                </template>
+            </div>
+            
+            <div class="border-t border-gray-200 dark:border-zinc-700 pt-2 flex justify-between">
+                <div>
+                    <p class="text-xs text-gray-600 dark:text-zinc-400" x-text="'Tamaño: ' + previewFile?.size"></p>
+                    <p class="text-xs text-gray-600 dark:text-zinc-400" x-text="'Tipo: ' + previewFile?.mime_type"></p>
+                </div>
+                
+                <div class="flex space-x-1">
+                    <a 
+                        :href="previewFile?.url" 
+                        download
+                        class="px-2 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                        x-show="previewFile?.url"
+                    >
+                        <i class="fas fa-download mr-1"></i> Descargar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de confirmación de eliminación -->
+    <div 
+        x-show="confirmDelete" 
+        x-cloak
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+    >
+        <div 
+            class="bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-w-sm w-full p-3 dark:text-zinc-100"
+            @click.outside="confirmDelete = false"
+        >
+            <h2 class="text-base font-semibold mb-2">Confirmar eliminación</h2>
+            
+            <p class="mb-3 text-sm">
+                ¿Estás seguro de que deseas eliminar {{ count($selectedFiles) }} elemento(s)?
+                Esta acción no se puede deshacer.
+            </p>
+            
+            <div class="flex justify-end space-x-1">
+                <button 
+                    type="button"
+                    @click="confirmDelete = false"
+                    class="px-3 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                >
+                    Cancelar
+                </button>
+                <button 
+                    type="button"
+                    wire:click="deleteSelected"
+                    @click="confirmDelete = false"
+                    class="px-3 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
+                >
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notificaciones con Alpine -->
+    <div 
+        x-data="{ 
+            notifications: [],
+            add(message, type = 'success') {
+                const id = Date.now();
+                this.notifications.push({ id, message, type });
+                setTimeout(() => { this.remove(id) }, 3000);
+            },
+            remove(id) {
+                this.notifications = this.notifications.filter(notification => notification.id !== id);
+            }
+        }"
+        @file-uploaded.window="add($event.detail.message)"
+        @directory-created.window="add($event.detail.message)"
+        @files-deleted.window="add($event.detail.message)"
+        class="fixed bottom-4 right-4 z-50"
+    >
+        <template x-for="notification in notifications" :key="notification.id">
+            <div 
+                x-show="true"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 transform translate-y-2"
+                x-transition:enter-end="opacity-100 transform translate-y-0"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 transform translate-y-0"
+                x-transition:leave-end="opacity-0 transform translate-y-2"
+                :class="{
+                    'bg-green-500 dark:bg-green-600': notification.type === 'success',
+                    'bg-red-500 dark:bg-red-600': notification.type === 'error',
+                    'bg-blue-500 dark:bg-blue-600': notification.type === 'info'
+                }"
+                class="mb-2 p-2 rounded text-white shadow-lg flex items-center text-xs"
+            >
+                <i 
+                    class="fas mr-1"
+                    :class="{
+                        'fa-check-circle': notification.type === 'success',
+                        'fa-exclamation-circle': notification.type === 'error',
+                        'fa-info-circle': notification.type === 'info'
+                    }"
+                ></i>
+                <span x-text="notification.message"></span>
+                <button @click="remove(notification.id)" class="ml-2 text-white hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </template>
+    </div>
+</div> 
