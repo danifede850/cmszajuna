@@ -20,6 +20,11 @@ Route::middleware(['auth'])->group(function () {
         return view('dashboard.editor');
     })->name('dashboard.editor');
     
+    // Gestor de Navegación
+    Route::get('/dashboard/navbar', function () {
+        return view('dashboard.navbar.index');
+    })->name('dashboard.navbar');
+    
     // Gestor de archivos
     Route::get('/dashboard/filemanager', [FileManagerController::class, 'index'])->name('dashboard.filemanager');
 });
