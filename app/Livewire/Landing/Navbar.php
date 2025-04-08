@@ -11,7 +11,10 @@ class Navbar extends Component
 
     public function mount()
     {
-        $this->menu = NavbarLink::all();
+        // Obtener solo los enlaces activos y ordenarlos por el campo order
+        $this->menu = NavbarLink::where('active', true)
+            ->orderBy('order')
+            ->get();
     }
 
     public function render()
