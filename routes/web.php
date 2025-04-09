@@ -3,14 +3,20 @@
 use Illuminate\Support\Facades\Route;
 use App\Models\Page;
 use Livewire\Volt\Volt;
+use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {
     return view('pagerender', ['page' => 'Inicio']);
 })->name('pagerender');
 
-Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
+    // Dashboard principal - usa el nuevo controlador
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    
+    // Rutas para gestionar elementos de navegación desde el dashboard
+    Route::delete('/dashboard/nav-items/{id}', [DashboardController::class, 'deleteNavItem'])->name('dashboard.nav-items.delete');
+    Route::get('/dashboard/nav-items', [DashboardController::class, 'getNavItems'])->name('dashboard.nav-items.index');
+});
 
 
 Route::middleware(['auth'])->group(function () {

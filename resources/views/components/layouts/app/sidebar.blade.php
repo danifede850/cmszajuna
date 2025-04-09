@@ -11,9 +11,16 @@
 
         <a href="{{ route('dashboard') }}" class="mr-5 flex items-center space-x-2" wire:navigate>
             <x-app-logo class="size-8" href="#"></x-app-logo>
+            <span class="text-lg font-semibold text-gray-900 dark:text-white">CMS Zajuna</span>
         </a>
 
-        <flux:navlist class="w-64">            
+        <flux:navlist class="w-64">
+            <!-- Panel de Control -->
+            <flux:navlist.item href="{{ route('dashboard') }}" icon="home" wire:navigate>
+                Panel de Control
+            </flux:navlist.item>
+            
+            <!-- Herramientas Básicas -->
             <flux:navlist.group heading="Herramientas">
                 <flux:navlist.item href="{{ route('dashboard.editor') }}" icon="pencil-square" wire:navigate>
                     Editor de páginas
