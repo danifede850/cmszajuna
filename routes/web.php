@@ -47,4 +47,8 @@ Livewire::setScriptRoute(function ($handle) {
     return Route::get('/cms/livewire/livewire.js', $handle);
 });
 
+Flux::setScriptRoute(function ($handle) {
+    return Route::get('/cms/flux/flux.js', $handle);
+});
+
 require __DIR__ . '/auth.php';
