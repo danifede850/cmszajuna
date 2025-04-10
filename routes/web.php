@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Models\Page;
 use Livewire\Volt\Volt;
+use Livewire\Livewire;
 
 Route::get('/', function () {
     return view('pagerender', ['page' => 'Inicio']);
@@ -37,6 +37,14 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+});
+
+Livewire::setUpdateRoute(function ($handle) {
+    return Route::post('/cms/livewire/update', $handle);
+});
+
+Livewire::setScriptRoute(function ($handle) {
+    return Route::get('/custom/livewire/livewire.js', $handle);
 });
 
 require __DIR__ . '/auth.php';
