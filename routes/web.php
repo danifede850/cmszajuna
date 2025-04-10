@@ -44,7 +44,7 @@ Livewire::setUpdateRoute(function ($handle) {
 });
 
 Livewire::setScriptRoute(function ($handle) {
-    return Route::get('/custom/livewire/livewire.js', $handle);
+    return Route::get('/cms/livewire/livewire.js', $handle);
 });
 
 require __DIR__ . '/auth.php';
