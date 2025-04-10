@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use Livewire\Livewire;
-
+use Flux\Flux;
 Route::get('/', function () {
     return view('pagerender', ['page' => 'Inicio']);
 })->name('pagerender');
