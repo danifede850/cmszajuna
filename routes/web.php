@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use Livewire\Livewire;
-use Flux\Flux;
 
 Route::get('/', function () {
     return view('pagerender', ['page' => 'Inicio']);
@@ -48,6 +47,6 @@ Livewire::setScriptRoute(function ($handle) {
     return Route::get('/cms/livewire/livewire.js', $handle);
 });
 
-Flux::script('cms/flux/flux.js');
+
 
 require __DIR__ . '/auth.php';
