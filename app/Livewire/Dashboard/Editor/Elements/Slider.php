@@ -35,11 +35,11 @@ class Slider extends Component
             'redirect' => 'nullable|string',
         ]);
         
-        $path = $this->image->store('slider', 'public');
+        $this->image->store('slider', 'public');
         
         $this->content['slides'][] = [
             'id' => uniqid(),
-            'image' => Storage::url($path),
+            'image' => asset('storage/slider/' . $this->image->hashName()),
             'alt' => $this->alt,
             'redirect' => $this->redirect,
         ];
@@ -69,8 +69,8 @@ class Slider extends Component
         $slide = &$this->content['slides'][$this->editingIndex];
         
         if ($this->image) {
-            $path = $this->image->store('slider', 'public');
-            $slide['image'] = Storage::url($path);
+            $this->image->store('slider', 'public');
+            $slide['image'] = asset('storage/slider/' . $this->image->hashName());
         }
         
         $slide['alt'] = $this->alt;

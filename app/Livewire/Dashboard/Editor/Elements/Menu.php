@@ -35,11 +35,11 @@ class Menu extends Component
             'redirect' => 'nullable|string',
         ]);
         
-        $path = $this->icon->store('menu', 'public');
+        $this->icon->store('menu', 'public');
         
         $this->content['items'][] = [
             'id' => uniqid(),
-            'icon' => Storage::url($path),
+            'icon' => asset('storage/menu/' . $this->icon->hashName()),
             'title' => $this->title,
             'redirect' => $this->redirect,
         ];
@@ -69,8 +69,8 @@ class Menu extends Component
         $item = &$this->content['items'][$this->editingIndex];
         
         if ($this->icon) {
-            $path = $this->icon->store('menu', 'public');
-            $item['icon'] = Storage::url($path);
+            $this->icon->store('menu', 'public');
+            $item['icon'] = asset('storage/menu/' . $this->icon->hashName());
         }
         
         $item['title'] = $this->title;
