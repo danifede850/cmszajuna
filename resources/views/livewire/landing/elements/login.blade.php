@@ -1,6 +1,6 @@
 <x-landing.elements :content="$content">
     <div class="p-2">
-        <div class="bg-[#e6e6e6] rounded-[50px] h-fit p-[40px] w-[79%] flex flex-col ">
+        <div class="bg-[#e6e6e6] rounded-[50px] h-fit p-[40px] w-full flex flex-col ">
             <div class="flex gap-4 ">
                 <a href="#" class="text-[#04324d] font-bold text-[13px]" onclick="mostrarFormulario('aprendices')">Ingreso curso
                     Zajuna</a>
