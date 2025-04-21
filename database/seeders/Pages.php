@@ -32,9 +32,10 @@ class Pages extends Seeder
             'Soporte',
         ];
 
-        foreach ($pages as $index => $page) {
+        foreach ($pages as $index => $pageName) {
             Page::create([
-                'name' => $page,
+                'name' => $pageName,
+                'is_homepage' => ($pageName === 'Inicio'),
                 'order' => $index + 1,
             ]);
         }

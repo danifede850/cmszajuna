@@ -15,8 +15,6 @@ use App\Http\Controllers\PageController;
 |
 */
 
-// Ruta dinámica que captura el SLUG de la página y llama a PageController@show
-
 Route::view('dashboard', 'dashboard')
 ->middleware(['auth', 'verified'])
 ->name('dashboard');
@@ -50,7 +48,12 @@ Route::middleware(['auth'])->group(function () {
 
 require __DIR__ . '/auth.php';
 
+// --- Rutas de Página Principal y Dinámica (Definidas al final) ---
+
+// Ruta para la página principal
+Route::get('/', [PageController::class, 'showHomepage'])->name('homepage');
+
+// Ruta dinámica para páginas (debe ser la última ruta web principal)
 Route::get('/{pageSlug}', [PageController::class, 'show'])
-    // Restringir el slug a letras minúsculas, números y guiones
     ->where('pageSlug', '[a-z0-9\\-]+') 
     ->name('page.show');

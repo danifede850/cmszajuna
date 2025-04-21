@@ -7,10 +7,11 @@ use Illuminate\Support\Str;
 
 class Page extends Model
 {
-    protected $fillable = ['name', 'slug', 'view', 'order'];
+    protected $fillable = ['name', 'slug', 'is_homepage', 'view', 'order'];
 
     protected $casts = [
         'view' => 'array',
+        'is_homepage' => 'boolean',
     ];
 
     /**
@@ -23,6 +24,10 @@ class Page extends Model
         static::saving(function ($page) {
             if ($page->isDirty('name') || empty($page->slug)) {
                 $page->slug = Str::slug($page->name);
+            }
+
+            if ($page->isDirty('is_homepage') && $page->is_homepage === true) {
+                static::where('id', '!=', $page->id)->where('is_homepage', true)->update(['is_homepage' => false]);
             }
         });
     }
