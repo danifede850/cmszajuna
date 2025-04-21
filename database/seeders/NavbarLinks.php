@@ -28,14 +28,6 @@ class NavbarLinks extends Seeder
                 'order' => 1
             ],
             [
-                'name' => 'Cursos Cortos',
-                'url' => '/cursos-cortos',
-                'notification' => false,
-                'target' => '_self',
-                'active' => true,
-                'order' => 2
-            ],
-            [
                 'name' => 'Bilinguismo', 
                 'url' => '/bilinguismo',
                 'notification' => false,
