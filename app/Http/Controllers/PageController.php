@@ -16,12 +16,14 @@ class PageController extends Controller
      */
     public function show(string $pageName): View
     {
-        // Convertir el nombre de la página de la URL a minúsculas.
-        $searchName = strtolower($pageName);
+        // Reemplazar guiones por espacios en el nombre de la URL.
+        $nameWithSpaces = str_replace('-', ' ', $pageName);
+
+        // Convertir el nombre (ahora con espacios) a minúsculas para la búsqueda.
+        $searchName = strtolower($nameWithSpaces);
 
         // Buscar la página comparando el nombre en la BD (convertido a minúsculas) 
-        // con el nombre de la URL (también en minúsculas).
-        // Esto asegura una búsqueda insensible a mayúsculas/minúsculas.
+        // con el nombre de la URL (convertido a minúsculas y con espacios).
         $page = Page::whereRaw('LOWER(name) = ?', [$searchName])->firstOrFail();
 
         // Pasar los datos de la columna 'view' (que es un array) a la vista 'pagerender'.
