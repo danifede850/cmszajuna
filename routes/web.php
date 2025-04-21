@@ -39,14 +39,4 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
 });
 
-Livewire::setUpdateRoute(function ($handle) {
-    return Route::post('/cms/livewire/update', $handle);
-});
-
-Livewire::setScriptRoute(function ($handle) {
-    return Route::get('/cms/livewire/livewire.js', $handle);
-});
-
-
-
 require __DIR__ . '/auth.php';
