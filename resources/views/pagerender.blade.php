@@ -1,4 +1,4 @@
 <x-layouts.landing>
-    <livewire:landing.body />
+    <livewire:landing.body :pageContent="$pageData" />
 </x-layouts.landing>
 

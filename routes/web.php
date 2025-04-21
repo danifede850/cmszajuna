@@ -2,11 +2,23 @@
 
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
-use Livewire\Livewire;
+use App\Http\Controllers\PageController;
 
-Route::get('/', function () {
-    return view('pagerender', ['page' => 'Inicio']);
-})->name('pagerender');
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "web" middleware group. Make something great!
+|
+*/
+
+// Ruta dinámica que captura el nombre de la página y llama a PageController@show
+Route::get('/{pageName}', [PageController::class, 'show'])
+    ->where('pageName', '[a-zA-Z0-9\-]+') // Opcional: restringir caracteres permitidos en el nombre/slug
+    ->name('page.show');
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
