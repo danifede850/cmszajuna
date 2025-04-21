@@ -15,9 +15,10 @@ use App\Http\Controllers\PageController;
 |
 */
 
-// Ruta dinámica que captura el nombre de la página y llama a PageController@show
-Route::get('/{pageName}', [PageController::class, 'show'])
-    ->where('pageName', '[a-zA-Z0-9\-]+') // Opcional: restringir caracteres permitidos en el nombre/slug
+// Ruta dinámica que captura el SLUG de la página y llama a PageController@show
+Route::get('/{pageSlug}', [PageController::class, 'show'])
+    // Restringir el slug a letras minúsculas, números y guiones
+    ->where('pageSlug', '[a-z0-9\-]+') 
     ->name('page.show');
 
 Route::view('dashboard', 'dashboard')

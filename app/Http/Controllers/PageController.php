@@ -3,30 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page; // Importar el modelo Page
-use Illuminate\Http\Request;
+// Eliminar Request si ya no se usa
+// use Illuminate\Http\Request;
 use Illuminate\View\View; // Importar la clase View
 
 class PageController extends Controller
 {
     /**
-     * Muestra la página basada en su nombre (o slug).
+     * Muestra la página basada en su slug.
      *
-     * @param string $pageName
+     * @param string $pageSlug El slug de la página capturado de la URL.
      * @return \Illuminate\View\View
      */
-    public function show(string $pageName): View
+    public function show(string $pageSlug): View
     {
-        // Reemplazar guiones por espacios en el nombre de la URL.
-        $nameWithSpaces = str_replace('-', ' ', $pageName);
+        // Buscar la página directamente por su slug.
+        // firstOrFail() lanzará un 404 si no se encuentra el slug.
+        $page = Page::where('slug', $pageSlug)->firstOrFail();
 
-        // Convertir el nombre (ahora con espacios) a minúsculas para la búsqueda.
-        $searchName = strtolower($nameWithSpaces);
-
-        // Buscar la página comparando el nombre en la BD (convertido a minúsculas) 
-        // con el nombre de la URL (convertido a minúsculas y con espacios).
-        $page = Page::whereRaw('LOWER(name) = ?', [$searchName])->firstOrFail();
-
-        // Pasar los datos de la columna 'view' (que es un array) a la vista 'pagerender'.
+        // Pasar los datos de la columna 'view' a la vista 'pagerender'.
         return view('pagerender', ['pageData' => $page->view]);
     }
 }
