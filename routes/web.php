@@ -16,14 +16,10 @@ use App\Http\Controllers\PageController;
 */
 
 // Ruta dinámica que captura el SLUG de la página y llama a PageController@show
-Route::get('/{pageSlug}', [PageController::class, 'show'])
-    // Restringir el slug a letras minúsculas, números y guiones
-    ->where('pageSlug', '[a-z0-9\-]+') 
-    ->name('page.show');
 
 Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+->middleware(['auth', 'verified'])
+->name('dashboard');
 
 
 Route::middleware(['auth'])->group(function () {
@@ -53,3 +49,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 require __DIR__ . '/auth.php';
+
+Route::get('/{pageSlug}', [PageController::class, 'show'])
+    // Restringir el slug a letras minúsculas, números y guiones
+    ->where('pageSlug', '[a-z0-9\\-]+') 
+    ->name('page.show');
