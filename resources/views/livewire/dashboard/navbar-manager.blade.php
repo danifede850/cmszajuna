@@ -103,6 +103,9 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
                                     Campana
                                 </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                    Principal
+                                </th>
                                 <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
                                     Acciones
                                 </th>
@@ -162,6 +165,28 @@
                                                 {{ isset($item['notification']) && $item['notification'] ? 'Visible' : 'Oculta' }}
                                             </span>
                                         </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        @if ($item['can_be_homepage'])
+                                            @if ($item['is_homepage'])
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+                                                    <svg class="-ml-0.5 mr-1.5 h-4 w-4 text-indigo-500 dark:text-indigo-300" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+                                                    Principal
+                                                </span>
+                                            @else
+                                                <button 
+                                                    wire:click="setHomepage({{ $item['page_id'] }})" 
+                                                    wire:loading.attr="disabled"
+                                                    class="inline-flex items-center px-2.5 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-zinc-700 dark:text-zinc-200 dark:border-zinc-600 dark:hover:bg-zinc-600 disabled:opacity-50"
+                                                    title="Establecer como página principal"
+                                                >
+                                                    <svg class="-ml-0.5 mr-1.5 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                                                    Marcar Principal
+                                                </button>
+                                            @endif
+                                        @else
+                                            <span class="text-gray-400 dark:text-zinc-600 text-xs">N/A</span>
+                                        @endif
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                                         <div class="flex justify-end items-center space-x-2">
@@ -313,7 +338,7 @@
                                 </flux:modal>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-6 py-4 text-center text-gray-500 dark:text-zinc-400">
+                                    <td colspan="7" class="px-6 py-4 text-center text-gray-500 dark:text-zinc-400">
                                         No hay elementos en la navegación. ¡Añade uno!
                                     </td>
                                 </tr>

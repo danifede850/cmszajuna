@@ -4,6 +4,7 @@ namespace App\Livewire\Dashboard;
 
 use Livewire\Component;
 use App\Models\NavbarLink;
+use App\Models\Page;
 
 class NavbarManager extends Component
 {
@@ -25,10 +26,9 @@ class NavbarManager extends Component
     
     public function loadNavbarItems()
     {
-        $this->navItems = NavbarLink::orderBy('order')->get()->toArray();
+        $navbarLinks = NavbarLink::orderBy('order')->get();
         
-        // Si no hay elementos en la base de datos, crear elementos por defecto
-        if (count($this->navItems) === 0) {
+        if ($navbarLinks->isEmpty()) {
             NavbarLink::create([
                 'name' => 'Inicio',
                 'url' => '/',
@@ -56,8 +56,40 @@ class NavbarManager extends Component
                 'order' => 3
             ]);
             
-            $this->navItems = NavbarLink::orderBy('order')->get()->toArray();
+            $navbarLinks = NavbarLink::orderBy('order')->get();
         }
+
+        $pagesBySlug = Page::all()->keyBy('slug');
+        $currentHomepage = Page::where('is_homepage', true)->first();
+
+        $this->navItems = $navbarLinks->map(function ($link) use ($pagesBySlug, $currentHomepage) {
+            $itemData = $link->toArray();
+            $itemData['page_id'] = null;
+            $itemData['is_homepage'] = false;
+            $itemData['can_be_homepage'] = false;
+
+            $url = $link->url;
+
+            if ($url === '/' && $currentHomepage) {
+                $itemData['page_id'] = $currentHomepage->id;
+                $itemData['is_homepage'] = true;
+                $itemData['can_be_homepage'] = true;
+            } elseif (str_starts_with($url, '/') && strlen($url) > 1) {
+                $slug = ltrim($url, '/');
+                if (isset($pagesBySlug[$slug])) {
+                    $page = $pagesBySlug[$slug];
+                    $itemData['page_id'] = $page->id;
+                    $itemData['is_homepage'] = $currentHomepage && $page->id === $currentHomepage->id;
+                    $itemData['can_be_homepage'] = true;
+                }
+            }
+            
+            if ($currentHomepage && $itemData['page_id'] === $currentHomepage->id) {
+                 $itemData['is_homepage'] = true;
+            }
+
+            return $itemData;
+        })->toArray();
     }
     
     public function addNavItem()
@@ -67,7 +99,6 @@ class NavbarManager extends Component
             'newItemUrl' => 'required'
         ]);
         
-        // Obtener el último orden
         $lastOrder = NavbarLink::max('order') ?? 0;
         
         NavbarLink::create([
@@ -79,10 +110,8 @@ class NavbarManager extends Component
             'order' => $lastOrder + 1
         ]);
         
-        // Recargar los elementos
         $this->loadNavbarItems();
         
-        // Resetear los campos
         $this->reset(['newItemLabel', 'newItemUrl', 'newItemTarget', 'newItemHasBell']);
         
         session()->flash('message', 'Elemento añadido correctamente');
@@ -112,7 +141,6 @@ class NavbarManager extends Component
             $item = NavbarLink::find($this->editingItem);
             
             if ($item) {
-                // Guardar el orden actual
                 $currentOrder = $item->order;
                 
                 $item->update([
@@ -122,18 +150,15 @@ class NavbarManager extends Component
                     'notification' => $this->editItemHasBell
                 ]);
                 
-                // Asegurar que mantiene su posición
                 if ($item->order != $currentOrder) {
                     $item->update(['order' => $currentOrder]);
                 }
                 
-                // Recargar los elementos
                 $this->loadNavbarItems();
                 
                 session()->flash('message', 'Elemento actualizado correctamente');
             }
             
-            // Resetear los campos
             $this->reset(['editingItem', 'editItemLabel', 'editItemUrl', 'editItemTarget', 'editItemHasBell']);
         }
     }
@@ -150,10 +175,8 @@ class NavbarManager extends Component
         if ($item) {
             $item->delete();
             
-            // Reordenar los elementos restantes
             $this->reorderItems();
             
-            // Recargar los elementos
             $this->loadNavbarItems();
             
             session()->flash('message', 'Elemento eliminado correctamente');
@@ -165,19 +188,16 @@ class NavbarManager extends Component
         $item = NavbarLink::find($itemId);
         
         if ($item) {
-            // Guardar el estado y orden actual
             $currentOrder = $item->order;
             
             $item->update([
                 'active' => !$item->active
             ]);
             
-            // Asegurar que mantiene su posición
             if ($item->order != $currentOrder) {
                 $item->update(['order' => $currentOrder]);
             }
             
-            // Recargar los elementos
             $this->loadNavbarItems();
             
             session()->flash('message', 'Estado actualizado correctamente');
@@ -189,19 +209,16 @@ class NavbarManager extends Component
         $item = NavbarLink::find($itemId);
         
         if ($item) {
-            // Guardar el estado y orden actual
             $currentOrder = $item->order;
             
             $item->update([
                 'notification' => !$item->notification
             ]);
             
-            // Asegurar que mantiene su posición
             if ($item->order != $currentOrder) {
                 $item->update(['order' => $currentOrder]);
             }
             
-            // Recargar los elementos
             $this->loadNavbarItems();
             
             session()->flash('message', 'Notificación actualizada correctamente');
@@ -216,7 +233,6 @@ class NavbarManager extends Component
             return;
         }
         
-        // Obtener el elemento adyacente
         $adjacentItem = null;
         
         if ($direction === 'up') {
@@ -230,12 +246,10 @@ class NavbarManager extends Component
         }
         
         if ($adjacentItem) {
-            // Intercambiar órdenes
             $tempOrder = $item->order;
             $item->update(['order' => $adjacentItem->order]);
             $adjacentItem->update(['order' => $tempOrder]);
             
-            // Recargar los elementos
             $this->loadNavbarItems();
             
             session()->flash('message', 'Posición actualizada correctamente');
@@ -248,6 +262,24 @@ class NavbarManager extends Component
         
         foreach ($items as $index => $item) {
             $item->update(['order' => $index + 1]);
+        }
+    }
+    
+    public function setHomepage($pageId)
+    {
+        $page = Page::find($pageId);
+
+        if ($page && !$page->is_homepage) {
+            $page->is_homepage = true;
+            $page->save();
+
+            $this->loadNavbarItems();
+
+            session()->flash('message', "¡'{$page->name}' establecida como página principal!");
+        } elseif ($page && $page->is_homepage) {
+            session()->flash('message', "'{$page->name}' ya es la página principal.");
+        } else {
+            session()->flash('error', 'No se pudo encontrar la página para establecerla como principal.');
         }
     }
     
