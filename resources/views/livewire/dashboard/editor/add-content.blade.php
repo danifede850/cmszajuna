@@ -56,6 +56,18 @@
             colspan: 1,
             items: [],
         },
+        {
+            type: 'niveles',
+            icon: 'layers',
+            colspan: 1,
+            items: [],
+        },
+        {
+            type: 'desplegable',
+            icon: 'chevron-down',
+            colspan: 1,
+            items: [],
+        },
     ],
 
     changeTab(tab) {
