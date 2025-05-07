@@ -8,7 +8,7 @@
     <div class="flex justify-between items-center">
         <flux:heading size="xl">Editor de paginas</flux:heading>
         <div class="flex gap-2">
-            <flux:button variant="ghost" @click="window.open('http://127.0.0.1:8000/')">
+            <flux:button variant="ghost" @click="location.href='http://127.0.0.1:8000/'">
                 <flux:icon name="eye" class="w-4 h-4 mr-1" /> Vista previa
             </flux:button>
             <flux:modal.trigger name="save-page-modal">
