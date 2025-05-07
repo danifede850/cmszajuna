@@ -23,7 +23,15 @@
                             <span class="font-medium">Ver PDF</span>
                             <div class="flex-shrink-0">
                                 <!-- Icono de documento similar al de la imagen -->
-                                <img src="http://localhost/frontcmd/img/icons/libro-icon.svg" width="20" height="20" alt="Libro icono">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="3" width="20" height="18" rx="2" ry="2"></rect>
+                                    <line x1="2" y1="8" x2="22" y2="8"></line>
+                                    <line x1="12" y1="12" x2="18" y2="12"></line>
+                                    <line x1="12" y1="16" x2="18" y2="16"></line>
+                                    <path d="M8 12h.01"></path>
+                                    <path d="M8 16h.01"></path>
+                                </svg>
                             </div>
                         </a>
                     </div>
@@ -36,7 +44,12 @@
                             <span class="font-medium">Ver Video</span>
                             <div class="flex-shrink-0">
                                 <!-- Icono de laptop similar al de la imagen -->
-                                <img src="http://localhost/frontcmd/img/icons/computador-icon.svg" width="20" height="20" alt="Computador icono">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <rect x="6" y="17" width="12" height="2"></rect>
+                                    <line x1="12" y1="17" x2="12" y2="19"></line>
+                                </svg>
                             </div>
                         </a>
                     </div>
@@ -49,7 +62,11 @@
                             <span class="font-medium">{{ $content['offerText'] ?? 'Ver oferta' }}</span>
                             <div class="flex-shrink-0">
                                 <!-- Icono de globo similar al de la imagen -->
-                                <img src="http://localhost/frontcmd/img/icons/mundo.svg" width="20" height="20" alt="Mundo icono">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
                             </div>
                         </a>
                     </div>
