@@ -30,6 +30,14 @@ class Desplegable extends Component
         if (!isset($this->content['offerText'])) {
             $this->content['offerText'] = 'Ver oferta';
         }
+        
+        if (!isset($this->content['tipoFormacion'])) {
+            $this->content['tipoFormacion'] = '';
+        }
+        
+        if (!isset($this->content['sniesCode'])) {
+            $this->content['sniesCode'] = '110731';
+        }
     }
     
     public function render()

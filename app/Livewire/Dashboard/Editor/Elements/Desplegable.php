@@ -18,6 +18,8 @@ class Desplegable extends Component
     public $offerUrl;
     public $offerText;
     public $colspan;
+    public $tipoFormacion;
+    public $sniesCode;
     
     public function mount()
     {
@@ -28,6 +30,8 @@ class Desplegable extends Component
         $this->offerUrl = $this->content['offerUrl'] ?? '#';
         $this->offerText = $this->content['offerText'] ?? 'Ver oferta';
         $this->colspan = $this->content['colspan'] ?? 1;
+        $this->tipoFormacion = $this->content['tipoFormacion'] ?? '';
+        $this->sniesCode = $this->content['sniesCode'] ?? '110731';
     }
     
     public function saveChanges()
@@ -40,6 +44,8 @@ class Desplegable extends Component
             'offerUrl' => 'nullable|string',
             'offerText' => 'nullable|string|max:255',
             'colspan' => 'required|numeric|min:1|max:12',
+            'tipoFormacion' => 'nullable|string|in:tecnólogo,técnico',
+            'sniesCode' => 'nullable|string|max:20',
         ]);
         
         // Preparar objeto de actualización
@@ -51,6 +57,8 @@ class Desplegable extends Component
             'offerUrl' => $this->offerUrl,
             'offerText' => $this->offerText,
             'colspan' => $this->colspan,
+            'tipoFormacion' => $this->tipoFormacion,
+            'sniesCode' => $this->sniesCode,
         ];
         
         // Enviar evento para actualizar el elemento
@@ -73,6 +81,8 @@ class Desplegable extends Component
             'offerText' => 'Ver oferta',
             'colspan' => 1,
             'icon' => 'chevron-down',
+            'tipoFormacion' => '',
+            'sniesCode' => '110731',
         ];
         
         // Enviar evento para añadir el nuevo elemento

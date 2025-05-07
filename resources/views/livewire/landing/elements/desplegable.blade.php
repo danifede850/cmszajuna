@@ -12,65 +12,74 @@
         </div>
     </div>
     
+    <!-- Banner SNIES visible solo cuando está abierto y es tecnólogo -->
+    <div x-show="open">
+        @if(!empty($content['tipoFormacion']) && $content['tipoFormacion'] === 'tecnólogo')
+            <div class="mb-2 py-3 px-4 bg-[#f0f9eb] border border-[#39a900] rounded-lg">
+                <p class="text-[#39a900] font-medium text-center">Código SNIES: {{ $content['sniesCode'] ?? '110731' }}</p>
+            </div>
+        @endif
+    </div>
+    
     <!-- Panel de contenido separado -->
     <div x-show="open" x-transition.opacity style="display: none;">
-        <div class="bg-white rounded-lg border border-gray-200 px-5 py-4">
-            <div class="space-y-3">
-                @if(!empty($content['pdfUrl']))
-                    <div class="py-2">
-                        <a href="{{ $content['pdfUrl'] }}" target="_blank" 
-                           class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
-                            <span class="font-medium">Ver PDF</span>
-                            <div class="flex-shrink-0">
-                                <!-- Icono de documento similar al de la imagen -->
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="3" width="20" height="18" rx="2" ry="2"></rect>
-                                    <line x1="2" y1="8" x2="22" y2="8"></line>
-                                    <line x1="12" y1="12" x2="18" y2="12"></line>
-                                    <line x1="12" y1="16" x2="18" y2="16"></line>
-                                    <path d="M8 12h.01"></path>
-                                    <path d="M8 16h.01"></path>
-                                </svg>
-                            </div>
-                        </a>
-                    </div>
-                @endif
+        <div class="bg-white rounded-lg border border-gray-200 p-5">
+            <div class="space-y-4">
+                <!-- Enlaces en la parte inferior -->
+                <div class="space-y-3 mt-2">
+                    @if(!empty($content['pdfUrl']))
+                        <div class="py-2">
+                            <a href="{{ $content['pdfUrl'] }}" target="_blank" 
+                               class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
+                                <span class="font-medium">Ver PDF</span>
+                                <div class="flex-shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="3" width="20" height="18" rx="2" ry="2"></rect>
+                                        <line x1="2" y1="8" x2="22" y2="8"></line>
+                                        <line x1="12" y1="12" x2="18" y2="12"></line>
+                                        <line x1="12" y1="16" x2="18" y2="16"></line>
+                                        <path d="M8 12h.01"></path>
+                                        <path d="M8 16h.01"></path>
+                                    </svg>
+                                </div>
+                            </a>
+                        </div>
+                    @endif
 
-                @if(!empty($content['videoUrl']))
-                    <div class="py-2">
-                        <a href="{{ $content['videoUrl'] }}" target="_blank" 
-                           class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
-                            <span class="font-medium">Ver Video</span>
-                            <div class="flex-shrink-0">
-                                <!-- Icono de laptop similar al de la imagen -->
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                    <rect x="6" y="17" width="12" height="2"></rect>
-                                    <line x1="12" y1="17" x2="12" y2="19"></line>
-                                </svg>
-                            </div>
-                        </a>
-                    </div>
-                @endif
+                    @if(!empty($content['videoUrl']))
+                        <div class="py-2">
+                            <a href="{{ $content['videoUrl'] }}" target="_blank" 
+                               class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
+                                <span class="font-medium">Ver Video</span>
+                                <div class="flex-shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                        <rect x="6" y="17" width="12" height="2"></rect>
+                                        <line x1="12" y1="17" x2="12" y2="19"></line>
+                                    </svg>
+                                </div>
+                            </a>
+                        </div>
+                    @endif
 
-                @if(isset($content['showOfferButton']) && $content['showOfferButton'])
-                    <div class="py-2">
-                        <a href="{{ $content['offerUrl'] ?? '#' }}" target="_blank" 
-                           class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
-                            <span class="font-medium">{{ $content['offerText'] ?? 'Ver oferta' }}</span>
-                            <div class="flex-shrink-0">
-                                <!-- Icono de globo similar al de la imagen -->
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                    <circle cx="12" cy="10" r="3"></circle>
-                                </svg>
-                            </div>
-                        </a>
-                    </div>
-                @endif
+                    @if(isset($content['showOfferButton']) && $content['showOfferButton'])
+                        <div class="py-2">
+                            <a href="{{ $content['offerUrl'] ?? '#' }}" target="_blank" 
+                               class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
+                                <span class="font-medium">{{ $content['offerText'] ?? 'Ver oferta' }}</span>
+                                <div class="flex-shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                </div>
+                            </a>
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
     </div>
