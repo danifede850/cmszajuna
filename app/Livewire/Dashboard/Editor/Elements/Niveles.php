@@ -73,6 +73,24 @@ class Niveles extends Component
         $this->dispatch('close-modal', name: 'edit-element-' . $this->content['id']);
     }
 
+    public function addNewLevel()
+    {
+        // Crear un nuevo nivel con valores predeterminados
+        $newLevel = [
+            'type' => 'niveles',
+            'alt' => 'Nuevo Nivel',
+            'description' => 'Descripción del nuevo nivel',
+            'colspan' => 1,
+            'icon' => 'layers',
+        ];
+        
+        // Enviar evento para añadir el nuevo elemento
+        $this->dispatch('add-new-element', type: 'niveles', parentId: $this->parentId, object: $newLevel);
+        
+        // Cerrar el modal actual
+        $this->dispatch('close-modal', name: 'edit-element-' . $this->content['id']);
+    }
+
     public function render()
     {
         return view('livewire.dashboard.editor.elements.niveles');

@@ -51,8 +51,12 @@
             
             <flux:input wire:model.defer="colspan" label="Colspan" placeholder="colspan" type="number" max="12" min="1" />
             
-            <div class="flex">
+            <div class="flex space-x-2">
                 <flux:spacer />
+                <flux:button type="button" wire:click="addNewLevel" wire:loading.attr="disabled">
+                    <span wire:loading.remove wire:target="addNewLevel">Añadir otro nivel</span>
+                    <span wire:loading wire:target="addNewLevel">Añadiendo...</span>
+                </flux:button>
                 <flux:button type="button" variant="primary" wire:click="saveChanges" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="saveChanges">Guardar cambios</span>
                     <span wire:loading wire:target="saveChanges">Guardando...</span>
