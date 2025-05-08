@@ -68,6 +68,11 @@
             colspan: 1,
             items: [],
         },
+        {
+            type: 'info',
+            icon: 'info',
+            colspan: 1,
+        },
     ],
 
     changeTab(tab) {
