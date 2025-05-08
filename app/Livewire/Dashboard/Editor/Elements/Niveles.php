@@ -11,18 +11,34 @@ class Niveles extends Component
     use WithFileUploads;
     
     public $content;
-    public $parentId;
     
     // Propiedades para edición
     public $image;
     public $alt;
     public $description;
     public $colspan;
+    public $editingIndex = null;
+    public $hasChanges = false;
     
     public function mount()
     {
-        $this->alt = $this->content['alt'] ?? 'Nivel';
-        $this->description = $this->content['description'] ?? 'Afianzamiento de herramientas básicas para la comunicación en inglés.';
+        if (!isset($this->content['items']) || !is_array($this->content['items'])) {
+            // Si no existen items, convertir el contenido actual al primer item
+            if (isset($this->content['alt']) || isset($this->content['description']) || isset($this->content['image'])) {
+                $this->content['items'] = [
+                    [
+                        'id' => uniqid(),
+                        'alt' => $this->content['alt'] ?? 'Nivel',
+                        'description' => $this->content['description'] ?? 'Afianzamiento de herramientas básicas para la comunicación en inglés.',
+                        'image' => $this->content['image'] ?? '',
+                    ]
+                ];
+            } else {
+                $this->content['items'] = [];
+            }
+        }
+        
+        $this->content['icon'] = $this->content['icon'] ?? 'layers';
         $this->colspan = $this->content['colspan'] ?? 1;
     }
     
@@ -33,23 +49,15 @@ class Niveles extends Component
         ]);
     }
     
-    public function saveChanges()
+    public function addItem()
     {
-        // Validar los datos
         $this->validate([
+            'image' => 'nullable|image|max:5120',
             'alt' => 'required|string|max:255',
             'description' => 'required|string',
-            'colspan' => 'required|numeric|min:1|max:12',
         ]);
         
-        // Preparar objeto de actualización
-        $updateObject = [
-            'alt' => $this->alt,
-            'description' => $this->description,
-            'colspan' => $this->colspan,
-        ];
-        
-        // Procesar imagen si fue subida
+        $imageUrl = '';
         if ($this->image) {
             // Obtener la extensión del archivo
             $extension = $this->image->getClientOriginalExtension();
@@ -61,36 +69,105 @@ class Niveles extends Component
             $path = $this->image->storeAs('images', $filename, 'public');
             
             // Obtener la URL completa para la imagen
-            $url = url('storage/' . $path);
-            
-            $updateObject['image'] = $url;
+            $imageUrl = url('storage/' . $path);
         }
         
-        // Enviar evento para actualizar el elemento
-        $this->dispatch('edit-element', id: $this->content['id'], object: $updateObject);
-        
-        // Cerrar modal - usar dispatch en lugar de dispatchBrowserEvent
-        $this->dispatch('close-modal', name: 'edit-element-' . $this->content['id']);
-    }
-
-    public function addNewLevel()
-    {
-        // Crear un nuevo nivel con valores predeterminados
-        $newLevel = [
-            'type' => 'niveles',
-            'alt' => 'Nuevo Nivel',
-            'description' => 'Descripción del nuevo nivel',
-            'colspan' => 1,
-            'icon' => 'layers',
+        $this->content['items'][] = [
+            'id' => uniqid(),
+            'alt' => $this->alt,
+            'description' => $this->description,
+            'image' => $imageUrl,
         ];
         
-        // Enviar evento para añadir el nuevo elemento
-        $this->dispatch('add-new-element', type: 'niveles', parentId: $this->parentId, object: $newLevel);
-        
-        // Cerrar el modal actual
-        $this->dispatch('close-modal', name: 'edit-element-' . $this->content['id']);
+        $this->reset(['image', 'alt', 'description']);
+        $this->hasChanges = true;
     }
-
+    
+    public function editItem($index)
+    {
+        $this->editingIndex = $index;
+        $item = $this->content['items'][$index];
+        $this->alt = $item['alt'];
+        $this->description = $item['description'];
+    }
+    
+    public function updateItem()
+    {
+        if ($this->editingIndex === null) return;
+        
+        $this->validate([
+            'image' => 'nullable|image|max:5120',
+            'alt' => 'required|string|max:255',
+            'description' => 'required|string',
+        ]);
+        
+        $item = &$this->content['items'][$this->editingIndex];
+        
+        if ($this->image) {
+            // Obtener la extensión del archivo
+            $extension = $this->image->getClientOriginalExtension();
+            
+            // Generar un nombre de archivo único con la extensión
+            $filename = 'niveles_' . time() . '.' . $extension;
+            
+            // Guardar la imagen en public/images para acceso directo
+            $path = $this->image->storeAs('images', $filename, 'public');
+            
+            // Obtener la URL completa para la imagen
+            $item['image'] = url('storage/' . $path);
+        }
+        
+        $item['alt'] = $this->alt;
+        $item['description'] = $this->description;
+        
+        $this->reset(['image', 'alt', 'description', 'editingIndex']);
+        $this->hasChanges = true;
+    }
+    
+    public function removeItem($index)
+    {
+        array_splice($this->content['items'], $index, 1);
+        $this->hasChanges = true;
+    }
+    
+    public function moveItemUp($index)
+    {
+        if ($index <= 0) return;
+        
+        $temp = $this->content['items'][$index];
+        $this->content['items'][$index] = $this->content['items'][$index - 1];
+        $this->content['items'][$index - 1] = $temp;
+        
+        $this->hasChanges = true;
+    }
+    
+    public function moveItemDown($index)
+    {
+        if ($index >= count($this->content['items']) - 1) return;
+        
+        $temp = $this->content['items'][$index];
+        $this->content['items'][$index] = $this->content['items'][$index + 1];
+        $this->content['items'][$index + 1] = $temp;
+        
+        $this->hasChanges = true;
+    }
+    
+    public function updateColspan()
+    {
+        $this->content['colspan'] = $this->colspan;
+        $this->hasChanges = true;
+    }
+    
+    public function saveChanges()
+    {
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'], 
+            'colspan' => $this->colspan
+        ]);
+        
+        $this->hasChanges = false;
+    }
+    
     public function render()
     {
         return view('livewire.dashboard.editor.elements.niveles');
