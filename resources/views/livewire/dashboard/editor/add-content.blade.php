@@ -19,17 +19,6 @@
             redirect: '',
         },
         {
-            type: 'video',
-            icon: 'video',
-            colspan: 1,
-            videoUrl: '',
-            title: 'Video',
-            autoplay: false,
-            controls: true,
-            loop: false,
-            muted: false,
-        },
-        {
             type: 'youtube',
             icon: 'youtube',
             colspan: 1,
