@@ -1,9 +1,9 @@
 <div class="rounded-lg overflow-hidden border border-red-900">
-    <div class="bg-[#04324d] p-4">
+    <div class="bg-[#04324d] p-4 rounded-b-lg">
         <h3 class="text-xl font-semibold text-white text-center">{{ $content['title'] ?? '¿Qué es English Does Work?' }}</h3>
     </div>
     <div class="bg-white p-5">
-        <div class="flex items-start gap-4">
+        <div class="flex items-center justify-between">
             <div class="flex-shrink-0">
                 <div class="flex items-center justify-center w-24 h-24 rounded-full bg-[#39a900] text-white">
                     <div class="flex flex-col items-center justify-center text-3xl font-bold">
