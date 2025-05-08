@@ -50,22 +50,59 @@ class Video extends Component
         }
     }
     
+    protected function validateVideoUrl($url)
+    {
+        // Permitir URLs con @ al principio
+        if (substr($url, 0, 1) === '@') {
+            // Es válido si después del @ hay una URL válida
+            $urlWithoutAt = substr($url, 1);
+            return filter_var($urlWithoutAt, FILTER_VALIDATE_URL) !== false;
+        }
+        
+        // URL normal sin @
+        return filter_var($url, FILTER_VALIDATE_URL) !== false;
+    }
+    
+    protected function isYoutubeUrl($url)
+    {
+        // Eliminar @ si existe al principio de la URL
+        if (substr($url, 0, 1) === '@') {
+            $url = substr($url, 1);
+        }
+        
+        // Detectar si es una URL de YouTube
+        return preg_match('/youtube\.com\/watch\?v=([^&]+)/', $url) || 
+               preg_match('/youtu\.be\/([^?]+)/', $url);
+    }
+    
     public function addItem()
     {
         if (empty($this->src)) {
             return;
         }
         
+        // Validar URL manualmente para permitir @ al principio
+        if (!$this->validateVideoUrl($this->src)) {
+            $this->addError('src', 'La URL no es válida.');
+            return;
+        }
+        
         $this->validate([
             'title' => 'nullable|string',
-            'src' => 'required|string',
         ]);
+        
+        // Añadir @ al principio si no lo tiene
+        $videoSrc = $this->src;
+        if (substr($videoSrc, 0, 1) !== '@' && filter_var($videoSrc, FILTER_VALIDATE_URL)) {
+            $videoSrc = '@' . $videoSrc;
+        }
         
         $this->content['items'][] = [
             'id' => uniqid('video_item_'),
-            'src' => $this->src,
+            'src' => $videoSrc,
             'title' => $this->title,
             'background' => $this->background,
+            'is_youtube' => $this->isYoutubeUrl($videoSrc),
         ];
         
         $this->reset(['src', 'title']);
@@ -86,16 +123,28 @@ class Video extends Component
     {
         if ($this->editingIndex === null) return;
         
+        // Validar URL manualmente para permitir @ al principio
+        if (!$this->validateVideoUrl($this->src)) {
+            $this->addError('src', 'La URL no es válida.');
+            return;
+        }
+        
         $this->validate([
             'title' => 'nullable|string',
-            'src' => 'required|string',
         ]);
+        
+        // Añadir @ al principio si no lo tiene
+        $videoSrc = $this->src;
+        if (substr($videoSrc, 0, 1) !== '@' && filter_var($videoSrc, FILTER_VALIDATE_URL)) {
+            $videoSrc = '@' . $videoSrc;
+        }
         
         $item = &$this->content['items'][$this->editingIndex];
         
-        $item['src'] = $this->src;
+        $item['src'] = $videoSrc;
         $item['title'] = $this->title;
         $item['background'] = $this->background;
+        $item['is_youtube'] = $this->isYoutubeUrl($videoSrc);
         
         $this->reset(['src', 'title', 'editingIndex']);
         $this->hasChanges = true;

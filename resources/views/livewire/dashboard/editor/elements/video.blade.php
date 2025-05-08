@@ -1,44 +1,90 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
-    <div style="background-color: {{ $content['background'] ?? '#f3f4f6' }};" class="w-full rounded-lg p-3">
-        @if (count($content['items']) > 0)
-            <div class="space-y-4">
-                @foreach ($content['items'] as $item)
-                    <div class="w-full rounded-lg p-2" style="background-color: {{ $item['background'] ?? '#f3f4f6' }};">
-                        @if(isset($item['title']) && $item['title'])
-                            <h3 class="text-lg font-semibold mb-2 text-center">{{ $item['title'] }}</h3>
-                        @endif
-                        
-                        <div class="w-full aspect-video">
-                            <video class="w-full h-full" controls autoplay="false" preload="metadata">
-                                <source src="{{ $item['src'] }}" type="video/mp4">
-                                <source src="{{ $item['src'] }}" type="video/webm">
-                                <source src="{{ $item['src'] }}" type="video/ogg">
+    @if (count($content['items']) > 0)
+        <!-- Mostrar videos en contenedores individuales con flex y gap -->
+        <div class="flex flex-col gap-2">
+            @foreach ($content['items'] as $item)
+                <div class="rounded-lg overflow-hidden" style="background-color: {{ $item['background'] ?? '#f3f4f6' }};">
+                    @if(isset($item['title']) && $item['title'])
+                        <h3 class="text-lg font-semibold py-1 text-center">{{ $item['title'] }}</h3>
+                    @endif
+                    
+                    <div class="w-full aspect-video">
+                        @php
+                            $videoUrl = $item['src'] ?? '';
+                            // Eliminar @ si existe al principio de la URL
+                            if (substr($videoUrl, 0, 1) === '@') {
+                                $videoUrl = substr($videoUrl, 1);
+                            }
+                            // Detectar si es una URL de YouTube
+                            $isYouTube = preg_match('/youtube\.com\/watch\?v=([^&]+)/', $videoUrl, $matches) || 
+                                        preg_match('/youtu\.be\/([^?]+)/', $videoUrl, $matches);
+                            $youtubeId = $isYouTube ? ($matches[1] ?? '') : '';
+                        @endphp
+
+                        @if($isYouTube && !empty($youtubeId))
+                            <iframe class="w-full h-full rounded-lg" 
+                                src="https://www.youtube.com/embed/{{ $youtubeId }}" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen>
+                            </iframe>
+                        @else
+                            <video class="w-full h-full rounded-lg" controls autoplay="false" preload="metadata">
+                                <source src="{{ $videoUrl }}" type="video/mp4">
+                                <source src="{{ $videoUrl }}" type="video/webm">
+                                <source src="{{ $videoUrl }}" type="video/ogg">
                                 Tu navegador no soporta el elemento de video.
                             </video>
-                        </div>
+                        @endif
                     </div>
-                @endforeach
-            </div>
-        @elseif ($content['src'] != '')
-            <div class="w-full aspect-video">
-                <video class="w-full h-full" controls autoplay="false" preload="metadata">
-                    <source src="{{ $content['src'] }}" type="video/mp4">
-                    <source src="{{ $content['src'] }}" type="video/webm">
-                    <source src="{{ $content['src'] }}" type="video/ogg">
+                </div>
+                @if(!$loop->last)
+                    <div class="border-b border-gray-100 dark:border-gray-800 w-1/5 mx-auto opacity-50 my-1"></div>
+                @endif
+            @endforeach
+        </div>
+    @elseif ($content['src'] != '')
+        <div class="w-full aspect-video" style="background-color: {{ $content['background'] ?? '#f3f4f6' }};">
+            @php
+                $videoUrl = $content['src'] ?? '';
+                // Eliminar @ si existe al principio de la URL
+                if (substr($videoUrl, 0, 1) === '@') {
+                    $videoUrl = substr($videoUrl, 1);
+                }
+                // Detectar si es una URL de YouTube
+                $isYouTube = preg_match('/youtube\.com\/watch\?v=([^&]+)/', $videoUrl, $matches) || 
+                            preg_match('/youtu\.be\/([^?]+)/', $videoUrl, $matches);
+                $youtubeId = $isYouTube ? ($matches[1] ?? '') : '';
+            @endphp
+
+            @if($isYouTube && !empty($youtubeId))
+                <iframe class="w-full h-full rounded-lg" 
+                    src="https://www.youtube.com/embed/{{ $youtubeId }}" 
+                    title="YouTube video player" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            @else
+                <video class="w-full h-full rounded-lg" controls autoplay="false" preload="metadata">
+                    <source src="{{ $videoUrl }}" type="video/mp4">
+                    <source src="{{ $videoUrl }}" type="video/webm">
+                    <source src="{{ $videoUrl }}" type="video/ogg">
                     Tu navegador no soporta el elemento de video.
                 </video>
+            @endif
+        </div>
+    @else
+        <div class="w-full aspect-video flex flex-col items-center justify-center rounded-lg bg-zinc-50 dark:bg-zinc-800">
+            <div class="text-zinc-400 mb-2">
+                <flux:icon name="video" class="w-12 h-12" />
             </div>
-        @else
-            <div class="w-full aspect-video flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
-                <div class="text-zinc-400 dark:text-zinc-500 mb-2">
-                    <flux:icon name="video" class="w-12 h-12" />
-                </div>
-                <flux:text class="text-zinc-500 dark:text-zinc-400">No hay videos cargados</flux:text>
-                <flux:text class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Haga clic en el icono de editar para
-                    cargar videos</flux:text>
-            </div>
-        @endif
-    </div>
+            <flux:text class="text-zinc-400">No hay videos cargados</flux:text>
+            <flux:text class="text-xs text-zinc-500 mt-1">Haga clic en el icono de editar para
+                cargar videos</flux:text>
+        </div>
+    @endif
     <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] overflow-y-auto max-h-[90vh]">
         <div class="space-y-6" wire:key="video-edit-{{ $content['id'] }}">
             <div>
@@ -49,6 +95,22 @@
             <!-- Añadir nuevo video -->
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Añadir nuevo video</flux:heading>
+                
+                <div class="mb-2 px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs rounded">
+                    <p class="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Puedes agregar videos de dos formas:
+                    </p>
+                    <ul class="ml-5 mt-1 list-disc">
+                        <li>URL: Introduce el enlace directo al video o una URL de YouTube</li>
+                        <li>Archivo: Sube un archivo de video MP4, WebM u Ogg</li>
+                    </ul>
+                    <p class="mt-1 ml-5 font-medium">
+                        Formato URL: El sistema soporta URLs con @ al inicio (ej: @https://www.youtube.com/watch?v=XXXX)
+                    </p>
+                </div>
                 
                 <div class="grid grid-cols-12 gap-4 mt-4">
                     <div class="col-span-12">
@@ -88,7 +150,11 @@
                             });
                         ">
                             <div x-show="uploadType === 'url'">
-                                <flux:input wire:model="src" label="URL del video" placeholder="URL del video" />
+                                <flux:input wire:model="src" label="URL del video" placeholder="URL del video (MP4 o YouTube)" />
+                                <div class="mt-1 text-xs text-gray-500">
+                                    Puedes usar URLs directas de video (MP4) o URLs de YouTube (ej: https://www.youtube.com/watch?v=XXXX).<br>
+                                    El sistema automáticamente añadirá un @ al principio de la URL si es necesario.
+                                </div>
                                 @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
                             
@@ -117,7 +183,7 @@
                 <div class="mt-4">
                     <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
                     <div class="mt-2">
-                        <flux:button wire:click="updateColspan" variant="primary" size="sm">
+                        <flux:button wire:click="updateColspan" variant="ghost" size="sm">
                             Actualizar ancho
                         </flux:button>
                     </div>
@@ -141,7 +207,7 @@
                         </div>
                         
                         <div class="col-span-12">
-                            <flux:input wire:model="src" label="URL del video" placeholder="URL del video" />
+                            <flux:input wire:model="src" label="URL del video" placeholder="URL del video (MP4 o YouTube)" />
                             @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
 
@@ -151,7 +217,7 @@
                                 <div wire:loading wire:target="updateItem">Procesando...</div>
                             </flux:button>
                             
-                            <flux:button wire:click="$set('editingIndex', null)" variant="secondary">
+                            <flux:button wire:click="$set('editingIndex', null)" variant="ghost">
                                 Cancelar
                             </flux:button>
                         </div>
@@ -168,9 +234,29 @@
                         @foreach($content['items'] as $index => $item)
                             <div class="flex items-center border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-700">
                                 <div class="w-24 h-16 flex-shrink-0 overflow-hidden rounded">
-                                    <video class="w-full h-full object-cover">
-                                        <source src="{{ $item['src'] }}" type="video/mp4">
-                                    </video>
+                                    @php
+                                        $videoUrl = $item['src'] ?? '';
+                                        // Eliminar @ si existe al principio de la URL
+                                        if (substr($videoUrl, 0, 1) === '@') {
+                                            $videoUrl = substr($videoUrl, 1);
+                                        }
+                                        // Detectar si es una URL de YouTube
+                                        $isYouTube = preg_match('/youtube\.com\/watch\?v=([^&]+)/', $videoUrl, $matches) || 
+                                                    preg_match('/youtu\.be\/([^?]+)/', $videoUrl, $matches);
+                                        $youtubeId = $isYouTube ? ($matches[1] ?? '') : '';
+                                    @endphp
+
+                                    @if($isYouTube && !empty($youtubeId))
+                                        <div class="w-full h-full bg-black flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600" viewBox="0 0 24 24" fill="currentColor">
+                                                <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
+                                            </svg>
+                                        </div>
+                                    @else
+                                        <video class="w-full h-full object-cover">
+                                            <source src="{{ $videoUrl }}" type="video/mp4">
+                                        </video>
+                                    @endif
                                 </div>
                                 
                                 <div class="ml-4 flex-grow">

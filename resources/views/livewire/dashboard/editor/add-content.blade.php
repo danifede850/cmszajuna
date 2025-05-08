@@ -19,6 +19,14 @@
             redirect: '',
         },
         {
+            type: 'video',
+            icon: 'video',
+            colspan: 1,
+            src: '',
+            items: [],
+            background: '#f3f4f6',
+        },
+        {
             type: 'youtube',
             icon: 'youtube',
             colspan: 1,
