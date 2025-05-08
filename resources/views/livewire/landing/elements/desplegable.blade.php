@@ -18,7 +18,7 @@
             <!-- Banner SNIES visible solo cuando está abierto y es tecnólogo -->
             <div x-show="open">
                 @if(!empty($item['tipoFormacion']) && $item['tipoFormacion'] === 'tecnólogo')
-                    <div class="mb-2 py-3 px-4 bg-[#f0f9eb] border border-[#39a900] rounded-lg">
+                    <div class="mb-4 mt-4 p-1 border border-[#39a900] rounded-lg">
                         <p class="text-[#39a900] font-medium text-center">Código SNIES: {{ $item['sniesCode'] ?? '110731' }}</p>
                     </div>
                 @endif
