@@ -1,6 +1,6 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'layers'">
     @if (count($content['items'] ?? []) > 0)
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="flex flex-col gap-4">
             @foreach ($content['items'] as $item)
                 <div class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100">
                     @if(isset($item['image']) && !empty($item['image']))
