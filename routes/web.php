@@ -38,6 +38,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/file-manager', function () {
         return view('dashboard.file-manager');
     })->name('dashboard.file-manager');
+    
+    // Panel de Administración
+    Route::get('/dashboard/admin', function () {
+        return view('dashboard.admin');
+    })->name('dashboard.admin');
 });
 
 

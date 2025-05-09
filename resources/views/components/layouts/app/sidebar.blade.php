@@ -15,6 +15,9 @@
 
         <flux:navlist class="w-64">            
             <flux:navlist.group heading="Herramientas">
+                <flux:navlist.item href="{{ route('dashboard.admin') }}" icon="folder" wire:navigate>
+                    panel de Administración
+                </flux:navlist.item>
                 <flux:navlist.item href="{{ route('dashboard.editor') }}" icon="pencil-square" wire:navigate>
                     Editor de páginas
                 </flux:navlist.item>
