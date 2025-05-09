@@ -32,7 +32,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
             </div>
-            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">12</h3>
+            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $pagesCount }}</h3>
             <p class="text-zinc-500 dark:text-zinc-400 mt-1">Páginas</p>
         </div>
         
@@ -42,7 +42,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
             </div>
-            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">5</h3>
+            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $usersCount }}</h3>
             <p class="text-zinc-500 dark:text-zinc-400 mt-1">Usuarios</p>
         </div>
         
@@ -52,7 +52,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
                 </svg>
             </div>
-            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">47</h3>
+            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $filesCount }}</h3>
             <p class="text-zinc-500 dark:text-zinc-400 mt-1">Archivos</p>
         </div>
         
@@ -63,7 +63,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 </svg>
             </div>
-            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">158</h3>
+            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $visitsCount }}</h3>
             <p class="text-zinc-500 dark:text-zinc-400 mt-1">Visitas hoy</p>
         </div>
 
@@ -331,61 +331,30 @@
             </div>
             <div class="overflow-hidden">
                 <div class="grid grid-cols-1 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-700">
+                    @forelse($users as $user)
                     <div class="p-6 text-center">
                         <div class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-700 mb-3">
-                            <span class="text-xl font-semibold text-zinc-700 dark:text-zinc-200">AM</span>
+                            <span class="text-xl font-semibold text-zinc-700 dark:text-zinc-200">{{ $user['initials'] }}</span>
                         </div>
-                        <div class="font-semibold text-zinc-900 dark:text-white">Ana Martínez</div>
-                        <div class="text-sm text-zinc-500 dark:text-zinc-400">Administrador</div>
+                        <div class="font-semibold text-zinc-900 dark:text-white">{{ $user['name'] }}</div>
+                        <div class="text-sm text-zinc-500 dark:text-zinc-400">{{ $user['role'] }}</div>
                         <div class="mt-3 flex justify-center">
-                            <span class="inline-flex h-2 w-2 rounded-full bg-green-500"></span>
-                            <span class="ml-1.5 text-xs text-zinc-500 dark:text-zinc-400">En línea</span>
+                            @if($user['isOnline'])
+                                <span class="inline-flex h-2 w-2 rounded-full bg-green-500"></span>
+                                <span class="ml-1.5 text-xs text-zinc-500 dark:text-zinc-400">En línea</span>
+                            @else
+                                <span class="inline-flex h-2 w-2 rounded-full bg-red-500"></span>
+                                <span class="ml-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                    {{ $user['lastActive']->diffForHumans() }}
+                                </span>
+                            @endif
                         </div>
                     </div>
-                    <div class="p-6 text-center">
-                        <div class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-700 mb-3">
-                            <span class="text-xl font-semibold text-zinc-700 dark:text-zinc-200">CR</span>
-                        </div>
-                        <div class="font-semibold text-zinc-900 dark:text-white">Carlos Rodríguez</div>
-                        <div class="text-sm text-zinc-500 dark:text-zinc-400">Editor</div>
-                        <div class="mt-3 flex justify-center">
-                            <span class="inline-flex h-2 w-2 rounded-full bg-green-500"></span>
-                            <span class="ml-1.5 text-xs text-zinc-500 dark:text-zinc-400">En línea</span>
-                        </div>
+                    @empty
+                    <div class="p-6 text-center col-span-5">
+                        <p class="text-zinc-500 dark:text-zinc-400">No hay usuarios registrados</p>
                     </div>
-                    <div class="p-6 text-center">
-                        <div class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-700 mb-3">
-                            <span class="text-xl font-semibold text-zinc-700 dark:text-zinc-200">ML</span>
-                        </div>
-                        <div class="font-semibold text-zinc-900 dark:text-white">María López</div>
-                        <div class="text-sm text-zinc-500 dark:text-zinc-400">Editor</div>
-                        <div class="mt-3 flex justify-center">
-                            <span class="inline-flex h-2 w-2 rounded-full bg-red-500"></span>
-                            <span class="ml-1.5 text-xs text-zinc-500 dark:text-zinc-400">Hace 28 min</span>
-                        </div>
-                    </div>
-                    <div class="p-6 text-center">
-                        <div class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-700 mb-3">
-                            <span class="text-xl font-semibold text-zinc-700 dark:text-zinc-200">JP</span>
-                        </div>
-                        <div class="font-semibold text-zinc-900 dark:text-white">Juan Pérez</div>
-                        <div class="text-sm text-zinc-500 dark:text-zinc-400">Editor</div>
-                        <div class="mt-3 flex justify-center">
-                            <span class="inline-flex h-2 w-2 rounded-full bg-red-500"></span>
-                            <span class="ml-1.5 text-xs text-zinc-500 dark:text-zinc-400">Hace 3 horas</span>
-                        </div>
-                    </div>
-                    <div class="p-6 text-center">
-                        <div class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-700 mb-3">
-                            <span class="text-xl font-semibold text-zinc-700 dark:text-zinc-200">LG</span>
-                        </div>
-                        <div class="font-semibold text-zinc-900 dark:text-white">Laura García</div>
-                        <div class="text-sm text-zinc-500 dark:text-zinc-400">Autor</div>
-                        <div class="mt-3 flex justify-center">
-                            <span class="inline-flex h-2 w-2 rounded-full bg-red-500"></span>
-                            <span class="ml-1.5 text-xs text-zinc-500 dark:text-zinc-400">Hace 2 días</span>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
             </div>
         </div>
