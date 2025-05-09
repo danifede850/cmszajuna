@@ -12,6 +12,16 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
+    /* Colores personalizados de ZAjuna */
+    --color-primary: #04324d;   /* Azul ZAjuna */
+    --color-primary-light: #064a70;
+    --color-primary-dark: #021b29;
+    
+    --color-accent: #39a900;   /* Verde ZAjuna */
+    --color-accent-light: #43c802;
+    --color-accent-dark: #2a7d01;
+    
+    /* Zinc colors */
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
     --color-zinc-200: #e5e5e5;
@@ -24,13 +34,12 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    /* Override accent colors */
+    --color-accent-content: var(--color-accent);
     --color-accent-foreground: var(--color-white);
 }
 
 @layer base {
-
     *,
     ::after,
     ::before,
@@ -38,6 +47,40 @@
     ::file-selector-button {
         border-color: var(--color-gray-200, currentColor);
     }
+    
+    /* Estilos para modo oscuro */
+    .dark {
+        --color-primary: #04324d;
+        --color-primary-light: #064a70;
+        --color-primary-dark: #032438;
+        --color-accent: #39a900;
+    }
+    
+    /* Hacer que el fondo del editor tenga un gradiente */
+    body.dark {
+        background: linear-gradient(135deg, #04324d, #032438);
+    }
+}
+
+/* Personalizaciones específicas para la interfaz con gradientes */
+[data-flux-sidebar] {
+    background: linear-gradient(180deg, #04324d, #032438);
+    color: white;
+}
+
+.dark [data-flux-sidebar] {
+    background: linear-gradient(180deg, #04324d, #032438);
+}
+
+[data-flux-header] {
+    background: linear-gradient(90deg, #04324d, #064a70);
+    color: white;
+    border-color: #032438;
+}
+
+.dark [data-flux-header] {
+    background: linear-gradient(90deg, #04324d, #064a70);
+    border-color: #032438;
 }
 
 [data-flux-field] {
@@ -52,6 +95,15 @@ input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* Personalización para botones con gradiente */
+[data-flux-button][data-variant="primary"] {
+    background: linear-gradient(90deg, #39a900, #2d8700);
+}
+
+[data-flux-button][data-variant="primary"]:hover {
+    background: linear-gradient(90deg, #43c802, #39a900);
 }
 
 /* \[:where(&)\]:size-4 {
@@ -156,4 +208,42 @@ select:focus[data-flux-control] {
 
 .col-span-12 {
     @apply col-span-12;
+}
+
+/* Estilos personalizados para el panel principal */
+[data-flux-main] {
+    background-color: white;
+    padding: 1rem;
+}
+
+.dark [data-flux-main] {
+    background: linear-gradient(135deg, #064a70, #04324d);
+    color: white;
+}
+
+/* Gradiente para las tarjetas y componentes */
+.dark .bg-zinc-800 {
+    background: linear-gradient(135deg, #04324d, #043c5a);
+}
+
+.dark .bg-zinc-900 {
+    background: linear-gradient(135deg, #032438, #04324d);
+}
+
+/* Añadir detalles con el color verde para acentos */
+.dark .border-zinc-700 {
+    border-color: #39a900;
+    border-width: 1px;
+}
+
+@media (min-width: 1024px) {
+    [data-flux-main] {
+        padding: 1.5rem;
+    }
+}
+
+/* También puedes añadir más estilos específicos según sea necesario */
+[data-flux-main] .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
 }

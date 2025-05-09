@@ -57,7 +57,7 @@
         <div class="flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
             <div class="auth-container flex w-full max-w-sm flex-col gap-2 p-8">
                 <a href="" class="flex flex-col items-center gap-2 font-medium mb-4" wire:navigate>
-                    <span class="logo-container flex h-12 w-12 items-center justify-center">
+                    <span class="logo-container flex  items-center justify-center">
                         <x-app-logo-icon class="size-10 fill-current text-white" />
                     </span>
                     <span class="mt-3 text-xl font-bold text-white">{{ config('app.name', 'cms-zajuna') }}</span>
