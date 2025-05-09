@@ -1,5 +1,7 @@
 <x-landing.elements :content="$content">
-    @foreach ($content['data'] as $child)
+    @if(isset($content['data']) && is_array($content['data']))
+        @foreach ($content['data'] as $child)
             @livewire('landing.elements.' . $child['type'], ['content' => $child, 'parentId' => $content['id']])
-    @endforeach
+        @endforeach
+    @endif
 </x-landing.elements>

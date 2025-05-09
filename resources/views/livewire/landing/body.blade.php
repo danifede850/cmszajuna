@@ -3,14 +3,27 @@
     @if (!empty($pageContent) && is_array($pageContent))
         @foreach ($pageContent as $content)
             @if (isset($content['type']))
-                {{-- Intentar renderizar el componente con manejo de errores --}}
-                @try
-                    @livewire('landing.elements.'. $content['type'], ['content' => $content], key($content['id'] ?? \Illuminate\Support\Str::random()))
-                @catch (\Exception $e)
+                {{-- Inicializar data como array vacío para componentes section --}}
+                @if ($content['type'] === 'section' && (!isset($content['data']) || !is_array($content['data'])))
+                    @php $content['data'] = []; @endphp
+                @endif
+                
+                {{-- Usar PHP tradicional para manejo de errores en lugar de @try/@catch --}}
+                @php
+                try {
+                    $componentType = 'landing.elements.' . $content['type'];
+                    $componentKey = $content['id'] ?? \Illuminate\Support\Str::random();
+                @endphp
+                    @livewire($componentType, ['content' => $content], key($componentKey))
+                @php
+                } catch (\Exception $error) {
+                @endphp
                     <div class="p-4 my-2 border border-red-200 rounded-lg bg-red-50 dark:bg-red-900/10 dark:border-red-800">
                         <p class="text-red-600 dark:text-red-400 text-sm">Error al cargar el componente: {{ $content['type'] ?? 'desconocido' }}</p>
                     </div>
-                @endtry
+                @php
+                }
+                @endphp
             @else
                 <div class="p-4 my-2 border border-yellow-200 rounded-lg bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-800">
                     <p class="text-yellow-600 dark:text-yellow-400 text-sm">Componente no válido: falta el tipo</p>

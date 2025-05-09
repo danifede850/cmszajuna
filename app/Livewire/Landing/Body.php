@@ -19,7 +19,22 @@ class Body extends Component
             Log::warning('pageContent no es un array en Landing/Body');
             $this->pageContent = [];
         } else {
-            $this->pageContent = $pageContent;
+            // Validar la estructura de cada componente
+            $validatedContent = [];
+            foreach ($pageContent as $content) {
+                // Asegurarse de que el contenido tiene todos los campos necesarios
+                if (isset($content['type'])) {
+                    // Si es de tipo section, asegurarse de que tiene data
+                    if ($content['type'] === 'section' && (!isset($content['data']) || !is_array($content['data']))) {
+                        $content['data'] = [];
+                    }
+                    $validatedContent[] = $content;
+                } else {
+                    Log::warning('Componente sin tipo encontrado: ' . json_encode($content));
+                }
+            }
+            
+            $this->pageContent = $validatedContent;
         }
         
         Log::info('Body montado con ' . count($this->pageContent) . ' elementos');
