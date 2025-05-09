@@ -19,6 +19,9 @@ Route::view('dashboard', 'dashboard')
 ->middleware(['auth', 'verified'])
 ->name('dashboard');
 
+// Redirección automática de dashboard a editor
+Route::redirect('/dashboard', '/dashboard/editor', 301)
+->middleware(['auth', 'verified']);
 
 Route::middleware(['auth'])->group(function () {
     // Editor
