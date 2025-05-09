@@ -32,6 +32,22 @@ class AdminPanel extends Component
         // Simulando visitas (en una app real vendría de una tabla de analytics)
         $visitsCount = rand(100, 200);
         
+        // Obtener páginas recientes
+        $recentPages = Page::orderBy('updated_at', 'desc')
+            ->take(4)
+            ->get()
+            ->map(function ($page) {
+                return [
+                    'id' => $page->id,
+                    'name' => $page->name,
+                    'slug' => $page->slug,
+                    'is_homepage' => $page->is_homepage,
+                    'updated_at' => $page->updated_at,
+                    'status' => 'Publicada', // Asumiendo que todas están publicadas
+                    'route' => $page->is_homepage ? '/' : '/' . $page->slug
+                ];
+            });
+        
         // Procesar usuarios para la vista
         $usersForView = $users->map(function ($user) {
             $lastActive = [
@@ -54,7 +70,8 @@ class AdminPanel extends Component
             'pagesCount' => $pagesCount,
             'usersCount' => $usersCount,
             'filesCount' => $filesCount,
-            'visitsCount' => $visitsCount
+            'visitsCount' => $visitsCount,
+            'recentPages' => $recentPages
         ]);
     }
 } 

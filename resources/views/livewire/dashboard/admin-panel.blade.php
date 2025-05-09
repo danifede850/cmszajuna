@@ -180,66 +180,34 @@
                         </tr>
                     </thead>
                     <tbody class="bg-white dark:bg-zinc-800 divide-y divide-zinc-200 dark:divide-zinc-700">
+                        @forelse($recentPages as $page)
                         <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-zinc-900 dark:text-white">Inicio</div>
+                                <div class="text-sm font-medium text-zinc-900 dark:text-white">
+                                    {{ $page['name'] }}
+                                    @if($page['is_homepage'])
+                                        <span class="ml-2 text-xs text-blue-500">(Inicio)</span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <flux:badge color="green">Publicada</flux:badge>
+                                <flux:badge color="green">{{ $page['status'] }}</flux:badge>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400">
-                                Hace 1 día
+                                {{ $page['updated_at']->diffForHumans() }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                <flux:button variant="ghost" size="xs" icon="eye"></flux:button>
-                                <flux:button variant="ghost" size="xs" icon="pencil-square"></flux:button>
+                                <flux:button variant="ghost" size="xs" icon="eye" href="{{ $page['route'] }}" target="_blank"></flux:button>
+                                <flux:button variant="ghost" size="xs" icon="pencil-square" href="{{ route('dashboard.editor', ['page' => $page['id']]) }}" wire:navigate></flux:button>
                             </td>
                         </tr>
-                        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-zinc-900 dark:text-white">Acerca de</div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <flux:badge color="green">Publicada</flux:badge>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400">
-                                Hace 35 minutos
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                <flux:button variant="ghost" size="xs" icon="eye"></flux:button>
-                                <flux:button variant="ghost" size="xs" icon="pencil-square"></flux:button>
+                        @empty
+                        <tr>
+                            <td colspan="4" class="px-6 py-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
+                                No hay páginas creadas aún
                             </td>
                         </tr>
-                        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-zinc-900 dark:text-white">Noticias</div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <flux:badge color="green">Publicada</flux:badge>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400">
-                                Ayer
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                <flux:button variant="ghost" size="xs" icon="eye"></flux:button>
-                                <flux:button variant="ghost" size="xs" icon="pencil-square"></flux:button>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-zinc-900 dark:text-white">Contacto</div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <flux:badge color="green">Publicada</flux:badge>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400">
-                                Hace 1 semana
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                <flux:button variant="ghost" size="xs" icon="eye"></flux:button>
-                                <flux:button variant="ghost" size="xs" icon="pencil-square"></flux:button>
-                            </td>
-                        </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
