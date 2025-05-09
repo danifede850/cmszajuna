@@ -23,7 +23,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <x-auth-header title="Forgot password" description="Enter your email to receive a password reset link" />
+    <x-auth-header title="Recuperar contraseña" description="Ingresa tu correo para recibir un enlace de recuperación de acceso" />
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
@@ -32,19 +32,23 @@ new #[Layout('components.layouts.auth')] class extends Component {
         <!-- Email Address -->
         <flux:input
             wire:model="email"
-            label="{{ __('Email Address') }}"
+            label="{{ __('Email address') }}"
             type="email"
             name="email"
             required
             autofocus
-            placeholder="email@example.com"
+            autocomplete="email"
+            placeholder="tu@correo.com"
         />
 
-        <flux:button variant="primary" type="submit" class="w-full">{{ __('Email password reset link') }}</flux:button>
-    </form>
+        <div class="flex flex-col gap-4">
+            <flux:button variant="primary" type="submit" class="w-full">
+                {{ __('Enviar enlace de recuperación') }}
+            </flux:button>
 
-    <div class="space-x-1 text-center text-sm text-zinc-400">
-        Or, return to
-        <flux:link href="{{ route('login') }}" wire:navigate>log in</flux:link>
-    </div>
+            <flux:link href="{{ route('login') }}" class="text-center text-sm" wire:navigate>
+                {{ __('Volver al inicio de sesión') }}
+            </flux:link>
+        </div>
+    </form>
 </div>
