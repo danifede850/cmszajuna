@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard;
 use Livewire\Component;
 use App\Models\NavbarLink;
 use App\Models\Page;
+use Illuminate\Support\Str;
 
 class NavbarManager extends Component
 {
@@ -13,6 +14,8 @@ class NavbarManager extends Component
     public $newItemUrl = '';
     public $newItemTarget = '_self';
     public $newItemHasBell = false;
+    public $newItemType = 'url'; // 'url' o 'page'
+    public $newItemSlug = '';
     public $editingItem = null;
     public $editItemLabel = '';
     public $editItemUrl = '';
@@ -94,16 +97,43 @@ class NavbarManager extends Component
     
     public function addNavItem()
     {
-        $this->validate([
+        $rules = [
             'newItemLabel' => 'required|min:2',
-            'newItemUrl' => 'required'
-        ]);
+            'newItemType' => 'required|in:url,page',
+        ];
+        
+        if ($this->newItemType === 'url') {
+            $rules['newItemUrl'] = 'required';
+        }
+        
+        $this->validate($rules);
+        
+        if ($this->newItemType === 'url') {
+            $url = $this->newItemUrl;
+        } else {
+            // Si es tipo página, generamos un slug a partir del nombre
+            $this->newItemSlug = $this->newItemSlug ?: Str::slug($this->newItemLabel);
+            $url = '/' . $this->newItemSlug;
+            
+            // Validar que el slug no exista ya
+            $existingPage = Page::where('slug', $this->newItemSlug)->first();
+            if (!$existingPage) {
+                // Crear una nueva página
+                Page::create([
+                    'name' => $this->newItemLabel,
+                    'slug' => $this->newItemSlug,
+                    'is_homepage' => false,
+                    'view' => [],
+                    'order' => Page::max('order') + 1
+                ]);
+            }
+        }
         
         $lastOrder = NavbarLink::max('order') ?? 0;
         
-        NavbarLink::create([
+        $navbarLink = NavbarLink::create([
             'name' => $this->newItemLabel,
-            'url' => $this->newItemUrl,
+            'url' => $url,
             'target' => $this->newItemTarget,
             'active' => true,
             'notification' => $this->newItemHasBell,
@@ -112,9 +142,13 @@ class NavbarManager extends Component
         
         $this->loadNavbarItems();
         
-        $this->reset(['newItemLabel', 'newItemUrl', 'newItemTarget', 'newItemHasBell']);
+        $this->reset(['newItemLabel', 'newItemUrl', 'newItemTarget', 'newItemHasBell', 'newItemType', 'newItemSlug']);
         
-        session()->flash('message', 'Elemento añadido correctamente');
+        if ($this->newItemType === 'page') {
+            session()->flash('message', 'Elemento añadido correctamente con página creada');
+        } else {
+            session()->flash('message', 'Elemento añadido correctamente');
+        }
     }
     
     public function editItem($itemId)

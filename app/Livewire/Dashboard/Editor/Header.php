@@ -64,6 +64,21 @@ class Header extends Component
         }
     }
 
+    public function refreshPagesList()
+    {
+        $this->pages = Page::orderBy('order')->get();
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Lista de páginas actualizada (' . $this->pages->count() . ' páginas)',
+            'heading' => 'Actualizado',
+            'variant' => 'info',
+            'position' => 'top-right',
+            'duration' => 3000,
+        ]);
+        
+        Log::info('Páginas actualizadas: ' . $this->pages->count() . ' encontradas');
+    }
+
     public function render()
     {
         return view('livewire.dashboard.editor.header');

@@ -2,8 +2,20 @@
     {{-- Verificar si $pageContent es un array y no está vacío --}}
     @if (!empty($pageContent) && is_array($pageContent))
         @foreach ($pageContent as $content)
-            {{-- Renderizar dinámicamente el componente Livewire según el tipo --}}
-            @livewire('landing.elements.'. $content['type'], ['content' => $content], key($content['id'] ?? Str::random())) {{-- Añadir una key única es buena práctica --}}
+            @if (isset($content['type']))
+                {{-- Intentar renderizar el componente con manejo de errores --}}
+                @try
+                    @livewire('landing.elements.'. $content['type'], ['content' => $content], key($content['id'] ?? \Illuminate\Support\Str::random()))
+                @catch (\Exception $e)
+                    <div class="p-4 my-2 border border-red-200 rounded-lg bg-red-50 dark:bg-red-900/10 dark:border-red-800">
+                        <p class="text-red-600 dark:text-red-400 text-sm">Error al cargar el componente: {{ $content['type'] ?? 'desconocido' }}</p>
+                    </div>
+                @endtry
+            @else
+                <div class="p-4 my-2 border border-yellow-200 rounded-lg bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-800">
+                    <p class="text-yellow-600 dark:text-yellow-400 text-sm">Componente no válido: falta el tipo</p>
+                </div>
+            @endif
         @endforeach
     @else
         {{-- Diseño moderno para página sin contenido --}}

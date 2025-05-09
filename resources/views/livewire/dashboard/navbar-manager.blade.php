@@ -33,15 +33,45 @@
                         </div>
                         
                         <div>
-                            <flux:input 
-                                label="URL" 
-                                placeholder="Ej: /, /about, https://ejemplo.com" 
-                                wire:model="newItemUrl" 
-                                required
-                            />
-                            @error('newItemUrl') 
-                                <span class="text-red-500 text-sm">{{ $message }}</span> 
-                            @enderror
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tipo de elemento</label>
+                            <div class="flex space-x-4 mb-2">
+                                <label class="inline-flex items-center">
+                                    <input type="radio" class="form-radio text-blue-600" wire:model="newItemType" value="url">
+                                    <span class="ml-2 text-gray-700 dark:text-gray-300">URL</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="radio" class="form-radio text-green-600" wire:model="newItemType" value="page">
+                                    <span class="ml-2 text-gray-700 dark:text-gray-300">Crear Página</span>
+                                </label>
+                            </div>
+                            
+                            @if($newItemType === 'url')
+                                <flux:input 
+                                    label="URL" 
+                                    placeholder="Ej: /, /about, https://ejemplo.com" 
+                                    wire:model="newItemUrl" 
+                                />
+                                @error('newItemUrl') 
+                                    <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                @enderror
+                            @else
+                                <div>
+                                    <flux:input 
+                                        label="Slug de la página" 
+                                        placeholder="Ej: servicios, contacto (sin /)" 
+                                        wire:model="newItemSlug" 
+                                    />
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        La URL será: <span class="font-mono">/{slug}</span> 
+                                        <span class="text-blue-600">
+                                            {{ $newItemSlug ? '/'.$newItemSlug : '/'.Illuminate\Support\Str::slug($newItemLabel ?: 'pagina') }}
+                                        </span>
+                                    </p>
+                                    @error('newItemSlug') 
+                                        <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                    @enderror
+                                </div>
+                            @endif
                         </div>
                     </div>
                     
@@ -72,7 +102,7 @@
                     
                     <div class="flex justify-end">
                         <flux:button type="submit" variant="primary">
-                            Añadir elemento
+                            {{ $newItemType === 'page' ? 'Añadir y crear página' : 'Añadir elemento' }}
                         </flux:button>
                     </div>
                 </form>
@@ -93,6 +123,9 @@
                                 </th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
                                     URL
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                    Tipo
                                 </th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
                                     Objetivo
@@ -126,6 +159,30 @@
                                         {{ $item['url'] }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400">
+                                        @if(isset($item['page_id']) && $item['page_id'])
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                                <svg class="-ml-0.5 mr-1.5 h-3 w-3 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                </svg>
+                                                Página
+                                            </span>
+                                        @elseif(str_starts_with($item['url'], 'http'))
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                                <svg class="-ml-0.5 mr-1.5 h-3 w-3 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                                </svg>
+                                                Enlace externo
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                                                <svg class="-ml-0.5 mr-1.5 h-3 w-3 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101" />
+                                                </svg>
+                                                URL
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
                                         {{ $item['target'] === '_self' ? 'Misma ventana' : 'Nueva ventana' }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
@@ -209,6 +266,18 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                                 </svg>
                                             </button>
+                                            
+                                            @if(isset($item['page_id']) && $item['page_id'])
+                                            <a 
+                                                href="{{ route('dashboard.editor') }}"
+                                                class="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
+                                                title="Editar contenido de la página"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                            </a>
+                                            @endif
                                             
                                             <flux:modal.trigger name="edit-item-{{ $item['id'] }}">
                                                 <button 

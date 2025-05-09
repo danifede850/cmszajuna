@@ -6,10 +6,15 @@
     }
 }">
     <div class="flex justify-between items-center">
-        <flux:heading size="xl">Editor de paginas</flux:heading>
+        <div>
+            <flux:heading size="xl">Editor de páginas</flux:heading>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                Cree su contenido y luego presione "Guardar" para guardarlo en una página
+            </p>
+        </div>
         <div class="flex gap-2">
             <flux:modal.trigger name="save-page-modal">
-                <flux:button variant="primary" @click="loadEditorData()">Guardar</flux:button>
+                <flux:button variant="primary" @click="loadEditorData()" wire:click="$refresh">Guardar</flux:button>
             </flux:modal.trigger>
         </div>
     </div>
@@ -21,17 +26,38 @@
         </div>
         
         <div class="mb-4">
-            <label for="pageId" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Página</label>
+            <div class="flex justify-between items-center mb-1">
+                <label for="pageId" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Página</label>
+                <button wire:click="refreshPagesList" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Actualizar lista
+                </button>
+            </div>
             <select 
                 wire:model="pageId" 
                 id="pageId" 
                 class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600"
             >
                 <option value="">Seleccione una página</option>
-                @foreach($pages as $page)
+                @forelse($pages as $page)
                     <option value="{{ $page->id }}">{{ $page->name }}</option>
-                @endforeach
+                @empty
+                    <option value="" disabled>No hay páginas disponibles</option>
+                @endforelse
             </select>
+            <div class="mt-2 text-xs">
+                <p class="text-blue-600 dark:text-blue-400">
+                    Las páginas se crean en el <a href="{{ route('dashboard.navbar') }}" class="underline">Gestor de Navegación</a>
+                </p>
+                <p class="mt-1 text-gray-500 dark:text-gray-400">
+                    Si no encuentra la página que busca, haga clic en "Actualizar lista" o cree un nuevo enlace en el gestor.
+                </p>
+                <p class="mt-1 text-gray-500 dark:text-gray-400">
+                    <strong>Importante:</strong> Las páginas creadas se verán en <code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded">/{tu-slug}</code>
+                </p>
+            </div>
         </div>
 
         <div class="flex">
