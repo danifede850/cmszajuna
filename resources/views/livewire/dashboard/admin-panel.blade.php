@@ -1,18 +1,22 @@
-<div class="bg-gradient-to-br from-zinc-50 to-zinc-100 dark:from-zinc-900 dark:to-zinc-800 min-h-screen p-6">
+<div class="bg-gradient-to-br from-zinc-50 to-zinc-100 dark:from-zinc-900 dark:to-zinc-800 min-h-screen">
     <!-- Header -->
-    <div class="mb-8">
+    <div class="p-3">
         <div class="flex justify-between items-center">
             <div>
                 <h1 class="text-3xl font-bold text-zinc-900 dark:text-white">Panel de Control</h1>
                 <p class="text-zinc-500 dark:text-zinc-400 mt-1">Bienvenido al centro de gestión de su sitio web</p>
             </div>
-            <div class="flex items-center gap-4">
-                @if (session()->has('message'))
-                    <flux:badge color="green">{{ session('message') }}</flux:badge>
-                @endif
-                
-                @if (session()->has('error'))
-                    <flux:badge color="red">{{ session('error') }}</flux:badge>
+            <div>
+                @if (session()->has('message') || session()->has('error'))
+                <div class="mb-2">
+                    @if (session()->has('message'))
+                        <flux:badge color="green">{{ session('message') }}</flux:badge>
+                    @endif
+                    
+                    @if (session()->has('error'))
+                        <flux:badge color="red">{{ session('error') }}</flux:badge>
+                    @endif
+                </div>
                 @endif
                 
                 <flux:button variant="ghost" icon="arrow-path" class="relative">
@@ -24,97 +28,69 @@
     </div>
     
     <!-- Dashboard Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <!-- Tarjetas de métricas -->
-        <div class="bg-white dark:bg-zinc-800 rounded-xl shadow-sm p-6 flex flex-col items-center justify-center text-center border-l-4 border-blue-500">
-            <div class="rounded-full bg-blue-100 dark:bg-blue-900/30 p-3 mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-2">
+        <!-- Columna Izquierda - Métricas e Información -->
+        <div class="md:col-span-3 space-y-3">
+            <!-- Tarjetas de métricas -->
+            <div class="bg-white dark:bg-zinc-800 rounded-xl">
+                <div class="p-3">
+                    <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Métricas</h2>
+                </div>
+                
+                <!-- Páginas -->
+                <div class="p-4">
+                    <div class="flex items-center">
+                        <div class="rounded-full bg-blue-100 dark:bg-blue-900/30 p-3 mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-sm text-zinc-500 dark:text-zinc-400">Páginas en Menú</div>
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ $pagesCount }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Usuarios -->
+                <div class="p-4">
+                    <div class="flex items-center">
+                        <div class="rounded-full bg-purple-100 dark:bg-purple-900/30 p-3 mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-sm text-zinc-500 dark:text-zinc-400">Usuarios</div>
+                            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">{{ $usersCount }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Archivos -->
+                <div class="p-4">
+                    <div class="flex items-center">
+                        <div class="rounded-full bg-amber-100 dark:bg-amber-900/30 p-3 mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-sm text-zinc-500 dark:text-zinc-400">Archivos</div>
+                            <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ $filesCount }}</div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $pagesCount }}</h3>
-            <p class="text-zinc-500 dark:text-zinc-400 mt-1">Páginas</p>
-        </div>
-        
-        <div class="bg-white dark:bg-zinc-800 rounded-xl shadow-sm p-6 flex flex-col items-center justify-center text-center border-l-4 border-purple-500">
-            <div class="rounded-full bg-purple-100 dark:bg-purple-900/30 p-3 mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-            </div>
-            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $usersCount }}</h3>
-            <p class="text-zinc-500 dark:text-zinc-400 mt-1">Usuarios</p>
-        </div>
-        
-        <div class="bg-white dark:bg-zinc-800 rounded-xl shadow-sm p-6 flex flex-col items-center justify-center text-center border-l-4 border-amber-500">
-            <div class="rounded-full bg-amber-100 dark:bg-amber-900/30 p-3 mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
-                </svg>
-            </div>
-            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $filesCount }}</h3>
-            <p class="text-zinc-500 dark:text-zinc-400 mt-1">Archivos</p>
-        </div>
-        
-        <div class="bg-white dark:bg-zinc-800 rounded-xl shadow-sm p-6 flex flex-col items-center justify-center text-center border-l-4 border-green-500">
-            <div class="rounded-full bg-green-100 dark:bg-green-900/30 p-3 mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-            </div>
-            <h3 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ $visitsCount }}</h3>
-            <p class="text-zinc-500 dark:text-zinc-400 mt-1">Visitas hoy</p>
-        </div>
-
-        <!-- Acciones Rápidas -->
-        <div class="lg:col-span-2 bg-white dark:bg-zinc-800 rounded-xl shadow-sm p-5">
-            <h2 class="text-xl font-semibold text-zinc-900 dark:text-white mb-4">Acciones Rápidas</h2>
-            <div class="grid grid-cols-2 gap-3">
-                <flux:button 
-                    class="flex items-center gap-3 p-4 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition"
-                    href="{{ route('dashboard.editor') }}" 
-                    wire:navigate>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                    <span>Editar Páginas</span>
-                </flux:button>
-                <flux:button 
-                    class="flex items-center gap-3 p-4 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition"
-                    href="{{ route('dashboard.navbar') }}" 
-                    wire:navigate>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                    <span>Gestionar Navegación</span>
-                </flux:button>
-                <flux:button 
-                    class="flex items-center gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/30 transition"
-                    href="{{ route('dashboard.file-manager') }}" 
-                    wire:navigate>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                    </svg>
-                    <span>Gestionar Archivos</span>
-                </flux:button>
-                <flux:button 
-                    class="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>Configuración</span>
-                </flux:button>
-            </div>
-        </div>
-        
-        <!-- Información del sistema -->
-        <div class="lg:col-span-2 bg-white dark:bg-zinc-800 rounded-xl shadow-sm p-5 flex flex-col h-full">
-            <h2 class="text-xl font-semibold text-zinc-900 dark:text-white mb-4">Información del Sistema</h2>
-            <div class="space-y-4 flex-1 flex flex-col justify-between">
-                <div class="space-y-4">
-                    <div class="flex justify-between items-center p-3 bg-zinc-50 dark:bg-zinc-700/30 rounded-lg">
+            
+            <!-- Información del sistema -->
+            <div class="bg-white dark:bg-zinc-800 rounded-xl">
+                <div class="p-3">
+                    <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Información del Sistema</h2>
+                </div>
+                <!-- Estado -->
+                <div class="p-3">
+                    <div class="flex justify-between items-center">
                         <div class="flex items-center">
                             <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center text-green-500 dark:text-green-400 mr-3">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -125,7 +101,10 @@
                         </div>
                         <flux:badge color="green">Operativo</flux:badge>
                     </div>
-                    <div class="flex justify-between items-center p-3 bg-zinc-50 dark:bg-zinc-700/30 rounded-lg">
+                </div>
+                <!-- Versión -->
+                <div class="p-3">
+                    <div class="flex justify-between items-center">
                         <div class="flex items-center">
                             <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-500 dark:text-blue-400 mr-3">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -136,7 +115,10 @@
                         </div>
                         <span class="text-zinc-600 dark:text-zinc-400 font-medium">1.2.0</span>
                     </div>
-                    <div class="flex justify-between items-center p-3 bg-zinc-50 dark:bg-zinc-700/30 rounded-lg">
+                </div>
+                <!-- Actualizado -->
+                <div class="p-3">
+                    <div class="flex justify-between items-center">
                         <div class="flex items-center">
                             <div class="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center text-purple-500 dark:text-purple-400 mr-3">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -148,179 +130,380 @@
                         <span class="text-zinc-600 dark:text-zinc-400 font-medium">Hace 3 días</span>
                     </div>
                 </div>
-                
-                <div class="mt-4">
-                    <flux:button 
-                        variant="primary" 
-                        size="sm" 
-                        icon="cog-6-tooth" 
-                        class="w-full">
-                        Configuración avanzada
-                    </flux:button>
+            </div>
+            
+            <!-- Usuarios activos (compacto) -->
+            <div class="bg-white dark:bg-zinc-800 rounded-xl overflow-hidden">
+                <div class="flex items-center justify-between p-3">
+                    <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Usuarios Activos</h2>
+                    <flux:button variant="ghost" size="sm">Administrar</flux:button>
                 </div>
-            </div>
-        </div>
-        
-        <!-- Lista de páginas -->
-        <div class="lg:col-span-2 bg-white dark:bg-zinc-800 rounded-xl shadow-sm overflow-hidden">
-            <div class="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-700 p-5">
-                <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Páginas Recientes</h2>
-                <flux:button variant="ghost" size="sm" icon="pencil-square" href="{{ route('dashboard.editor') }}" wire:navigate></flux:button>
-            </div>
-            <div class="overflow-hidden">
-                <table class="min-w-full divide-y divide-zinc-200 dark:divide-zinc-700">
-                    <thead class="bg-zinc-50 dark:bg-zinc-700/30">
-                        <tr>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Página</th>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Estado</th>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Última edición</th>
-                            <th scope="col" class="relative px-6 py-3">
-                                <span class="sr-only">Acciones</span>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white dark:bg-zinc-800 divide-y divide-zinc-200 dark:divide-zinc-700">
-                        @forelse($recentPages as $page)
-                        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-zinc-900 dark:text-white">
-                                    {{ $page['name'] }}
-                                    @if($page['is_homepage'])
-                                        <span class="ml-2 text-xs text-blue-500">(Inicio)</span>
-                                    @endif
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <flux:badge color="green">{{ $page['status'] }}</flux:badge>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400">
-                                {{ $page['updated_at']->diffForHumans() }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                <flux:button variant="ghost" size="xs" icon="eye" href="{{ $page['route'] }}" target="_blank"></flux:button>
-                                <flux:button variant="ghost" size="xs" icon="pencil-square" href="{{ route('dashboard.editor', ['page' => $page['id']]) }}" wire:navigate></flux:button>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="4" class="px-6 py-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
-                                No hay páginas creadas aún
-                            </td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        
-        <!-- Actividad reciente -->
-        <div class="lg:col-span-2 bg-white dark:bg-zinc-800 rounded-xl shadow-sm overflow-hidden">
-            <div class="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-700 p-5">
-                <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Actividad Reciente</h2>
-                <flux:button variant="ghost" size="sm">Ver todo</flux:button>
-            </div>
-            <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
-                <div class="p-4 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
-                    <div class="flex items-start">
-                        <div class="flex-shrink-0 mr-4">
-                            <div class="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-white">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-zinc-900 dark:text-white">
-                                <span class="font-semibold">Ana Martínez</span> editó <span class="text-blue-600 dark:text-blue-400 font-medium">Acerca de</span>
-                            </p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Hace 35 minutos</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="p-4 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
-                    <div class="flex items-start">
-                        <div class="flex-shrink-0 mr-4">
-                            <div class="h-10 w-10 rounded-full bg-green-500 flex items-center justify-center text-white">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-zinc-900 dark:text-white">
-                                <span class="font-semibold">Carlos Rodríguez</span> creó <span class="text-blue-600 dark:text-blue-400 font-medium">Noticias</span>
-                            </p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Ayer a las 14:32</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="p-4 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
-                    <div class="flex items-start">
-                        <div class="flex-shrink-0 mr-4">
-                            <div class="h-10 w-10 rounded-full bg-purple-500 flex items-center justify-center text-white">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-zinc-900 dark:text-white">
-                                <span class="font-semibold">María López</span> subió <span class="text-blue-600 dark:text-blue-400 font-medium">5 archivos</span>
-                            </p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Hace 2 días</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="p-4 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
-                    <div class="flex items-start">
-                        <div class="flex-shrink-0 mr-4">
-                            <div class="h-10 w-10 rounded-full bg-red-500 flex items-center justify-center text-white">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-zinc-900 dark:text-white">
-                                <span class="font-semibold">Juan Pérez</span> eliminó <span class="text-blue-600 dark:text-blue-400 font-medium">Histórico</span>
-                            </p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Hace 4 días</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Usuarios activos -->
-        <div class="lg:col-span-4 bg-white dark:bg-zinc-800 rounded-xl shadow-sm overflow-hidden">
-            <div class="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-700 p-5">
-                <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Usuarios Activos</h2>
-                <flux:button variant="ghost" size="sm">Administrar usuarios</flux:button>
-            </div>
-            <div class="overflow-hidden">
-                <div class="grid grid-cols-1 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-700">
+                <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
                     @forelse($users as $user)
-                    <div class="p-6 text-center">
-                        <div class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-700 mb-3">
-                            <span class="text-xl font-semibold text-zinc-700 dark:text-zinc-200">{{ $user['initials'] }}</span>
-                        </div>
-                        <div class="font-semibold text-zinc-900 dark:text-white">{{ $user['name'] }}</div>
-                        <div class="text-sm text-zinc-500 dark:text-zinc-400">{{ $user['role'] }}</div>
-                        <div class="mt-3 flex justify-center">
-                            @if($user['isOnline'])
-                                <span class="inline-flex h-2 w-2 rounded-full bg-green-500"></span>
-                                <span class="ml-1.5 text-xs text-zinc-500 dark:text-zinc-400">En línea</span>
-                            @else
-                                <span class="inline-flex h-2 w-2 rounded-full bg-red-500"></span>
-                                <span class="ml-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                    {{ $user['lastActive']->diffForHumans() }}
-                                </span>
-                            @endif
+                    <div class="p-3 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="h-8 w-8 flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-700">
+                                    <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-200">{{ $user['initials'] }}</span>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-zinc-900 dark:text-white">{{ $user['name'] }}</div>
+                                    <div class="text-xs text-zinc-500 dark:text-zinc-400">{{ $user['role'] }}</div>
+                                </div>
+                            </div>
+                            <div>
+                                @if($user['isOnline'])
+                                    <span class="inline-flex h-2 w-2 rounded-full bg-green-500"></span>
+                                @else
+                                    <span class="inline-flex h-2 w-2 rounded-full bg-red-500"></span>
+                                @endif
+                            </div>
                         </div>
                     </div>
                     @empty
-                    <div class="p-6 text-center col-span-5">
+                    <div class="p-4 text-center">
                         <p class="text-zinc-500 dark:text-zinc-400">No hay usuarios registrados</p>
+                    </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+        
+        <!-- Columna Central - Contenido principal -->
+        <div class="md:col-span-6 space-y-3">
+            <!-- Acciones Rápidas -->
+            <div class="bg-white dark:bg-zinc-800 rounded-xl">
+                <div class="p-3">
+                    <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Acciones Rápidas</h2>
+                </div>
+                <div class="p-3 grid grid-cols-2 gap-3">
+                    <flux:button 
+                        class="flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition"
+                        href="{{ route('dashboard.editor') }}" 
+                        wire:navigate>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        <span>Editar Páginas</span>
+                    </flux:button>
+                    <flux:button 
+                        class="flex items-center gap-3 p-3 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition"
+                        href="{{ route('dashboard.navbar') }}" 
+                        wire:navigate>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <span>Gestionar Navegación</span>
+                    </flux:button>
+                    <flux:button 
+                        class="flex items-center gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/30 transition"
+                        href="{{ route('dashboard.file-manager') }}" 
+                        wire:navigate>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        </svg>
+                        <span>Gestionar Archivos</span>
+                    </flux:button>
+                    <flux:button 
+                        class="flex items-center gap-3 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Configuración</span>
+                    </flux:button>
+                </div>
+            </div>
+            
+            <!-- Lista de páginas -->
+            <div class="bg-white dark:bg-zinc-800 rounded-xl overflow-hidden">
+                <div class="flex items-center justify-between p-3">
+                    <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Páginas del Menú</h2>
+                    <div class="flex items-center space-x-2">
+                        <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('dashboard.editor') }}" wire:navigate>Nueva página</flux:button>
+                        <flux:button variant="ghost" size="sm" icon="menu" href="{{ route('dashboard.navbar') }}" wire:navigate>Gestionar Menú</flux:button>
+                    </div>
+                </div>
+                <div class="overflow-hidden">
+                    <table class="min-w-full divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <thead class="bg-zinc-50 dark:bg-zinc-700/30">
+                            <tr>
+                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Página</th>
+                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Estado</th>
+                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Última edición</th>
+                                <th scope="col" class="relative px-4 py-2">
+                                    <span class="sr-only">Acciones</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white dark:bg-zinc-800 divide-y divide-zinc-200 dark:divide-zinc-700">
+                            @forelse($recentPages as $page)
+                            <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-zinc-900 dark:text-white">
+                                        {{ $page['name'] }}
+                                        @if($page['is_homepage'])
+                                            <span class="ml-2 text-xs text-blue-500">(Inicio)</span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <flux:badge color="green">{{ $page['status'] }}</flux:badge>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400">
+                                    {{ $page['updated_at']->diffForHumans() }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
+                                    <div class="flex justify-end space-x-1">
+                                        <flux:button variant="ghost" size="xs" icon="eye" href="{{ $page['route'] }}" target="_blank"></flux:button>
+                                        <flux:button variant="ghost" size="xs" icon="pencil-square" href="{{ route('dashboard.editor', ['page' => $page['id']]) }}" wire:navigate></flux:button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="4" class="px-4 py-3 text-center text-sm text-zinc-500 dark:text-zinc-400">
+                                    No hay páginas en el menú de navegación
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Carpetas principales -->
+            <div class="bg-white dark:bg-zinc-800 rounded-xl">
+                <div class="p-3">
+                    <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Carpetas principales</h2>
+                </div>
+                <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                    @forelse($folderStructure['top'] as $folder)
+                    <div class="p-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="rounded-md bg-amber-100 dark:bg-amber-900/30 p-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-zinc-900 dark:text-white">{{ $folder['name'] }}</div>
+                                    <div class="text-xs text-zinc-500 dark:text-zinc-400">{{ $folder['files_count'] }} archivos</div>
+                                </div>
+                            </div>
+                            <flux:button
+                                variant="ghost"
+                                size="xs"
+                                icon="folder"
+                                href="{{ route('dashboard.file-manager', ['path' => $folder['path']]) }}"
+                                wire:navigate>
+                            </flux:button>
+                        </div>
+                        <div class="mt-2">
+                            <div class="relative pt-1">
+                                <div class="overflow-hidden h-2 text-xs flex rounded bg-zinc-200 dark:bg-zinc-600">
+                                    <div style="width: {{ $folder['percent'] }}%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-amber-500 dark:bg-amber-600"></div>
+                                </div>
+                                <div class="flex items-center justify-between mt-1">
+                                    <div class="text-xs text-zinc-500 dark:text-zinc-400">Uso: {{ $folder['percent'] }}%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="p-4 text-center">
+                        <p class="text-zinc-500 dark:text-zinc-400">No hay carpetas con archivos</p>
+                    </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+        
+        <!-- Columna Derecha - Archivos y actividad -->
+        <div class="md:col-span-3 space-y-3">
+            <!-- Archivos recientes -->
+            <div class="bg-white dark:bg-zinc-800 rounded-xl overflow-hidden">
+                <div class="flex items-center justify-between p-3">
+                    <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Archivos Recientes</h2>
+                    <flux:button variant="ghost" size="sm" href="{{ route('dashboard.file-manager') }}" wire:navigate>Ver todo</flux:button>
+                </div>
+                <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                    @forelse($recentFiles as $file)
+                    <div class="p-3 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 mr-3">
+                                <div class="h-8 w-8 rounded-full 
+                                    @if($file['type'] == 'image') bg-blue-500
+                                    @elseif($file['type'] == 'document') bg-amber-500
+                                    @elseif($file['type'] == 'video') bg-green-500
+                                    @elseif($file['type'] == 'audio') bg-purple-500
+                                    @else bg-zinc-500
+                                    @endif 
+                                    flex items-center justify-center text-white">
+                                    
+                                    @if($file['type'] == 'image')
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                    @elseif($file['type'] == 'document')
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    @elseif($file['type'] == 'video')
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                    </svg>
+                                    @elseif($file['type'] == 'audio')
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                                    </svg>
+                                    @else
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                                    </svg>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-medium text-zinc-900 dark:text-white truncate">
+                                    <a href="{{ $file['url'] }}" target="_blank" class="hover:underline">
+                                        {{ $file['name'] }}
+                                    </a>
+                                </p>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 flex items-center">
+                                    <span class="mr-2">{{ $file['size'] }}</span>
+                                    <span>•</span>
+                                    <span class="ml-2">{{ $file['last_modified_human'] }}</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="p-4 text-center">
+                        <p class="text-zinc-500 dark:text-zinc-400">No hay archivos subidos aún</p>
+                    </div>
+                    @endforelse
+                </div>
+                <div class="p-2">
+                    <flux:button 
+                        variant="primary" 
+                        size="sm" 
+                        class="w-full"
+                        href="{{ route('dashboard.file-manager', ['upload' => true]) }}" 
+                        wire:navigate>
+                        Subir nuevo archivo
+                    </flux:button>
+                </div>
+            </div>
+            
+            <!-- Historial de cambios -->
+            <div class="bg-white dark:bg-zinc-800 rounded-xl overflow-hidden">
+                <div class="flex items-center justify-between p-3">
+                    <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Historial de Cambios</h2>
+                    <flux:button variant="ghost" size="sm" href="{{ route('dashboard.activity-history') }}" wire:navigate>Ver todo</flux:button>
+                </div>
+                <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                    @forelse($pageActivities as $activity)
+                    <div class="p-3 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 mr-3">
+                                <div class="h-8 w-8 flex items-center justify-center rounded-full 
+                                    bg-{{ $activity['user']['color'] }}-100 
+                                    dark:bg-{{ $activity['user']['color'] }}-800 
+                                    text-{{ $activity['user']['color'] }}-600 
+                                    dark:text-{{ $activity['user']['color'] }}-300">
+                                    <span class="text-sm font-semibold">{{ $activity['user']['initials'] }}</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-zinc-900 dark:text-white">
+                                    <span class="hover:underline">{{ $activity['page']['name'] }}</span>
+                                    <span class="text-xs text-zinc-500 dark:text-zinc-400 ml-2">{{ $activity['time_ago'] }}</span>
+                                </p>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                                    <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ $activity['user']['name'] }}</span> 
+                                    {{ $activity['action_text'] }} sección 
+                                    <span class="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-mono text-xs">
+                                        {{ $activity['section_name'] }}
+                                    </span>
+                                </p>
+                                
+                                <!-- Mostrar componentes específicos modificados o agregados -->
+                                @if(!empty($activity['components_details']) && count($activity['components_details']) > 0)
+                                <div class="mt-2 border-l-2 border-zinc-200 dark:border-zinc-700 pl-2">
+                                    <p class="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                                        Componentes {{ $activity['is_first_save'] ? 'creados:' : 'modificados:' }}
+                                    </p>
+                                    <div class="mt-1">
+                                        @foreach($activity['components_details'] as $index => $componentDetail)
+                                            @if($index < 3)
+                                            <div class="flex items-start text-xs mb-1">
+                                                <span class="inline-block w-2 h-2 mt-1 mr-1 rounded-full
+                                                    @if($componentDetail['type'] == 'Texto') bg-purple-500
+                                                    @elseif($componentDetail['type'] == 'Imagen') bg-amber-500
+                                                    @elseif($componentDetail['type'] == 'Video') bg-green-500
+                                                    @elseif($componentDetail['type'] == 'Formulario') bg-indigo-500
+                                                    @elseif($componentDetail['type'] == 'Mapa') bg-blue-500
+                                                    @elseif($componentDetail['type'] == 'Galería') bg-red-500
+                                                    @else bg-zinc-500
+                                                    @endif">
+                                                </span>
+                                                <div>
+                                                    <span class="
+                                                        @if($componentDetail['type'] == 'Texto') text-purple-600 dark:text-purple-400
+                                                        @elseif($componentDetail['type'] == 'Imagen') text-amber-600 dark:text-amber-400
+                                                        @elseif($componentDetail['type'] == 'Video') text-green-600 dark:text-green-400
+                                                        @elseif($componentDetail['type'] == 'Formulario') text-indigo-600 dark:text-indigo-400
+                                                        @elseif($componentDetail['type'] == 'Mapa') text-blue-600 dark:text-blue-400
+                                                        @elseif($componentDetail['type'] == 'Galería') text-red-600 dark:text-red-400
+                                                        @else text-zinc-600 dark:text-zinc-400
+                                                        @endif font-medium">
+                                                        {{ $componentDetail['type'] }}
+                                                    </span>
+                                                    <span class="text-zinc-500 dark:text-zinc-400 ml-1">
+                                                        ({{ $componentDetail['action'] }})
+                                                    </span>
+                                                    @if(!empty($componentDetail['details']))
+                                                        <span class="block text-zinc-600 dark:text-zinc-400 truncate max-w-xs">
+                                                            {{ $componentDetail['details'] }}
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            @endif
+                                        @endforeach
+                                        
+                                        @if(count($activity['components_details']) > 3)
+                                            <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                                                <span>+ {{ count($activity['components_details']) - 3 }} componentes más</span>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                                @elseif(!empty($activity['components_used']))
+                                <div class="mt-1 flex flex-wrap gap-1">
+                                    @foreach($activity['components_used'] as $component)
+                                    <span class="
+                                        @if($component == 'Texto') bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300
+                                        @elseif($component == 'Imagen') bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300
+                                        @elseif($component == 'Formulario') bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300
+                                        @elseif($component == 'Mapa') bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300
+                                        @elseif($component == 'Galería') bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300
+                                        @else bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300
+                                        @endif
+                                        px-1.5 py-0.5 rounded text-xs">
+                                        {{ $component }}
+                                    </span>
+                                    @endforeach
+                                </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="p-4 text-center">
+                        <p class="text-zinc-500 dark:text-zinc-400">No hay actividad reciente</p>
                     </div>
                     @endforelse
                 </div>

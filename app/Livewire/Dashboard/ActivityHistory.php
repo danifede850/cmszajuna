@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Livewire\Dashboard;
+
+use Livewire\Component;
+use App\Models\PageActivity;
+use Livewire\WithPagination;
+
+class ActivityHistory extends Component
+{
+    use WithPagination;
+    
+    public $searchTerm = '';
+    public $filterAction = '';
+    public $dateRange = '';
+    
+    public function updatingSearchTerm()
+    {
+        $this->resetPage();
+    }
+    
+    public function updatingFilterAction()
+    {
+        $this->resetPage();
+    }
+    
+    public function updatingDateRange()
+    {
+        $this->resetPage();
+    }
+    
+    protected function getUserColor($userId)
+    {
+        $colors = ['blue', 'green', 'purple', 'amber', 'rose', 'indigo', 'cyan', 'emerald', 'teal', 'orange'];
+        return $colors[$userId % count($colors)];
+    }
+    
+    public function render()
+    {
+        $query = PageActivity::with(['user', 'page'])
+            ->orderBy('created_at', 'desc');
+            
+        // Aplicar filtro de búsqueda
+        if (!empty($this->searchTerm)) {
+            $query->where(function ($q) {
+                $q->whereHas('user', function ($userQuery) {
+                    $userQuery->where('name', 'like', '%' . $this->searchTerm . '%');
+                })
+                ->orWhereHas('page', function ($pageQuery) {
+                    $pageQuery->where('name', 'like', '%' . $this->searchTerm . '%');
+                })
+                ->orWhere('section_name', 'like', '%' . $this->searchTerm . '%')
+                ->orWhere('description', 'like', '%' . $this->searchTerm . '%');
+            });
+        }
+        
+        // Aplicar filtro por tipo de acción
+        if (!empty($this->filterAction)) {
+            $query->where('action_type', $this->filterAction);
+        }
+        
+        // Aplicar filtro por rango de fechas
+        if (!empty($this->dateRange)) {
+            list($start, $end) = explode(' - ', $this->dateRange);
+            $startDate = \Carbon\Carbon::createFromFormat('d/m/Y', $start)->startOfDay();
+            $endDate = \Carbon\Carbon::createFromFormat('d/m/Y', $end)->endOfDay();
+            $query->whereBetween('created_at', [$startDate, $endDate]);
+        }
+        
+        $activities = $query->paginate(20);
+        
+        // Formatear los datos para la vista
+        $formattedActivities = $activities->getCollection()->map(function ($activity) {
+            $actionText = match ($activity->action_type) {
+                'created' => 'creó',
+                'edited' => 'editó',
+                'deleted' => 'eliminó',
+                default => 'modificó'
+            };
+            
+            // Procesar los detalles de componentes si existen
+            $componentsDetails = [];
+            $isFirstSave = false;
+            
+            if (!empty($activity->details)) {
+                $details = $activity->details;
+                $componentsDetails = $details['components_details'] ?? [];
+                $isFirstSave = $details['is_first_save'] ?? false;
+            }
+            
+            return [
+                'id' => $activity->id,
+                'user' => [
+                    'id' => $activity->user->id,
+                    'name' => $activity->user->name,
+                    'initials' => $activity->user->initials(),
+                    'color' => $this->getUserColor($activity->user->id)
+                ],
+                'page' => [
+                    'id' => $activity->page->id,
+                    'name' => $activity->page->name,
+                    'slug' => $activity->page->slug
+                ],
+                'action_type' => $activity->action_type,
+                'action_text' => $actionText,
+                'section_name' => $activity->section_name,
+                'components_used' => $activity->components_used ?? [],
+                'components_details' => $componentsDetails,
+                'is_first_save' => $isFirstSave,
+                'description' => $activity->description,
+                'created_at' => $activity->created_at,
+                'time_ago' => $activity->created_at->diffForHumans(),
+                'formatted_date' => $activity->created_at->format('d/m/Y H:i')
+            ];
+        });
+        
+        $activities->setCollection(collect($formattedActivities));
+        
+        return view('livewire.dashboard.activity-history', [
+            'activities' => $activities
+        ]);
+    }
+}

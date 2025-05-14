@@ -4,9 +4,13 @@ namespace App\Livewire\Dashboard;
 
 use App\Models\User;
 use App\Models\Page;
+use App\Models\PageActivity;
+use App\Models\NavbarLink;
 use Livewire\Component;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Schema;
 
 class AdminPanel extends Component
 {
@@ -15,26 +19,92 @@ class AdminPanel extends Component
         // Obtener usuarios
         $users = User::all();
         
-        // Contar páginas
-        $pagesCount = Page::count();
+        // Obtener solo las páginas que están en el menú de navegación
+        $pageIds = NavbarLink::whereNotNull('page_id')
+            ->pluck('page_id')
+            ->toArray();
+        
+        // Contar páginas en el menú de navegación
+        $pagesCount = count($pageIds);
         
         // Contar usuarios
         $usersCount = $users->count();
         
-        // Contar archivos en el almacenamiento público
-        $filesCount = collect(Storage::disk('public')->allFiles())
-            ->filter(function ($file) {
-                // Excluir archivos ocultos y de sistema
-                return !str_starts_with(basename($file), '.');
-            })
-            ->count();
-            
-        // Simulando visitas (en una app real vendría de una tabla de analytics)
-        $visitsCount = rand(100, 200);
+        // Contar archivos del gestor de archivos
+        $filesCount = 0;
+        $recentFiles = [];
+        $folderStructure = [];
+        $fileTypes = [
+            'image' => 0,
+            'document' => 0,
+            'video' => 0,
+            'audio' => 0,
+            'other' => 0
+        ];
         
-        // Obtener páginas recientes
-        $recentPages = Page::orderBy('updated_at', 'desc')
-            ->take(4)
+        try {
+            // Obtener todos los archivos y directorios del disco público
+            $allFiles = Storage::disk('public')->allFiles();
+            $allDirectories = Storage::disk('public')->allDirectories();
+            
+            // Contar archivos (excluyendo archivos de sistema)
+            $validFiles = collect($allFiles)->filter(function ($file) {
+                return !str_starts_with(basename($file), '.');
+            });
+            
+            $filesCount = count($validFiles);
+            
+            // Contabilizar archivos por tipo
+            foreach ($validFiles as $file) {
+                $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                $type = $this->getFileType($extension);
+                $fileTypes[$type]++;
+            }
+            
+            // Procesar estructura de carpetas para mostrar en el panel
+            $folderStructure = $this->processDirectoryStructure($allDirectories);
+            
+            // Obtener archivos recientes para actividad
+            $recentFiles = $validFiles
+                ->map(function ($path) {
+                    try {
+                        $lastModified = Storage::disk('public')->lastModified($path);
+                        $size = Storage::disk('public')->size($path);
+                        $extension = pathinfo($path, PATHINFO_EXTENSION);
+                        
+                        // Determinar el tipo de archivo
+                        $type = $this->getFileType($extension);
+                        
+                        return [
+                            'name' => basename($path),
+                            'path' => $path,
+                            'folder' => dirname($path) === '.' ? '' : dirname($path),
+                            'url' => asset('storage/' . $path),
+                            'extension' => $extension,
+                            'type' => $type,
+                            'size' => $this->formatSize($size),
+                            'last_modified' => $lastModified,
+                            'last_modified_human' => Carbon::createFromTimestamp($lastModified)->diffForHumans(),
+                        ];
+                    } catch (\Exception $e) {
+                        return null;
+                    }
+                })
+                ->filter() // Eliminar los nulos
+                ->sortByDesc('last_modified')
+                ->take(4)
+                ->values()
+                ->all();
+        } catch (\Exception $e) {
+            // En caso de error
+            $filesCount = 0;
+            $recentFiles = [];
+            $folderStructure = [];
+        }
+        
+        // Obtener esas páginas específicas
+        $recentPages = Page::whereIn('id', $pageIds)
+            ->orderBy('updated_at', 'desc')
             ->get()
             ->map(function ($page) {
                 return [
@@ -43,8 +113,9 @@ class AdminPanel extends Component
                     'slug' => $page->slug,
                     'is_homepage' => $page->is_homepage,
                     'updated_at' => $page->updated_at,
-                    'status' => 'Publicada', // Asumiendo que todas están publicadas
-                    'route' => $page->is_homepage ? '/' : '/' . $page->slug
+                    'status' => 'Publicada',
+                    'route' => $page->is_homepage ? '/' : '/' . $page->slug,
+                    'has_nav_link' => true // Todas estas páginas ya están en el menú
                 ];
             });
         
@@ -65,13 +136,170 @@ class AdminPanel extends Component
             ];
         });
 
+        // Obtener historial de actividades de páginas
+        $pageActivities = [];
+        try {
+            if (Schema::hasTable('page_activities')) {
+                $pageActivities = PageActivity::with(['user', 'page'])
+                    ->orderBy('created_at', 'desc')
+                    ->take(5)
+                    ->get()
+                    ->map(function ($activity) {
+                        $actionText = match ($activity->action_type) {
+                            'created' => 'creó',
+                            'edited' => 'editó',
+                            'deleted' => 'eliminó',
+                            default => 'modificó'
+                        };
+                        
+                        // Procesar los detalles de componentes si existen
+                        $componentsDetails = [];
+                        $isFirstSave = false;
+                        
+                        if (!empty($activity->details)) {
+                            $details = $activity->details;
+                            $componentsDetails = $details['components_details'] ?? [];
+                            $isFirstSave = $details['is_first_save'] ?? false;
+                        }
+                        
+                        return [
+                            'id' => $activity->id,
+                            'user' => [
+                                'id' => $activity->user->id,
+                                'name' => $activity->user->name,
+                                'initials' => $activity->user->initials(),
+                                'color' => $this->getUserColor($activity->user->id)
+                            ],
+                            'page' => [
+                                'id' => $activity->page->id,
+                                'name' => $activity->page->name,
+                                'slug' => $activity->page->slug
+                            ],
+                            'action_type' => $activity->action_type,
+                            'action_text' => $actionText,
+                            'section_name' => $activity->section_name,
+                            'components_used' => $activity->components_used ?? [],
+                            'components_details' => $componentsDetails,
+                            'is_first_save' => $isFirstSave,
+                            'created_at' => $activity->created_at,
+                            'time_ago' => $activity->created_at->diffForHumans()
+                        ];
+                    });
+            }
+        } catch (\Exception $e) {
+            // Si hay un error, simplemente mostramos una lista vacía
+            $pageActivities = [];
+        }
+
         return view('livewire.dashboard.admin-panel', [
             'users' => $usersForView,
             'pagesCount' => $pagesCount,
             'usersCount' => $usersCount,
             'filesCount' => $filesCount,
-            'visitsCount' => $visitsCount,
-            'recentPages' => $recentPages
+            'recentPages' => $recentPages,
+            'recentFiles' => $recentFiles,
+            'folderStructure' => $folderStructure,
+            'fileTypes' => $fileTypes,
+            'pageActivities' => $pageActivities
         ]);
+    }
+    
+    /**
+     * Determinar el tipo de archivo basado en su extensión
+     */
+    protected function getFileType($extension)
+    {
+        return match(strtolower($extension)) {
+            'jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'bmp', 'tiff', 'ico' => 'image',
+            'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf', 'csv', 'md', 'html', 'htm', 'xml', 'json' => 'document',
+            'mp4', 'mov', 'avi', 'webm', 'wmv', 'flv', 'mkv', '3gp', 'mpg', 'mpeg' => 'video',
+            'mp3', 'wav', 'ogg', 'aac', 'm4a', 'flac', 'wma' => 'audio',
+            default => 'other'
+        };
+    }
+    
+    /**
+     * Procesar la estructura de directorios para mostrar en el panel
+     */
+    protected function processDirectoryStructure($directories)
+    {
+        $structure = [];
+        $filesByDirectory = [];
+        
+        // Agrupar los directorios por su nivel
+        foreach ($directories as $path) {
+            $parts = explode('/', $path);
+            $level = count($parts);
+            
+            // Contar archivos en este directorio
+            $filesInDir = count(Storage::disk('public')->files($path));
+            
+            $structure[] = [
+                'path' => $path,
+                'name' => basename($path),
+                'level' => $level,
+                'files_count' => $filesInDir,
+                'parent' => $level > 1 ? implode('/', array_slice($parts, 0, -1)) : null
+            ];
+            
+            // Contabilizar archivos para mostrar estadísticas
+            if ($filesInDir > 0) {
+                $filesByDirectory[$path] = $filesInDir;
+            }
+        }
+        
+        // Ordenar por nivel y luego por nombre
+        usort($structure, function($a, $b) {
+            if ($a['level'] === $b['level']) {
+                return strcmp($a['name'], $b['name']);
+            }
+            return $a['level'] <=> $b['level'];
+        });
+        
+        // Tomar solo los 5 directorios principales con más archivos para mostrar en el panel
+        arsort($filesByDirectory);
+        $topDirectories = array_slice($filesByDirectory, 0, 5, true);
+        
+        $topFolders = [];
+        foreach ($topDirectories as $path => $count) {
+            $topFolders[] = [
+                'path' => $path,
+                'name' => basename($path),
+                'files_count' => $count,
+                'percent' => array_sum($filesByDirectory) > 0 
+                    ? round(($count / array_sum($filesByDirectory)) * 100) 
+                    : 0
+            ];
+        }
+        
+        return [
+            'all' => $structure,
+            'top' => $topFolders
+        ];
+    }
+    
+    /**
+     * Formatear tamaño de archivo en unidades legibles
+     */
+    protected function formatSize($size)
+    {
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        $i = 0;
+        
+        while ($size >= 1024 && $i < count($units) - 1) {
+            $size /= 1024;
+            $i++;
+        }
+        
+        return round($size, 2) . ' ' . $units[$i];
+    }
+    
+    /**
+     * Determinar un color para el usuario basado en su ID
+     */
+    protected function getUserColor($userId)
+    {
+        $colors = ['blue', 'green', 'purple', 'amber', 'red', 'indigo', 'pink'];
+        return $colors[$userId % count($colors)];
     }
 } 

@@ -23,7 +23,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             NavbarLinks::class,
-            Pages::class     
+            Pages::class,
+            PageActivitySeeder::class
         ]);
     }
 }

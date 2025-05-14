@@ -25,6 +25,18 @@ class NavbarManager extends Component
     public function mount()
     {
         $this->loadNavbarItems();
+        
+        // Si se recibe una página para añadir al menú
+        $pageId = request()->get('add_page');
+        if ($pageId) {
+            $page = Page::find($pageId);
+            if ($page) {
+                $this->newItemLabel = $page->name;
+                $this->newItemType = 'page';
+                $this->newItemSlug = $page->slug;
+                $this->addNavItemFromPage($page);
+            }
+        }
     }
     
     public function loadNavbarItems()
@@ -32,13 +44,36 @@ class NavbarManager extends Component
         $navbarLinks = NavbarLink::orderBy('order')->get();
         
         if ($navbarLinks->isEmpty()) {
-            NavbarLink::create([
+            // Crear página de inicio por defecto si no existe
+            $homePage = Page::where('is_homepage', true)->first();
+            if (!$homePage) {
+                $homePage = Page::create([
+                    'name' => 'Inicio',
+                    'slug' => 'home',
+                    'is_homepage' => true,
+                    'view' => [],
+                    'order' => 1
+                ]);
+            }
+            
+            // Crear enlaces de navegación por defecto
+            $homeLink = NavbarLink::create([
                 'name' => 'Inicio',
                 'url' => '/',
                 'notification' => false,
                 'target' => '_self',
                 'active' => true,
-                'order' => 1
+                'order' => 1,
+                'page_id' => $homePage->id
+            ]);
+            
+            // Crear página "Acerca de"
+            $aboutPage = Page::create([
+                'name' => 'Acerca de',
+                'slug' => 'about',
+                'is_homepage' => false,
+                'view' => [],
+                'order' => 2
             ]);
             
             NavbarLink::create([
@@ -47,7 +82,17 @@ class NavbarManager extends Component
                 'notification' => false,
                 'target' => '_self',
                 'active' => true,
-                'order' => 2
+                'order' => 2,
+                'page_id' => $aboutPage->id
+            ]);
+            
+            // Crear página "Contacto"
+            $contactPage = Page::create([
+                'name' => 'Contacto',
+                'slug' => 'contact',
+                'is_homepage' => false,
+                'view' => [],
+                'order' => 3
             ]);
             
             NavbarLink::create([
@@ -56,7 +101,8 @@ class NavbarManager extends Component
                 'notification' => false,
                 'target' => '_self',
                 'active' => true,
-                'order' => 3
+                'order' => 3,
+                'page_id' => $contactPage->id
             ]);
             
             $navbarLinks = NavbarLink::orderBy('order')->get();
@@ -67,28 +113,40 @@ class NavbarManager extends Component
 
         $this->navItems = $navbarLinks->map(function ($link) use ($pagesBySlug, $currentHomepage) {
             $itemData = $link->toArray();
-            $itemData['page_id'] = null;
+            $itemData['page_id'] = $link->page_id;
             $itemData['is_homepage'] = false;
             $itemData['can_be_homepage'] = false;
 
             $url = $link->url;
 
-            if ($url === '/' && $currentHomepage) {
+            // Si ya tiene page_id, usamos ese
+            if ($link->page_id) {
+                $page = Page::find($link->page_id);
+                if ($page) {
+                    $itemData['is_homepage'] = $page->is_homepage;
+                    $itemData['can_be_homepage'] = true;
+                }
+            } 
+            // Si no tiene page_id, intentamos encontrar la página por la URL
+            else if ($url === '/' && $currentHomepage) {
                 $itemData['page_id'] = $currentHomepage->id;
                 $itemData['is_homepage'] = true;
                 $itemData['can_be_homepage'] = true;
-            } elseif (str_starts_with($url, '/') && strlen($url) > 1) {
+                
+                // Actualizamos el enlace con el page_id
+                $link->update(['page_id' => $currentHomepage->id]);
+            } 
+            else if (str_starts_with($url, '/') && strlen($url) > 1) {
                 $slug = ltrim($url, '/');
                 if (isset($pagesBySlug[$slug])) {
                     $page = $pagesBySlug[$slug];
                     $itemData['page_id'] = $page->id;
-                    $itemData['is_homepage'] = $currentHomepage && $page->id === $currentHomepage->id;
+                    $itemData['is_homepage'] = $page->is_homepage;
                     $itemData['can_be_homepage'] = true;
+                    
+                    // Actualizamos el enlace con el page_id
+                    $link->update(['page_id' => $page->id]);
                 }
-            }
-            
-            if ($currentHomepage && $itemData['page_id'] === $currentHomepage->id) {
-                 $itemData['is_homepage'] = true;
             }
 
             return $itemData;
@@ -149,6 +207,49 @@ class NavbarManager extends Component
         } else {
             session()->flash('message', 'Elemento añadido correctamente');
         }
+    }
+    
+    public function addNavItemFromPage($page)
+    {
+        $lastOrder = NavbarLink::max('order') ?? 0;
+        
+        // Verificar que no exista ya un enlace para esta página
+        $existingLink = NavbarLink::where('page_id', $page->id)->first();
+        
+        if (!$existingLink) {
+            // Si es página de inicio, verificar que no exista un enlace con URL "/"
+            if ($page->is_homepage) {
+                $homeLink = NavbarLink::where('url', '/')->first();
+                if ($homeLink) {
+                    // Actualizar el enlace existente
+                    $homeLink->update([
+                        'name' => $page->name,
+                        'page_id' => $page->id
+                    ]);
+                    
+                    session()->flash('message', 'Página de inicio actualizada en el menú');
+                    $this->loadNavbarItems();
+                    return;
+                }
+            }
+            
+            // Crear nuevo enlace
+            $navbarLink = NavbarLink::create([
+                'name' => $page->name,
+                'url' => $page->is_homepage ? '/' : '/' . $page->slug,
+                'target' => '_self',
+                'active' => true,
+                'notification' => false,
+                'order' => $lastOrder + 1,
+                'page_id' => $page->id
+            ]);
+            
+            session()->flash('message', 'Página añadida al menú correctamente');
+        } else {
+            session()->flash('message', 'Esta página ya está en el menú');
+        }
+        
+        $this->loadNavbarItems();
     }
     
     public function editItem($itemId)

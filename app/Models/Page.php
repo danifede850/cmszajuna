@@ -31,4 +31,12 @@ class Page extends Model
             }
         });
     }
+    
+    /**
+     * Obtiene el enlace de navegación asociado a esta página.
+     */
+    public function navbarLink()
+    {
+        return $this->hasOne(NavbarLink::class, 'page_id');
+    }
 }

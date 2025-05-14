@@ -13,11 +13,20 @@ class NavbarLink extends Model
         'notification', 
         'target', 
         'active', 
-        'order'
+        'order',
+        'page_id'
     ];
     
     protected $casts = [
         'active' => 'boolean',
         'notification' => 'boolean',
     ];
+    
+    /**
+     * Obtiene la página asociada a este enlace de navegación.
+     */
+    public function page()
+    {
+        return $this->belongsTo(Page::class);
+    }
 }

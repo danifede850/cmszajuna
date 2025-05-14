@@ -210,29 +210,62 @@ class FileManager extends Component
 
     public function uploadFile()
     {
-        $this->validate([
-            'fileUpload' => 'required|file|max:10240', // 10MB máximo
-        ]);
-        
-        $filename = $this->fileUpload->getClientOriginalName();
-        $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
-        
-        // Si ya existe un archivo con el mismo nombre, añadimos un timestamp
-        if (Storage::disk($this->disk)->exists($path)) {
-            $nameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
+        try {
+            $validatedData = $this->validate([
+                'fileUpload' => 'required|file|max:51200', // Aumentado a 50MB máximo para soportar videos
+            ], [
+                'fileUpload.required' => 'Debes seleccionar un archivo para subir.',
+                'fileUpload.file' => 'El elemento seleccionado debe ser un archivo válido.',
+                'fileUpload.max' => 'El archivo no debe superar los 50MB.',
+            ]);
+            
+            if (!$this->fileUpload) {
+                $this->addError('fileUpload', 'No se pudo procesar el archivo seleccionado.');
+                return;
+            }
+            
+            $filename = $this->fileUpload->getClientOriginalName();
             $extension = pathinfo($filename, PATHINFO_EXTENSION);
-            $filename = $nameWithoutExt . '_' . time() . '.' . $extension;
             $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
+            
+            // Verificar si es un video y validar el formato
+            $mimeType = $this->fileUpload->getMimeType();
+            $isVideo = str_starts_with($mimeType, 'video/');
+            
+            if ($isVideo) {
+                $allowedVideoFormats = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv'];
+                if (!in_array(strtolower($extension), $allowedVideoFormats)) {
+                    $this->addError('fileUpload', 'Formato de video no soportado. Use: mp4, webm, ogg, mov, avi o wmv');
+                    return;
+                }
+            }
+            
+            // Si ya existe un archivo con el mismo nombre, añadimos un timestamp
+            if (Storage::disk($this->disk)->exists($path)) {
+                $nameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
+                $filename = $nameWithoutExt . '_' . time() . '.' . $extension;
+                $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
+            }
+            
+            // Intentar guardar el archivo
+            $this->fileUpload->storeAs($this->currentPath, $filename, $this->disk);
+            
+            // Verificar que el archivo se guardó correctamente
+            if (!Storage::disk($this->disk)->exists($path)) {
+                throw new \Exception('El archivo no se pudo guardar correctamente');
+            }
+            
+            // Limpiar el fileUpload después de subir correctamente
+            $this->reset('fileUpload');
+            $this->refreshFiles();
+            
+            // Notificar éxito y cerrar modal
+            $this->dispatch('file-uploaded', ['message' => 'Archivo subido correctamente']);
+            $this->dispatch('close-upload-modal');
+            
+        } catch (\Exception $e) {
+            $this->addError('fileUpload', 'Error al subir el archivo: ' . $e->getMessage());
         }
-        
-        $this->fileUpload->storeAs($this->currentPath, $filename, $this->disk);
-        
-        $this->reset('fileUpload');
-        $this->refreshFiles();
-        $this->dispatch('file-uploaded', ['message' => 'Archivo subido correctamente']);
-        
-        // Cerrar el modal de carga de archivos
-        $this->dispatch('close-upload-modal');
     }
 
     public function createDirectory()
@@ -308,7 +341,7 @@ class FileManager extends Component
                 'type' => 'image',
                 'url' => $file['url'],
             ];
-        } elseif (in_array($extension, ['mp4', 'webm', 'ogg'])) {
+        } elseif (in_array($extension, ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv'])) {
             return [
                 'type' => 'video',
                 'url' => $file['url'],

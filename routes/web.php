@@ -43,6 +43,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/admin', function () {
         return view('dashboard.admin');
     })->name('dashboard.admin');
+    
+    // Historial de Actividades
+    Route::get('/dashboard/activity-history', function () {
+        return view('dashboard.activity-history');
+    })->name('dashboard.activity-history');
 });
 
 
