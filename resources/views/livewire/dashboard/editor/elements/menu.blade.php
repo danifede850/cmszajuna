@@ -1,12 +1,28 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
+    <style>
+        /* Estilo simple para el hover */
+        .menu-hover:hover .menu-icon {
+            background-color: {{ $content['hoverColor'] ?? '#39a900' }} !important;
+            transition: background-color 0.2s ease;
+        }
+        .menu-hover:hover .menu-text {
+            background-color: {{ $content['hoverColor'] ?? '#39a900' }} !important;
+            transition: background-color 0.2s ease;
+        }
+    </style>
+
     @if (count($content['items']) > 0)
         <div class="space-y-2">
             @foreach ($content['items'] as $index => $item)
                 <div class="flex items-center gap-2">
-                    <a href="{{ $item['redirect'] ?? '#' }}" class="flex items-center gap-2 w-full {{ !empty($item['redirect']) ? '' : 'pointer-events-none' }}">
+                    <a href="{{ $item['redirect'] ?? '#' }}" class="menu-hover flex items-center gap-2 w-full {{ !empty($item['redirect']) ? '' : 'pointer-events-none' }}">
                         <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}"
-                            class="size-12 object-cover bg-[#34a900] rounded-full p-1 translate-x-3 z-10">
-                        <p class="bg-[#04324d] w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold">{{ $item['title'] }}</p>
+                            class="menu-icon size-12 object-cover rounded-full p-1 translate-x-3 z-10"
+                            style="background-color: #34a900;">
+                        <p class="menu-text w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold"
+                           style="background-color: #04324d;">
+                            {{ $item['title'] }}
+                        </p>
                     </a>
                 </div>
             @endforeach
@@ -34,6 +50,41 @@
                 <div>
                     <flux:heading size="lg">Editar Menú</flux:heading>
                     <flux:text class="mt-2">Gestiona los elementos del menú.</flux:text>
+                </div>
+
+                <!-- Vista previa del estilo del menú -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <flux:heading size="sm">Vista previa del estilo</flux:heading>
+                    
+                    <div class="flex justify-center mt-4">
+                        <div class="w-full max-w-md">
+                            <!-- Color actual seleccionado -->
+                            <div class="flex items-center gap-2 border rounded-lg p-2">
+                                <div class="size-12 object-cover rounded-full p-1 translate-x-3 z-10" 
+                                     style="background-color: {{ $hoverColor }};">
+                                </div>
+                                <div class="w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold" 
+                                     style="background-color: {{ $hoverColor }};">
+                                    Color seleccionado
+                                </div>
+                            </div>
+                            
+                            <!-- Elemento con hover -->
+                            <div class="mt-3 border rounded-lg p-2">
+                                <div class="flex items-center gap-2">
+                                    <a href="#" class="menu-hover flex items-center gap-2 w-full">
+                                        <div class="menu-icon size-12 object-cover rounded-full p-1 translate-x-3 z-10"
+                                             style="background-color: #34a900;">
+                                        </div>
+                                        <p class="menu-text w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold"
+                                           style="background-color: #04324d;">
+                                            Pasa el cursor aquí
+                                        </p>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Añadir nuevo elemento -->
@@ -69,12 +120,27 @@
                 <!-- Colspan configuración -->
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Configuración del menú</flux:heading>
-                    <div class="mt-4">
-                        <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
-                        <div class="mt-2">
-                            <flux:button wire:click="updateColspan" variant="primary" size="sm">
-                                Actualizar ancho
-                            </flux:button>
+                    <div class="grid grid-cols-12 gap-4 mt-4">
+                        <div class="col-span-6">
+                            <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
+                            <div class="mt-2">
+                                <flux:button wire:click="updateColspan" variant="primary" size="sm">
+                                    Actualizar ancho
+                                </flux:button>
+                            </div>
+                        </div>
+                        
+                        <div class="col-span-6">
+                            <label for="hover-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Color al pasar el cursor</label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="hover-color" wire:model.live="hoverColor" class="h-10 w-full rounded border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 shadow-sm cursor-pointer" />
+                                <div class="text-xs text-zinc-600 dark:text-zinc-400 font-mono">{{ $hoverColor }}</div>
+                            </div>
+                            <div class="mt-2">
+                                <flux:button wire:click="updateHoverColor" variant="primary" size="sm">
+                                    Guardar color
+                                </flux:button>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -15,6 +15,7 @@ class Menu extends Component
     public $title;
     public $redirect;
     public $colspan;
+    public $hoverColor;
     public $editingIndex = null;
     public $hasChanges = false;
     
@@ -25,6 +26,7 @@ class Menu extends Component
         }
         
         $this->colspan = $this->content['colspan'] ?? 1;
+        $this->hoverColor = $this->content['hoverColor'] ?? '#39a900';
     }
     
     public function addItem()
@@ -114,12 +116,19 @@ class Menu extends Component
         $this->hasChanges = true;
     }
     
+    public function updateHoverColor()
+    {
+        $this->content['hoverColor'] = $this->hoverColor;
+        $this->hasChanges = true;
+    }
+    
     public function saveChanges()
     {
         // Enviar todos los cambios de una sola vez
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'], 
-            'colspan' => $this->colspan
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor
         ]);
         
         // Reiniciar estado de cambios
