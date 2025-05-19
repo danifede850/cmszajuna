@@ -5,81 +5,141 @@ namespace App\Livewire\Dashboard\Editor\Elements;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Niveles extends Component
 {
     use WithFileUploads;
     
     public $content;
-    
-    // Propiedades para edición
     public $image;
     public $alt;
     public $description;
     public $colspan;
+    public $showFileManager = false;
+    public $selectedImageFromManager = null;
     public $editingIndex = null;
     public $hasChanges = false;
+    public $files = [];
+    public $directories = [];
+    public $currentPath = '';
+    public $disk = 'public';
     
     public function mount()
     {
         if (!isset($this->content['items']) || !is_array($this->content['items'])) {
-            // Si no existen items, convertir el contenido actual al primer item
-            if (isset($this->content['alt']) || isset($this->content['description']) || isset($this->content['image'])) {
-                $this->content['items'] = [
-                    [
-                        'id' => uniqid(),
-                        'alt' => $this->content['alt'] ?? 'Nivel',
-                        'description' => $this->content['description'] ?? 'Afianzamiento de herramientas básicas para la comunicación en inglés.',
-                        'image' => $this->content['image'] ?? '',
-                    ]
-                ];
-            } else {
-                $this->content['items'] = [];
-            }
+            $this->content['items'] = [];
         }
         
-        $this->content['icon'] = $this->content['icon'] ?? 'layers';
-        $this->colspan = $this->content['colspan'] ?? 1;
+        $this->colspan = $this->content['colspan'] ?? 12;
+        $this->refreshFiles();
     }
     
-    public function updatedImage()
+    public function refreshFiles()
     {
-        $this->validate([
-            'image' => 'image|max:5120', // 5MB Max
-        ]);
+        $this->files = [];
+        $this->directories = [];
+        
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath);
+            $directories = Storage::disk($this->disk)->directories($this->currentPath);
+            
+            // Procesar archivos (sólo imágenes)
+            foreach ($contents as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                try {
+                    $extension = pathinfo($path, PATHINFO_EXTENSION);
+                    
+                    // Solo procesamos imágenes
+                    $validExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                    if (!in_array(strtolower($extension), $validExtensions)) {
+                        continue;
+                    }
+                    
+                    $fileUrl = '';
+                    // Solo generar URL si el disco es público
+                    if ($this->disk === 'public') {
+                        $fileUrl = asset('storage/' . $path);
+                    }
+                    
+                    $this->files[] = [
+                        'name' => basename($path),
+                        'path' => $path,
+                        'url' => $fileUrl,
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+            
+            // Procesar directorios
+            foreach ($directories as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                $this->directories[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                ];
+            }
+        } catch (\Exception $e) {
+            if (!empty($this->currentPath)) {
+                $this->currentPath = '';
+                $this->refreshFiles();
+            }
+        }
+    }
+    
+    public function navigateTo($path)
+    {
+        $this->currentPath = $path;
+        $this->refreshFiles();
+    }
+    
+    public function goToParentDirectory()
+    {
+        if (empty($this->currentPath)) {
+            return;
+        }
+        
+        $parentPath = Str::beforeLast($this->currentPath, '/');
+        $this->navigateTo($parentPath);
+    }
+    
+    public function selectImageFromManager($url)
+    {
+        $this->selectedImageFromManager = $url;
+        $this->showFileManager = false;
     }
     
     public function addItem()
     {
         $this->validate([
-            'image' => 'nullable|image|max:5120',
-            'alt' => 'required|string|max:255',
+            'image' => 'nullable|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
+            'alt' => 'required|string',
             'description' => 'required|string',
         ]);
         
-        $imageUrl = '';
+        $imagePath = null;
+        
         if ($this->image) {
-            // Obtener la extensión del archivo
-            $extension = $this->image->getClientOriginalExtension();
-            
-            // Generar un nombre de archivo único con la extensión
-            $filename = 'niveles_' . time() . '.' . $extension;
-            
-            // Guardar la imagen en public/images para acceso directo
-            $path = $this->image->storeAs('images', $filename, 'public');
-            
-            // Obtener la URL completa para la imagen
-            $imageUrl = url('storage/' . $path);
+            $this->image->store('images', 'public');
+            $imagePath = asset('storage/images/' . $this->image->hashName());
+        } elseif ($this->selectedImageFromManager) {
+            $imagePath = $this->selectedImageFromManager;
         }
         
         $this->content['items'][] = [
-            'id' => uniqid(),
+            'image' => $imagePath,
             'alt' => $this->alt,
             'description' => $this->description,
-            'image' => $imageUrl,
         ];
         
-        $this->reset(['image', 'alt', 'description']);
+        $this->reset(['image', 'alt', 'description', 'selectedImageFromManager']);
         $this->hasChanges = true;
     }
     
@@ -87,8 +147,8 @@ class Niveles extends Component
     {
         $this->editingIndex = $index;
         $item = $this->content['items'][$index];
-        $this->alt = $item['alt'];
-        $this->description = $item['description'];
+        $this->alt = $item['alt'] ?? '';
+        $this->description = $item['description'] ?? '';
     }
     
     public function updateItem()
@@ -96,31 +156,24 @@ class Niveles extends Component
         if ($this->editingIndex === null) return;
         
         $this->validate([
-            'image' => 'nullable|image|max:5120',
-            'alt' => 'required|string|max:255',
+            'image' => 'nullable|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
+            'alt' => 'required|string',
             'description' => 'required|string',
         ]);
         
         $item = &$this->content['items'][$this->editingIndex];
         
         if ($this->image) {
-            // Obtener la extensión del archivo
-            $extension = $this->image->getClientOriginalExtension();
-            
-            // Generar un nombre de archivo único con la extensión
-            $filename = 'niveles_' . time() . '.' . $extension;
-            
-            // Guardar la imagen en public/images para acceso directo
-            $path = $this->image->storeAs('images', $filename, 'public');
-            
-            // Obtener la URL completa para la imagen
-            $item['image'] = url('storage/' . $path);
+            $this->image->store('images', 'public');
+            $item['image'] = asset('storage/images/' . $this->image->hashName());
+        } elseif ($this->selectedImageFromManager) {
+            $item['image'] = $this->selectedImageFromManager;
         }
         
         $item['alt'] = $this->alt;
         $item['description'] = $this->description;
         
-        $this->reset(['image', 'alt', 'description', 'editingIndex']);
+        $this->reset(['image', 'alt', 'description', 'editingIndex', 'selectedImageFromManager']);
         $this->hasChanges = true;
     }
     
@@ -154,6 +207,10 @@ class Niveles extends Component
     
     public function updateColspan()
     {
+        $this->validate([
+            'colspan' => 'required|integer|min:1|max:12',
+        ]);
+        
         $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
     }
@@ -161,8 +218,8 @@ class Niveles extends Component
     public function saveChanges()
     {
         $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'], 
-            'colspan' => $this->colspan
+            'items' => $this->content['items'],
+            'colspan' => $this->content['colspan'],
         ]);
         
         $this->hasChanges = false;
