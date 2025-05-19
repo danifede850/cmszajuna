@@ -101,9 +101,10 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        Puedes agregar videos de dos formas:
+                        Puedes agregar videos de tres formas:
                     </p>
                     <ul class="ml-5 mt-1 list-disc">
+                        <li>Gestor: Selecciona un video existente del gestor de archivos</li>
                         <li>URL: Introduce el enlace directo al video o una URL de YouTube</li>
                         <li>Archivo: Sube un archivo de video MP4, WebM u Ogg</li>
                     </ul>
@@ -126,7 +127,11 @@
                     <div class="col-span-12">
                         <div class="flex gap-4 mb-3">
                             <div class="flex items-center">
-                                <input type="radio" name="uploadType" id="url-option" value="url" x-data="" x-init="$el.checked = true" class="mr-2">
+                                <input type="radio" name="uploadType" id="gestor-option" value="gestor" x-data="" x-init="$el.checked = true" class="mr-2">
+                                <label for="gestor-option">Gestor</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="radio" name="uploadType" id="url-option" value="url" class="mr-2">
                                 <label for="url-option">URL</label>
                             </div>
                             <div class="flex items-center">
@@ -135,10 +140,15 @@
                             </div>
                         </div>
                         
-                        <div x-data="{ uploadType: 'url' }" x-init="
+                        <div x-data="{ uploadType: 'gestor' }" x-init="
                             $watch('uploadType', value => {
+                                document.getElementById('gestor-option').checked = value === 'gestor';
                                 document.getElementById('url-option').checked = value === 'url';
                                 document.getElementById('file-option').checked = value === 'file';
+                            });
+                            
+                            document.getElementById('gestor-option').addEventListener('change', function() {
+                                if(this.checked) uploadType = 'gestor';
                             });
                             
                             document.getElementById('url-option').addEventListener('change', function() {
@@ -149,6 +159,30 @@
                                 if(this.checked) uploadType = 'file';
                             });
                         ">
+                            <div x-show="uploadType === 'gestor'">
+                                <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                    </svg>
+                                    Seleccionar del gestor de archivos
+                                </flux:button>
+                                
+                                @if($selectedVideoFromManager)
+                                    <div class="mt-3 border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Video seleccionado:</p>
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 bg-gray-200 dark:bg-gray-800 rounded p-1 mr-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </div>
+                                            <div class="truncate text-sm">{{ basename($selectedVideoFromManager) }}</div>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                            
                             <div x-show="uploadType === 'url'">
                                 <flux:input wire:model="src" label="URL del video" placeholder="URL del video (MP4 o YouTube)" />
                                 <div class="mt-1 text-xs text-gray-500">
@@ -195,6 +229,38 @@
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Editando video #{{ $editingIndex + 1 }}</flux:heading>
                     
+                    @php
+                        $videoUrl = isset($content['items'][$editingIndex]['src']) ? $content['items'][$editingIndex]['src'] : '';
+                        if (substr($videoUrl, 0, 1) === '@') {
+                            $videoUrl = substr($videoUrl, 1);
+                        }
+                        $isYouTube = preg_match('/youtube\.com\/watch\?v=([^&]+)/', $videoUrl, $matches) || 
+                                    preg_match('/youtu\.be\/([^?]+)/', $videoUrl, $matches);
+                        $youtubeId = $isYouTube ? ($matches[1] ?? '') : '';
+                    @endphp
+
+                    @if($videoUrl)
+                        <div class="mt-2 mb-4">
+                            <p class="text-sm text-zinc-500 mb-1">Video actual:</p>
+                            <div class="w-full aspect-video rounded overflow-hidden border dark:border-zinc-700">
+                                @if($isYouTube && !empty($youtubeId))
+                                    <iframe class="w-full h-full" 
+                                        src="https://www.youtube.com/embed/{{ $youtubeId }}" 
+                                        title="YouTube video player" 
+                                        frameborder="0" 
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                        allowfullscreen>
+                                    </iframe>
+                                @else
+                                    <video class="w-full h-full" controls>
+                                        <source src="{{ $videoUrl }}" type="video/mp4">
+                                        Tu navegador no soporta el elemento de video.
+                                    </video>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                    
                     <div class="grid grid-cols-12 gap-4 mt-4">
                         <div class="col-span-12">
                             <flux:input wire:model="title" label="Título del video" placeholder="Título del video (opcional)" />
@@ -207,8 +273,64 @@
                         </div>
                         
                         <div class="col-span-12">
-                            <flux:input wire:model="src" label="URL del video" placeholder="URL del video (MP4 o YouTube)" />
-                            @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                            <div class="flex gap-4 mb-3">
+                                <div class="flex items-center">
+                                    <input type="radio" name="editUploadType" id="edit-gestor-option" value="gestor" x-data="" x-init="$el.checked = true" class="mr-2">
+                                    <label for="edit-gestor-option">Gestor</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="radio" name="editUploadType" id="edit-url-option" value="url" class="mr-2">
+                                    <label for="edit-url-option">URL</label>
+                                </div>
+                            </div>
+                            
+                            <div x-data="{ uploadType: 'gestor' }" x-init="
+                                $watch('uploadType', value => {
+                                    document.getElementById('edit-gestor-option').checked = value === 'gestor';
+                                    document.getElementById('edit-url-option').checked = value === 'url';
+                                });
+                                
+                                document.getElementById('edit-gestor-option').addEventListener('change', function() {
+                                    if(this.checked) uploadType = 'gestor';
+                                });
+                                
+                                document.getElementById('edit-url-option').addEventListener('change', function() {
+                                    if(this.checked) uploadType = 'url';
+                                });
+                            ">
+                                <div x-show="uploadType === 'gestor'">
+                                    <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                        </svg>
+                                        Seleccionar del gestor de archivos
+                                    </flux:button>
+                                    
+                                    @if($selectedVideoFromManager)
+                                        <div class="mt-3 border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Video seleccionado:</p>
+                                            <div class="flex items-center">
+                                                <div class="flex-shrink-0 bg-gray-200 dark:bg-gray-800 rounded p-1 mr-2">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                </div>
+                                                <div class="truncate text-sm">{{ basename($selectedVideoFromManager) }}</div>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                                
+                                <div x-show="uploadType === 'url'">
+                                    <flux:input wire:model="src" label="URL del video" placeholder="URL del video (MP4 o YouTube)" />
+                                    <div class="mt-1 text-xs text-gray-500">
+                                        Puedes usar URLs directas de video (MP4) o URLs de YouTube (ej: https://www.youtube.com/watch?v=XXXX).<br>
+                                        El sistema automáticamente añadirá un @ al principio de la URL si es necesario.
+                                    </div>
+                                    @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                </div>
+                            </div>
                         </div>
 
                         <div class="col-span-12 flex space-x-2">
@@ -295,6 +417,87 @@
                                 </div>
                             </div>
                         @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <!-- Gestor de archivos -->
+            @if($showFileManager)
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="flex justify-between items-center mb-3">
+                        <flux:heading size="sm">Seleccionar video existente</flux:heading>
+                        <flux:button wire:click="$toggle('showFileManager')" variant="ghost" size="sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </flux:button>
+                    </div>
+                    
+                    <!-- Navegación de directorios -->
+                    <div class="flex items-center space-x-1 mb-3 p-2 bg-white dark:bg-zinc-900 rounded-lg">
+                        <button wire:click="goToParentDirectory" class="p-1 rounded hover:bg-gray-200 dark:hover:bg-zinc-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                        
+                        <div class="text-xs text-gray-600 dark:text-zinc-300 truncate">
+                            <span wire:click="navigateTo('')" class="cursor-pointer hover:underline">Root</span>
+                            @if($currentPath)
+                                @foreach(explode('/', $currentPath) as $index => $folder)
+                                    <span class="mx-1">/</span>
+                                    <span 
+                                        wire:click="navigateTo('{{ implode('/', array_slice(explode('/', $currentPath), 0, $index + 1)) }}')"
+                                        class="cursor-pointer hover:underline"
+                                    >
+                                        {{ $folder }}
+                                    </span>
+                                @endforeach
+                            @endif
+                        </div>
+                    </div>
+                    
+                    <!-- Directorios -->
+                    @if(count($directories) > 0)
+                        <div class="mb-3">
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Carpetas:</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                @foreach($directories as $directory)
+                                    <div wire:click="navigateTo('{{ $directory['path'] }}')" 
+                                         class="flex items-center p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                        </svg>
+                                        <span class="text-sm truncate">{{ $directory['name'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                    
+                    <!-- Archivos de video -->
+                    <div>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Videos:</p>
+                        @if(count($files) > 0)
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                @foreach($files as $file)
+                                    <div wire:click="selectVideoFromManager('{{ $file['url'] }}')" 
+                                         class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                        <div class="w-full aspect-video bg-black flex items-center justify-center mb-1 rounded">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </div>
+                                        <p class="text-xs truncate">{{ $file['name'] }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="p-4 bg-white dark:bg-zinc-900 rounded-lg text-center">
+                                <p class="text-zinc-500 dark:text-zinc-400">No hay videos en esta carpeta</p>
+                            </div>
+                        @endif
                     </div>
                 </div>
             @endif

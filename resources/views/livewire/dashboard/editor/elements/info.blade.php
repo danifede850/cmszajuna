@@ -60,9 +60,58 @@
                     
                     <div class="grid grid-cols-12 gap-4 mt-4">
                         <div class="col-span-12">
-                            <flux:input type="file" wire:model="image" label="Imagen (opcional)" accept="image/*" />
-                            @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 2MB)' }}</span> @enderror
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Formatos permitidos: JPG, PNG, GIF</p>
+                            <div class="flex gap-4 mb-3">
+                                <div class="flex items-center">
+                                    <input type="radio" name="uploadType" id="gestor-option" value="gestor" x-data="" x-init="$el.checked = true" class="mr-2">
+                                    <label for="gestor-option">Gestor</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="radio" name="uploadType" id="file-option" value="file" class="mr-2">
+                                    <label for="file-option">Archivo</label>
+                                </div>
+                            </div>
+                            
+                            <div x-data="{ uploadType: 'gestor' }" x-init="
+                                $watch('uploadType', value => {
+                                    document.getElementById('gestor-option').checked = value === 'gestor';
+                                    document.getElementById('file-option').checked = value === 'file';
+                                });
+                                
+                                document.getElementById('gestor-option').addEventListener('change', function() {
+                                    if(this.checked) uploadType = 'gestor';
+                                });
+                                
+                                document.getElementById('file-option').addEventListener('change', function() {
+                                    if(this.checked) uploadType = 'file';
+                                });
+                            ">
+                                <div x-show="uploadType === 'gestor'">
+                                    <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                        </svg>
+                                        Seleccionar del gestor de archivos
+                                    </flux:button>
+                                    
+                                    @if($selectedImageFromManager)
+                                        <div class="mt-3 border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Imagen seleccionada:</p>
+                                            <div class="flex items-center">
+                                                <div class="flex-shrink-0 bg-gray-200 dark:bg-gray-800 rounded p-1 mr-2">
+                                                    <img src="{{ $selectedImageFromManager }}" class="w-10 h-10 object-cover">
+                                                </div>
+                                                <div class="truncate text-sm">{{ basename($selectedImageFromManager) }}</div>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                                
+                                <div x-show="uploadType === 'file'">
+                                    <flux:input type="file" wire:model="image" label="Imagen (opcional)" accept="image/*" />
+                                    @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 2MB)' }}</span> @enderror
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Formatos permitidos: JPG, PNG, GIF</p>
+                                </div>
+                            </div>
                         </div>
                         
                         <div class="col-span-12">
@@ -90,7 +139,7 @@
                     <div class="mt-4">
                         <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
                         <div class="mt-2">
-                            <flux:button wire:click="updateColspan" variant="primary" size="sm">
+                            <flux:button wire:click="updateColspan" variant="ghost" size="sm">
                                 Actualizar ancho
                             </flux:button>
                         </div>
@@ -104,9 +153,67 @@
                         
                         <div class="grid grid-cols-12 gap-4 mt-4">
                             <div class="col-span-12">
-                                <flux:input type="file" wire:model="image" label="Imagen (opcional)" accept="image/*" />
-                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Deja vacío para mantener la imagen actual.</p>
-                                @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 2MB)' }}</span> @enderror
+                                <div class="flex gap-4 mb-3">
+                                    <div class="flex items-center">
+                                        <input type="radio" name="editUploadType" id="edit-gestor-option" value="gestor" x-data="" x-init="$el.checked = true" class="mr-2">
+                                        <label for="edit-gestor-option">Gestor</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="radio" name="editUploadType" id="edit-file-option" value="file" class="mr-2">
+                                        <label for="edit-file-option">Archivo</label>
+                                    </div>
+                                </div>
+                                
+                                <div x-data="{ uploadType: 'gestor' }" x-init="
+                                    $watch('uploadType', value => {
+                                        document.getElementById('edit-gestor-option').checked = value === 'gestor';
+                                        document.getElementById('edit-file-option').checked = value === 'file';
+                                    });
+                                    
+                                    document.getElementById('edit-gestor-option').addEventListener('change', function() {
+                                        if(this.checked) uploadType = 'gestor';
+                                    });
+                                    
+                                    document.getElementById('edit-file-option').addEventListener('change', function() {
+                                        if(this.checked) uploadType = 'file';
+                                    });
+                                ">
+                                    <div x-show="uploadType === 'gestor'">
+                                        <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                            </svg>
+                                            Seleccionar del gestor de archivos
+                                        </flux:button>
+                                        
+                                        @if($selectedImageFromManager)
+                                            <div class="mt-3 border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Imagen seleccionada:</p>
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 bg-gray-200 dark:bg-gray-800 rounded p-1 mr-2">
+                                                        <img src="{{ $selectedImageFromManager }}" class="w-10 h-10 object-cover">
+                                                    </div>
+                                                    <div class="truncate text-sm">{{ basename($selectedImageFromManager) }}</div>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    
+                                    <div x-show="uploadType === 'file'">
+                                        <flux:input type="file" wire:model="image" label="Imagen (opcional)" accept="image/*" />
+                                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Deja vacío para mantener la imagen actual.</p>
+                                        @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 2MB)' }}</span> @enderror
+                                    </div>
+                                </div>
+                                
+                                @if(isset($content['items'][$editingIndex]['imageUrl']) && !empty($content['items'][$editingIndex]['imageUrl']))
+                                    <div class="mt-3 pt-2 border-t">
+                                        <p class="text-xs text-zinc-500 mb-1">Imagen actual:</p>
+                                        <div class="w-20 h-20 rounded-full overflow-hidden">
+                                            <img src="{{ $content['items'][$editingIndex]['imageUrl'] }}" alt="Imagen actual" class="w-full h-full object-cover">
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
                             
                             <div class="col-span-12">
@@ -188,6 +295,84 @@
                     </div>
                 @endif
                 
+                <!-- Gestor de archivos -->
+                @if($showFileManager)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <div class="flex justify-between items-center mb-3">
+                            <flux:heading size="sm">Seleccionar imagen existente</flux:heading>
+                            <flux:button wire:click="$toggle('showFileManager')" variant="ghost" size="sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </flux:button>
+                        </div>
+                        
+                        <!-- Navegación de directorios -->
+                        <div class="flex items-center space-x-1 mb-3 p-2 bg-white dark:bg-zinc-900 rounded-lg">
+                            <button wire:click="goToParentDirectory" class="p-1 rounded hover:bg-gray-200 dark:hover:bg-zinc-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                            
+                            <div class="text-xs text-gray-600 dark:text-zinc-300 truncate">
+                                <span wire:click="navigateTo('')" class="cursor-pointer hover:underline">Root</span>
+                                @if($currentPath)
+                                    @foreach(explode('/', $currentPath) as $index => $folder)
+                                        <span class="mx-1">/</span>
+                                        <span 
+                                            wire:click="navigateTo('{{ implode('/', array_slice(explode('/', $currentPath), 0, $index + 1)) }}')"
+                                            class="cursor-pointer hover:underline"
+                                        >
+                                            {{ $folder }}
+                                        </span>
+                                    @endforeach
+                                @endif
+                            </div>
+                        </div>
+                        
+                        <!-- Directorios -->
+                        @if(count($directories) > 0)
+                            <div class="mb-3">
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Carpetas:</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    @foreach($directories as $directory)
+                                        <div wire:click="navigateTo('{{ $directory['path'] }}')" 
+                                             class="flex items-center p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                            </svg>
+                                            <span class="text-sm truncate">{{ $directory['name'] }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                        
+                        <!-- Archivos de imagen -->
+                        <div>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Imágenes:</p>
+                            @if(count($files) > 0)
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    @foreach($files as $file)
+                                        <div wire:click="selectImageFromManager('{{ $file['url'] }}')" 
+                                             class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                            <div class="w-full aspect-square bg-gray-100 dark:bg-zinc-800 mb-1 rounded overflow-hidden">
+                                                <img src="{{ $file['url'] }}" alt="{{ $file['name'] }}" class="w-full h-full object-cover">
+                                            </div>
+                                            <p class="text-xs truncate">{{ $file['name'] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="p-4 bg-white dark:bg-zinc-900 rounded-lg text-center">
+                                    <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en esta carpeta</p>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
                 <div class="flex justify-between items-center">
                     <div>
                         @if($hasChanges)

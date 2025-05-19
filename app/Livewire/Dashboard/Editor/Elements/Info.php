@@ -4,6 +4,8 @@ namespace App\Livewire\Dashboard\Editor\Elements;
 
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Info extends Component
 {
@@ -16,6 +18,12 @@ class Info extends Component
     public $colspan;
     public $editingIndex = null;
     public $hasChanges = false;
+    public $showFileManager = false;
+    public $selectedImageFromManager = null;
+    public $files = [];
+    public $directories = [];
+    public $currentPath = '';
+    public $disk = 'public';
     
     public function mount()
     {
@@ -37,6 +45,88 @@ class Info extends Component
         
         $this->content['icon'] = $this->content['icon'] ?? 'info';
         $this->colspan = $this->content['colspan'] ?? 1;
+        $this->refreshFiles();
+    }
+    
+    public function refreshFiles()
+    {
+        $this->files = [];
+        $this->directories = [];
+        
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath);
+            $directories = Storage::disk($this->disk)->directories($this->currentPath);
+            
+            // Procesar archivos (sólo imágenes)
+            foreach ($contents as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                try {
+                    $extension = pathinfo($path, PATHINFO_EXTENSION);
+                    
+                    // Solo procesamos imágenes
+                    $validExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                    if (!in_array(strtolower($extension), $validExtensions)) {
+                        continue;
+                    }
+                    
+                    $fileUrl = '';
+                    // Solo generar URL si el disco es público
+                    if ($this->disk === 'public') {
+                        $fileUrl = asset('storage/' . $path);
+                    }
+                    
+                    $this->files[] = [
+                        'name' => basename($path),
+                        'path' => $path,
+                        'url' => $fileUrl,
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+            
+            // Procesar directorios
+            foreach ($directories as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                $this->directories[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                ];
+            }
+        } catch (\Exception $e) {
+            if (!empty($this->currentPath)) {
+                $this->currentPath = '';
+                $this->refreshFiles();
+            }
+        }
+    }
+    
+    public function navigateTo($path)
+    {
+        $this->currentPath = $path;
+        $this->refreshFiles();
+    }
+    
+    public function goToParentDirectory()
+    {
+        if (empty($this->currentPath)) {
+            return;
+        }
+        
+        $parentPath = Str::beforeLast($this->currentPath, '/');
+        $this->navigateTo($parentPath);
+    }
+    
+    public function selectImageFromManager($url)
+    {
+        $this->selectedImageFromManager = $url;
+        $this->showFileManager = false;
     }
     
     public function addItem()
@@ -51,6 +141,8 @@ class Info extends Component
         if ($this->image) {
             $this->image->store('images', 'public');
             $imageUrl = asset('storage/images/' . $this->image->hashName());
+        } elseif ($this->selectedImageFromManager) {
+            $imageUrl = $this->selectedImageFromManager;
         }
         
         $this->content['items'][] = [
@@ -60,7 +152,7 @@ class Info extends Component
             'imageUrl' => $imageUrl,
         ];
         
-        $this->reset(['image', 'title', 'description']);
+        $this->reset(['image', 'title', 'description', 'selectedImageFromManager']);
         $this->hasChanges = true;
     }
     
@@ -87,12 +179,14 @@ class Info extends Component
         if ($this->image) {
             $this->image->store('images', 'public');
             $item['imageUrl'] = asset('storage/images/' . $this->image->hashName());
+        } elseif ($this->selectedImageFromManager) {
+            $item['imageUrl'] = $this->selectedImageFromManager;
         }
         
         $item['title'] = $this->title;
         $item['description'] = $this->description;
         
-        $this->reset(['image', 'title', 'description', 'editingIndex']);
+        $this->reset(['image', 'title', 'description', 'editingIndex', 'selectedImageFromManager']);
         $this->hasChanges = true;
     }
     

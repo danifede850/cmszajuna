@@ -63,37 +63,37 @@
 
         <!-- Navigation Arrows -->
         @if(count($content['slides']) > 1)
-            <button 
-                @click.prevent="prevSlide()" 
-                class="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black/20 dark:bg-white/20 text-white dark:text-zinc-800 p-2 rounded-full hover:bg-black/40 dark:hover:bg-white/40 focus:outline-none"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-            </button>
+            <div class="absolute inset-y-0 left-0 flex items-center">
+                <button 
+                    @click="prevSlide" 
+                    class="bg-black/30 text-white p-2 rounded-r-lg hover:bg-black/50 focus:outline-none"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+            </div>
             
-            <button 
-                @click.prevent="nextSlide()" 
-                class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black/20 dark:bg-white/20 text-white dark:text-zinc-800 p-2 rounded-full hover:bg-black/40 dark:hover:bg-white/40 focus:outline-none"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-            </button>
-        @endif
-
-        <!-- Slide Indicators -->
-        @if(count($content['slides']) > 1)
-            <div class="absolute bottom-2 left-0 right-0">
-                <div class="flex justify-center space-x-2">
-                    @foreach($content['slides'] as $index => $slide)
-                        <button 
-                            @click="goToSlide({{ $index }})" 
-                            class="w-2 h-2 rounded-full transition-all duration-300" 
-                            :class="activeSlide === {{ $index }} ? 'bg-white dark:bg-zinc-200 scale-125' : 'bg-white/50 dark:bg-zinc-400/50'"
-                        ></button>
-                    @endforeach
-                </div>
+            <div class="absolute inset-y-0 right-0 flex items-center">
+                <button 
+                    @click="nextSlide" 
+                    class="bg-black/30 text-white p-2 rounded-l-lg hover:bg-black/50 focus:outline-none"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Indicators -->
+            <div class="absolute bottom-2 left-0 right-0 flex justify-center gap-2">
+                @foreach($content['slides'] as $index => $slide)
+                    <button 
+                        @click="goToSlide({{ $index }})" 
+                        class="w-3 h-3 rounded-full focus:outline-none transition-colors"
+                        :class="{ 'bg-white': activeSlide === {{ $index }}, 'bg-white/50 hover:bg-white/80': activeSlide !== {{ $index }} }"
+                    ></button>
+                @endforeach
             </div>
         @endif
     </div>
@@ -119,9 +119,35 @@
                     
                     <div class="grid grid-cols-12 gap-4 mt-4">
                         <div class="col-span-12">
-                            <flux:input type="file" wire:model="image" label="Imagen" accept="image/*" />
-                            @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                            <div class="flex space-x-2">
+                                <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                    </svg>
+                                    Seleccionar del gestor
+                                </flux:button>
+                                
+                                <div class="text-center">ó</div>
+                                
+                                <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
+                            </div>
+                            @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 2MB)' }}</span> @enderror
+                            <div wire:loading wire:target="image" class="text-sm text-blue-500 mt-1">
+                                Subiendo imagen...
+                            </div>
                         </div>
+                        
+                        @if($selectedImageFromManager)
+                            <div class="col-span-12">
+                                <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Imagen seleccionada:</p>
+                                    <div class="flex items-center">
+                                        <img src="{{ $selectedImageFromManager }}" alt="Imagen seleccionada" class="h-16 w-auto object-contain mr-2">
+                                        <div class="truncate text-sm">{{ basename($selectedImageFromManager) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                         
                         <div class="col-span-12 md:col-span-6">
                             <flux:input wire:model="alt" label="Texto alternativo" placeholder="Descripción de la imagen" />
@@ -155,51 +181,92 @@
                     </div>
                 </div>
 
+                <!-- Edición de imagen -->
+                @if($editingIndex !== null)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <flux:heading size="sm">Editando imagen #{{ $editingIndex + 1 }}</flux:heading>
+                            
+                        @if(isset($content['slides'][$editingIndex]['image']) && !empty($content['slides'][$editingIndex]['image']))
+                            <div class="mt-2 mb-4">
+                                <p class="text-sm text-zinc-500 mb-1">Imagen actual:</p>
+                                <img src="{{ $content['slides'][$editingIndex]['image'] }}" alt="{{ $content['slides'][$editingIndex]['alt'] }}" class="w-full h-auto rounded">
+                            </div>
+                        @endif
+                            
+                        <div class="grid grid-cols-12 gap-4 mt-4">
+                            <div class="col-span-12">
+                                <div class="flex space-x-2">
+                                    <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                        </svg>
+                                        Cambiar imagen
+                                    </flux:button>
+                                    
+                                    <div class="text-center">ó</div>
+                                    
+                                    <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
+                                </div>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Deja vacío para mantener la imagen actual.</p>
+                                @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 2MB)' }}</span> @enderror
+                                <div wire:loading wire:target="image" class="text-sm text-blue-500 mt-1">
+                                    Subiendo imagen...
+                                </div>
+                            </div>
+                            
+                            @if($selectedImageFromManager)
+                                <div class="col-span-12">
+                                    <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Imagen seleccionada:</p>
+                                        <div class="flex items-center">
+                                            <img src="{{ $selectedImageFromManager }}" alt="Imagen seleccionada" class="h-16 w-auto object-contain mr-2">
+                                            <div class="truncate text-sm">{{ basename($selectedImageFromManager) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                                
+                            <div class="col-span-12 md:col-span-6">
+                                <flux:input wire:model="alt" label="Texto alternativo" />
+                            </div>
+                                
+                            <div class="col-span-12 md:col-span-6">
+                                <flux:input wire:model="redirect" label="URL de redirección" />
+                            </div>
+
+                            <div class="col-span-12 flex space-x-2">
+                                <flux:button wire:click="updateSlide" variant="primary">
+                                    <div wire:loading.remove wire:target="updateSlide,image">Guardar cambios</div>
+                                    <div wire:loading wire:target="updateSlide,image">Procesando...</div>
+                                </flux:button>
+                                <flux:button wire:click="$set('editingIndex', null)" variant="ghost">
+                                    Cancelar
+                                </flux:button>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 <!-- Lista de imágenes -->
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Imágenes del slider ({{ count($content['slides']) }})</flux:heading>
                     
-                    @if($editingIndex !== null)
-                        <div class="mt-4 p-3 border rounded-lg bg-white dark:bg-zinc-900 dark:border-zinc-700">
-                            <flux:heading size="xs">Editando imagen #{{ $editingIndex + 1 }}</flux:heading>
-                            
-                            <div class="grid grid-cols-12 gap-4 mt-2">
-                                <div class="col-span-12">
-                                    <flux:input type="file" wire:model="image" label="Imagen (opcional)" accept="image/*" />
-                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Deja vacío para mantener la imagen actual</p>
-                                </div>
-                                
-                                <div class="col-span-12 md:col-span-6">
-                                    <flux:input wire:model="alt" label="Texto alternativo" />
-                                </div>
-                                
-                                <div class="col-span-12 md:col-span-6">
-                                    <flux:input wire:model="redirect" label="URL de redirección" />
-                                </div>
-
-                                <div class="col-span-12 flex space-x-2">
-                                    <flux:button wire:click="updateSlide" variant="primary">
-                                        <div wire:loading.remove wire:target="updateSlide,image">Guardar cambios</div>
-                                        <div wire:loading wire:target="updateSlide,image">Procesando...</div>
-                                    </flux:button>
-                                    <flux:button wire:click="$set('editingIndex', null)" variant="primary">
-                                        Cancelar
-                                    </flux:button>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-                    
                     <div class="mt-4 space-y-4">
-                        @forelse ($content['slides'] as $index => $slide)
+                        @forelse($content['slides'] as $index => $slide)
                             <div class="flex items-center border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-700">
-                                <div class="w-20 h-20 flex-shrink-0">
-                                    <img src="{{ $slide['image'] }}" alt="{{ $slide['alt'] ?? '' }}" class="w-full h-full object-cover rounded-md">
+                                <div class="w-24 h-16 flex-shrink-0 bg-gray-100 rounded overflow-hidden">
+                                    @if(isset($slide['image']) && !empty($slide['image']))
+                                        <img src="{{ $slide['image'] }}" alt="{{ $slide['alt'] }}" class="w-full h-full object-cover">
+                                    @else
+                                        <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                            <span>Sin img</span>
+                                        </div>
+                                    @endif
                                 </div>
                                 
                                 <div class="ml-4 flex-grow">
-                                    <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $slide['alt'] ?? 'Sin texto alternativo' }}</p>
-                                    @if($slide['redirect'])
+                                    <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $slide['alt'] ?? 'Sin título' }}</p>
+                                    @if(!empty($slide['redirect']))
                                         <p class="text-xs text-blue-600 dark:text-blue-400 truncate">{{ $slide['redirect'] }}</p>
                                     @else
                                         <p class="text-xs text-zinc-500 dark:text-zinc-400">Sin URL de redirección</p>
@@ -241,6 +308,82 @@
                         @endforelse
                     </div>
                 </div>
+                
+                <!-- Gestor de archivos -->
+                @if($showFileManager)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <div class="flex justify-between items-center mb-3">
+                            <flux:heading size="sm">Seleccionar imagen existente</flux:heading>
+                            <flux:button wire:click="$toggle('showFileManager')" variant="ghost" size="sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </flux:button>
+                        </div>
+                        
+                        <!-- Navegación de directorios -->
+                        <div class="flex items-center space-x-1 mb-3 p-2 bg-white dark:bg-zinc-900 rounded-lg">
+                            <button wire:click="goToParentDirectory" class="p-1 rounded hover:bg-gray-200 dark:hover:bg-zinc-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                            
+                            <div class="text-xs text-gray-600 dark:text-zinc-300 truncate">
+                                <span wire:click="navigateTo('')" class="cursor-pointer hover:underline">Root</span>
+                                @if($currentPath)
+                                    @foreach(explode('/', $currentPath) as $index => $folder)
+                                        <span class="mx-1">/</span>
+                                        <span 
+                                            wire:click="navigateTo('{{ implode('/', array_slice(explode('/', $currentPath), 0, $index + 1)) }}')"
+                                            class="cursor-pointer hover:underline"
+                                        >
+                                            {{ $folder }}
+                                        </span>
+                                    @endforeach
+                                @endif
+                            </div>
+                        </div>
+                        
+                        <!-- Directorios -->
+                        @if(count($directories) > 0)
+                            <div class="mb-3">
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Carpetas:</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    @foreach($directories as $directory)
+                                        <div wire:click="navigateTo('{{ $directory['path'] }}')" 
+                                             class="flex items-center p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                            </svg>
+                                            <span class="text-sm truncate">{{ $directory['name'] }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                        
+                        <!-- Archivos de imágenes -->
+                        <div>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Imágenes:</p>
+                            @if(count($files) > 0)
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    @foreach($files as $file)
+                                        <div wire:click="selectImageFromManager('{{ $file['url'] }}')" 
+                                             class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                            <img src="{{ $file['url'] }}" alt="{{ $file['name'] }}" class="w-full aspect-square object-cover mb-1 rounded">
+                                            <p class="text-xs truncate">{{ $file['name'] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="p-4 bg-white dark:bg-zinc-900 rounded-lg text-center">
+                                    <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en esta carpeta</p>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endif
                 
                 <div class="flex justify-between items-center">
                     <div>

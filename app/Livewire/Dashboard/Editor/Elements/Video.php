@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Reactive;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Video extends Component
 {
@@ -19,6 +20,12 @@ class Video extends Component
     public $colspan;
     public $editingIndex = null;
     public $hasChanges = false;
+    public $showFileManager = false;
+    public $selectedVideoFromManager = null;
+    public $files = [];
+    public $directories = [];
+    public $currentPath = '';
+    public $disk = 'public';
     
     public function mount()
     {
@@ -34,6 +41,89 @@ class Video extends Component
         
         $this->colspan = $this->content['colspan'] ?? 1;
         $this->background = $this->content['background'] ?? '#f3f4f6';
+        $this->refreshFiles();
+    }
+    
+    public function refreshFiles()
+    {
+        $this->files = [];
+        $this->directories = [];
+        
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath);
+            $directories = Storage::disk($this->disk)->directories($this->currentPath);
+            
+            // Procesar archivos (sólo videos)
+            foreach ($contents as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                try {
+                    $extension = pathinfo($path, PATHINFO_EXTENSION);
+                    
+                    // Solo procesamos videos
+                    $validExtensions = ['mp4', 'webm', 'ogv', 'mov', 'avi'];
+                    if (!in_array(strtolower($extension), $validExtensions)) {
+                        continue;
+                    }
+                    
+                    $fileUrl = '';
+                    // Solo generar URL si el disco es público
+                    if ($this->disk === 'public') {
+                        $fileUrl = asset('storage/' . $path);
+                    }
+                    
+                    $this->files[] = [
+                        'name' => basename($path),
+                        'path' => $path,
+                        'url' => $fileUrl,
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+            
+            // Procesar directorios
+            foreach ($directories as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                $this->directories[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                ];
+            }
+        } catch (\Exception $e) {
+            if (!empty($this->currentPath)) {
+                $this->currentPath = '';
+                $this->refreshFiles();
+            }
+        }
+    }
+    
+    public function navigateTo($path)
+    {
+        $this->currentPath = $path;
+        $this->refreshFiles();
+    }
+    
+    public function goToParentDirectory()
+    {
+        if (empty($this->currentPath)) {
+            return;
+        }
+        
+        $parentPath = Str::beforeLast($this->currentPath, '/');
+        $this->navigateTo($parentPath);
+    }
+    
+    public function selectVideoFromManager($url)
+    {
+        $this->selectedVideoFromManager = $url;
+        $this->src = $url;
+        $this->showFileManager = false;
     }
     
     public function updatedContentSrc($value)
@@ -77,12 +167,18 @@ class Video extends Component
     
     public function addItem()
     {
-        if (empty($this->src)) {
+        if (empty($this->src) && !$this->selectedVideoFromManager) {
             return;
         }
         
+        $videoSrc = $this->src;
+        
+        if ($this->selectedVideoFromManager) {
+            $videoSrc = $this->selectedVideoFromManager;
+        }
+        
         // Validar URL manualmente para permitir @ al principio
-        if (!$this->validateVideoUrl($this->src)) {
+        if (!$this->validateVideoUrl($videoSrc) && !$this->selectedVideoFromManager) {
             $this->addError('src', 'La URL no es válida.');
             return;
         }
@@ -92,7 +188,6 @@ class Video extends Component
         ]);
         
         // Añadir @ al principio si no lo tiene
-        $videoSrc = $this->src;
         if (substr($videoSrc, 0, 1) !== '@' && filter_var($videoSrc, FILTER_VALIDATE_URL)) {
             $videoSrc = '@' . $videoSrc;
         }
@@ -105,7 +200,7 @@ class Video extends Component
             'is_youtube' => $this->isYoutubeUrl($videoSrc),
         ];
         
-        $this->reset(['src', 'title']);
+        $this->reset(['src', 'title', 'selectedVideoFromManager']);
         $this->hasChanges = true;
     }
     
@@ -123,8 +218,14 @@ class Video extends Component
     {
         if ($this->editingIndex === null) return;
         
+        $videoSrc = $this->src;
+        
+        if ($this->selectedVideoFromManager) {
+            $videoSrc = $this->selectedVideoFromManager;
+        }
+        
         // Validar URL manualmente para permitir @ al principio
-        if (!$this->validateVideoUrl($this->src)) {
+        if (!$this->validateVideoUrl($videoSrc) && !$this->selectedVideoFromManager) {
             $this->addError('src', 'La URL no es válida.');
             return;
         }
@@ -134,7 +235,6 @@ class Video extends Component
         ]);
         
         // Añadir @ al principio si no lo tiene
-        $videoSrc = $this->src;
         if (substr($videoSrc, 0, 1) !== '@' && filter_var($videoSrc, FILTER_VALIDATE_URL)) {
             $videoSrc = '@' . $videoSrc;
         }
@@ -146,7 +246,7 @@ class Video extends Component
         $item['background'] = $this->background;
         $item['is_youtube'] = $this->isYoutubeUrl($videoSrc);
         
-        $this->reset(['src', 'title', 'editingIndex']);
+        $this->reset(['src', 'title', 'editingIndex', 'selectedVideoFromManager']);
         $this->hasChanges = true;
     }
     

@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard\Editor\Elements;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Menu extends Component
 {
@@ -18,6 +19,12 @@ class Menu extends Component
     public $hoverColor;
     public $editingIndex = null;
     public $hasChanges = false;
+    public $showFileManager = false;
+    public $selectedImageFromManager = null;
+    public $files = [];
+    public $directories = [];
+    public $currentPath = '';
+    public $disk = 'public';
     
     public function mount()
     {
@@ -27,26 +34,120 @@ class Menu extends Component
         
         $this->colspan = $this->content['colspan'] ?? 1;
         $this->hoverColor = $this->content['hoverColor'] ?? '#39a900';
+        $this->refreshFiles();
+    }
+    
+    public function refreshFiles()
+    {
+        $this->files = [];
+        $this->directories = [];
+        
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath);
+            $directories = Storage::disk($this->disk)->directories($this->currentPath);
+            
+            // Procesar archivos (sólo imágenes)
+            foreach ($contents as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                try {
+                    $extension = pathinfo($path, PATHINFO_EXTENSION);
+                    
+                    // Solo procesamos imágenes
+                    $validExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                    if (!in_array(strtolower($extension), $validExtensions)) {
+                        continue;
+                    }
+                    
+                    $fileUrl = '';
+                    // Solo generar URL si el disco es público
+                    if ($this->disk === 'public') {
+                        $fileUrl = asset('storage/' . $path);
+                    }
+                    
+                    $this->files[] = [
+                        'name' => basename($path),
+                        'path' => $path,
+                        'url' => $fileUrl,
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+            
+            // Procesar directorios
+            foreach ($directories as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                $this->directories[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                ];
+            }
+        } catch (\Exception $e) {
+            if (!empty($this->currentPath)) {
+                $this->currentPath = '';
+                $this->refreshFiles();
+            }
+        }
+    }
+    
+    public function navigateTo($path)
+    {
+        $this->currentPath = $path;
+        $this->refreshFiles();
+    }
+    
+    public function goToParentDirectory()
+    {
+        if (empty($this->currentPath)) {
+            return;
+        }
+        
+        $parentPath = Str::beforeLast($this->currentPath, '/');
+        $this->navigateTo($parentPath);
+    }
+    
+    public function selectImageFromManager($url)
+    {
+        $this->selectedImageFromManager = $url;
+        $this->showFileManager = false;
     }
     
     public function addItem()
     {
         $this->validate([
-            'icon' => 'required|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'icon' => 'nullable|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'title' => 'required|string',
             'redirect' => 'nullable|string',
         ]);
         
-        $this->icon->store('menu', 'public');
+        $iconPath = null;
+        
+        if ($this->icon) {
+            $this->icon->store('menu', 'public');
+            $iconPath = asset('storage/menu/' . $this->icon->hashName());
+        } elseif ($this->selectedImageFromManager) {
+            $iconPath = $this->selectedImageFromManager;
+        }
+        
+        if (!$iconPath) {
+            session()->flash('error', 'Debes seleccionar una imagen para el icono');
+            return;
+        }
         
         $this->content['items'][] = [
             'id' => uniqid(),
-            'icon' => asset('storage/menu/' . $this->icon->hashName()),
+            'icon' => $iconPath,
             'title' => $this->title,
             'redirect' => $this->redirect,
         ];
         
-        $this->reset(['icon', 'title', 'redirect']);
+        $this->reset(['icon', 'title', 'redirect', 'selectedImageFromManager']);
         $this->hasChanges = true;
     }
     
@@ -73,12 +174,14 @@ class Menu extends Component
         if ($this->icon) {
             $this->icon->store('menu', 'public');
             $item['icon'] = asset('storage/menu/' . $this->icon->hashName());
+        } elseif ($this->selectedImageFromManager) {
+            $item['icon'] = $this->selectedImageFromManager;
         }
         
         $item['title'] = $this->title;
         $item['redirect'] = $this->redirect;
         
-        $this->reset(['icon', 'title', 'redirect', 'editingIndex']);
+        $this->reset(['icon', 'title', 'redirect', 'editingIndex', 'selectedImageFromManager']);
         $this->hasChanges = true;
     }
     

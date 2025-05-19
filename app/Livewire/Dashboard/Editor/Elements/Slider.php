@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard\Editor\Elements;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Slider extends Component
 {
@@ -17,6 +18,12 @@ class Slider extends Component
     public $colspan;
     public $editingIndex = null;
     public $hasChanges = false;
+    public $showFileManager = false;
+    public $selectedImageFromManager = null;
+    public $files = [];
+    public $directories = [];
+    public $currentPath = '';
+    public $disk = 'public';
     
     public function mount()
     {
@@ -25,26 +32,120 @@ class Slider extends Component
         }
         
         $this->colspan = $this->content['colspan'] ?? 1;
+        $this->refreshFiles();
+    }
+    
+    public function refreshFiles()
+    {
+        $this->files = [];
+        $this->directories = [];
+        
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath);
+            $directories = Storage::disk($this->disk)->directories($this->currentPath);
+            
+            // Procesar archivos (sólo imágenes)
+            foreach ($contents as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                try {
+                    $extension = pathinfo($path, PATHINFO_EXTENSION);
+                    
+                    // Solo procesamos imágenes
+                    $validExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                    if (!in_array(strtolower($extension), $validExtensions)) {
+                        continue;
+                    }
+                    
+                    $fileUrl = '';
+                    // Solo generar URL si el disco es público
+                    if ($this->disk === 'public') {
+                        $fileUrl = asset('storage/' . $path);
+                    }
+                    
+                    $this->files[] = [
+                        'name' => basename($path),
+                        'path' => $path,
+                        'url' => $fileUrl,
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+            
+            // Procesar directorios
+            foreach ($directories as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                $this->directories[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                ];
+            }
+        } catch (\Exception $e) {
+            if (!empty($this->currentPath)) {
+                $this->currentPath = '';
+                $this->refreshFiles();
+            }
+        }
+    }
+    
+    public function navigateTo($path)
+    {
+        $this->currentPath = $path;
+        $this->refreshFiles();
+    }
+    
+    public function goToParentDirectory()
+    {
+        if (empty($this->currentPath)) {
+            return;
+        }
+        
+        $parentPath = Str::beforeLast($this->currentPath, '/');
+        $this->navigateTo($parentPath);
+    }
+    
+    public function selectImageFromManager($url)
+    {
+        $this->selectedImageFromManager = $url;
+        $this->showFileManager = false;
     }
     
     public function addSlide()
     {
         $this->validate([
-            'image' => 'required|image|max:2048',
+            'image' => 'nullable|image|max:2048',
             'alt' => 'nullable|string',
             'redirect' => 'nullable|string',
         ]);
         
-        $this->image->store('slider', 'public');
+        $imagePath = null;
+        
+        if ($this->image) {
+            $this->image->store('slider', 'public');
+            $imagePath = asset('storage/slider/' . $this->image->hashName());
+        } elseif ($this->selectedImageFromManager) {
+            $imagePath = $this->selectedImageFromManager;
+        }
+        
+        if (!$imagePath) {
+            session()->flash('error', 'Debes seleccionar una imagen para el slider');
+            return;
+        }
         
         $this->content['slides'][] = [
             'id' => uniqid(),
-            'image' => asset('storage/slider/' . $this->image->hashName()),
+            'image' => $imagePath,
             'alt' => $this->alt,
             'redirect' => $this->redirect,
         ];
         
-        $this->reset(['image', 'alt', 'redirect']);
+        $this->reset(['image', 'alt', 'redirect', 'selectedImageFromManager']);
         $this->hasChanges = true;
     }
     
@@ -71,12 +172,14 @@ class Slider extends Component
         if ($this->image) {
             $this->image->store('slider', 'public');
             $slide['image'] = asset('storage/slider/' . $this->image->hashName());
+        } elseif ($this->selectedImageFromManager) {
+            $slide['image'] = $this->selectedImageFromManager;
         }
         
         $slide['alt'] = $this->alt;
         $slide['redirect'] = $this->redirect;
         
-        $this->reset(['image', 'alt', 'redirect', 'editingIndex']);
+        $this->reset(['image', 'alt', 'redirect', 'editingIndex', 'selectedImageFromManager']);
         $this->hasChanges = true;
     }
     
