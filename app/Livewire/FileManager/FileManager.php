@@ -27,6 +27,7 @@ class FileManager extends Component
     public $moveToPath = '';
     public $movingFiles = false;
     public $directoryTree = [];
+    public $fileManagerMode = 'normal'; // normal o selector
     
     protected $listeners = [
         'refreshFileManager' => 'refreshFiles',
@@ -34,9 +35,10 @@ class FileManager extends Component
         'directoryCreated' => 'refreshFiles',
     ];
 
-    public function mount($path = '')
+    public function mount($path = '', $fileManagerMode = 'normal')
     {
         $this->currentPath = $path;
+        $this->fileManagerMode = $fileManagerMode;
         $this->refreshFiles();
     }
 
@@ -53,6 +55,14 @@ class FileManager extends Component
             foreach ($contents as $path) {
                 // Verificar que el archivo realmente existe antes de procesarlo
                 if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                // Si estamos en modo selector, solo procesamos imágenes
+                $extension = File::extension($path);
+                $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                
+                if ($this->fileManagerMode === 'selector' && !in_array(strtolower($extension), $allowedExtensions)) {
                     continue;
                 }
                 
@@ -78,7 +88,7 @@ class FileManager extends Component
                         'path' => $path,
                         'size' => $this->formatSize($size),
                         'last_modified' => $lastModified,
-                        'extension' => File::extension($path),
+                        'extension' => $extension,
                         'mime_type' => $mimeType,
                         'url' => $fileUrl,
                     ];
@@ -620,6 +630,14 @@ class FileManager extends Component
         $this->movingFiles = false;
         $this->moveToPath = '';
         $this->directoryTree = [];
+    }
+
+    public function selectFileForEditor($filePath)
+    {
+        if ($this->fileManagerMode === 'selector') {
+            $fileUrl = $this->getFileUrl($filePath);
+            $this->dispatch('image-selected', imagePath: $fileUrl);
+        }
     }
 
     public function render()

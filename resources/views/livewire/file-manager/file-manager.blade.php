@@ -75,7 +75,13 @@
         <!-- Barra superior con controles -->
         <div class="p-2 border-b border-gray-200 dark:border-zinc-700 flex justify-between items-center">
             <div class="flex items-center">
-                <h1 class="text-base font-semibold text-gray-800 dark:text-zinc-100">Gestor de Archivos</h1>
+                <h1 class="text-base font-semibold text-gray-800 dark:text-zinc-100">
+                    @if($fileManagerMode === 'selector')
+                        Seleccionar Imagen
+                    @else
+                        Gestor de Archivos
+                    @endif
+                </h1>
                 
                 <!-- Selector de disco -->
                 <div class="ml-3">
@@ -87,65 +93,76 @@
             </div>
             
             <div class="flex space-x-1">
-                <!-- Botón para alternar vista -->
-                <button 
-                    type="button"
-                    wire:click="toggleViewMode"
-                    class="px-2 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
-                >
-                    <i class="fas {{ $viewMode === 'grid' ? 'fa-list' : 'fa-th' }}"></i>
-                </button>
-                
-                <!-- Botón de subida de archivos -->
-                <button 
-                    type="button"
-                    @click="showUploadModal = true"
-                    class="px-2 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
-                >
-                    <i class="fas fa-upload mr-1"></i> Subir
-                </button>
-                
-                <!-- Botón de crear directorio -->
-                <button 
-                    type="button"
-                    @click="showCreateDirModal = true"
-                    class="px-2 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700 transition-colors"
-                >
-                    <i class="fas fa-folder-plus mr-1"></i> Nuevo
-                </button>
-                
-                <!-- Botón de mover (solo visible si hay seleccionados) -->
-                <button 
-                    type="button"
-                    x-show="$wire.selectedFiles.length > 0"
-                    x-cloak
-                    wire:click="startMovingFiles"
-                    class="px-2 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors"
-                >
-                    <i class="fas fa-exchange-alt mr-1"></i> Mover
-                </button>
-                
-                <!-- Botón de comprimir (solo visible si hay seleccionados) -->
-                <button 
-                    type="button"
-                    x-show="$wire.selectedFiles.length > 0"
-                    x-cloak
-                    wire:click="compressFiles"
-                    class="px-2 py-1 text-sm bg-yellow-600 text-white rounded hover:bg-yellow-700 transition-colors"
-                >
-                    <i class="fas fa-file-archive mr-1"></i> Comprimir
-                </button>
-                
-                <!-- Botón de eliminar (solo visible si hay seleccionados) -->
-                <button 
-                    type="button"
-                    x-show="$wire.selectedFiles.length > 0"
-                    x-cloak
-                    @click="confirmDelete = true"
-                    class="px-2 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
-                >
-                    <i class="fas fa-trash mr-1"></i> Eliminar
-                </button>
+                @if($fileManagerMode === 'selector')
+                    <!-- Botones adicionales para el modo selector -->
+                    <button 
+                        type="button"
+                        @click="$dispatch('close-modal', {name: 'file-manager-modal'})"
+                        class="px-2 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                    >
+                        <i class="fas fa-times"></i> Cerrar
+                    </button>
+                @else
+                    <!-- Botón para alternar vista -->
+                    <button 
+                        type="button"
+                        wire:click="toggleViewMode"
+                        class="px-2 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                    >
+                        <i class="fas {{ $viewMode === 'grid' ? 'fa-list' : 'fa-th' }}"></i>
+                    </button>
+                    
+                    <!-- Botón de subida de archivos -->
+                    <button 
+                        type="button"
+                        @click="showUploadModal = true"
+                        class="px-2 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                    >
+                        <i class="fas fa-upload mr-1"></i> Subir
+                    </button>
+                    
+                    <!-- Botón de crear directorio -->
+                    <button 
+                        type="button"
+                        @click="showCreateDirModal = true"
+                        class="px-2 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700 transition-colors"
+                    >
+                        <i class="fas fa-folder-plus mr-1"></i> Nuevo
+                    </button>
+                    
+                    <!-- Botón de mover (solo visible si hay seleccionados) -->
+                    <button 
+                        type="button"
+                        x-show="$wire.selectedFiles.length > 0"
+                        x-cloak
+                        wire:click="startMovingFiles"
+                        class="px-2 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors"
+                    >
+                        <i class="fas fa-exchange-alt mr-1"></i> Mover
+                    </button>
+                    
+                    <!-- Botón de comprimir (solo visible si hay seleccionados) -->
+                    <button 
+                        type="button"
+                        x-show="$wire.selectedFiles.length > 0"
+                        x-cloak
+                        wire:click="compressFiles"
+                        class="px-2 py-1 text-sm bg-yellow-600 text-white rounded hover:bg-yellow-700 transition-colors"
+                    >
+                        <i class="fas fa-file-archive mr-1"></i> Comprimir
+                    </button>
+                    
+                    <!-- Botón de eliminar (solo visible si hay seleccionados) -->
+                    <button 
+                        type="button"
+                        x-show="$wire.selectedFiles.length > 0"
+                        x-cloak
+                        @click="confirmDelete = true"
+                        class="px-2 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
+                    >
+                        <i class="fas fa-trash mr-1"></i> Eliminar
+                    </button>
+                @endif
             </div>
         </div>
         
@@ -258,30 +275,62 @@
                                             src="{{ $file['url'] }}" 
                                             alt="{{ $file['name'] }}" 
                                             class="w-10 h-10 object-cover"
-                                            @click="openPreview($wire.files[{{ $loop->index }}])"
+                                            @if($fileManagerMode === 'selector')
+                                                @click="$wire.selectFileForEditor('{{ $file['path'] }}')"
+                                            @else
+                                                @click="openPreview($wire.files[{{ $loop->index }}])"
+                                            @endif
                                         >
+                                        
+                                        <!-- Botón de selección en modo selector -->
+                                        @if($fileManagerMode === 'selector')
+                                            <div 
+                                                class="absolute -top-1 -right-1 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-600"
+                                                wire:click="selectFileForEditor('{{ $file['path'] }}')"
+                                            >
+                                                <i class="fas fa-check text-xs"></i>
+                                            </div>
+                                        @endif
                                     @else
                                         <!-- Icono para otros tipos de archivo -->
                                         <i 
                                             class="fas text-xl text-gray-400 dark:text-zinc-300" 
                                             :class="getIconClass('{{ $file['extension'] }}')"
-                                            @click="openPreview($wire.files[{{ $loop->index }}])"
+                                            @if($fileManagerMode === 'selector' && in_array(strtolower($file['extension']), ['svg']))
+                                                @click="$wire.selectFileForEditor('{{ $file['path'] }}')"
+                                            @else
+                                                @click="openPreview($wire.files[{{ $loop->index }}])"
+                                            @endif
                                         ></i>
+                                        
+                                        <!-- Botón de selección para SVG en modo selector -->
+                                        @if($fileManagerMode === 'selector' && in_array(strtolower($file['extension']), ['svg']))
+                                            <div 
+                                                class="absolute -top-1 -right-1 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-600"
+                                                wire:click="selectFileForEditor('{{ $file['path'] }}')"
+                                            >
+                                                <i class="fas fa-check text-xs"></i>
+                                            </div>
+                                        @endif
                                     @endif
                                     
-                                    <div 
-                                        class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
-                                        wire:click.stop="toggleSelect('{{ $file['path'] }}')"
-                                    >
-                                        <i 
-                                            class="fas text-xs" 
-                                            :class="$wire.selectedFiles.includes('{{ $file['path'] }}') ? 'fa-check text-blue-500' : 'fa-plus text-gray-400 dark:text-zinc-400'"
-                                        ></i>
-                                    </div>
+                                    @if($fileManagerMode !== 'selector')
+                                        <div 
+                                            class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
+                                            wire:click.stop="toggleSelect('{{ $file['path'] }}')"
+                                        >
+                                            <i 
+                                                class="fas text-xs" 
+                                                :class="$wire.selectedFiles.includes('{{ $file['path'] }}') ? 'fa-check text-blue-500' : 'fa-plus text-gray-400 dark:text-zinc-400'"
+                                            ></i>
+                                        </div>
+                                    @endif
                                 </div>
                                 <div 
                                     class="mt-1 text-center w-full truncate text-xs"
-                                    @click="openPreview($wire.files[{{ $loop->index }}])"
+                                    @if($fileManagerMode !== 'selector')
+                                        @click="openPreview($wire.files[{{ $loop->index }}])"
+                                    @endif
                                 >
                                     {{ $file['name'] }}
                                 </div>

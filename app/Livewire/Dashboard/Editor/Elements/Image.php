@@ -14,6 +14,9 @@ class Image extends Component
 
     public $src;
 
+    public $showFileManager = false;
+
+    protected $listeners = ['imagenSeleccionada' => 'seleccionarImagen'];
 
     public function updatedSrc()
     {
@@ -24,6 +27,16 @@ class Image extends Component
         $this->src->store('images', 'public');
 
         $this->content['src'] = asset('storage/images/' . $this->src->hashName());
+    }
+    
+    public function seleccionarImagen($url)
+    {
+        $this->content['src'] = $url;
+    }
+    
+    public function abrirSelector()
+    {
+        $this->dispatch('openSelectorImagenes');
     }
 
     public function render()
