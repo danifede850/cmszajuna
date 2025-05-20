@@ -11,8 +11,7 @@
                 scroll-behavior: smooth;
             }
             body {
-                background: linear-gradient(135deg, var(--primary-color), #031d2b);
-                transition: background 0.5s ease;
+              
             }
             .auth-container {
                 background: rgba(255, 255, 255, 0.05);
