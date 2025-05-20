@@ -1,77 +1,159 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
-    <div class="p-4">
-        <div class="bg-[#e6e6e6] rounded-[50px] h-fit p-[50px] w-full flex flex-col gap-4">
-            <div class="flex gap-4 ">
-                <a href="#" class="text-[#04324d] font-bold" onclick="mostrarFormulario('aprendices')">Ingreso curso
-                    Zajuna</a>
-                <div class=" border-l-4 border-[#39a900] "></div>
-                <a href="#" class="text-[#04324d] font-bold" onclick="mostrarFormulario('administrativos')">Ingreso
-                    Administrativos Zajuna</a>
-            </div>
+  <!--
+  Este componente Svelte representa un formulario de inicio de sesión con dos modos: 
+  uno para usuarios generales y otro para administradores. 
 
-            <div id="formulario-aprendices" class="pt-[20px] flex flex-col gap-4">
-                <h1 class="text-2xl font-bold text-[#39a900]">Tipo de Documento</h1>
-                <select name="typeDocuments" class="bg-white border border-gray-300 rounded-xl p-4 w-full">
-                    <option value="Cedula de Identidad">Cédula de Identidad</option>
-                    <option value="DNI">DNI</option>
-                    <option value="Carnet de Extranjeria">Carnet de Extranjería</option>
-                    <option value="Pasaporte">Pasaporte</option>
-                    <option value="PPT">Permiso por Protección Temporal</option>
-                </select>
+  Variables:
+  - loginAdmin: Booleano que indica si el modo de inicio de sesión es para administradores.
+  - redes: Array de objetos que contiene información sobre redes sociales.
 
-                <h1 class="text-2xl font-bold text-[#39a900]">Número de Documento</h1>
-                <input type="text" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
-                    placeholder="Ingrese su número de documento">
+  Funciones:
+  - toggleLogin: Alterna el valor de loginAdmin.
+  - isCAP: Verifica si la URL actual es "https://caplms.sena.edu.co/".
 
-                <h1 class="text-2xl font-bold text-[#39a900]">Contraseña</h1>
-                <input type="password" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
-                    placeholder="Ingrese su contraseña">
-            </div>
+  Hooks:
+  - onMount: Al montar el componente, verifica si la URL es "https://caplms.sena.edu.co/" y establece loginAdmin en true si es así.
 
-            <div id="formulario-administrativos" class="pt-[20px] flex flex-col gap-4 hidden">
+  Estructura del componente:
+  - Un contenedor principal con clases de estilo.
+  - Un div que contiene los botones para alternar entre los modos de inicio de sesión.
+  - Un formulario de inicio de sesión para usuarios generales que se muestra si loginAdmin es false y la URL no es "https://caplms.sena.edu.co/".
+  - Un formulario de inicio de sesión para administradores que se muestra si loginAdmin es true o la URL es "https://caplms.sena.edu.co/".
+  - Un contenedor que muestra enlaces a redes sociales.
 
+  Estilos:
+  - Se eliminan los botones de incremento y decremento del input de tipo número con id "documentNumber".
+  - Se define un estilo para cambiar el color de los enlaces de redes sociales al pasar el cursor sobre ellos.
+-->
+<script>
+  import { onMount } from "svelte";
+  let loginAdmin = false;
 
-                <h1 class="text-2xl font-bold text-[#39a900]">Usuario</h1>
-                <input type="text" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
-                    placeholder="Ingrese su número de documento">
+  function toggleLogin() {
+    loginAdmin = !loginAdmin;
+  }
 
-                <h1 class="text-2xl font-bold text-[#39a900]">Contraseña</h1>
-                <input type="password" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
-                    placeholder="Ingrese su contraseña">
-            </div>
+  function isCAP() {
+    return (
+      typeof window !== "undefined" &&
+      window.location.href === "https://caplms.sena.edu.co/"
+    );
+  }
 
-            <div class="flex flex-col">
-                <a href="#" class="text-[#04324d] underline font-bold">Olvidé mi Contraseña</a>
-                <a href="#" class="text-[#04324d] underline font-bold">Mi usuario está bloqueado o inactivo</a>
-            </div>
+  let redes = [
+    {
+      name: "Facebook",
+      url: "https://www.facebook.com/zajunacollege",
+      zicon: "zicon-facebook",
+      color: "#3B5998",
+    },
+    {
+      name: "Instagram",
+      url: "https://www.instagram.com/zajunacollege/",
+      zicon: "zicon-instagram",
+      color: "#C13584",
+    },
+    {
+      name: "Youtube",
+      url: "https://www.youtube.com/channel/UCnqQbO3sYhPmZpQ4Qw0w6xg",
+      zicon: "zicon-youtube",
+      color: "#FF0000",
+    },
+    {
+      name: "Twitter",
+      url: "https://twitter.com/zajunacollege",
+      zicon: "zicon-x",
+      color: "#00acee",
+    },
+  ];
+  onMount(() => {
+    if (isCAP()) {
+      loginAdmin = true;
+    }
+  });
+</script>
 
-            <button class="bg-[#39a900] text-white rounded-xl p-2 font-bold text-2xl">Iniciar Sesión</button>
-        </div>
+<div class="flex flex-col lg:flex-row items-center gap-2 w-full">
+  <div class="bg-gray-200 rounded-3xl shadow p-9 overflow-hidden w-full h-full">
+    <div
+      class="w-full h-auto grid grid-cols-2 items-center gap-1 text-sm font-semibold text-balance text-secondary-default"
+    >
+      @if(!$isCAP)
+        <button wire:click="toggleLogin" class="{{ !$loginAdmin ? 'underline font-bold' : '' }} text-start border-r-4 border-primary-default">
+          Ingreso Cursos Zajuna
+        </button>
+      @endif
+      <button wire:click="toggleLogin" class="{{ $loginAdmin ? 'underline font-bold' : '' }} pl-2 text-start {{ $isCAP ? 'col-span-2 justify-self-center' : '' }}">
+        Ingreso Administrativos
+      </button>
     </div>
+    @if(!$loginAdmin && !$isCAP)
+      <form class="flex flex-col mt-2 gap-2" action="{{ route('login.user') }}" method="post">
+        @csrf
+        <label class="text-primary-default text-lg font-bold" for="documentType">Tipo de documento</label>
+        <select class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" id="documentType" name="typeDocument" required>
+          <option value="" disabled selected>Seleccione su documento</option>
+          <option value="CC">Cedula de ciudadania</option>
+          <option value="TI">Tarjeta de identidad</option>
+          <option value="CE">Cedula de Extrangeria</option>
+          <option value="PEP">PEP</option>
+          <option value="PPT">Permiso por Portección Temporal</option>
+        </select>
 
-    <script>
-        function mostrarFormulario(tipo) {
-            document.getElementById('formulario-aprendices').classList.add('hidden');
-            document.getElementById('formulario-administrativos').classList.add('hidden');
+        <label class="text-primary-default text-lg font-bold" for="documentNumber">Número de documento</label>
+        <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="number" id="documentNumber" name="document" placeholder="Escriba su documento" required />
 
-            document.getElementById(`formulario-${tipo}`).classList.remove('hidden');
-        }
-    </script>
-    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-96 overflow-hidden">
-        <div class="space-y-6" x-data="{
-            colspan: {{ $content['colspan'] }},
-        }">
-            <div>
-                <flux:heading size="lg">Editar Login</flux:heading>
-                <flux:text class="mt-2">Haz cambios al login.</flux:text>
-            </div>
-            <flux:input label="Colspan" placeholder="colspan" x-model="colspan" type="number" max="12" min="1" />
-            <div class="flex">
-                <flux:spacer />
-                <flux:button type="submit" variant="primary"
-                    @click="$dispatch('edit-element', {id: {{ $content['id'] }}, object: {colspan: colspan}}), $flux.modal('edit-element-{{ $content['id'] }}').close()">
-                    Guardar cambios</flux:button>
-            </div>
-        </div>
-    </flux:modal>
+        <label class="text-primary-default text-lg font-bold" for="password">Contraseña</label>
+        <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="password" id="password" name="password" placeholder="Escriba su contraseña" required />
+
+        <a class="text-secondary-default font-semibold hover:underline text-sm underline" href="{{ route('password.request') }}">Olvidé mi contraseña</a>
+        <a class="text-secondary-default font-semibold hover:underline text-sm underline" href="{{ route('account.locked') }}">Mi usuario está bloqueado o inactivo</a>
+
+        <button class="bg-primary-default w-44 font-bold text-white p-1 rounded-2xl mt-2 self-center" type="submit" name="form_login_user">
+          Ingresar
+        </button>
+      </form>
+    @else
+      <form class="flex flex-col mt-12 gap-2" action="{{ route('admin.login') }}" method="post">
+        @csrf
+        <input type="hidden" name="logintoken" value="Qi1ugRPujlsHOdPXnCzQnhlytHYzRYCt" />
+        
+        <label class="text-primary-default text-lg font-bold" for="username">Usuario</label>
+        <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="text" id="username" name="username" placeholder="Escriba su usuario" />
+
+        <label class="text-primary-default text-lg font-bold" for="password">Contraseña</label>
+        <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="password" id="password" name="password" placeholder="Escriba su contraseña" />
+
+        <button class="bg-primary-default w-44 font-bold text-white p-1 rounded-2xl mt-2 self-center" type="submit">
+          Ingresar
+        </button>
+      </form>
+    @endif
+  </div>
+  <div class="flex flex-row lg:flex-col gap-3">
+    @foreach($redes as $red)
+      <a href="{{ $red['url'] }}" class="flex justify-center items-center">
+        <img 
+          src="{{ $red['image'] }}" 
+          alt="{{ $red['name'] }}"
+          class="w-10 h-10 hover:scale-105 hover:drop-shadow-sm transition-all duration-300"
+        />
+      </a>
+    @endforeach
+  </div>
+</div>
+
+<style>
+  /* Remueve el spin o las flechas que por defecto trae el imput de tipo numerico pero del imput que contine el id documentNumber */
+  input[type="number"]#documentNumber::-webkit-outer-spin-button,
+  input[type="number"]#documentNumber::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .link:hover {
+    color: var(--link-color);
+  }
+</style>
+
 </x-dashboard.editor.card-elements>
