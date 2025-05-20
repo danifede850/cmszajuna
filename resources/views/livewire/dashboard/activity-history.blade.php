@@ -95,13 +95,14 @@
                             @if(!empty($activity['components_details']))
                             <div class="mt-2 border-l-2 border-zinc-200 dark:border-zinc-700 pl-3">
                                 <p class="text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                                    Componentes {{ $activity['is_first_save'] ? 'creados' : 'modificados' }}:
+                                    Cambios realizados:
                                 </p>
                                 <ul class="mt-1 space-y-1">
                                     @foreach($activity['components_details'] as $componentDetail)
                                     <li class="text-sm">
                                         <span class="
-                                            @if($componentDetail['type'] == 'Texto') text-purple-600 dark:text-purple-400
+                                            @if($componentDetail['type'] == 'Sección') text-emerald-600 dark:text-emerald-400
+                                            @elseif($componentDetail['type'] == 'Texto') text-purple-600 dark:text-purple-400
                                             @elseif($componentDetail['type'] == 'Imagen') text-amber-600 dark:text-amber-400
                                             @elseif($componentDetail['type'] == 'Video') text-green-600 dark:text-green-400
                                             @elseif($componentDetail['type'] == 'Formulario') text-indigo-600 dark:text-indigo-400
@@ -116,9 +117,20 @@
                                             font-medium">
                                             {{ $componentDetail['type'] }}
                                         </span> 
+                                        <span class="
+                                            @if($componentDetail['action'] == 'agregado' || $componentDetail['action'] == 'agregada') text-emerald-600 dark:text-emerald-400
+                                            @elseif($componentDetail['action'] == 'eliminado' || $componentDetail['action'] == 'eliminada') text-red-600 dark:text-red-400
+                                            @else text-blue-600 dark:text-blue-400
+                                            @endif
+                                            font-medium">
+                                            {{ $componentDetail['action'] }}
+                                        </span>
+                                        @if($componentDetail['type'] != 'Sección')
                                         <span class="text-zinc-500 dark:text-zinc-400">
-                                            ({{ $componentDetail['action'] }} en posición {{ $componentDetail['position'] }})
-                                        </span>: 
+                                            (posición {{ $componentDetail['position'] }})
+                                        </span>
+                                        @endif
+                                        : 
                                         <span class="text-zinc-700 dark:text-zinc-300">{{ $componentDetail['details'] }}</span>
                                     </li>
                                     @endforeach
