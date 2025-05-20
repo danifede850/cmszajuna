@@ -433,14 +433,15 @@
                                 @if(!empty($activity['components_details']) && count($activity['components_details']) > 0)
                                 <div class="mt-2 border-l-2 border-zinc-200 dark:border-zinc-700 pl-2">
                                     <p class="text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                                        Componentes {{ $activity['is_first_save'] ? 'creados:' : 'modificados:' }}
+                                        Cambios realizados:
                                     </p>
                                     <div class="mt-1">
                                         @foreach($activity['components_details'] as $index => $componentDetail)
                                             @if($index < 3)
                                             <div class="flex items-start text-xs mb-1">
                                                 <span class="inline-block w-2 h-2 mt-1 mr-1 rounded-full
-                                                    @if($componentDetail['type'] == 'Texto') bg-purple-500
+                                                    @if($componentDetail['type'] == 'Sección') bg-emerald-500
+                                                    @elseif($componentDetail['type'] == 'Texto') bg-purple-500
                                                     @elseif($componentDetail['type'] == 'Imagen') bg-amber-500
                                                     @elseif($componentDetail['type'] == 'Video') bg-green-500
                                                     @elseif($componentDetail['type'] == 'Formulario') bg-indigo-500
@@ -449,53 +450,44 @@
                                                     @else bg-zinc-500
                                                     @endif">
                                                 </span>
-                                                <div>
-                                                    <span class="
-                                                        @if($componentDetail['type'] == 'Texto') text-purple-600 dark:text-purple-400
-                                                        @elseif($componentDetail['type'] == 'Imagen') text-amber-600 dark:text-amber-400
-                                                        @elseif($componentDetail['type'] == 'Video') text-green-600 dark:text-green-400
-                                                        @elseif($componentDetail['type'] == 'Formulario') text-indigo-600 dark:text-indigo-400
-                                                        @elseif($componentDetail['type'] == 'Mapa') text-blue-600 dark:text-blue-400
-                                                        @elseif($componentDetail['type'] == 'Galería') text-red-600 dark:text-red-400
-                                                        @else text-zinc-600 dark:text-zinc-400
-                                                        @endif font-medium">
-                                                        {{ $componentDetail['type'] }}
-                                                    </span>
-                                                    <span class="text-zinc-500 dark:text-zinc-400 ml-1">
-                                                        ({{ $componentDetail['action'] }})
-                                                    </span>
-                                                    @if(!empty($componentDetail['details']))
-                                                        <span class="block text-zinc-600 dark:text-zinc-400 truncate max-w-xs">
-                                                            {{ $componentDetail['details'] }}
-                                                        </span>
+                                                <span class="
+                                                    @if($componentDetail['type'] == 'Sección') text-emerald-600 dark:text-emerald-400
+                                                    @elseif($componentDetail['type'] == 'Texto') text-purple-600 dark:text-purple-400
+                                                    @elseif($componentDetail['type'] == 'Imagen') text-amber-600 dark:text-amber-400
+                                                    @elseif($componentDetail['type'] == 'Video') text-green-600 dark:text-green-400
+                                                    @elseif($componentDetail['type'] == 'Formulario') text-indigo-600 dark:text-indigo-400
+                                                    @elseif($componentDetail['type'] == 'Mapa') text-blue-600 dark:text-blue-400
+                                                    @elseif($componentDetail['type'] == 'Galería') text-red-600 dark:text-red-400
+                                                    @else text-zinc-600 dark:text-zinc-400
                                                     @endif
-                                                </div>
+                                                    font-medium">
+                                                    {{ $componentDetail['type'] }}
+                                                </span>
+                                                <span class="
+                                                    @if($componentDetail['action'] == 'agregado' || $componentDetail['action'] == 'agregada') text-emerald-600 dark:text-emerald-400
+                                                    @elseif($componentDetail['action'] == 'eliminado' || $componentDetail['action'] == 'eliminada') text-red-600 dark:text-red-400
+                                                    @else text-blue-600 dark:text-blue-400
+                                                    @endif
+                                                    font-medium ml-1">
+                                                    {{ $componentDetail['action'] }}
+                                                </span>
+                                                @if($componentDetail['type'] != 'Sección')
+                                                <span class="text-zinc-500 dark:text-zinc-400 ml-1">
+                                                    (posición {{ $componentDetail['position'] }})
+                                                </span>
+                                                @endif
+                                                <span class="text-zinc-700 dark:text-zinc-300 ml-1">
+                                                    {{ $componentDetail['details'] }}
+                                                </span>
                                             </div>
                                             @endif
                                         @endforeach
-                                        
                                         @if(count($activity['components_details']) > 3)
                                             <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                                                <span>+ {{ count($activity['components_details']) - 3 }} componentes más</span>
+                                                + {{ count($activity['components_details']) - 3 }} cambios más
                                             </div>
                                         @endif
                                     </div>
-                                </div>
-                                @elseif(!empty($activity['components_used']))
-                                <div class="mt-1 flex flex-wrap gap-1">
-                                    @foreach($activity['components_used'] as $component)
-                                    <span class="
-                                        @if($component == 'Texto') bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300
-                                        @elseif($component == 'Imagen') bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300
-                                        @elseif($component == 'Formulario') bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300
-                                        @elseif($component == 'Mapa') bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300
-                                        @elseif($component == 'Galería') bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300
-                                        @else bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300
-                                        @endif
-                                        px-1.5 py-0.5 rounded text-xs">
-                                        {{ $component }}
-                                    </span>
-                                    @endforeach
                                 </div>
                                 @endif
                             </div>

@@ -47,47 +47,67 @@ class Header extends Component
             // Inicializar variable para verificar si es la primera vez que se guarda
             $isFirstSave = empty($previousView) || !isset($previousView['sections']);
             
-            if (isset($this->view['sections']) && is_array($this->view['sections'])) {
-                foreach ($this->view['sections'] as $sectionIndex => $section) {
-                    if (isset($section['name'])) {
-                        $sectionName = $section['name'];
+            // Detectar secciones agregadas o eliminadas
+            $previousSections = $previousView['sections'] ?? [];
+            $currentSections = $this->view['sections'] ?? [];
+            
+            // Detectar secciones eliminadas
+            foreach ($previousSections as $sectionIndex => $section) {
+                if (!isset($currentSections[$sectionIndex])) {
+                    $componentDetails[] = [
+                        'type' => 'Sección',
+                        'action' => 'eliminada',
+                        'details' => 'Se eliminó la sección "' . ($section['name'] ?? 'Sin nombre') . '"',
+                        'position' => $sectionIndex + 1
+                    ];
+                }
+            }
+            
+            // Detectar secciones agregadas
+            foreach ($currentSections as $sectionIndex => $section) {
+                if (!isset($previousSections[$sectionIndex])) {
+                    $componentDetails[] = [
+                        'type' => 'Sección',
+                        'action' => 'agregada',
+                        'details' => 'Se agregó la sección "' . ($section['name'] ?? 'Sin nombre') . '"',
+                        'position' => $sectionIndex + 1
+                    ];
+                }
+            }
+            
+            // Detectar cambios en componentes dentro de las secciones existentes
+            foreach ($currentSections as $sectionIndex => $section) {
+                if (isset($previousSections[$sectionIndex])) {
+                    $previousComponents = $previousSections[$sectionIndex]['components'] ?? [];
+                    $currentComponents = $section['components'] ?? [];
+                    
+                    // Detectar componentes eliminados
+                    foreach ($previousComponents as $componentIndex => $component) {
+                        if (!isset($currentComponents[$componentIndex])) {
+                            $componentDetails[] = [
+                                'type' => $this->mapComponentName($component['type']),
+                                'action' => 'eliminado',
+                                'details' => 'Se eliminó el componente',
+                                'position' => $componentIndex + 1
+                            ];
+                        }
                     }
                     
-                    // Identificar componentes utilizados y registrar detalles
-                    if (isset($section['components']) && is_array($section['components'])) {
-                        foreach ($section['components'] as $componentIndex => $component) {
-                            // Registrar tipo de componente para estadísticas generales
-                            if (isset($component['type']) && !in_array($component['type'], $componentsUsed)) {
-                                $componentsUsed[] = $this->mapComponentName($component['type']);
-                            }
+                    // Detectar componentes agregados o modificados
+                    foreach ($currentComponents as $componentIndex => $component) {
+                        $isNewComponent = !isset($previousComponents[$componentIndex]);
+                        $isModified = !$isNewComponent && $component != $previousComponents[$componentIndex];
+                        
+                        if ($isNewComponent || $isModified) {
+                            // Obtener detalles significativos según el tipo de componente
+                            $details = $this->getComponentDetails($component);
                             
-                            // Determinar si es un componente nuevo o modificado
-                            $isNewComponent = true;
-                            $isModified = false;
-                            
-                            if (!$isFirstSave && 
-                                isset($previousView['sections'][$sectionIndex]['components'][$componentIndex])) {
-                                $prevComponent = $previousView['sections'][$sectionIndex]['components'][$componentIndex];
-                                $isNewComponent = false;
-                                
-                                // Verificar si el componente ha sido modificado
-                                if (json_encode($component) !== json_encode($prevComponent)) {
-                                    $isModified = true;
-                                }
-                            }
-                            
-                            // Solo registrar componentes nuevos o modificados
-                            if ($isNewComponent || $isModified) {
-                                // Obtener detalles significativos según el tipo de componente
-                                $details = $this->getComponentDetails($component);
-                                
-                                $componentDetails[] = [
-                                    'type' => $this->mapComponentName($component['type']),
-                                    'action' => $isNewComponent ? 'agregado' : 'modificado',
-                                    'details' => $details,
-                                    'position' => $componentIndex + 1
-                                ];
-                            }
+                            $componentDetails[] = [
+                                'type' => $this->mapComponentName($component['type']),
+                                'action' => $isNewComponent ? 'agregado' : 'modificado',
+                                'details' => $details,
+                                'position' => $componentIndex + 1
+                            ];
                         }
                     }
                 }
