@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\PageController;
 use Livewire\Livewire;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\AccountController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -78,3 +81,9 @@ Route::get('/', [PageController::class, 'showHomepage'])->name('homepage');
 Route::get('/{pageSlug}', [PageController::class, 'show'])
     ->where('pageSlug', '[a-z0-9\\-]+') 
     ->name('page.show');
+
+// Rutas de autenticación
+Route::post('/login/user', [LoginController::class, 'userLogin'])->name('login.user');
+Route::post('/login/admin', [LoginController::class, 'adminLogin'])->name('admin.login');
+Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+Route::get('/account/locked', [AccountController::class, 'showLockedForm'])->name('account.locked');
