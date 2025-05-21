@@ -18,9 +18,22 @@
                 <flux:button variant="ghost" icon="eye">Vista previa</flux:button>
             </a>
             <select 
+                x-ref="pageSelector"
                 wire:model.live="pageId" 
-                wire:change="loadPage($event.target.value)"
-                class="block text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600"
+                @focus="window._lastPageId = $event.target.value"
+                @change="
+                    let current = JSON.stringify($wire.view);
+                    let saved = localStorage.getItem('editor-page');
+                    if (current !== saved) {
+                        if (!window.confirm('No has guardado tu progreso, se borrará si no guardas. ¿Deseas continuar?')) {
+                            $event.target.value = window._lastPageId;
+                            $wire.pageId = window._lastPageId;
+                            return;
+                        }
+                    }
+                    $wire.loadPage($event.target.value);
+                "
+                class="block w-48 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600"
             >
                 <option value="">Seleccionar página</option>
                 @forelse($pages as $page)
