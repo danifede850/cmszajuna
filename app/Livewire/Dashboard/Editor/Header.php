@@ -19,6 +19,16 @@ class Header extends Component
         $this->pages = Page::orderBy('order')->get();
     }
 
+    public function loadPage($pageId)
+    {
+        $page = Page::find($pageId);
+        if ($page) {
+            $this->view = $page->view ?? [];
+            $this->js('localStorage.setItem("editor-page", JSON.stringify(' . json_encode($this->view) . '))');
+            $this->js('window.location.reload()');
+        }
+    }
+
     public function savePage()
     {
         $this->validate([

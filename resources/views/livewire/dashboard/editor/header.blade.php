@@ -13,9 +13,22 @@
             </p>
         </div>
         <div class="flex gap-2">
+            
             <a href="http://127.0.0.1/" target="_blank">
                 <flux:button variant="ghost" icon="eye">Vista previa</flux:button>
             </a>
+            <select 
+                wire:model.live="pageId" 
+                wire:change="loadPage($event.target.value)"
+                class="block text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600"
+            >
+                <option value="">Seleccionar página</option>
+                @forelse($pages as $page)
+                    <option value="{{ $page->id }}">{{ $page->name }}</option>
+                @empty
+                    <option value="" disabled>No hay páginas disponibles</option>
+                @endforelse
+            </select>
             <flux:modal.trigger name="save-page-modal">
                 <flux:button variant="primary" @click="loadEditorData()" wire:click="$refresh">Guardar</flux:button>
             </flux:modal.trigger>
