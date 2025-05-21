@@ -13,6 +13,9 @@
             </p>
         </div>
         <div class="flex gap-2">
+            <a href="http://127.0.0.1/" target="_blank">
+                <flux:button variant="ghost" icon="eye">Vista previa</flux:button>
+            </a>
             <flux:modal.trigger name="save-page-modal">
                 <flux:button variant="primary" @click="loadEditorData()" wire:click="$refresh">Guardar</flux:button>
             </flux:modal.trigger>
