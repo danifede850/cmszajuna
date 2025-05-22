@@ -14,7 +14,7 @@
         </div>
         <div class="flex gap-2">
             
-            <a href="http://127.0.0.1/" target="_blank">
+            <a href="{{ url('/') }}" target="_blank">
                 <flux:button variant="ghost" icon="eye">Vista previa</flux:button>
             </a>
             <select 
@@ -22,9 +22,16 @@
                 wire:model.live="pageId" 
                 @focus="window._lastPageId = $event.target.value"
                 @change="
-                    let current = JSON.stringify($wire.view);
+                    let current = $wire.view;
                     let saved = localStorage.getItem('editor-page');
-                    if (current !== saved) {
+                    try {
+                        current = JSON.stringify(current ?? {});
+                        saved = JSON.stringify(JSON.parse(saved ?? '{}'));
+                    } catch (e) {
+                        current = '';
+                        saved = '';
+                    }
+                    if (current !== saved && !(current === '{}' && saved === '{}') && !(current === '[]' && saved === '[]')) {
                         if (!window.confirm('No has guardado tu progreso, se borrará si no guardas. ¿Deseas continuar?')) {
                             $event.target.value = window._lastPageId;
                             $wire.pageId = window._lastPageId;

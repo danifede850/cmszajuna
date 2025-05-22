@@ -153,6 +153,9 @@ class Header extends Component
                 'duration' => 5000,
             ]);
 
+            // Actualizar localStorage con la vista guardada
+            $this->js('localStorage.setItem("editor-page", JSON.stringify(' . json_encode($this->view) . '))');
+
             $this->js('$flux.modal("save-page-modal").close()');
         } catch (\Exception $e) {
             Log::error('Error al guardar la página: ' . $e->getMessage());
