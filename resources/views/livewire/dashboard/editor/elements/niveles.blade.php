@@ -3,9 +3,12 @@
         <div class="flex flex-col gap-4">
             @foreach ($content['items'] as $item)
                 <div class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100">
-                    <div class="flex items-center justify-between bg-green-600 p-2">
-                        <span class="text-white font-semibold">English does work - level 1</span>
-                        <span class="bg-white text-green-600 font-bold rounded-full px-3 py-1 ml-2">Inglés 1</span>
+                    <div class="flex items-center justify-between">
+                        @if(!empty($item['image']))
+                            <img src="{{ $item['image'] }}" alt="{{ $item['alt'] ?? 'Imagen del nivel' }}" class=" object-cover rounded" />
+                        @else
+                            <div class="w-full h-20 flex items-center justify-center text-white bg-green-700 rounded">Sin imagen</div>
+                        @endif
                     </div>
                     <div class="p-4 text-center">
                         <p class="text-gray-700 text-sm">
