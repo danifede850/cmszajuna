@@ -3,18 +3,18 @@
         <div class="flex flex-col gap-4">
             @foreach ($content['items'] as $item)
                 <div class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100">
-                    @if(isset($item['image']) && !empty($item['image']))
-                        <div class="relative">
-                            <img src="{{ $item['image'] }}" alt="{{ $item['alt'] ?? 'Nivel' }}" class="w-full h-auto object-contain">
-                        </div>
-                    @else
-                        <div class="bg-gray-100 w-full aspect-[3/1] flex items-center justify-center">
-                            <span class="text-gray-400">Sin imagen</span>
-                        </div>
-                    @endif
-                    
-                    <div class="p-4">
-                        <p class="text-gray-700 text-center">{{ $item['description'] ?? 'Afianzamiento de herramientas básicas para la comunicación en inglés.' }}</p>
+                    <div class="flex items-center justify-between bg-green-600 p-2">
+                        <span class="text-white font-semibold">English does work - level 1</span>
+                        <span class="bg-white text-green-600 font-bold rounded-full px-3 py-1 ml-2">Inglés 1</span>
+                    </div>
+                    <div class="p-4 text-center">
+                        <p class="text-gray-700 text-sm">
+                            {{ $item['description'] ?? 'Afianzamiento de herramientas básicas para la comunicación en inglés.' }}
+                        </p>
+                    </div>
+                    <div class="flex">
+                        <a href="{{ !empty($item['pdf_url']) ? $item['pdf_url'] : '#' }}" target="_blank" class="w-1/2" style="background:#04324d; color:white; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['pdf_url']) ? ' opacity-50 pointer-events-none' : '' }}">Ver PDF</a>
+                        <a href="{{ !empty($item['inscripcion_url']) ? $item['inscripcion_url'] : '#' }}" class="w-1/2" style="background:#FFA900; color:#222; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['inscripcion_url']) ? ' opacity-50 pointer-events-none' : '' }}">Inscríbete</a>
                     </div>
                 </div>
             @endforeach
@@ -91,6 +91,13 @@
                         </div>
 
                         <div class="col-span-12">
+                            <flux:input wire:model="pdf_url" label="URL del PDF (opcional)" placeholder="https://ejemplo.com/archivo.pdf" />
+                        </div>
+                        <div class="col-span-12">
+                            <flux:input wire:model="inscripcion_url" label="URL de inscripción (opcional)" placeholder="https://ejemplo.com/inscribete" />
+                        </div>
+
+                        <div class="col-span-12">
                             <flux:button wire:click="addItem" variant="primary" class="w-full">
                                 <div wire:loading.remove wire:target="addItem,image">Añadir nivel</div>
                                 <div wire:loading wire:target="addItem,image">Procesando...</div>
@@ -153,6 +160,13 @@
                             <div class="col-span-12">
                                 <flux:textarea wire:model="description" label="Descripción" rows="3" />
                                 @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La descripción es obligatoria' }}</span> @enderror
+                            </div>
+
+                            <div class="col-span-12">
+                                <flux:input wire:model="pdf_url" label="URL del PDF (opcional)" placeholder="https://ejemplo.com/archivo.pdf" />
+                            </div>
+                            <div class="col-span-12">
+                                <flux:input wire:model="inscripcion_url" label="URL de inscripción (opcional)" placeholder="https://ejemplo.com/inscribete" />
                             </div>
 
                             <div class="col-span-12 flex space-x-2">
