@@ -9,6 +9,7 @@ class Login extends Component
     public $content;
     public $loginAdmin = false;
     public $isCAP = false;
+    public $colspan;
     public $redes = [
         [
             'name' => 'Facebook',
@@ -18,27 +19,43 @@ class Login extends Component
         [
             'name' => 'Instagram',
             'url' => 'https://www.instagram.com/zajunacollege/',
-            'image' => 'https://zajuna.sena.edu.co/img/icons/facebook-icon.svg',
+            'image' => 'https://zajuna.sena.edu.co/img/icons/instagram-icon.svg',
         ],
         [
             'name' => 'Youtube',
             'url' => 'https://www.youtube.com/channel/UCnqQbO3sYhPmZpQ4Qw0w6xg',
-            'image' => 'https://zajuna.sena.edu.co/img/icons/facebook-icon.svg',
+            'image' => 'https://zajuna.sena.edu.co/img/icons/youtube-icon.svg',
         ],
         [
             'name' => 'Twitter',
             'url' => 'https://twitter.com/zajunacollege',
-            'image' => 'https://zajuna.sena.edu.co/img/icons/facebook-icon.svg',
+            'image' => 'https://zajuna.sena.edu.co/img/icons/x-icon.svg',
         ],
     ];
 
     public function mount($content = [])
     {
         $this->content = $content;
+        $this->colspan = $this->content['colspan'] ?? 12;
         $this->isCAP = request()->url() === 'https://caplms.sena.edu.co/';
         if ($this->isCAP) {
             $this->loginAdmin = true;
         }
+    }
+
+    public function updateColspan()
+    {
+        $this->validate([
+            'colspan' => 'required|integer|min:1|max:12',
+        ]);
+        $this->content['colspan'] = $this->colspan;
+    }
+
+    public function saveChanges()
+    {
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'colspan' => $this->colspan,
+        ]);
     }
 
     public function toggleLogin()

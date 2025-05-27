@@ -72,54 +72,70 @@ new #[Layout('components.layouts.auth')] class extends Component {
     }
 }; ?>
 
-<div class="flex flex-col gap-6">
-    <x-auth-header title="Acceso al Panel de Administración" description="Gestiona tu contenido, usuarios y configuración del CMS" />
-
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
-
-    <form wire:submit="login" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            label="{{ __('Email address') }}"
-            type="email"
-            name="email"
-            required
-            autofocus
-            autocomplete="email"
-            placeholder="tu@correo.com"
-        />
-
-        <!-- Password -->
-        <div class="relative">
+<div class="relative">
+    <div class="flex flex-col gap-6">
+        <div class="flex flex-col items-center gap-2 font-medium mb-4">
+            <span class="logo-container flex items-center justify-center">
+                <x-app-logo-icon class="size-10 fill-current text-white" />
+            </span>
+            <span class="mt-3 text-xl font-bold text-white">{{ config('app.name', 'cms-zajuna') }}</span>
+        </div>
+        <x-auth-header title="Acceso al Panel de Administración" description="Gestiona tu contenido, usuarios y configuración del CMS" />
+        <!-- Session Status -->
+        <x-auth-session-status class="text-center" :status="session('status')" />
+        <form wire:submit="login" class="flex flex-col gap-6">
+            <!-- Email Address -->
             <flux:input
-                wire:model="password"
-                label="{{ __('Password') }}"
-                type="password"
-                name="password"
+                wire:model="email"
+                label="{{ __('Email address') }}"
+                type="email"
+                name="email"
                 required
-                autocomplete="current-password"
-                placeholder="Contraseña"
+                autofocus
+                autocomplete="email"
+                placeholder="tu@correo.com"
             />
-
-            @if (Route::has('password.request'))
-                <flux:link class="absolute right-0 top-0 text-sm" href="{{ route('password.request') }}" wire:navigate>
-                    {{ __('Forgot your password?') }}
-                </flux:link>
-            @endif
+            <!-- Password -->
+            <div class="relative">
+                <flux:input
+                    wire:model="password"
+                    label="{{ __('Password') }}"
+                    type="password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="Contraseña"
+                />
+                @if (Route::has('password.request'))
+                    <flux:link class="absolute right-0 top-0 text-sm" href="{{ route('password.request') }}" wire:navigate>
+                        {{ __('Forgot your password?') }}
+                    </flux:link>
+                @endif
+            </div>
+            <!-- Remember Me -->
+            <flux:checkbox wire:model="remember" label="{{ __('Remember me') }}" />
+            <div class="flex items-center justify-end">
+                <flux:button variant="primary" type="submit" class="w-full">{{ __('Ingresar al CMS') }}</flux:button>
+            </div>
+        </form>
+        <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
+            ¿No tienes acceso al sistema?
+            <flux:link href="{{ route('register') }}" wire:navigate>Solicitar cuenta</flux:link>
         </div>
-
-        <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" label="{{ __('Remember me') }}" />
-
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Ingresar al CMS') }}</flux:button>
+        <div>TEST ICONOS</div>
+        <div class="flex flex-row justify-center gap-3 mt-4">
+            <a href="https://www.facebook.com/zajunacollege" target="_blank">
+                <img src="https://zajuna.sena.edu.co/img/icons/facebook-icon.svg" alt="Facebook" class="w-8 h-8" />
+            </a>
+            <a href="https://www.instagram.com/zajunacollege/" target="_blank">
+                <img src="https://zajuna.sena.edu.co/img/icons/instagram-icon.svg" alt="Instagram" class="w-8 h-8" />
+            </a>
+            <a href="https://www.youtube.com/channel/UCnqQbO3sYhPmZpQ4Qw0w6xg" target="_blank">
+                <img src="https://zajuna.sena.edu.co/img/icons/youtube-icon.svg" alt="YouTube" class="w-8 h-8" />
+            </a>
+            <a href="https://twitter.com/zajunacollege" target="_blank">
+                <img src="https://zajuna.sena.edu.co/img/icons/x-icon.svg" alt="X" class="w-8 h-8" />
+            </a>
         </div>
-    </form>
-
-    <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
-        ¿No tienes acceso al sistema?
-        <flux:link href="{{ route('register') }}" wire:navigate>Solicitar cuenta</flux:link>
     </div>
 </div>

@@ -17,7 +17,7 @@
                     </div>
                     <div class="flex">
                         <a href="{{ !empty($item['pdf_url']) ? $item['pdf_url'] : '#' }}" target="_blank" class="w-1/2" style="background:#04324d; color:white; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['pdf_url']) ? ' opacity-50 pointer-events-none' : '' }}">Ver PDF</a>
-                        <a href="{{ !empty($item['inscripcion_url']) ? $item['inscripcion_url'] : '#' }}" class="w-1/2" style="background:#FFA900; color:#222; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['inscripcion_url']) ? ' opacity-50 pointer-events-none' : '' }}">Inscríbete</a>
+                        <a href="{{ !empty($item['inscripcion_url']) ? $item['inscripcion_url'] : '#' }}" target="_blank" class="w-1/2" style="background:#FFA900; color:#222; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['inscripcion_url']) ? ' opacity-50 pointer-events-none' : '' }}">Inscríbete</a>
                     </div>
                 </div>
             @endforeach

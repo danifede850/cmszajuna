@@ -143,6 +143,27 @@
   </div>
 </div>
 
+<flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] overflow-y-auto max-h-[90vh]">
+    <div class="space-y-6">
+        <div>
+            <flux:heading size="lg">Editar Login</flux:heading>
+            <flux:text class="mt-2">Configura el ancho del login.</flux:text>
+        </div>
+        <!-- Colspan configuración -->
+        <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+            <flux:heading size="sm">Configuración del bloque</flux:heading>
+            <div class="mt-4">
+                <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
+            </div>
+        </div>
+        <div class="flex justify-end">
+            <flux:button wire:click="saveChanges" variant="primary">
+                Guardar cambios
+            </flux:button>
+        </div>
+    </div>
+</flux:modal>
+
 <style>
   /* Remueve el spin o las flechas que por defecto trae el imput de tipo numerico pero del imput que contine el id documentNumber */
   input[type="number"]#documentNumber::-webkit-outer-spin-button,

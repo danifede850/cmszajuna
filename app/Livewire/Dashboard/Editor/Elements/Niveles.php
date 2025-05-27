@@ -24,6 +24,8 @@ class Niveles extends Component
     public $directories = [];
     public $currentPath = '';
     public $disk = 'public';
+    public $pdf_url;
+    public $inscripcion_url;
     
     public function mount()
     {
@@ -137,9 +139,11 @@ class Niveles extends Component
             'image' => $imagePath,
             'alt' => $this->alt,
             'description' => $this->description,
+            'pdf_url' => $this->pdf_url ?? null,
+            'inscripcion_url' => $this->inscripcion_url ?? null,
         ];
         
-        $this->reset(['image', 'alt', 'description', 'selectedImageFromManager']);
+        $this->reset(['image', 'alt', 'description', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
         $this->hasChanges = true;
     }
     
@@ -149,6 +153,8 @@ class Niveles extends Component
         $item = $this->content['items'][$index];
         $this->alt = $item['alt'] ?? '';
         $this->description = $item['description'] ?? '';
+        $this->pdf_url = $item['pdf_url'] ?? '';
+        $this->inscripcion_url = $item['inscripcion_url'] ?? '';
     }
     
     public function updateItem()
@@ -172,8 +178,10 @@ class Niveles extends Component
         
         $item['alt'] = $this->alt;
         $item['description'] = $this->description;
+        $item['pdf_url'] = $this->pdf_url ?? null;
+        $item['inscripcion_url'] = $this->inscripcion_url ?? null;
         
-        $this->reset(['image', 'alt', 'description', 'editingIndex', 'selectedImageFromManager']);
+        $this->reset(['image', 'alt', 'description', 'editingIndex', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
         $this->hasChanges = true;
     }
     
