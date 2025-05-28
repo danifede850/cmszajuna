@@ -41,6 +41,13 @@ class Info extends Component
             } else {
                 $this->content['items'] = [];
             }
+        } else {
+            // Asegurar que cada item tenga la clave 'description'
+            foreach ($this->content['items'] as &$item) {
+                if (!isset($item['description'])) {
+                    $item['description'] = 'Es el programa de formación de inglés virtual que ofrece el SENA, una alternativa en línea cuyo, objetivo principal es llegar a todas las regiones del país y fortalecer las habilidades lingüísticas y comunicativas en inglés de los colombianos.';
+                }
+            }
         }
         
         $this->content['icon'] = $this->content['icon'] ?? 'info';
