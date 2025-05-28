@@ -74,12 +74,6 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
 <div class="relative">
     <div class="flex flex-col gap-6">
-        <div class="flex flex-col items-center gap-2 font-medium mb-4">
-            <span class="logo-container flex items-center justify-center">
-                <x-app-logo-icon class="size-10 fill-current text-white" />
-            </span>
-            <span class="mt-3 text-xl font-bold text-white">{{ config('app.name', 'cms-zajuna') }}</span>
-        </div>
         <x-auth-header title="Acceso al Panel de Administración" description="Gestiona tu contenido, usuarios y configuración del CMS" />
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
@@ -121,21 +115,6 @@ new #[Layout('components.layouts.auth')] class extends Component {
         <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
             ¿No tienes acceso al sistema?
             <flux:link href="{{ route('register') }}" wire:navigate>Solicitar cuenta</flux:link>
-        </div>
-        <div>TEST ICONOS</div>
-        <div class="flex flex-row justify-center gap-3 mt-4">
-            <a href="https://www.facebook.com/zajunacollege" target="_blank">
-                <img src="https://zajuna.sena.edu.co/img/icons/facebook-icon.svg" alt="Facebook" class="w-8 h-8" />
-            </a>
-            <a href="https://www.instagram.com/zajunacollege/" target="_blank">
-                <img src="https://zajuna.sena.edu.co/img/icons/instagram-icon.svg" alt="Instagram" class="w-8 h-8" />
-            </a>
-            <a href="https://www.youtube.com/channel/UCnqQbO3sYhPmZpQ4Qw0w6xg" target="_blank">
-                <img src="https://zajuna.sena.edu.co/img/icons/youtube-icon.svg" alt="YouTube" class="w-8 h-8" />
-            </a>
-            <a href="https://twitter.com/zajunacollege" target="_blank">
-                <img src="https://zajuna.sena.edu.co/img/icons/x-icon.svg" alt="X" class="w-8 h-8" />
-            </a>
         </div>
     </div>
 </div>
