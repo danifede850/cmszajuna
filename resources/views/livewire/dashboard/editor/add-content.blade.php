@@ -251,7 +251,7 @@
                                     <span class="text-zinc-500 dark:text-zinc-400 capitalize" x-text="element.type"></span>
                                 </div>
                             </div>
-                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200 capitalize" x-text="element.type"></p>
+                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200 capitalize" x-text="element.type === 'campesena-radial' ? 'CampeSENA Radial' : element.type"></p>
                         </div>
                     </template>
                 </div>
