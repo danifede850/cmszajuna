@@ -23,7 +23,7 @@
                                     @endif
                                 </div>
                             </div>
-                            <p class="text-zinc-800 text-base text-justify">{{ $item['description'] }}</p>
+                            <p class="text-zinc-800 text-base text-justify">{{ $item['description'] ?? 'Información descriptiva del elemento.' }}</p>
                         </div>
                     </div>
                 </div>
@@ -259,7 +259,7 @@
                                     
                                     <div class="ml-4 flex-grow">
                                         <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $item['title'] }}</p>
-                                        <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ \Illuminate\Support\Str::limit($item['description'], 60) }}</p>
+                                        <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ \Illuminate\Support\Str::limit($item['description'] ?? 'Sin descripción', 60) }}</p>
                                     </div>
                                     
                                     <div class="flex flex-col space-y-1">
