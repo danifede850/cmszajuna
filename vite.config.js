@@ -14,5 +14,29 @@ export default defineConfig({
     ],
     server: {
         cors: true,
+        hmr: {
+            host: 'localhost',
+        },
+    },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                    vendor: ['livewire/livewire'],
+                },
+            },
+        },
+        cssCodeSplit: true,
+        sourcemap: false,
+        minify: 'terser',
+        terserOptions: {
+            compress: {
+                drop_console: true,
+                drop_debugger: true,
+            },
+        },
+    },
+    optimizeDeps: {
+        include: ['livewire/livewire'],
     },
 });

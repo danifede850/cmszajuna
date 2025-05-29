@@ -81,6 +81,33 @@
             icon: 'info',
             colspan: 1,
         },
+        {
+            type: 'info-card',
+            icon: 'information-circle',
+            colspan: 1,
+            number: '1',
+            title: 'Material de apoyo',
+            description: 'son las cartillas digitales e impresas en las que se encuentra el contenido tecnico para fortalecer las competencias de cada programa de formacion.',
+            bgColor: '#22c55e',
+            textColor: '#ffffff',
+            backgroundColor: '#f3f4f6',
+        },
+        {
+            type: 'video-section',
+            icon: 'play',
+            colspan: 12,
+            buttonText: '¿Qué es esto?',
+            buttonColor: '#22c55e',
+            buttonTextColor: '#ffffff',
+            videoUrl: '',
+            videoTitle: 'Video Informativo',
+            videoPosition: 'right',
+            paragraphs: [
+                'Es una iniciativa transformadora para nuestros campesinos y campesinas, marcando un antes y un después en su desarrollo profesional y personal.',
+                'Esta estrategia resalta la importancia de la radio como un poderoso medio de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
+            ],
+            additionalText: ''
+        },
     ],
 
     changeTab(tab) {
@@ -240,7 +267,7 @@
                                     <span class="text-zinc-500 dark:text-zinc-400 capitalize" x-text="element.type"></span>
                                 </div>
                             </div>
-                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200 capitalize" x-text="element.type"></p>
+                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200 capitalize" x-text="element.type === 'campesena-radial' ? 'CampeSENA Radial' : element.type"></p>
                         </div>
                     </template>
                 </div>
