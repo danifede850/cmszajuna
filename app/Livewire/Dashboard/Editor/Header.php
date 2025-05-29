@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\PageActivity;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\PageController;
 
 class Header extends Component
 {   
@@ -126,6 +127,12 @@ class Header extends Component
             $page->view = $this->view;
             $page->save();
             
+            // Invalidar cache de la página para que se vea inmediatamente en la vista previa
+            PageController::invalidatePageCache($page->slug);
+            if ($page->is_homepage) {
+                PageController::invalidatePageCache(); // También invalidar homepage si es la página principal
+            }
+            
             // Asegurar que se mantiene el orden
             if ($page->order != $currentOrder) {
                 $page->update(['order' => $currentOrder]);
@@ -239,6 +246,29 @@ class Header extends Component
             'slider' => 'Carrusel',
             default => ucfirst($type)
         };
+    }
+
+    public function previewPage()
+    {
+        // Almacenar temporalmente los datos del editor en la sesión
+        session()->put('editor_preview_data', $this->view);
+        session()->put('editor_preview_page_id', $this->pageId);
+        
+        // Obtener la URL de la página o usar la homepage por defecto
+        $previewUrl = '/';
+        
+        if ($this->pageId) {
+            $page = Page::find($this->pageId);
+            if ($page) {
+                $previewUrl = $page->is_homepage ? '/' : '/' . $page->slug;
+            }
+        }
+        
+        // Agregar parámetro de vista previa para que el controlador sepa que debe usar datos temporales
+        $previewUrl .= '?preview=editor';
+        
+        // Redirigir a la vista previa en una nueva ventana
+        $this->js("window.open('{$previewUrl}', '_blank')");
     }
 
     public function refreshPagesList()

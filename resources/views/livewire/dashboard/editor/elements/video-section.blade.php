@@ -1,20 +1,31 @@
 <div>
     <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'play'">
         <!-- Vista previa del VideoSection -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="border border-black rounded-lg shadow-lg p-6 relative" style="overflow: visible;">
             @if($videoPosition === 'right')
                 <!-- Layout: Texto izquierda, Video derecha -->
+                <div class="flex items-center" style="position: absolute; top: 5px; left: 5px; z-index: 20;">
+                    <!-- Círculo verde con icono -->
+                    <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="
+    position: relative;
+    left: 10px;
+    /* width: 3rem; */
+    z-index: 11;
+">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <!-- Texto del botón -->
+                    <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
+                         style="background-color: #04324d; color: white;">
+                        {{ $buttonText }}
+                    </div>
+                </div>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
                     <!-- Contenido de texto -->
                     <div class="space-y-4">
                         <!-- Botón informativo -->
-                        <button class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium shadow-sm"
-                                style="background-color: {{ $buttonColor }}; color: {{ $buttonTextColor }};">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            {{ $buttonText }}
-                        </button>
 
                         <!-- Párrafos de contenido -->
                         <div class="space-y-3">
@@ -31,16 +42,32 @@
                     <!-- Video embebido o placeholder -->
                     <div class="relative">
                         @if(!empty($videoUrl))
-                            <div class="relative w-full h-0 pb-[56.25%] rounded-lg overflow-hidden shadow-lg bg-gray-100">
-                                <div class="absolute inset-0 flex items-center justify-center">
-                                    <div class="text-center">
-                                        <svg class="w-16 h-16 mx-auto text-green-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.01M15 10h1.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                        <p class="text-gray-600 text-sm font-medium">{{ $videoTitle }}</p>
-                                        <p class="text-gray-500 text-xs mt-1">Video configurado</p>
-                                    </div>
-                                </div>
+                            @php
+                                $embedUrl = $videoUrl;
+                                
+                                // Convertir URL de YouTube a embed
+                                if (strpos($videoUrl, 'youtube.com/watch') !== false) {
+                                    $videoId = str_replace(['https://www.youtube.com/watch?v=', 'http://www.youtube.com/watch?v='], '', $videoUrl);
+                                    $videoId = explode('&', $videoId)[0];
+                                    $embedUrl = "https://www.youtube.com/embed/" . $videoId;
+                                }
+                                
+                                // Convertir URL de Vimeo a embed
+                                if (strpos($videoUrl, 'vimeo.com') !== false) {
+                                    $videoId = str_replace(['https://vimeo.com/', 'http://vimeo.com/'], '', $videoUrl);
+                                    $embedUrl = "https://player.vimeo.com/video/" . $videoId;
+                                }
+                            @endphp
+                            
+                            <div class="relative w-full h-0 pb-[56.25%] rounded-lg overflow-hidden shadow-lg">
+                                <iframe 
+                                    src="{{ $embedUrl }}"
+                                    class="absolute top-0 left-0 w-full h-full"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen
+                                    title="{{ $videoTitle ?? 'Video' }}">
+                                </iframe>
                             </div>
                         @else
                             <div class="relative w-full h-0 pb-[56.25%] bg-gray-200 rounded-lg overflow-hidden shadow-lg">
@@ -62,16 +89,32 @@
                     <!-- Video embebido o placeholder -->
                     <div class="relative">
                         @if(!empty($videoUrl))
-                            <div class="relative w-full h-0 pb-[56.25%] rounded-lg overflow-hidden shadow-lg bg-gray-100">
-                                <div class="absolute inset-0 flex items-center justify-center">
-                                    <div class="text-center">
-                                        <svg class="w-16 h-16 mx-auto text-green-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.01M15 10h1.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                        <p class="text-gray-600 text-sm font-medium">{{ $videoTitle }}</p>
-                                        <p class="text-gray-500 text-xs mt-1">Video configurado</p>
-                                    </div>
-                                </div>
+                            @php
+                                $embedUrl = $videoUrl;
+                                
+                                // Convertir URL de YouTube a embed
+                                if (strpos($videoUrl, 'youtube.com/watch') !== false) {
+                                    $videoId = str_replace(['https://www.youtube.com/watch?v=', 'http://www.youtube.com/watch?v='], '', $videoUrl);
+                                    $videoId = explode('&', $videoId)[0];
+                                    $embedUrl = "https://www.youtube.com/embed/" . $videoId;
+                                }
+                                
+                                // Convertir URL de Vimeo a embed
+                                if (strpos($videoUrl, 'vimeo.com') !== false) {
+                                    $videoId = str_replace(['https://vimeo.com/', 'http://vimeo.com/'], '', $videoUrl);
+                                    $embedUrl = "https://player.vimeo.com/video/" . $videoId;
+                                }
+                            @endphp
+                            
+                            <div class="relative w-full h-0 pb-[56.25%] rounded-lg overflow-hidden shadow-lg">
+                                <iframe 
+                                    src="{{ $embedUrl }}"
+                                    class="absolute top-0 left-0 w-full h-full"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen
+                                    title="{{ $videoTitle ?? 'Video' }}">
+                                </iframe>
                             </div>
                         @else
                             <div class="relative w-full h-0 pb-[56.25%] bg-gray-200 rounded-lg overflow-hidden shadow-lg">
@@ -90,13 +133,24 @@
                     <!-- Contenido de texto -->
                     <div class="space-y-4">
                         <!-- Botón informativo -->
-                        <button class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium shadow-sm"
-                                style="background-color: {{ $buttonColor }}; color: {{ $buttonTextColor }};">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            {{ $buttonText }}
-                        </button>
+                        <div class="flex items-center" style="position: absolute; top: 5px; left: 5px; z-index: 20;">
+                            <!-- Círculo verde con icono -->
+                            <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="
+    position: relative;
+    left: 10px;
+    /* width: 3rem; */
+    z-index: 11;
+">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <!-- Texto del botón -->
+                            <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
+                                 style="background-color: #04324d; color: white;">
+                                {{ $buttonText }}
+                            </div>
+                        </div>
 
                         <!-- Párrafos de contenido -->
                         <div class="space-y-3">
@@ -117,9 +171,29 @@
     <!-- Modal de edición -->
     <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[900px] overflow-y-auto max-h-[90vh]">
         <div class="space-y-6" wire:key="video-section-edit-{{ $content['id'] }}">
-            <div>
-                <flux:heading size="lg">Editar Sección de Video</flux:heading>
-                <flux:text class="mt-2">Configura el contenido, video y diseño de la sección.</flux:text>
+            <div class="flex items-center justify-between">
+                <div>
+                    <flux:heading size="lg">Editar Sección de Video</flux:heading>
+                    <flux:text class="mt-2">Configura el contenido, video y diseño de la sección.</flux:text>
+                </div>
+                
+                <!-- Botón de guardar prominente -->
+                <div class="flex items-center gap-3">
+                    @if($hasChanges)
+                        <div class="text-sm text-blue-600 dark:text-blue-400 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Cambios pendientes
+                        </div>
+                    @endif
+                    <flux:button wire:click="saveChanges" variant="primary" class="px-6 py-2">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+                        </svg>
+                        Guardar Cambios
+                    </flux:button>
+                </div>
             </div>
 
             <!-- Configuración del botón -->
@@ -255,25 +329,28 @@
                 </div>
             </div>
 
-            <!-- Acciones -->
-            <div class="flex justify-between">
+            <!-- Acciones del footer -->
+            <div class="flex justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
                 <flux:button wire:click="resetToDefaults" variant="ghost" size="sm">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
                     Restaurar valores por defecto
                 </flux:button>
                 
-                @if($hasChanges)
-                    <div class="flex gap-2 items-center">
-                        <div class="text-sm text-blue-600 dark:text-blue-400 flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            Hay cambios pendientes
-                        </div>
-                        <flux:button wire:click="saveChanges" variant="primary" size="sm">
-                            Guardar cambios
-                        </flux:button>
-                    </div>
-                @endif
+                <div class="flex items-center gap-3">
+                    @if($hasChanges)
+                        <span class="text-sm text-amber-600 dark:text-amber-400">
+                            ⚠️ Tienes cambios sin guardar
+                        </span>
+                    @endif
+                    <flux:button wire:click="saveChanges" variant="primary">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+                        </svg>
+                        Guardar Cambios
+                    </flux:button>
+                </div>
             </div>
         </div>
     </flux:modal>

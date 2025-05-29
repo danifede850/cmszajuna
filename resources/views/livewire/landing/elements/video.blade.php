@@ -3,11 +3,8 @@
         <div class="flex flex-col gap-2">
             @foreach ($content['items'] as $item)
                 <!-- Video sin márgenes -->
-                <div class="w-full rounded-lg" style="background-color: {{ $item['background'] ?? '#f3f4f6' }};">
-                    @if(isset($item['title']) && $item['title'])
-                        <h3 class="text-lg font-semibold mb-0 pt-1 text-center">{{ $item['title'] }}</h3>
-                    @endif
-                    <div class="w-full aspect-video">
+                <div class="w-full rounded-lg relative" style="background-color: {{ $item['background'] ?? '#f3f4f6' }};">
+                    <div class="w-full aspect-video relative">
                         @php
                             $videoUrl = $item['src'] ?? '';
                             // Eliminar @ si existe al principio de la URL
@@ -36,6 +33,12 @@
                                 Tu navegador no soporta el elemento de video.
                             </video>
                         @endif
+                        
+                        @if(isset($item['title']) && $item['title'])
+                            <div class="absolute top-2 left-2 bg-black bg-opacity-70 text-white px-3 py-1 rounded-md">
+                                <h3 class="text-sm font-semibold">{{ $item['title'] }}</h3>
+                            </div>
+                        @endif
                     </div>
                 </div>
                 @if(!$loop->last)
@@ -44,11 +47,8 @@
             @endforeach
         </div>
     @elseif ($content['src'] != '')
-        <div class="w-full rounded-lg" style="background-color: {{ $content['background'] ?? '#f3f4f6' }};">
-            @if(isset($content['title']) && $content['title'])
-                <h3 class="text-lg font-semibold mb-0 pt-1 text-center">{{ $content['title'] }}</h3>
-            @endif
-            <div class="w-full aspect-video">
+        <div class="w-full rounded-lg relative" style="background-color: {{ $content['background'] ?? '#f3f4f6' }};">
+            <div class="w-full aspect-video relative">
                 @php
                     $videoUrl = $content['src'] ?? '';
                     // Eliminar @ si existe al principio de la URL
@@ -76,6 +76,12 @@
                         <source src="{{ $videoUrl }}" type="video/ogg">
                         Tu navegador no soporta el elemento de video.
                     </video>
+                @endif
+                
+                @if(isset($content['title']) && $content['title'])
+                    <div class="absolute top-2 left-2 bg-black bg-opacity-70 text-white px-3 py-1 rounded-md">
+                        <h3 class="text-sm font-semibold">{{ $content['title'] }}</h3>
+                    </div>
                 @endif
             </div>
         </div>

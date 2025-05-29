@@ -3,6 +3,13 @@
     loadEditorData() {
         this.editorData = JSON.parse(localStorage.getItem('editor-page') || '[]');
         $wire.set('view', this.editorData);
+    },
+    previewWithData() {
+        this.loadEditorData();
+        // Pequeña espera para asegurar que los datos se hayan enviado a Livewire
+        setTimeout(() => {
+            $wire.previewPage();
+        }, 100);
     }
 }">
     <div class="flex justify-between items-center">
@@ -14,9 +21,7 @@
         </div>
         <div class="flex gap-2">
             
-            <a href="{{ url('/') }}" target="_blank">
-                <flux:button variant="ghost" icon="eye">Vista previa</flux:button>
-            </a>
+            <flux:button variant="ghost" icon="eye" @click="previewWithData()">Vista previa</flux:button>
             <select 
                 x-ref="pageSelector"
                 wire:model.live="pageId" 

@@ -1,43 +1,53 @@
 <div class="w-full col-span-{{ $content['colspan'] ?? 12 }}">
-    <div class="bg-white rounded-lg shadow-lg p-6 md:p-8">
+    <!-- Vista previa del VideoSection con el mismo estilo que el editor -->
+    <div class="border border-black rounded-lg shadow-lg p-6 relative">
         @if($content['videoPosition'] === 'right')
             <!-- Layout: Texto izquierda, Video derecha -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
                 <!-- Contenido de texto -->
-                <div class="space-y-6">
-                    <!-- Botón informativo -->
-                    <button class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium shadow-sm"
-                            style="background-color: {{ stripslashes($content['buttonColor'] ?? '#22c55e') }}; color: {{ stripslashes($content['buttonTextColor'] ?? '#ffffff') }};">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                        {{ stripslashes($content['buttonText'] ?? '¿Qué es esto?') }}
-                    </button>
-
+                <div class="space-y-4">
                     <!-- Párrafos de contenido -->
-                    <div class="space-y-4">
+                    <div class="space-y-3">
                         @if(isset($content['paragraphs']) && is_array($content['paragraphs']))
                             @foreach($content['paragraphs'] as $paragraph)
-                                <p class="text-gray-700 leading-relaxed">
-                                    {{ stripslashes($paragraph) }}
-                                </p>
+                                <p class="text-gray-700 text-sm leading-relaxed">{{ stripslashes($paragraph) }}</p>
                             @endforeach
                         @else
-                            <p class="text-gray-700 leading-relaxed">
+                            <p class="text-gray-700 text-sm leading-relaxed">
                                 {{ stripslashes($content['description'] ?? 'Contenido descriptivo del video.') }}
                             </p>
                         @endif
 
                         @if(isset($content['additionalText']) && !empty($content['additionalText']))
-                            <p class="text-gray-600 text-sm leading-relaxed">
+                            <p class="text-gray-600 text-xs leading-relaxed">
                                 {{ stripslashes($content['additionalText']) }}
                             </p>
                         @endif
                     </div>
                 </div>
 
-                <!-- Video embebido -->
+                <!-- Video embebido o placeholder -->
                 <div class="relative">
+                    <!-- Botón "¿Qué es esto?" posicionado sobre el video -->
+                    <div class="flex items-center" style="position: absolute; top: -12%; left: -10%;">
+                        <!-- Círculo verde con icono -->
+                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="
+    position: relative;
+    left: 10px;
+    /* width: 3rem; */
+    z-index: 11;
+">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <!-- Texto del botón -->
+                        <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
+                             style="background-color: #04324d; color: white;">
+                            {{ stripslashes($content['buttonText'] ?? '¿Qué es esto?') }}
+                        </div>
+                    </div>
+                    
                     @if(!empty($content['videoUrl']))
                         @php
                             $videoUrl = stripslashes($content['videoUrl']);
@@ -68,14 +78,13 @@
                             </iframe>
                         </div>
                     @else
-                        <!-- Placeholder cuando no hay video -->
-                        <div class="relative w-full h-0 pb-[56.25%] bg-gray-200 rounded-lg overflow-hidden shadow-lg flex items-center justify-center">
+                        <div class="relative w-full h-0 pb-[56.25%] bg-gray-200 rounded-lg overflow-hidden shadow-lg">
                             <div class="absolute inset-0 flex items-center justify-center">
                                 <div class="text-center">
-                                    <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-16 h-16 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                                     </svg>
-                                    <p class="text-gray-500 text-sm">{{ stripslashes($content['videoTitle'] ?? 'Video no disponible') }}</p>
+                                    <p class="text-gray-500 text-sm">Sin video configurado</p>
                                 </div>
                             </div>
                         </div>
@@ -84,9 +93,29 @@
             </div>
         @else
             <!-- Layout: Video izquierda, Texto derecha -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-                <!-- Video embebido -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                <!-- Video embebido o placeholder -->
                 <div class="relative">
+                    <!-- Botón "¿Qué es esto?" posicionado sobre el video -->
+                    <div class="flex items-center" style="position: absolute; top: -12%; left: -10%;">
+                        <!-- Círculo verde con icono -->
+                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="
+    position: relative;
+    left: 10px;
+    /* width: 3rem; */
+    z-index: 11;
+">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <!-- Texto del botón -->
+                        <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
+                             style="background-color: #04324d; color: white;">
+                            {{ stripslashes($content['buttonText'] ?? '¿Qué es esto?') }}
+                        </div>
+                    </div>
+                    
                     @if(!empty($content['videoUrl']))
                         @php
                             $videoUrl = stripslashes($content['videoUrl']);
@@ -117,14 +146,13 @@
                             </iframe>
                         </div>
                     @else
-                        <!-- Placeholder cuando no hay video -->
-                        <div class="relative w-full h-0 pb-[56.25%] bg-gray-200 rounded-lg overflow-hidden shadow-lg flex items-center justify-center">
+                        <div class="relative w-full h-0 pb-[56.25%] bg-gray-200 rounded-lg overflow-hidden shadow-lg">
                             <div class="absolute inset-0 flex items-center justify-center">
                                 <div class="text-center">
-                                    <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-16 h-16 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                                     </svg>
-                                    <p class="text-gray-500 text-sm">{{ stripslashes($content['videoTitle'] ?? 'Video no disponible') }}</p>
+                                    <p class="text-gray-500 text-sm">Sin video configurado</p>
                                 </div>
                             </div>
                         </div>
@@ -132,32 +160,21 @@
                 </div>
 
                 <!-- Contenido de texto -->
-                <div class="space-y-6">
-                    <!-- Botón informativo -->
-                    <button class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium shadow-sm"
-                            style="background-color: {{ stripslashes($content['buttonColor'] ?? '#22c55e') }}; color: {{ stripslashes($content['buttonTextColor'] ?? '#ffffff') }};">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                        {{ stripslashes($content['buttonText'] ?? '¿Qué es esto?') }}
-                    </button>
-
+                <div class="space-y-4">
                     <!-- Párrafos de contenido -->
-                    <div class="space-y-4">
+                    <div class="space-y-3">
                         @if(isset($content['paragraphs']) && is_array($content['paragraphs']))
                             @foreach($content['paragraphs'] as $paragraph)
-                                <p class="text-gray-700 leading-relaxed">
-                                    {{ stripslashes($paragraph) }}
-                                </p>
+                                <p class="text-gray-700 text-sm leading-relaxed">{{ stripslashes($paragraph) }}</p>
                             @endforeach
                         @else
-                            <p class="text-gray-700 leading-relaxed">
+                            <p class="text-gray-700 text-sm leading-relaxed">
                                 {{ stripslashes($content['description'] ?? 'Contenido descriptivo del video.') }}
                             </p>
                         @endif
 
                         @if(isset($content['additionalText']) && !empty($content['additionalText']))
-                            <p class="text-gray-600 text-sm leading-relaxed">
+                            <p class="text-gray-600 text-xs leading-relaxed">
                                 {{ stripslashes($content['additionalText']) }}
                             </p>
                         @endif

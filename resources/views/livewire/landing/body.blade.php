@@ -14,9 +14,13 @@
                     $componentKey = $content['id'] ?? 'component-' . $index;
                 @endphp
 
-                @try
+                @php
+                try {
+                @endphp
                     @livewire($componentType, ['content' => $content], key($componentKey))
-                @catch (\Exception $error)
+                @php
+                } catch (\Exception $error) {
+                @endphp
                     <div class="p-4 my-2 border border-red-200 rounded-lg bg-red-50 dark:bg-red-900/10 dark:border-red-800" role="alert">
                         <p class="text-red-600 dark:text-red-400 text-sm font-medium">
                             <span class="sr-only">Error:</span>
@@ -26,7 +30,9 @@
                             <p class="text-red-500 text-xs mt-1">{{ $error->getMessage() }}</p>
                         @endif
                     </div>
-                @endtry
+                @php
+                }
+                @endphp
             @else
                 <div class="p-4 my-2 border border-yellow-200 rounded-lg bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-800" role="alert">
                     <p class="text-yellow-600 dark:text-yellow-400 text-sm font-medium">

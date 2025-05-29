@@ -8,7 +8,13 @@ export default defineConfig({
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js'],
-            refresh: [`resources/views/**/*`],
+            refresh: [
+                'resources/views/**/*.blade.php',
+                'app/Livewire/**/*.php',
+                'app/Http/Controllers/**/*.php',
+                'app/Models/**/*.php',
+                'routes/**/*.php'
+            ],
         }),
         tailwindcss(),
     ],
@@ -16,6 +22,11 @@ export default defineConfig({
         cors: true,
         hmr: {
             host: 'localhost',
+            port: 5173,
+        },
+        watch: {
+            usePolling: true,
+            interval: 100,
         },
     },
     build: {

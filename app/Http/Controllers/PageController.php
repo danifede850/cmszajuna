@@ -24,6 +24,11 @@ class PageController extends Controller
     public function showHomepage(): View
     {
         try {
+            // Verificar si es una vista previa del editor
+            if (request('preview') === 'editor' && session()->has('editor_preview_data')) {
+                return $this->showEditorPreview();
+            }
+
             // Usar cache para la página principal
             $homepage = Cache::remember('homepage', self::CACHE_TTL, function () {
                 return Page::where('is_homepage', true)
@@ -69,6 +74,11 @@ class PageController extends Controller
     public function show(string $pageSlug): View
     {
         try {
+            // Verificar si es una vista previa del editor
+            if (request('preview') === 'editor' && session()->has('editor_preview_data')) {
+                return $this->showEditorPreview($pageSlug);
+            }
+
             // Usar cache por slug
             $page = Cache::remember("page.{$pageSlug}", self::CACHE_TTL, function () use ($pageSlug) {
                 return Page::where('slug', $pageSlug)
@@ -119,6 +129,70 @@ class PageController extends Controller
     }
 
     /**
+     * Muestra la vista previa temporal del editor
+     *
+     * @param string|null $expectedSlug
+     * @return \Illuminate\View\View
+     */
+    private function showEditorPreview(string $expectedSlug = null): View
+    {
+        try {
+            // Obtener datos temporales del editor desde la sesión
+            $previewData = session('editor_preview_data', []);
+            $pageId = session('editor_preview_page_id');
+            
+            // Obtener información de la página si se especificó
+            $pageTitle = config('app.name', 'CMS Zajuna');
+            $pageSlug = '';
+            
+            if ($pageId) {
+                $page = Page::find($pageId);
+                if ($page) {
+                    $pageTitle = $page->title . ' (Vista previa)';
+                    $pageSlug = $page->slug;
+                    
+                    // Verificar que estamos viendo la página correcta si se especificó un slug
+                    if ($expectedSlug && $page->slug !== $expectedSlug) {
+                        // Si no coincide el slug, mostrar página no encontrada
+                        abort(404, "Vista previa no disponible para '{$expectedSlug}'.");
+                    }
+                }
+            } else {
+                $pageTitle .= ' (Vista previa)';
+            }
+            
+            // Sanitizar los datos de vista previa
+            $viewData = $this->sanitizeViewData($previewData);
+            
+            Log::info('Showing editor preview', [
+                'page_id' => $pageId,
+                'expected_slug' => $expectedSlug,
+                'actual_slug' => $pageSlug,
+                'has_preview_data' => !empty($previewData)
+            ]);
+            
+            return view('pagerender', [
+                'pageData' => $viewData,
+                'pageTitle' => $pageTitle,
+                'pageSlug' => $pageSlug,
+                'isPreview' => true
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Error al mostrar vista previa del editor: ' . $e->getMessage(), [
+                'expected_slug' => $expectedSlug,
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return view('pagerender', [
+                'pageData' => [],
+                'pageTitle' => 'Error en vista previa',
+                'isPreview' => true
+            ]);
+        }
+    }
+
+    /**
      * Invalida el cache de una página específica
      *
      * @param string $slug
@@ -128,8 +202,17 @@ class PageController extends Controller
     {
         if ($slug) {
             Cache::forget("page.{$slug}");
+            Log::info("Cache invalidated for page: {$slug}");
         } else {
             Cache::forget('homepage');
+            Log::info("Homepage cache invalidated");
+        }
+        
+        // También limpiar cache de vistas compiladas relacionadas con páginas
+        try {
+            \Artisan::call('view:clear');
+        } catch (\Exception $e) {
+            Log::warning('Could not clear view cache: ' . $e->getMessage());
         }
     }
 }

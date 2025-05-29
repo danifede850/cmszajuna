@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use App\Http\Controllers\PageController;
 
 class Page extends Model
 {
@@ -28,6 +29,22 @@ class Page extends Model
 
             if ($page->isDirty('is_homepage') && $page->is_homepage === true) {
                 static::where('id', '!=', $page->id)->where('is_homepage', true)->update(['is_homepage' => false]);
+            }
+        });
+        
+        static::saved(function ($page) {
+            // Invalidar cache cuando se guarda una página
+            PageController::invalidatePageCache($page->slug);
+            if ($page->is_homepage) {
+                PageController::invalidatePageCache(); // También invalidar homepage
+            }
+        });
+        
+        static::deleted(function ($page) {
+            // Invalidar cache cuando se elimina una página
+            PageController::invalidatePageCache($page->slug);
+            if ($page->is_homepage) {
+                PageController::invalidatePageCache();
             }
         });
     }
