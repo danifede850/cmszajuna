@@ -16,30 +16,124 @@ class InfoCard extends Component
     public $textColor;
     public $backgroundColor;
     public $colspan;
+    public $editingIndex = null;
     public $hasChanges = false;
     
     public function mount()
     {
-        // Inicializar las propiedades con los valores actuales
-        $this->number = $this->content['number'] ?? '1';
-        $this->title = $this->content['title'] ?? 'Material de apoyo';
-        $this->description = $this->content['description'] ?? 'son las cartillas digitales e impresas en las que se encuentra el contenido tecnico para fortalecer las competencias de cada programa de formacion.';
-        $this->bgColor = $this->content['bgColor'] ?? '#22c55e';
-        $this->textColor = $this->content['textColor'] ?? '#ffffff';
-        $this->backgroundColor = $this->content['backgroundColor'] ?? '#f3f4f6';
+        if (!isset($this->content['items']) || !is_array($this->content['items'])) {
+            // Si no existen items, convertir el contenido actual al primer item
+            if (isset($this->content['title']) || isset($this->content['number'])) {
+                $this->content['items'] = [
+                    [
+                        'id' => uniqid(),
+                        'number' => $this->content['number'] ?? '1',
+                        'title' => $this->content['title'] ?? 'Material de apoyo',
+                        'description' => $this->content['description'] ?? 'son las cartillas digitales e impresas en las que se encuentra el contenido tecnico para fortalecer las competencias de cada programa de formacion.',
+                        'bgColor' => $this->content['bgColor'] ?? '#22c55e',
+                        'textColor' => $this->content['textColor'] ?? '#ffffff',
+                        'backgroundColor' => $this->content['backgroundColor'] ?? '#f3f4f6',
+                    ]
+                ];
+            } else {
+                $this->content['items'] = [];
+            }
+        }
+        
+        $this->content['icon'] = $this->content['icon'] ?? 'information-circle';
         $this->colspan = $this->content['colspan'] ?? 1;
     }
     
-    public function updated($field)
+    public function addItem()
     {
-        $this->hasChanges = true;
-        
-        // Actualizar el contenido en tiempo real
-        $this->content[$field] = $this->$field;
-        $this->dispatch('element-updated', [
-            'id' => $this->content['id'],
-            'content' => $this->content
+        $this->validate([
+            'number' => 'required|string|max:3',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'bgColor' => 'required|string',
+            'textColor' => 'required|string',
+            'backgroundColor' => 'required|string',
         ]);
+        
+        $this->content['items'][] = [
+            'id' => uniqid(),
+            'number' => $this->number,
+            'title' => $this->title,
+            'description' => $this->description,
+            'bgColor' => $this->bgColor,
+            'textColor' => $this->textColor,
+            'backgroundColor' => $this->backgroundColor,
+        ];
+        
+        $this->reset(['number', 'title', 'description', 'bgColor', 'textColor', 'backgroundColor']);
+        $this->resetToDefaults();
+        $this->hasChanges = true;
+    }
+    
+    public function editItem($index)
+    {
+        $this->editingIndex = $index;
+        $item = $this->content['items'][$index];
+        $this->number = $item['number'] ?? '1';
+        $this->title = $item['title'] ?? 'Material de apoyo';
+        $this->description = $item['description'] ?? 'son las cartillas digitales e impresas en las que se encuentra el contenido tecnico para fortalecer las competencias de cada programa de formacion.';
+        $this->bgColor = $item['bgColor'] ?? '#22c55e';
+        $this->textColor = $item['textColor'] ?? '#ffffff';
+        $this->backgroundColor = $item['backgroundColor'] ?? '#f3f4f6';
+    }
+    
+    public function updateItem()
+    {
+        if ($this->editingIndex === null) return;
+        
+        $this->validate([
+            'number' => 'required|string|max:3',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'bgColor' => 'required|string',
+            'textColor' => 'required|string',
+            'backgroundColor' => 'required|string',
+        ]);
+        
+        $item = &$this->content['items'][$this->editingIndex];
+        $item['number'] = $this->number;
+        $item['title'] = $this->title;
+        $item['description'] = $this->description;
+        $item['bgColor'] = $this->bgColor;
+        $item['textColor'] = $this->textColor;
+        $item['backgroundColor'] = $this->backgroundColor;
+        
+        $this->reset(['number', 'title', 'description', 'bgColor', 'textColor', 'backgroundColor', 'editingIndex']);
+        $this->resetToDefaults();
+        $this->hasChanges = true;
+    }
+    
+    public function removeItem($index)
+    {
+        array_splice($this->content['items'], $index, 1);
+        $this->hasChanges = true;
+    }
+    
+    public function moveItemUp($index)
+    {
+        if ($index <= 0) return;
+        
+        $temp = $this->content['items'][$index];
+        $this->content['items'][$index] = $this->content['items'][$index - 1];
+        $this->content['items'][$index - 1] = $temp;
+        
+        $this->hasChanges = true;
+    }
+    
+    public function moveItemDown($index)
+    {
+        if ($index >= count($this->content['items']) - 1) return;
+        
+        $temp = $this->content['items'][$index];
+        $this->content['items'][$index] = $this->content['items'][$index + 1];
+        $this->content['items'][$index + 1] = $temp;
+        
+        $this->hasChanges = true;
     }
     
     public function updateColspan()
@@ -48,12 +142,7 @@ class InfoCard extends Component
         if ($this->colspan > 12) $this->colspan = 12;
         
         $this->content['colspan'] = $this->colspan;
-        $this->dispatch('element-updated', [
-            'id' => $this->content['id'],
-            'content' => $this->content
-        ]);
-        
-        $this->hasChanges = false;
+        $this->hasChanges = true;
     }
     
     public function resetToDefaults()
@@ -64,18 +153,13 @@ class InfoCard extends Component
         $this->bgColor = '#22c55e';
         $this->textColor = '#ffffff';
         $this->backgroundColor = '#f3f4f6';
-        
-        // Actualizar el contenido
-        $this->content['number'] = $this->number;
-        $this->content['title'] = $this->title;
-        $this->content['description'] = $this->description;
-        $this->content['bgColor'] = $this->bgColor;
-        $this->content['textColor'] = $this->textColor;
-        $this->content['backgroundColor'] = $this->backgroundColor;
-        
-        $this->dispatch('element-updated', [
-            'id' => $this->content['id'],
-            'content' => $this->content
+    }
+    
+    public function saveChanges()
+    {
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'], 
+            'colspan' => $this->colspan
         ]);
         
         $this->hasChanges = false;
