@@ -31,6 +31,13 @@ class Niveles extends Component
     {
         if (!isset($this->content['items']) || !is_array($this->content['items'])) {
             $this->content['items'] = [];
+        } else {
+            // Asegurar que cada item tenga la clave 'description'
+            foreach ($this->content['items'] as &$item) {
+                if (!isset($item['description'])) {
+                    $item['description'] = 'Afianzamiento de herramientas básicas para la comunicación en inglés.';
+                }
+            }
         }
         
         $this->colspan = $this->content['colspan'] ?? 12;
