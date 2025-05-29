@@ -81,6 +81,17 @@
             icon: 'info',
             colspan: 1,
         },
+        {
+            type: 'info-card',
+            icon: 'information-circle',
+            colspan: 1,
+            number: '1',
+            title: 'Material de apoyo',
+            description: 'son las cartillas digitales e impresas en las que se encuentra el contenido tecnico para fortalecer las competencias de cada programa de formacion.',
+            bgColor: '#22c55e',
+            textColor: '#ffffff',
+            backgroundColor: '#f3f4f6',
+        },
     ],
 
     changeTab(tab) {
