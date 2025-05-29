@@ -81,6 +81,14 @@
             icon: 'info',
             colspan: 1,
         },
+        {
+            type: 'campesena-radial',
+            icon: 'radio',
+            colspan: 1,
+            title: '¿Qué es Campesena Radial?',
+            text: 'Es una iniciativa transformadora para nuestros campesinos y campesinas.',
+            videoUrl: '',
+        },
     ],
 
     changeTab(tab) {
@@ -240,7 +248,7 @@
                                     <span class="text-zinc-500 dark:text-zinc-400 capitalize" x-text="element.type"></span>
                                 </div>
                             </div>
-                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200 capitalize" x-text="element.type"></p>
+                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200 capitalize" x-text="element.type === 'campesena-radial' ? 'CampeSENA Radial' : element.type"></p>
                         </div>
                     </template>
                 </div>
