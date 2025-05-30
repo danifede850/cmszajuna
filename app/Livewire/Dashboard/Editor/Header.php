@@ -244,6 +244,7 @@ class Header extends Component
             'html' => 'HTML',
             'cards' => 'Tarjetas',
             'slider' => 'Carrusel',
+            'campesena-desplegable' => 'Desplegable Campesena',
             default => ucfirst($type)
         };
     }

@@ -1,25 +1,427 @@
 <div>
     <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'chevron-down'">
-        <!-- Vista previa del componente Campesena Desplegable -->
-        <div class="w-full aspect-video flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
-            <div class="text-zinc-400 dark:text-zinc-500 mb-2">
-                <flux:icon name="chevron-down" class="w-12 h-12" />
-            </div>
-            <flux:text class="text-zinc-500 dark:text-zinc-400">Campesena Desplegable</flux:text>
-            <flux:text class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Componente en desarrollo</flux:text>
+        <!-- Vista previa de los desplegables -->
+        <div class="space-y-6">
+            @if(count($desplegables) > 0)
+                @foreach($desplegables as $desplegableIndex => $desplegable)
+                    <div class="relative" x-data="{ open: false }">
+                        <!-- Contenedor principal del botón -->
+                        <div @click="open = !open" class="relative flex items-center cursor-pointer">
+                            <!-- Elemento azul con estilos específicos -->
+                            <div class="relative h-16 bg-[#04324d] rounded-l-[8rem] rounded-r-[3rem] text-start flex items-center pl-4 shadow-lg z-0" style="right: calc(var(--spacing) * -1); width: 95%;">
+                                <flux:icon name="{{ $desplegable['icon'] ?? 'academic-cap' }}" class="w-8 h-8 text-white" />
+                            </div>
+                            
+                            <!-- Barra principal verde con estilos específicos -->
+                            <div class="absolute h-12 bg-[#39a900] rounded-xl text-center text-white font-medium flex items-center justify-between px-4 bottom-6 left-14 shadow-lg z-10" style="width: calc(100% - 56px);">
+                                <span>{{ $desplegable['title'] ?? 'Desplegable' }}</span>
+                                <!-- Indicador de expansión integrado -->
+                                <flux:icon 
+                                    name="chevron-down" 
+                                    class="w-5 h-5 text-white transition-transform duration-200"
+                                    x-bind:class="open ? 'rotate-180' : ''"
+                                />
+                            </div>
+                        </div>
+                        
+                        <!-- Contenido desplegable -->
+                        <div 
+                            x-show="open"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 transform -translate-y-2"
+                            x-transition:enter-end="opacity-100 transform translate-y-0"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 transform translate-y-0"
+                            x-transition:leave-end="opacity-0 transform -translate-y-2"
+                            class="mt-4 bg-white p-6 rounded-lg border border-gray-200"
+                        >
+                            @if(count($desplegable['elements']) > 0)
+                                <div class="space-y-4">
+                                    @foreach($desplegable['elements'] as $element)
+                                        <div class="bg-gray-50 p-4 rounded-lg border">
+                                            <h4 class="font-medium text-gray-900 mb-3">{{ $element['name'] }}</h4>
+                                            <div class="flex flex-wrap gap-2">
+                                                @if(!empty($element['infoPrograma']))
+                                                    <a href="{{ $element['infoPrograma'] }}" class="bg-[#04324d] text-white px-3 py-1 rounded text-sm hover:bg-opacity-90">
+                                                        Info. Programa
+                                                    </a>
+                                                @endif
+                                                @if(!empty($element['verVideo']))
+                                                    <a href="{{ $element['verVideo'] }}" class="bg-[#04324d] text-white px-3 py-1 rounded text-sm hover:bg-opacity-90">
+                                                        Ver Video
+                                                    </a>
+                                                @endif
+                                                @if(!empty($element['descargarApp']))
+                                                    <a href="{{ $element['descargarApp'] }}" class="bg-[#04324d] text-white px-3 py-1 rounded text-sm hover:bg-opacity-90">
+                                                        Descargar APP
+                                                    </a>
+                                                @endif
+                                                @if(!empty($element['cartilla']))
+                                                    <a href="{{ $element['cartilla'] }}" class="bg-[#04324d] text-white px-3 py-1 rounded text-sm hover:bg-opacity-90">
+                                                        Cartilla
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="text-gray-500 text-center">No hay elementos configurados</p>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            @else
+                <div class="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                    <p class="text-gray-500">No hay desplegables configurados</p>
+                    <p class="text-sm text-gray-400 mt-1">Haz clic en "Editar" para agregar desplegables</p>
+                </div>
+            @endif
         </div>
 
         <!-- Modal de edición -->
-        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px]">
+        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px]">
             <div class="space-y-6">
                 <div>
-                    <flux:heading size="lg">Editar Campesena Desplegable</flux:heading>
-                    <flux:text class="mt-2">Configura el componente desplegable de Campesena.</flux:text>
+                    <flux:heading size="lg">Editar Desplegables Campesena</flux:heading>
+                    <flux:text class="mt-2">Gestiona múltiples desplegables y sus contenidos.</flux:text>
                 </div>
 
-                <!-- Aquí irán los campos de edición -->
-                <div class="space-y-4">
-                    <flux:text class="text-zinc-500">Campos de edición pendientes de implementar</flux:text>
+                <!-- Formulario de edición -->
+                <div class="space-y-6">
+                    <!-- Gestión de desplegables -->
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <flux:heading size="sm">Desplegables</flux:heading>
+                        
+                        <!-- Añadir nuevo desplegable -->
+                        <div class="mt-4 space-y-3">
+                            <flux:heading size="xs">Añadir nuevo desplegable</flux:heading>
+                            
+                            <div class="grid grid-cols-1 gap-3">
+                                <flux:input 
+                                    wire:model="newDesplegableTitle" 
+                                    label="Título del desplegable" 
+                                    placeholder="Ej: Ambiental"
+                                />
+                                @error('newDesplegableTitle') 
+                                    <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                @enderror
+                                
+                                <!-- Selector de ícono para nuevo desplegable -->
+                                <div>
+                                    <flux:label>Ícono</flux:label>
+                                    <div class="grid grid-cols-8 gap-2 mt-2 p-4 border border-gray-200 dark:border-gray-700 rounded-lg max-h-32 overflow-y-auto">
+                                        @foreach($availableIcons as $icon)
+                                            <button 
+                                                wire:click="$set('newDesplegableIcon', '{{ $icon }}')" 
+                                                type="button"
+                                                class="w-8 h-8 flex items-center justify-center rounded-lg border text-xs @if($newDesplegableIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/20 @else border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 @endif"
+                                            >
+                                                <flux:icon name="{{ $icon }}" class="w-4 h-4 @if($newDesplegableIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" />
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                        Ícono seleccionado: <span class="font-medium">{{ $newDesplegableIcon }}</span>
+                                    </p>
+                                </div>
+                                
+                                <flux:button wire:click="addDesplegable" variant="primary" class="w-full">
+                                    <div wire:loading.remove wire:target="addDesplegable">Añadir desplegable</div>
+                                    <div wire:loading wire:target="addDesplegable">Añadiendo...</div>
+                                </flux:button>
+                            </div>
+                        </div>
+
+                        <!-- Lista de desplegables existentes -->
+                        @if(count($desplegables) > 0)
+                            <div class="mt-6 space-y-3">
+                                <flux:heading size="xs">Desplegables ({{ count($desplegables) }})</flux:heading>
+                                
+                                @foreach($desplegables as $desplegableIndex => $desplegable)
+                                    <div class="flex items-start gap-3 p-3 bg-white dark:bg-zinc-900 rounded border">
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <flux:icon name="{{ $desplegable['icon'] }}" class="w-5 h-5 text-gray-600" />
+                                                <p class="font-medium text-sm text-zinc-900 dark:text-white">
+                                                    {{ $desplegable['title'] }}
+                                                </p>
+                                            </div>
+                                            <p class="text-xs text-gray-500">
+                                                {{ count($desplegable['elements']) }} elementos
+                                            </p>
+                                        </div>
+                                        
+                                        <!-- Acciones -->
+                                        <div class="flex flex-col space-y-1">
+                                            <button wire:click="moveDesplegableUp({{ $desplegableIndex }})" 
+                                                    class="text-zinc-500 hover:text-zinc-700 p-1" 
+                                                    @if($desplegableIndex === 0) disabled @endif>
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                                </svg>
+                                            </button>
+                                            
+                                            <button wire:click="moveDesplegableDown({{ $desplegableIndex }})" 
+                                                    class="text-zinc-500 hover:text-zinc-700 p-1" 
+                                                    @if($desplegableIndex === count($desplegables) - 1) disabled @endif>
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="flex flex-col space-y-1">
+                                            <button wire:click="selectDesplegableForElements({{ $desplegableIndex }})" 
+                                                    class="text-green-600 hover:text-green-800 p-1 @if($selectedDesplegableIndex === $desplegableIndex) bg-green-100 rounded @endif"
+                                                    title="Gestionar elementos">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4" />
+                                                </svg>
+                                            </button>
+                                            
+                                            <button wire:click="editDesplegable({{ $desplegableIndex }})" class="text-blue-600 hover:text-blue-800 p-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                            </button>
+                                            
+                                            <button wire:click="removeDesplegable({{ $desplegableIndex }})" class="text-red-600 hover:text-red-800 p-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
+                    <!-- Edición de desplegable -->
+                    @if($editingDesplegableIndex !== null)
+                        <div class="border rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-700">
+                            <flux:heading size="sm">Editando desplegable</flux:heading>
+                            
+                            <div class="grid grid-cols-1 gap-3 mt-4">
+                                <flux:input 
+                                    wire:model="editDesplegableTitle" 
+                                    label="Título del desplegable"
+                                />
+                                @error('editDesplegableTitle') 
+                                    <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                @enderror
+                                
+                                <!-- Selector de ícono para edición -->
+                                <div>
+                                    <flux:label>Ícono</flux:label>
+                                    <div class="grid grid-cols-8 gap-2 mt-2 p-4 border border-gray-200 dark:border-gray-700 rounded-lg max-h-32 overflow-y-auto">
+                                        @foreach($availableIcons as $icon)
+                                            <button 
+                                                wire:click="$set('editDesplegableIcon', '{{ $icon }}')" 
+                                                type="button"
+                                                class="w-8 h-8 flex items-center justify-center rounded-lg border text-xs @if($editDesplegableIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/20 @else border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 @endif"
+                                            >
+                                                <flux:icon name="{{ $icon }}" class="w-4 h-4 @if($editDesplegableIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" />
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                                
+                                <div class="flex space-x-2">
+                                    <flux:button wire:click="updateDesplegable" variant="primary">
+                                        <div wire:loading.remove wire:target="updateDesplegable">Guardar cambios</div>
+                                        <div wire:loading wire:target="updateDesplegable">Guardando...</div>
+                                    </flux:button>
+                                    <flux:button wire:click="$set('editingDesplegableIndex', null)" variant="ghost">
+                                        Cancelar
+                                    </flux:button>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    <!-- Gestión de elementos del desplegable seleccionado -->
+                    @if($selectedDesplegableIndex !== null && isset($desplegables[$selectedDesplegableIndex]))
+                        <div class="border rounded-lg p-4 bg-green-50 dark:bg-green-900/20 dark:border-green-700">
+                            <flux:heading size="sm">
+                                Elementos del desplegable: {{ $desplegables[$selectedDesplegableIndex]['title'] }}
+                            </flux:heading>
+                            
+                            <!-- Añadir nuevo elemento -->
+                            <div class="mt-4 space-y-3">
+                                <flux:heading size="xs">Añadir nuevo elemento</flux:heading>
+                                
+                                <div class="grid grid-cols-1 gap-3">
+                                    <flux:input 
+                                        wire:model="newElementName" 
+                                        label="Nombre del elemento" 
+                                        placeholder="Ej: Medición de la huella hídrica"
+                                    />
+                                    @error('newElementName') 
+                                        <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                    @enderror
+                                    
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <flux:input 
+                                            wire:model="newElementInfoPrograma" 
+                                            label="Info. Programa (URL)" 
+                                            placeholder="https://..."
+                                        />
+                                        <flux:input 
+                                            wire:model="newElementVerVideo" 
+                                            label="Ver Video (URL)" 
+                                            placeholder="https://..."
+                                        />
+                                        <flux:input 
+                                            wire:model="newElementDescargarApp" 
+                                            label="Descargar APP (URL)" 
+                                            placeholder="https://..."
+                                        />
+                                        <flux:input 
+                                            wire:model="newElementCartilla" 
+                                            label="Cartilla (URL)" 
+                                            placeholder="https://..."
+                                        />
+                                    </div>
+                                    
+                                    <flux:button wire:click="addElement" variant="primary" class="w-full">
+                                        <div wire:loading.remove wire:target="addElement">Añadir elemento</div>
+                                        <div wire:loading wire:target="addElement">Añadiendo...</div>
+                                    </flux:button>
+                                </div>
+                            </div>
+
+                            <!-- Lista de elementos existentes -->
+                            @if(isset($desplegables[$selectedDesplegableIndex]['elements']) && count($desplegables[$selectedDesplegableIndex]['elements']) > 0)
+                                <div class="mt-6 space-y-3">
+                                    <flux:heading size="xs">Elementos ({{ count($desplegables[$selectedDesplegableIndex]['elements']) }})</flux:heading>
+                                    
+                                    @foreach($desplegables[$selectedDesplegableIndex]['elements'] as $elementIndex => $element)
+                                        <div class="flex items-start gap-3 p-3 bg-white dark:bg-zinc-900 rounded border">
+                                            <div class="flex-1 min-w-0">
+                                                <p class="font-medium text-sm text-zinc-900 dark:text-white">
+                                                    {{ $element['name'] }}
+                                                </p>
+                                                <div class="flex flex-wrap gap-1 mt-1">
+                                                    @if(!empty($element['infoPrograma']))
+                                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">Info</span>
+                                                    @endif
+                                                    @if(!empty($element['verVideo']))
+                                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Video</span>
+                                                    @endif
+                                                    @if(!empty($element['descargarApp']))
+                                                        <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">APP</span>
+                                                    @endif
+                                                    @if(!empty($element['cartilla']))
+                                                        <span class="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded">Cartilla</span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Acciones -->
+                                            <div class="flex flex-col space-y-1">
+                                                <button wire:click="moveElementUp({{ $elementIndex }})" 
+                                                        class="text-zinc-500 hover:text-zinc-700 p-1" 
+                                                        @if($elementIndex === 0) disabled @endif>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                                    </svg>
+                                                </button>
+                                                
+                                                <button wire:click="moveElementDown({{ $elementIndex }})" 
+                                                        class="text-zinc-500 hover:text-zinc-700 p-1" 
+                                                        @if($elementIndex === count($desplegables[$selectedDesplegableIndex]['elements']) - 1) disabled @endif>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            
+                                            <div class="flex space-x-1">
+                                                <button wire:click="editElement({{ $elementIndex }})" class="text-blue-600 hover:text-blue-800 p-1">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                    </svg>
+                                                </button>
+                                                
+                                                <button wire:click="removeElement({{ $elementIndex }})" class="text-red-600 hover:text-red-800 p-1">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            <!-- Edición de elemento -->
+                            @if($editingElementIndex !== null)
+                                <div class="mt-6 border rounded-lg p-4 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700">
+                                    <flux:heading size="sm">Editando elemento</flux:heading>
+                                    
+                                    <div class="grid grid-cols-1 gap-3 mt-4">
+                                        <flux:input 
+                                            wire:model="editElementName" 
+                                            label="Nombre del elemento"
+                                        />
+                                        @error('editElementName') 
+                                            <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                        @enderror
+                                        
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <flux:input 
+                                                wire:model="editElementInfoPrograma" 
+                                                label="Info. Programa (URL)"
+                                            />
+                                            <flux:input 
+                                                wire:model="editElementVerVideo" 
+                                                label="Ver Video (URL)"
+                                            />
+                                            <flux:input 
+                                                wire:model="editElementDescargarApp" 
+                                                label="Descargar APP (URL)"
+                                            />
+                                            <flux:input 
+                                                wire:model="editElementCartilla" 
+                                                label="Cartilla (URL)"
+                                            />
+                                        </div>
+                                        
+                                        <div class="flex space-x-2">
+                                            <flux:button wire:click="updateElement" variant="primary">
+                                                <div wire:loading.remove wire:target="updateElement">Guardar cambios</div>
+                                                <div wire:loading wire:target="updateElement">Guardando...</div>
+                                            </flux:button>
+                                            <flux:button wire:click="$set('editingElementIndex', null)" variant="ghost">
+                                                Cancelar
+                                            </flux:button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+
+                    <!-- Colspan -->
+                    <div>
+                        <flux:input 
+                            wire:model="colspan" 
+                            label="Ancho (1-12)" 
+                            type="number" 
+                            min="1" 
+                            max="12" 
+                        />
+                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Define cuántas columnas ocupa el componente (1 = estrecho, 12 = ancho completo)
+                        </flux:text>
+                        <div class="mt-2">
+                            <flux:button wire:click="updateColspan" variant="ghost" size="sm">
+                                Actualizar ancho
+                            </flux:button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Botones de acción -->
@@ -36,7 +438,8 @@
                             Cancelar
                         </flux:button>
                         <flux:button wire:click="saveChanges" variant="primary">
-                            Guardar cambios
+                            <div wire:loading.remove wire:target="saveChanges">Guardar cambios</div>
+                            <div wire:loading wire:target="saveChanges">Guardando...</div>
                         </flux:button>
                     </div>
                 </div>

@@ -12,24 +12,24 @@
                             @if(isset($item['elements']) && count($item['elements']) > 0)
                                 @foreach($item['elements'] as $element)
                                     <div class="flex items-center gap-4">
-                                        <div class="flex-shrink-0">
+                            <div class="flex-shrink-0">
                                             @if(isset($element['imageUrl']) && !empty($element['imageUrl']))
                                                 <div class="w-16 h-16 rounded-full overflow-hidden bg-[#39a900] p-1">
                                                     <img src="{{ $element['imageUrl'] }}" alt="Imagen" class="w-full h-full object-cover rounded-full">
                                                 </div>
-                                            @else
+                                    @else
                                                 <!-- Icono por defecto -->
                                                 <div class="w-16 h-16 rounded-full bg-[#39a900] text-white flex items-center justify-center">
                                                     <div class="flex flex-col items-center justify-center text-lg font-bold">
-                                                        <span>HI</span>
-                                                        <div class="flex -mt-1">
+                                            <span>HI</span>
+                                            <div class="flex -mt-1">
                                                             <span class="block w-2 h-0.5 bg-white rounded-full"></span>
                                                             <span class="block w-2 h-0.5 bg-white rounded-full ml-1"></span>
                                                         </div>
-                                                    </div>
-                                                </div>
-                                            @endif
+                                            </div>
                                         </div>
+                                    @endif
+                                </div>
                                         <div class="flex-1">
                                             @php
                                                 $text = $element['text'] ?? 'Información descriptiva del elemento.';
@@ -64,9 +64,9 @@
                                                         @endif
                                                     </span>
                                                 </p>
-                                            @endif
-                                        </div>
-                                    </div>
+                                    @endif
+                                </div>
+                            </div>
                                 @endforeach
                             @else
                                 <p class="text-gray-500 text-center">No hay elementos configurados para este bloque</p>
@@ -123,7 +123,7 @@
                 <!-- Lista de bloques -->
                 @if(count($content['items'] ?? []) > 0)
                     @foreach($content['items'] as $itemIndex => $item)
-                        <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                             <div class="flex justify-between items-center mb-4">
                                 <div>
                                     <flux:heading size="sm">{{ $item['title'] }}</flux:heading>
@@ -134,16 +134,16 @@
                                     </flux:button>
                                     <flux:button wire:click="removeItem({{ $itemIndex }})" variant="ghost" size="sm" class="text-red-600">
                                         Eliminar bloque
-                                    </flux:button>
-                                </div>
-                            </div>
+                            </flux:button>
+                    </div>
+                </div>
 
                             <!-- Añadir elemento imagen-texto -->
                             <div class="mb-4 p-3 bg-white dark:bg-zinc-900 rounded border">
                                 <flux:heading size="xs">Añadir elemento imagen + texto</flux:heading>
-                                
+                        
                                 <div class="grid grid-cols-12 gap-3 mt-3">
-                                    <div class="col-span-12">
+                            <div class="col-span-12">
                                         <flux:textarea wire:model="newElementText" label="Texto del elemento" placeholder="• Escriba aquí el texto que acompañará a la imagen..." rows="2" />
                                         @error('newElementText') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                     </div>
@@ -151,14 +151,14 @@
                                     <div class="col-span-6">
                                         <flux:input type="file" wire:model="newElementImage" label="Imagen (opcional)" accept="image/*" />
                                         @error('newElementImage') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
-                                    </div>
-
+                                </div>
+                                
                                     <div class="col-span-6 flex items-end">
                                         <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full">
                                             Gestor de archivos
                                         </flux:button>
                                     </div>
-
+                                    
                                     <div class="col-span-12">
                                         <flux:button wire:click="addElement" variant="primary" class="w-full">
                                             <div wire:loading.remove wire:target="addElement">Añadir elemento</div>
@@ -182,10 +182,10 @@
                                                 @else
                                                     <div class="w-full h-full rounded-full bg-[#39a900] flex items-center justify-center text-white text-xs font-bold">
                                                         HI
-                                                    </div>
-                                                @endif
-                                            </div>
-                                            
+                                    </div>
+                                @endif
+                            </div>
+                            
                                             <!-- Texto -->
                                             <div class="flex-1 min-w-0">
                                                 <p class="text-sm text-zinc-900 dark:text-white break-words">
@@ -256,7 +256,7 @@
                                     Gestor de archivos
                                 </flux:button>
                             </div>
-
+                            
                             <div class="col-span-12 flex space-x-2">
                                 <flux:button wire:click="updateElement" variant="primary">
                                     <div wire:loading.remove wire:target="updateElement">Guardar cambios</div>
@@ -295,7 +295,7 @@
                 @endif
 
                 <!-- Colspan configuración -->
-                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Configuración del layout</flux:heading>
                     <div class="mt-4">
                         <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
@@ -307,7 +307,7 @@
                         </div>
                     </div>
                 </div>
-
+                
                 <!-- Gestor de archivos -->
                 @if($showFileManager)
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">

@@ -67,7 +67,7 @@ return [
             'allowed_types' => [
                 'section', 'image', 'video', 'youtube', 'slider',
                 'menu', 'info', 'desplegable', 'niveles', 'separator',
-                'login', 'twitter', 'info-card', 'video-section'
+                'login', 'twitter', 'info-card', 'video-section', 'campesena-desplegable'
             ],
         ],
     ],

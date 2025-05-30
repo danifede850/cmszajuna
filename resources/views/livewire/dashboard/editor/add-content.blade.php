@@ -82,6 +82,14 @@
             colspan: 1,
         },
         {
+            type: 'campesena-desplegable',
+            icon: 'chevron-down',
+            colspan: 1,
+            title: 'Ambiental',
+            selectedIcon: 'academic-cap',
+            description: 'Contenido del desplegable',
+        },
+        {
             type: 'info-card',
             icon: 'information-circle',
             colspan: 1,

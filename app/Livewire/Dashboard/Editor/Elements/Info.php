@@ -50,7 +50,7 @@ class Info extends Component
                             [
                                 'id' => uniqid(),
                                 'text' => $this->content['description'] ?? 'Es el programa de formación de inglés virtual que ofrece el SENA, una alternativa en línea cuyo, objetivo principal es llegar a todas las regiones del país y fortalecer las habilidades lingüísticas y comunicativas en inglés de los colombianos.',
-                                'imageUrl' => $this->content['imageUrl'] ?? '',
+                        'imageUrl' => $this->content['imageUrl'] ?? '',
                             ]
                         ]
                     ]

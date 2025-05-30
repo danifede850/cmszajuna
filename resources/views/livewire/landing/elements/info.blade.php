@@ -70,17 +70,17 @@
                     @else
                         <!-- Compatibilidad con formato anterior -->
                         <div class="flex items-center gap-4">
-                            <div class="flex-shrink-0">
-                                @if(isset($item['imageUrl']) && !empty($item['imageUrl']))
+                    <div class="flex-shrink-0">
+                            @if(isset($item['imageUrl']) && !empty($item['imageUrl']))
                                     <div class="w-16 h-16 rounded-full overflow-hidden bg-[#39a900] p-1">
-                                        <img src="{{ $item['imageUrl'] }}" alt="{{ $item['title'] ?? 'Imagen informativa' }}" class="w-full h-full object-cover rounded-full">
+                                <img src="{{ $item['imageUrl'] }}" alt="{{ $item['title'] ?? 'Imagen informativa' }}" class="w-full h-full object-cover rounded-full">
                                     </div>
-                                @else
+                            @else
                                     <!-- Icono por defecto -->
                                     <div class="w-16 h-16 rounded-full bg-[#39a900] text-white flex items-center justify-center">
                                         <div class="flex flex-col items-center justify-center text-lg font-bold">
-                                            <span>HI</span>
-                                            <div class="flex -mt-1">
+                                    <span>HI</span>
+                                    <div class="flex -mt-1">
                                                 <span class="block w-2 h-0.5 bg-white rounded-full"></span>
                                                 <span class="block w-2 h-0.5 bg-white rounded-full ml-1"></span>
                                             </div>
@@ -110,7 +110,7 @@
                                                 </p>
                                             @endif
                                         @endforeach
-                                    </div>
+                                </div>
                                 @else
                                     <!-- Texto de una sola línea -->
                                     <p class="text-zinc-800 text-base leading-relaxed">
@@ -122,9 +122,9 @@
                                             @endif
                                         </span>
                                     </p>
-                                @endif
-                            </div>
+                            @endif
                         </div>
+                    </div>
                     @endif
                 </div>
             </div>
@@ -140,11 +140,11 @@
         <div class="bg-white p-5">
             <div class="flex items-center gap-4">
                 <div class="flex-shrink-0">
-                    @if(isset($content['imageUrl']) && !empty($content['imageUrl']))
+                        @if(isset($content['imageUrl']) && !empty($content['imageUrl']))
                         <div class="w-16 h-16 rounded-full overflow-hidden bg-[#39a900] p-1">
                             <img src="{{ $content['imageUrl'] }}" alt="{{ $content['title'] ?? 'Imagen informativa' }}" class="w-full h-full object-cover rounded-full">
                         </div>
-                    @else
+                        @else
                         <div class="w-16 h-16 rounded-full bg-[#39a900] text-white flex items-center justify-center">
                             <div class="flex flex-col items-center justify-center text-lg font-bold">
                                 <span>HI</span>
@@ -152,10 +152,10 @@
                                     <span class="block w-2 h-0.5 bg-white rounded-full"></span>
                                     <span class="block w-2 h-0.5 bg-white rounded-full ml-1"></span>
                                 </div>
+                                </div>
                             </div>
-                        </div>
-                    @endif
-                </div>
+                        @endif
+                    </div>
                 <div class="flex-1">
                     @php
                         $text = $content['description'] ?? 'Es el programa de formación de inglés virtual que ofrece el SENA, una alternativa en línea cuyo, objetivo principal es llegar a todas las regiones del país y fortalecer las habilidades lingüísticas y comunicativas en inglés de los colombianos.';

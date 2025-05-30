@@ -12,6 +12,27 @@ class CampesenaDesplegable extends Component
     {
         // Inicializar valores por defecto si no existen
         $this->content = $this->content ?? [];
+        
+        // Migrar datos antiguos si es necesario
+        $this->migrateLegacyData();
+        
+        $this->content['desplegables'] = $this->content['desplegables'] ?? [];
+    }
+    
+    private function migrateLegacyData()
+    {
+        // Si existe la estructura antigua (title, selectedIcon, elements), migrar a nueva estructura
+        if (isset($this->content['title']) && !isset($this->content['desplegables'])) {
+            $this->content['desplegables'] = [[
+                'id' => uniqid(),
+                'title' => $this->content['title'] ?? 'Ambiental',
+                'icon' => $this->content['selectedIcon'] ?? 'academic-cap',
+                'elements' => $this->content['elements'] ?? []
+            ]];
+            
+            // Limpiar propiedades antiguas
+            unset($this->content['title'], $this->content['selectedIcon'], $this->content['elements'], $this->content['description']);
+        }
     }
 
     public function render()
