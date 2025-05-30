@@ -15,6 +15,7 @@ class Info extends Component
     public $image;
     public $title;
     public $description;
+    public $additionalText;
     public $colspan;
     public $editingIndex = null;
     public $hasChanges = false;
@@ -25,6 +26,17 @@ class Info extends Component
     public $currentPath = '';
     public $disk = 'public';
     
+    // Nuevas propiedades para múltiples imágenes
+    public $selectedImages = [];
+    public $additionalImages = [];
+    
+    // Nuevas propiedades para elementos imagen-texto individuales
+    public $newElementText = '';
+    public $newElementImage;
+    public $editingElementIndex = null;
+    public $editElementText = '';
+    public $editElementImage;
+    
     public function mount()
     {
         if (!isset($this->content['items']) || !is_array($this->content['items'])) {
@@ -34,12 +46,61 @@ class Info extends Component
                     [
                         'id' => uniqid(),
                         'title' => $this->content['title'] ?? '¿Qué es English Does Work?',
-                        'description' => $this->content['description'] ?? 'Es el programa de formación de inglés virtual que ofrece el SENA, una alternativa en línea cuyo, objetivo principal es llegar a todas las regiones del país y fortalecer las habilidades lingüísticas y comunicativas en inglés de los colombianos.',
-                        'imageUrl' => $this->content['imageUrl'] ?? '',
+                        'elements' => [
+                            [
+                                'id' => uniqid(),
+                                'text' => $this->content['description'] ?? 'Es el programa de formación de inglés virtual que ofrece el SENA, una alternativa en línea cuyo, objetivo principal es llegar a todas las regiones del país y fortalecer las habilidades lingüísticas y comunicativas en inglés de los colombianos.',
+                                'imageUrl' => $this->content['imageUrl'] ?? '',
+                            ]
+                        ]
                     ]
                 ];
             } else {
                 $this->content['items'] = [];
+            }
+        }
+        
+        // Migrar elementos existentes al nuevo formato
+        if (isset($this->content['items'])) {
+            foreach ($this->content['items'] as $index => $item) {
+                if (!isset($item['elements'])) {
+                    // Convertir formato antiguo al nuevo
+                    $elements = [];
+                    
+                    // Elemento principal
+                    if (isset($item['description'])) {
+                        $elements[] = [
+                            'id' => uniqid(),
+                            'text' => $item['description'],
+                            'imageUrl' => $item['imageUrl'] ?? '',
+                        ];
+                    }
+                    
+                    // Elementos adicionales
+                    if (isset($item['additionalImages']) && is_array($item['additionalImages'])) {
+                        foreach ($item['additionalImages'] as $imgIndex => $additionalImage) {
+                            $elements[] = [
+                                'id' => uniqid(),
+                                'text' => ($imgIndex === 0 && !empty($item['additionalText'])) ? $item['additionalText'] : 'Información adicional.',
+                                'imageUrl' => $additionalImage,
+                            ];
+                        }
+                    } elseif (!empty($item['additionalText'])) {
+                        $elements[] = [
+                            'id' => uniqid(),
+                            'text' => $item['additionalText'],
+                            'imageUrl' => '',
+                        ];
+                    }
+                    
+                    $this->content['items'][$index]['elements'] = $elements;
+                    
+                    // Limpiar campos antiguos
+                    unset($this->content['items'][$index]['description']);
+                    unset($this->content['items'][$index]['additionalText']);
+                    unset($this->content['items'][$index]['imageUrl']);
+                    unset($this->content['items'][$index]['additionalImages']);
+                }
             }
         }
         
@@ -129,30 +190,107 @@ class Info extends Component
         $this->showFileManager = false;
     }
     
-    public function addItem()
+    public function addElement()
     {
         $this->validate([
-            'image' => 'nullable|image|max:2048',
-            'title' => 'required|string',
-            'description' => 'required|string',
+            'newElementText' => 'required|string',
+            'newElementImage' => 'nullable|image|max:2048',
         ]);
         
         $imageUrl = '';
-        if ($this->image) {
-            $this->image->store('images', 'public');
-            $imageUrl = asset('storage/images/' . $this->image->hashName());
+        if ($this->newElementImage) {
+            $this->newElementImage->store('images', 'public');
+            $imageUrl = asset('storage/images/' . $this->newElementImage->hashName());
         } elseif ($this->selectedImageFromManager) {
             $imageUrl = $this->selectedImageFromManager;
         }
         
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['elements'][] = [
+                'id' => uniqid(),
+                'text' => $this->newElementText,
+                'imageUrl' => $imageUrl,
+            ];
+        }
+        
+        $this->reset(['newElementText', 'newElementImage', 'selectedImageFromManager']);
+        $this->hasChanges = true;
+    }
+    
+    public function editElement($itemIndex, $elementIndex)
+    {
+        $this->editingIndex = $itemIndex;
+        $this->editingElementIndex = $elementIndex;
+        $element = $this->content['items'][$itemIndex]['elements'][$elementIndex];
+        $this->editElementText = $element['text'];
+    }
+    
+    public function updateElement()
+    {
+        if ($this->editingIndex === null || $this->editingElementIndex === null) return;
+        
+        $this->validate([
+            'editElementText' => 'required|string',
+            'editElementImage' => 'nullable|image|max:2048',
+        ]);
+        
+        $element = &$this->content['items'][$this->editingIndex]['elements'][$this->editingElementIndex];
+        
+        if ($this->editElementImage) {
+            $this->editElementImage->store('images', 'public');
+            $element['imageUrl'] = asset('storage/images/' . $this->editElementImage->hashName());
+        } elseif ($this->selectedImageFromManager) {
+            $element['imageUrl'] = $this->selectedImageFromManager;
+        }
+        
+        $element['text'] = $this->editElementText;
+        
+        $this->reset(['editElementText', 'editElementImage', 'editingElementIndex', 'selectedImageFromManager']);
+        $this->hasChanges = true;
+    }
+    
+    public function removeElement($itemIndex, $elementIndex)
+    {
+        array_splice($this->content['items'][$itemIndex]['elements'], $elementIndex, 1);
+        $this->hasChanges = true;
+    }
+    
+    public function moveElementUp($itemIndex, $elementIndex)
+    {
+        if ($elementIndex <= 0) return;
+        
+        $temp = $this->content['items'][$itemIndex]['elements'][$elementIndex];
+        $this->content['items'][$itemIndex]['elements'][$elementIndex] = $this->content['items'][$itemIndex]['elements'][$elementIndex - 1];
+        $this->content['items'][$itemIndex]['elements'][$elementIndex - 1] = $temp;
+        
+        $this->hasChanges = true;
+    }
+    
+    public function moveElementDown($itemIndex, $elementIndex)
+    {
+        $elements = $this->content['items'][$itemIndex]['elements'];
+        if ($elementIndex >= count($elements) - 1) return;
+        
+        $temp = $elements[$elementIndex];
+        $this->content['items'][$itemIndex]['elements'][$elementIndex] = $elements[$elementIndex + 1];
+        $this->content['items'][$itemIndex]['elements'][$elementIndex + 1] = $temp;
+        
+        $this->hasChanges = true;
+    }
+    
+    public function addItem()
+    {
+        $this->validate([
+            'title' => 'required|string',
+        ]);
+        
         $this->content['items'][] = [
             'id' => uniqid(),
             'title' => $this->title,
-            'description' => $this->description,
-            'imageUrl' => $imageUrl,
+            'elements' => []
         ];
         
-        $this->reset(['image', 'title', 'description', 'selectedImageFromManager']);
+        $this->reset(['title']);
         $this->hasChanges = true;
     }
     
@@ -161,7 +299,6 @@ class Info extends Component
         $this->editingIndex = $index;
         $item = $this->content['items'][$index];
         $this->title = $item['title'];
-        $this->description = $item['description'];
     }
     
     public function updateItem()
@@ -169,24 +306,13 @@ class Info extends Component
         if ($this->editingIndex === null) return;
         
         $this->validate([
-            'image' => 'nullable|image|max:2048',
             'title' => 'required|string',
-            'description' => 'required|string',
         ]);
         
         $item = &$this->content['items'][$this->editingIndex];
-        
-        if ($this->image) {
-            $this->image->store('images', 'public');
-            $item['imageUrl'] = asset('storage/images/' . $this->image->hashName());
-        } elseif ($this->selectedImageFromManager) {
-            $item['imageUrl'] = $this->selectedImageFromManager;
-        }
-        
         $item['title'] = $this->title;
-        $item['description'] = $this->description;
         
-        $this->reset(['image', 'title', 'description', 'editingIndex', 'selectedImageFromManager']);
+        $this->reset(['title']);
         $this->hasChanges = true;
     }
     
@@ -220,6 +346,9 @@ class Info extends Component
     
     public function updateColspan()
     {
+        if ($this->colspan < 1) $this->colspan = 1;
+        if ($this->colspan > 12) $this->colspan = 12;
+        
         $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
     }
