@@ -25,7 +25,7 @@
 
 <x-landing.elements :content="$content">
     <div class="p-2">
-        <div class="relative w-fit mx-auto">
+        <div class=" w-fit mx-auto  flex flex-row gap-4 ">
             <div class="bg-[#e6e6e6] rounded-[50px] h-fit p-[40px] w-full flex flex-col ">
                 <div class="flex gap-4 ">
                     <a href="#" class="text-[#04324d] font-bold text-[13px]" onclick="mostrarFormulario('aprendices')">Ingreso curso
@@ -71,7 +71,7 @@
 
                 <button class="bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px]">Iniciar Sesión</button>
             </div>
-            <div class="flex flex-col gap-3 absolute right-[-60px] top-1/2 -translate-y-1/2">
+            <div class="flex flex-col gap-3 justify-center">
                 @foreach($redes as $red)
                     <a href="{{ $red['url'] }}" target="_blank">
                         <img src="{{ $red['image'] }}" alt="{{ $red['name'] }}" class="w-8 h-8" />
