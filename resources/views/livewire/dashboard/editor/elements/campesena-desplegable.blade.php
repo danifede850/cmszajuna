@@ -1,7 +1,16 @@
 <div>
     <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'chevron-down'">
-        <!-- Vista previa de los desplegables -->
+        <!-- Vista previa de los desplegables con título general -->
         <div class="space-y-6">
+            <!-- Título general -->
+            @if($generalTitle)
+                <div class="text-center">
+                    <div class="inline-block bg-[#04324d] text-white px-6 py-3 rounded-full font-medium text-lg shadow-lg">
+                        {{ $generalTitle }}
+                    </div>
+                </div>
+            @endif
+            
             @if(count($desplegables) > 0)
                 @foreach($desplegables as $desplegableIndex => $desplegable)
                     <div class="relative" x-data="{ open: false }">
@@ -84,11 +93,29 @@
             <div class="space-y-6">
                 <div>
                     <flux:heading size="lg">Editar Desplegables Campesena</flux:heading>
-                    <flux:text class="mt-2">Gestiona múltiples desplegables y sus contenidos.</flux:text>
+                    <flux:text class="mt-2">Gestiona el título general, múltiples desplegables y sus contenidos.</flux:text>
                 </div>
 
                 <!-- Formulario de edición -->
                 <div class="space-y-6">
+                    <!-- Título General -->
+                    <div class="border rounded-lg p-4 bg-purple-50 dark:bg-purple-900/20 dark:border-purple-700">
+                        <flux:heading size="sm">Título General</flux:heading>
+                        <div class="mt-4">
+                            <flux:input 
+                                wire:model="generalTitle" 
+                                label="Título principal del componente" 
+                                placeholder="Ej: Catálogo 2024"
+                            />
+                            @error('generalTitle') 
+                                <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                            @enderror
+                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                Este título aparecerá arriba de todos los desplegables
+                            </flux:text>
+                        </div>
+                    </div>
+
                     <!-- Gestión de desplegables -->
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                         <flux:heading size="sm">Desplegables</flux:heading>

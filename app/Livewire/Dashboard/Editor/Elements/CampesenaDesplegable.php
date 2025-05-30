@@ -14,6 +14,9 @@ class CampesenaDesplegable extends Component
     public $hasChanges = false;
     public $colspan;
     
+    // Propiedad para el título general
+    public $generalTitle;
+    
     // Propiedades para gestionar múltiples desplegables
     public $desplegables = [];
     
@@ -87,6 +90,9 @@ class CampesenaDesplegable extends Component
         $this->content['icon'] = $this->content['icon'] ?? 'chevron-down';
         $this->content['type'] = $this->content['type'] ?? 'campesena-desplegable';
         $this->colspan = $this->content['colspan'] ?? 1;
+        
+        // Inicializar título general
+        $this->generalTitle = $this->content['generalTitle'] ?? 'Catálogo 2024';
         
         // Migrar datos antiguos a nueva estructura si es necesario
         $this->migrateLegacyData();
@@ -306,7 +312,12 @@ class CampesenaDesplegable extends Component
     
     public function saveChanges()
     {
+        $this->validate([
+            'generalTitle' => 'required|string|max:255',
+        ]);
+        
         $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'generalTitle' => $this->generalTitle,
             'desplegables' => $this->desplegables,
             'colspan' => $this->colspan
         ]);

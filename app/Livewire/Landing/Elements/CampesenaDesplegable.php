@@ -13,6 +13,9 @@ class CampesenaDesplegable extends Component
         // Inicializar valores por defecto si no existen
         $this->content = $this->content ?? [];
         
+        // Inicializar título general
+        $this->content['generalTitle'] = $this->content['generalTitle'] ?? 'Catálogo 2024';
+        
         // Migrar datos antiguos si es necesario
         $this->migrateLegacyData();
         
