@@ -12,9 +12,13 @@
     /* width: 3rem; */
     z-index: 11;
 ">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
+                        @if(!empty($buttonIcon))
+                            <img src="{{ $buttonIcon }}" alt="Icono" class="w-5 h-5 object-contain">
+                        @else
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        @endif
                     </div>
                     <!-- Texto del botón -->
                     <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
@@ -28,13 +32,13 @@
                         <!-- Botón informativo -->
 
                         <!-- Párrafos de contenido -->
-                        <div class="space-y-3">
+                        <div class="space-y-3 font-bold">
                             @foreach($paragraphs as $paragraph)
-                                <p class="text-gray-700 text-sm leading-relaxed">{{ $paragraph }}</p>
+                                <p class="text-gray-700 text-sm leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $paragraph) !!}</p>
                             @endforeach
                             
                             @if(!empty($additionalText))
-                                <p class="text-gray-600 text-xs leading-relaxed">{{ $additionalText }}</p>
+                                <p class="text-gray-600 text-xs leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $additionalText) !!}</p>
                             @endif
                         </div>
                     </div>
@@ -141,9 +145,13 @@
     /* width: 3rem; */
     z-index: 11;
 ">
-                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
+                                @if(!empty($buttonIcon))
+                                    <img src="{{ $buttonIcon }}" alt="Icono" class="w-5 h-5 object-contain">
+                                @else
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                @endif
                             </div>
                             <!-- Texto del botón -->
                             <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
@@ -155,11 +163,11 @@
                         <!-- Párrafos de contenido -->
                         <div class="space-y-3">
                             @foreach($paragraphs as $paragraph)
-                                <p class="text-gray-700 text-sm leading-relaxed">{{ $paragraph }}</p>
+                                <p class="text-gray-700 text-sm leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $paragraph) !!}</p>
                             @endforeach
                             
                             @if(!empty($additionalText))
-                                <p class="text-gray-600 text-xs leading-relaxed">{{ $additionalText }}</p>
+                                <p class="text-gray-600 text-xs leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $additionalText) !!}</p>
                             @endif
                         </div>
                     </div>
@@ -169,7 +177,7 @@
     </x-dashboard.editor.card-elements>
 
     <!-- Modal de edición -->
-    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[900px] overflow-y-auto max-h-[90vh]">
+    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[1000px] overflow-y-auto max-h-[90vh]">
         <div class="space-y-6" wire:key="video-section-edit-{{ $content['id'] }}">
             <div class="flex items-center justify-between">
                 <div>
@@ -203,6 +211,76 @@
                 <div class="grid grid-cols-12 gap-4 mt-4">
                     <div class="col-span-12">
                         <flux:input wire:model.live="buttonText" label="Texto del botón" placeholder="¿Qué es esto?" />
+                    </div>
+                    
+                    <!-- Sección de icono personalizado -->
+                    <div class="col-span-12">
+                        <flux:field>
+                            <flux:label>Icono del botón</flux:label>
+                            
+                            @if(!empty($buttonIcon))
+                                <div class="mt-2 mb-3">
+                                    <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
+                                        <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
+                                            <img src="{{ $buttonIcon }}" alt="Icono actual" class="w-6 h-6 object-contain">
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium text-zinc-900 dark:text-white">Icono personalizado</p>
+                                            <p class="text-xs text-zinc-500 dark:text-zinc-400">Actualmente configurado</p>
+                                        </div>
+                                        <flux:button wire:click="removeIcon" variant="ghost" size="xs" class="text-red-500">
+                                            <flux:icon name="trash" class="w-4 h-4" />
+                                        </flux:button>
+                                    </div>
+                                </div>
+                            @endif
+                            
+                            <!-- Diseño mejorado responsive -->
+                            <div class="space-y-3">
+                                <!-- Botón del gestor -->
+                                <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                    </svg>
+                                    Seleccionar del gestor
+                                </flux:button>
+                                
+                                <!-- Separador con "o" -->
+                                <div class="relative">
+                                    <div class="absolute inset-0 flex items-center">
+                                        <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                                    </div>
+                                    <div class="relative flex justify-center text-sm">
+                                        <span class="px-2 bg-zinc-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400">o</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Input de archivo -->
+                                <div>
+                                    <input type="file" wire:model="iconFile" accept="image/*" 
+                                           class="w-full text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-zinc-800 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                </div>
+                            </div>
+                            
+                            @error('iconFile') 
+                                <span class="text-red-500 text-xs mt-1">{{ $message }}</span> 
+                            @enderror
+                            
+                            <!-- Indicador de carga -->
+                            <div wire:loading wire:target="iconFile" class="mt-2">
+                                <div class="flex items-center gap-2 text-blue-600 dark:text-blue-400">
+                                    <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    <span class="text-sm">Subiendo icono...</span>
+                                </div>
+                            </div>
+                            
+                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                Formatos permitidos: PNG, JPG, SVG (máx. 1MB). Si no seleccionas ninguna, se usará el icono por defecto.
+                            </flux:text>
+                        </flux:field>
                     </div>
                     
                     <div class="col-span-6">
@@ -268,6 +346,22 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Párrafos de contenido</flux:heading>
                 
+                <!-- Información sobre formato de texto -->
+                <div class="mt-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <div class="flex items-start">
+                        <svg class="w-5 h-5 text-blue-500 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div>
+                            <p class="text-blue-700 dark:text-blue-300 text-sm font-medium">Formato de texto</p>
+                            <p class="text-blue-600 dark:text-blue-400 text-xs mt-1 font-bold">
+                                Usa <strong>**texto**</strong> para hacer texto en negrita. 
+                                Ejemplo: **Este texto estará en negrita**
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
                 <!-- Añadir nuevo párrafo -->
                 <div class="mt-4">
                     <div class="flex gap-2">
@@ -316,7 +410,10 @@
                 
                 <div class="mt-4">
                     <flux:textarea wire:model.live="additionalText" label="Texto adicional" placeholder="Texto secundario opcional..." rows="2" />
-                    <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">Este texto aparecerá en letra más pequeña debajo de los párrafos principales</flux:text>
+                    <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-bold">
+                        Este texto aparecerá en letra más pequeña debajo de los párrafos principales. 
+                        También puedes usar **texto** para negrita.
+                    </flux:text>
                 </div>
             </div>
 
@@ -328,6 +425,73 @@
                     <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">Define cuántas columnas ocupa el componente (1 = estrecho, 12 = ancho completo)</flux:text>
                 </div>
             </div>
+
+            <!-- Gestor de archivos (cuando está activado) -->
+            @if($showFileManager)
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="flex justify-between items-center mb-3">
+                        <flux:heading size="sm">Seleccionar imagen existente</flux:heading>
+                        <flux:button wire:click="$toggle('showFileManager')" variant="ghost" size="sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </flux:button>
+                    </div>
+                    
+                    <!-- Navegación de directorios -->
+                    <div class="mb-3">
+                        <div class="flex items-center text-sm text-zinc-500 dark:text-zinc-400 mb-2">
+                            <span>Ruta: /{{ $currentPath ?: 'raíz' }}</span>
+                        </div>
+                        
+                        @if(!empty($currentPath))
+                            <flux:button wire:click="navigateUp" variant="ghost" size="sm" class="mb-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18" />
+                                </svg>
+                                Volver arriba
+                            </flux:button>
+                        @endif
+                        
+                        @if(count($directories) > 0)
+                            <div class="mb-3">
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Carpetas:</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    @foreach($directories as $directory)
+                                        <div wire:click="navigateToDirectory('{{ $directory['path'] }}')" 
+                                             class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-5l-2-2H5a2 2 0 00-2 2z" />
+                                            </svg>
+                                            <p class="text-xs truncate">{{ $directory['name'] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                    
+                    <!-- Lista de imágenes -->
+                    <div>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Imágenes:</p>
+                        @if(count($files) > 0)
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                @foreach($files as $file)
+                                    <div wire:click="selectImageFromManager('{{ $file['url'] }}')" 
+                                         class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                        <img src="{{ $file['url'] }}" alt="{{ $file['name'] }}" class="w-full aspect-square object-cover mb-1 rounded">
+                                        <p class="text-xs truncate">{{ $file['name'] }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="p-4 bg-white dark:bg-zinc-900 rounded-lg text-center">
+                                <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en esta carpeta</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @endif
 
             <!-- Acciones del footer -->
             <div class="flex justify-between pt-4 border-t border-gray-200 dark:border-gray-700">

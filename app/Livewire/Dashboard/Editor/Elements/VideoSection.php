@@ -3,9 +3,13 @@
 namespace App\Livewire\Dashboard\Editor\Elements;
 
 use Livewire\Component;
+use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\Storage;
 
 class VideoSection extends Component
 {
+    use WithFileUploads;
+
     public $content;
     
     // Propiedades para edición
@@ -20,6 +24,15 @@ class VideoSection extends Component
     public $additionalText;
     public $colspan;
     public $hasChanges = false;
+    public $buttonIcon;
+    public $iconFile;
+    
+    // Propiedades para el gestor de archivos
+    public $showFileManager = false;
+    public $files = [];
+    public $directories = [];
+    public $currentPath = '';
+    public $disk = 'public';
     
     public function mount()
     {
@@ -30,9 +43,10 @@ class VideoSection extends Component
         $this->videoUrl = $this->content['videoUrl'] ?? '';
         $this->videoTitle = $this->content['videoTitle'] ?? 'Video Informativo';
         $this->videoPosition = $this->content['videoPosition'] ?? 'right';
+        $this->buttonIcon = $this->content['buttonIcon'] ?? '';
         $this->paragraphs = $this->content['paragraphs'] ?? [
-            'Es una iniciativa transformadora para nuestros campesinos y campesinas, marcando un antes y un después en su desarrollo profesional y personal.',
-            'Esta estrategia resalta la importancia de la radio como un poderoso medio de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
+            'Es una **iniciativa transformadora** para nuestros campesinos y campesinas, marcando un antes y un después en su desarrollo profesional y personal.',
+            'Esta estrategia resalta la importancia de la **radio como un poderoso medio** de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
         ];
         $this->additionalText = $this->content['additionalText'] ?? '';
         $this->colspan = $this->content['colspan'] ?? 12;
@@ -87,6 +101,26 @@ class VideoSection extends Component
         $this->hasChanges = true;
     }
     
+    public function updatedIconFile()
+    {
+        $this->validate([
+            'iconFile' => 'image|max:1024', // Máximo 1MB
+        ]);
+
+        if ($this->iconFile) {
+            $path = $this->iconFile->store('icons', 'public');
+            $this->buttonIcon = '/storage/' . $path;
+            $this->hasChanges = true;
+        }
+    }
+    
+    public function removeIcon()
+    {
+        $this->buttonIcon = '';
+        $this->iconFile = null;
+        $this->hasChanges = true;
+    }
+    
     public function resetToDefaults()
     {
         $this->buttonText = '¿Qué es esto?';
@@ -95,9 +129,10 @@ class VideoSection extends Component
         $this->videoUrl = '';
         $this->videoTitle = 'Video Informativo';
         $this->videoPosition = 'right';
+        $this->buttonIcon = '';
         $this->paragraphs = [
-            'Es una iniciativa transformadora para nuestros campesinos y campesinas, marcando un antes y un después en su desarrollo profesional y personal.',
-            'Esta estrategia resalta la importancia de la radio como un poderoso medio de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
+            'Es una **iniciativa transformadora** para nuestros campesinos y campesinas, marcando un antes y un después en su desarrollo profesional y personal.',
+            'Esta estrategia resalta la importancia de la **radio como un poderoso medio** de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
         ];
         $this->additionalText = '';
         $this->colspan = 12;
@@ -115,7 +150,8 @@ class VideoSection extends Component
             'videoPosition' => $this->videoPosition,
             'paragraphs' => $this->paragraphs,
             'additionalText' => $this->additionalText,
-            'colspan' => $this->colspan
+            'colspan' => $this->colspan,
+            'buttonIcon' => $this->buttonIcon
         ]);
         
         $this->hasChanges = false;
@@ -144,5 +180,94 @@ class VideoSection extends Component
     public function render()
     {
         return view('livewire.dashboard.editor.elements.video-section');
+    }
+    
+    // Métodos para el gestor de archivos
+    public function loadFiles()
+    {
+        $this->files = [];
+        $this->directories = [];
+        
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath);
+            $directories = Storage::disk($this->disk)->directories($this->currentPath);
+            
+            // Procesar archivos (sólo imágenes)
+            foreach ($contents as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                try {
+                    $extension = pathinfo($path, PATHINFO_EXTENSION);
+                    
+                    // Solo procesamos imágenes
+                    $validExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                    if (!in_array(strtolower($extension), $validExtensions)) {
+                        continue;
+                    }
+                    
+                    $fileUrl = '';
+                    // Solo generar URL si el disco es público
+                    if ($this->disk === 'public') {
+                        $fileUrl = asset('storage/' . $path);
+                    }
+                    
+                    $this->files[] = [
+                        'name' => basename($path),
+                        'path' => $path,
+                        'url' => $fileUrl,
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+            
+            // Procesar directorios
+            foreach ($directories as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                $this->directories[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                ];
+            }
+        } catch (\Exception $e) {
+            $this->currentPath = '';
+        }
+    }
+    
+    public function navigateToDirectory($directory)
+    {
+        $this->currentPath = $directory;
+        $this->loadFiles();
+    }
+    
+    public function navigateUp()
+    {
+        if (empty($this->currentPath)) {
+            return;
+        }
+        
+        $parts = explode('/', $this->currentPath);
+        array_pop($parts);
+        $this->currentPath = implode('/', $parts);
+        $this->loadFiles();
+    }
+    
+    public function selectImageFromManager($imageUrl)
+    {
+        $this->buttonIcon = $imageUrl;
+        $this->showFileManager = false;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedShowFileManager()
+    {
+        if ($this->showFileManager) {
+            $this->loadFiles();
+        }
     }
 } 

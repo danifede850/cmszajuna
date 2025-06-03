@@ -15,9 +15,10 @@ class VideoSection extends Component
             'buttonText' => '¿Qué es esto?',
             'buttonColor' => '#22c55e',
             'buttonTextColor' => '#ffffff',
+            'buttonIcon' => '', // Icono personalizado
             'paragraphs' => [
-                'Es una iniciativa transformadora para nuestros campesinos y campesinas, marcando un antes y un después en su desarrollo profesional y personal.',
-                'Esta estrategia resalta la importancia de la radio como un poderoso medio de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
+                'Es una **iniciativa transformadora** para nuestros campesinos y campesinas, marcando un antes y un después en su desarrollo profesional y personal.',
+                'Esta estrategia resalta la importancia de la **radio como un poderoso medio** de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
             ],
             'videoUrl' => '',
             'videoTitle' => 'Video Informativo',

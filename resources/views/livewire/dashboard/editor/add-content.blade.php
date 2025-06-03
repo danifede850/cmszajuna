@@ -35,7 +35,7 @@
         },
         {
             type: 'twitter',
-            icon: 'twitter',
+            icon: 'x',
             colspan: 1,
             src: '',
             alt: '',

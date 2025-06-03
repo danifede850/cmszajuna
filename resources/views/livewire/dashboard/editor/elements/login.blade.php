@@ -44,25 +44,21 @@
     {
       name: "Facebook",
       url: "https://www.facebook.com/zajunacollege",
-      zicon: "zicon-facebook",
       color: "#3B5998",
     },
     {
       name: "Instagram",
       url: "https://www.instagram.com/zajunacollege/",
-      zicon: "zicon-instagram",
       color: "#C13584",
     },
     {
       name: "Youtube",
       url: "https://www.youtube.com/channel/UCnqQbO3sYhPmZpQ4Qw0w6xg",
-      zicon: "zicon-youtube",
       color: "#FF0000",
     },
     {
       name: "Twitter",
       url: "https://twitter.com/zajunacollege",
-      zicon: "zicon-x",
       color: "#00acee",
     },
   ];
@@ -74,7 +70,7 @@
 </script>
 
 <div class="flex flex-col lg:flex-row items-center gap-2 w-full">
-  <div class="bg-gray-200 rounded-3xl shadow p-9 overflow-hidden w-full h-full">
+  <div class="bg-gray-200 rounded-3xl shadow p-9 overflow-hidden">
     <div
       class="w-full h-auto grid grid-cols-2 items-center gap-1 text-sm font-semibold text-balance text-secondary-default"
     >

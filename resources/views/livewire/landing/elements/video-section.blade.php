@@ -7,20 +7,20 @@
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
                     <!-- Párrafos de contenido -->
-                    <div class="space-y-3">
+                    <div class="space-y-3 font-bold text-1xl p-5">
                         @if(isset($content['paragraphs']) && is_array($content['paragraphs']))
                             @foreach($content['paragraphs'] as $paragraph)
-                                <p class="text-gray-700 text-sm leading-relaxed">{{ stripslashes($paragraph) }}</p>
+                                <p class="text-gray-700  leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($paragraph)) !!}</p>
                             @endforeach
                         @else
-                            <p class="text-gray-700 text-sm leading-relaxed">
-                                {{ stripslashes($content['description'] ?? 'Contenido descriptivo del video.') }}
+                            <p class="text-gray-700  leading-relaxed">
+                                {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($content['description'] ?? 'Contenido descriptivo del video.')) !!}
                             </p>
                         @endif
 
                         @if(isset($content['additionalText']) && !empty($content['additionalText']))
-                            <p class="text-gray-600 text-xs leading-relaxed">
-                                {{ stripslashes($content['additionalText']) }}
+                            <p class="text-gray-600  leading-relaxed">
+                                {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($content['additionalText'])) !!}
                             </p>
                         @endif
                     </div>
@@ -29,7 +29,7 @@
                 <!-- Video embebido o placeholder -->
                 <div class="relative">
                     <!-- Botón "¿Qué es esto?" posicionado sobre el video -->
-                    <div class="flex items-center" style="position: absolute; top: -12%; left: -10%;">
+                    <div class="flex items-center" style="position: absolute; top: -10%; left: -10%;">
                         <!-- Círculo verde con icono -->
                         <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="
     position: relative;
@@ -37,9 +37,13 @@
     /* width: 3rem; */
     z-index: 11;
 ">
+                            @if(!empty($content['buttonIcon']))
+                                <img src="{{ $content['buttonIcon'] }}" alt="Icono" class="w-5 h-5 object-contain">
+                            @else
                             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
+                            @endif
                         </div>
                         <!-- Texto del botón -->
                         <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
@@ -105,9 +109,13 @@
     /* width: 3rem; */
     z-index: 11;
 ">
+                            @if(!empty($content['buttonIcon']))
+                                <img src="{{ $content['buttonIcon'] }}" alt="Icono" class="w-5 h-5 object-contain">
+                            @else
                             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
+                            @endif
                         </div>
                         <!-- Texto del botón -->
                         <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
@@ -165,17 +173,17 @@
                     <div class="space-y-3">
                         @if(isset($content['paragraphs']) && is_array($content['paragraphs']))
                             @foreach($content['paragraphs'] as $paragraph)
-                                <p class="text-gray-700 text-sm leading-relaxed">{{ stripslashes($paragraph) }}</p>
+                                <p class="text-gray-700 text-sm leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($paragraph)) !!}</p>
                             @endforeach
                         @else
                             <p class="text-gray-700 text-sm leading-relaxed">
-                                {{ stripslashes($content['description'] ?? 'Contenido descriptivo del video.') }}
+                                {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($content['description'] ?? 'Contenido descriptivo del video.')) !!}
                             </p>
                         @endif
 
                         @if(isset($content['additionalText']) && !empty($content['additionalText']))
                             <p class="text-gray-600 text-xs leading-relaxed">
-                                {{ stripslashes($content['additionalText']) }}
+                                {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($content['additionalText'])) !!}
                             </p>
                         @endif
                     </div>

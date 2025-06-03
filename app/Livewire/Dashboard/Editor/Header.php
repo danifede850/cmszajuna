@@ -256,12 +256,12 @@ class Header extends Component
         session()->put('editor_preview_page_id', $this->pageId);
         
         // Obtener la URL de la página o usar la homepage por defecto
-        $previewUrl = './';
+        $previewUrl = '/';
         
         if ($this->pageId) {
             $page = Page::find($this->pageId);
             if ($page) {
-                $previewUrl = $page->is_homepage ? './' : './' . $page->slug;
+                $previewUrl = $page->is_homepage ? '/' : '/' . $page->slug;
             }
         }
         

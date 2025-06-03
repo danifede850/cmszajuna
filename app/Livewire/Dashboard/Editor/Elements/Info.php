@@ -188,9 +188,10 @@ class Info extends Component
     {
         $this->selectedImageFromManager = $url;
         $this->showFileManager = false;
+        $this->hasChanges = true;
     }
     
-    public function addElement()
+    public function addElement($itemIndex = null)
     {
         $this->validate([
             'newElementText' => 'required|string',
@@ -205,8 +206,11 @@ class Info extends Component
             $imageUrl = $this->selectedImageFromManager;
         }
         
-        if ($this->editingIndex !== null) {
-            $this->content['items'][$this->editingIndex]['elements'][] = [
+        // Si no se proporciona itemIndex, usar el que está siendo editado actualmente
+        $targetIndex = $itemIndex ?? $this->editingIndex;
+        
+        if ($targetIndex !== null && isset($this->content['items'][$targetIndex])) {
+            $this->content['items'][$targetIndex]['elements'][] = [
                 'id' => uniqid(),
                 'text' => $this->newElementText,
                 'imageUrl' => $imageUrl,
@@ -219,10 +223,14 @@ class Info extends Component
     
     public function editElement($itemIndex, $elementIndex)
     {
+        // Limpiar primero para evitar conflictos
+        $this->resetElementForm();
+        
         $this->editingIndex = $itemIndex;
         $this->editingElementIndex = $elementIndex;
         $element = $this->content['items'][$itemIndex]['elements'][$elementIndex];
         $this->editElementText = $element['text'];
+        $this->selectedImageFromManager = $element['imageUrl'] ?? '';
     }
     
     public function updateElement()
@@ -245,7 +253,8 @@ class Info extends Component
         
         $element['text'] = $this->editElementText;
         
-        $this->reset(['editElementText', 'editElementImage', 'editingElementIndex', 'selectedImageFromManager']);
+        $this->resetElementForm();
+        $this->editingIndex = null;
         $this->hasChanges = true;
     }
     
@@ -296,6 +305,9 @@ class Info extends Component
     
     public function editItem($index)
     {
+        // Limpiar formularios de elementos para evitar conflictos
+        $this->resetElementForm();
+        
         $this->editingIndex = $index;
         $item = $this->content['items'][$index];
         $this->title = $item['title'];
@@ -312,7 +324,7 @@ class Info extends Component
         $item = &$this->content['items'][$this->editingIndex];
         $item['title'] = $this->title;
         
-        $this->reset(['title']);
+        $this->reset(['title', 'editingIndex']);
         $this->hasChanges = true;
     }
     
@@ -361,6 +373,11 @@ class Info extends Component
         ]);
         
         $this->hasChanges = false;
+    }
+    
+    public function resetElementForm()
+    {
+        $this->reset(['newElementText', 'newElementImage', 'selectedImageFromManager', 'editElementText', 'editElementImage', 'editingElementIndex']);
     }
     
     public function render()

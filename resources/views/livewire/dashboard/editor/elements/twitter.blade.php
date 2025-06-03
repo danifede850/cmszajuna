@@ -6,11 +6,11 @@
     @else
         <div class="w-full aspect-video flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
             <div class="text-zinc-400 dark:text-zinc-500 mb-2">
-                <flux:icon name="twitter" class="w-12 h-12" />
+                <flux:icon name="x" class="w-12 h-12" />
             </div>
-            <flux:text class="text-zinc-500 dark:text-zinc-400">No hay timeline de Twitter cargado</flux:text>
+            <flux:text class="text-zinc-500 dark:text-zinc-400">No hay timeline de X cargado</flux:text>
             <flux:text class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Haga clic en el icono de editar para
-                cargar un timeline de Twitter</flux:text>
+                cargar un timeline de X</flux:text>
         </div>
     @endif
     <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-96 overflow-hidden">
@@ -19,10 +19,10 @@
             colspan: @entangle('content.colspan'),
         }">
             <div>
-                <flux:heading size="lg">Editar Twitter</flux:heading>
-                <flux:text class="mt-2">Haz cambios a la Twiter.</flux:text>
+                <flux:heading size="lg">Editar X (Twitter)</flux:heading>
+                <flux:text class="mt-2">Haz cambios al timeline de X.</flux:text>
             </div>
-            <flux:input label="URL del Twitter" placeholder="URL del Twitter" x-model="src" />
+            <flux:input label="URL de X" placeholder="URL de X" x-model="src" />
             <flux:input label="Colspan" placeholder="colspan" x-model="colspan" type="number" max="12" min="1" />
             <div class="flex">
                 <flux:spacer />
