@@ -146,16 +146,21 @@ class PageController extends Controller
             $pageSlug = '';
             
             if ($pageId) {
-                $page = Page::find($pageId);
-                if ($page) {
-                    $pageTitle = $page->title . ' (Vista previa)';
-                    $pageSlug = $page->slug;
-                    
-                    // Verificar que estamos viendo la página correcta si se especificó un slug
-                    if ($expectedSlug && $page->slug !== $expectedSlug) {
-                        // Si no coincide el slug, mostrar página no encontrada
-                        abort(404, "Vista previa no disponible para '{$expectedSlug}'.");
+                try {
+                    $page = Page::find($pageId);
+                    if ($page) {
+                        $pageTitle = $page->title . ' (Vista previa)';
+                        $pageSlug = $page->slug;
+                        
+                        // Verificar que estamos viendo la página correcta si se especificó un slug
+                        if ($expectedSlug && $page->slug !== $expectedSlug) {
+                            // Si no coincide el slug, redirigir a la página correcta con preview
+                            return redirect("/{$page->slug}?preview=editor");
+                        }
                     }
+                } catch (\Exception $e) {
+                    Log::warning('Error al obtener página para vista previa: ' . $e->getMessage());
+                    // Continuar sin información de página
                 }
             } else {
                 $pageTitle .= ' (Vista previa)';
@@ -183,6 +188,12 @@ class PageController extends Controller
                 'expected_slug' => $expectedSlug,
                 'trace' => $e->getTraceAsString()
             ]);
+            
+            // En lugar de mostrar error, redirigir al editor
+            if (auth()->check()) {
+                return redirect()->route('dashboard.editor')
+                    ->with('error', 'Error en la vista previa. Por favor, intenta nuevamente.');
+            }
             
             return view('pagerender', [
                 'pageData' => [],
