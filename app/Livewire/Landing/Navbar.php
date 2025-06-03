@@ -25,9 +25,10 @@ class Navbar extends Component
             $this->menu = $menuItems->map(function ($item) {
                 // Solo modificar URLs internas (que no empiecen con http)
                 if (!str_starts_with($item->url, 'http')) {
+                    // Mantener el formato original pero agregar preview=editor
                     $url = ltrim($item->url, '/');
                     $separator = str_contains($url, '?') ? '&' : '?';
-                    $item->url = './' . $url . $separator . 'preview=editor';
+                    $item->url = $url . $separator . 'preview=editor';
                 }
                 return $item;
             });
