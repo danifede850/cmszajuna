@@ -39,7 +39,4 @@ export default defineConfig({
         sourcemap: false,
         minify: false,
     },
-    optimizeDeps: {
-        include: ['livewire/livewire'],
-    },
 });
