@@ -32,20 +32,12 @@ export default defineConfig({
     build: {
         rollupOptions: {
             output: {
-                manualChunks: {
-                    vendor: ['livewire/livewire'],
-                },
+                manualChunks: undefined,
             },
         },
         cssCodeSplit: true,
         sourcemap: false,
-        minify: 'terser',
-        terserOptions: {
-            compress: {
-                drop_console: true,
-                drop_debugger: true,
-            },
-        },
+        minify: false,
     },
     optimizeDeps: {
         include: ['livewire/livewire'],

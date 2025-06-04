@@ -16,7 +16,7 @@
             @foreach ($content['items'] as $index => $item)
                 <div class="flex items-center gap-2">
                     <a href="{{ $item['redirect'] ?? '#' }}" class="menu-hover flex items-center gap-2 w-full {{ !empty($item['redirect']) ? '' : 'pointer-events-none' }}">
-                        <div class="relative flex items-center justify-center w-15 h-15 rounded-full translate-x-3 z-10"
+                        <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
                              style="background-color: #34a900;">
                             <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}"
                                 class="menu-icon size-10 object-cover rounded-full">
