@@ -16,11 +16,13 @@
             @foreach ($content['items'] as $index => $item)
                 <div class="flex items-center gap-2">
                     <a href="{{ $item['redirect'] ?? '#' }}" class="menu-hover flex items-center gap-2 w-full {{ !empty($item['redirect']) ? '' : 'pointer-events-none' }}">
-                        <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}"
-                            class="menu-icon size-12 object-cover rounded-full p-1 translate-x-3 z-10"
-                            style="background-color: #34a900;">
-                        <p class="menu-text w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold"
-                           style="background-color: #04324d;">
+                        <div class="relative flex items-center justify-center w-15 h-15 rounded-full translate-x-3 z-10"
+                             style="background-color: #34a900;">
+                            <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}"
+                                class="menu-icon size-10 object-cover rounded-full">
+                        </div>
+                        <p class="menu-text w-full text-white py-2 pl-6 pr-1  -translate-x-3 z-0 font-bold"
+                           style="background-color: #04324d; border-radius: 10px; 10px 10px 10px ">
                             {{ $item['title'] }}
                         </p>
                     </a>
@@ -60,7 +62,7 @@
                         <div class="w-full max-w-md">
                             <!-- Color actual seleccionado -->
                             <div class="flex items-center gap-2 border rounded-lg p-2">
-                                <div class="size-12 object-cover rounded-full p-1 translate-x-3 z-10" 
+                                <div class="w-12 h-12 rounded-full translate-x-3 z-10" 
                                      style="background-color: {{ $hoverColor }};">
                                 </div>
                                 <div class="w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold" 
@@ -73,8 +75,9 @@
                             <div class="mt-3 border rounded-lg p-2">
                                 <div class="flex items-center gap-2">
                                     <a href="#" class="menu-hover flex items-center gap-2 w-full">
-                                        <div class="menu-icon size-12 object-cover rounded-full p-1 translate-x-3 z-10"
+                                        <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
                                              style="background-color: #34a900;">
+                                            <div class="w-6 h-6 bg-gray-300 rounded-full"></div>
                                         </div>
                                         <p class="menu-text w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold"
                                            style="background-color: #04324d;">

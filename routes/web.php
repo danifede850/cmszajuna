@@ -64,13 +64,13 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Configuraciones personalizadas de Livewire comentadas temporalmente
-// Livewire::setUpdateRoute(function ($handle) {
-//     return Route::post('/cms/livewire/update', $handle);
-// });
+Livewire::setUpdateRoute(function ($handle) {
+    return Route::post('/cms/livewire/update', $handle);
+});
 
-// Livewire::setScriptRoute(function ($handle) {
-//     return Route::get('/cms/livewire/livewire.js', $handle);
-// });
+Livewire::setScriptRoute(function ($handle) {
+    return Route::get('/cms/livewire/livewire.js', $handle);
+});
 
 require __DIR__ . '/auth.php';
 
