@@ -249,29 +249,6 @@ class Header extends Component
         };
     }
 
-    public function previewPage()
-    {
-        // Almacenar temporalmente los datos del editor en la sesión
-        session()->put('editor_preview_data', $this->view);
-        session()->put('editor_preview_page_id', $this->pageId);
-        
-        // Obtener la URL de la página o usar la homepage por defecto
-        $previewUrl = '/';
-        
-        if ($this->pageId) {
-            $page = Page::find($this->pageId);
-            if ($page) {
-                $previewUrl = $page->is_homepage ? '/' : '/' . $page->slug;
-            }
-        }
-        
-        // Agregar parámetro de vista previa para que el controlador sepa que debe usar datos temporales
-        $previewUrl .= '?preview=editor';
-        
-        // Redirigir a la vista previa en una nueva ventana
-        $this->js("window.open('{$previewUrl}', '_blank')");
-    }
-
     public function refreshPagesList()
     {
         $this->pages = Page::orderBy('order')->get();

@@ -24,15 +24,10 @@ class PageController extends Controller
     public function showHomepage(): View
     {
         try {
-            // Verificar si es una vista previa del editor
-            if (request('preview') === 'editor' && session()->has('editor_preview_data')) {
-                return $this->showEditorPreview();
-            }
-
             // Usar cache para la página principal
             $homepage = Cache::remember('homepage', self::CACHE_TTL, function () {
                 return Page::where('is_homepage', true)
-                    ->select(['id', 'title', 'slug', 'view', 'is_homepage'])
+                    ->select(['id', 'name', 'slug', 'view', 'is_homepage'])
                     ->first();
             });
 
@@ -51,7 +46,7 @@ class PageController extends Controller
             // Pasar los datos de la vista de la página principal a la vista 'pagerender'.
             return view('pagerender', [
                 'pageData' => $viewData,
-                'pageTitle' => $homepage->title ?? config('app.name', 'CMS Zajuna'),
+                'pageTitle' => $homepage->name ?? config('app.name', 'CMS Zajuna'),
                 'pageSlug' => $homepage->slug
             ]);
         } catch (\Exception $e) {
@@ -74,15 +69,10 @@ class PageController extends Controller
     public function show(string $pageSlug): View
     {
         try {
-            // Verificar si es una vista previa del editor
-            if (request('preview') === 'editor' && session()->has('editor_preview_data')) {
-                return $this->showEditorPreview($pageSlug);
-            }
-
             // Usar cache por slug
             $page = Cache::remember("page.{$pageSlug}", self::CACHE_TTL, function () use ($pageSlug) {
                 return Page::where('slug', $pageSlug)
-                    ->select(['id', 'title', 'slug', 'view'])
+                    ->select(['id', 'name', 'slug', 'view'])
                     ->first();
             });
 
@@ -98,7 +88,7 @@ class PageController extends Controller
             // Pasar los datos de la columna 'view' a la vista 'pagerender'.
             return view('pagerender', [
                 'pageData' => $viewData,
-                'pageTitle' => $page->title,
+                'pageTitle' => $page->name,
                 'pageSlug' => $page->slug
             ]);
         } catch (\Exception $e) {
@@ -118,89 +108,23 @@ class PageController extends Controller
      */
     private function sanitizeViewData($viewData): array
     {
+        // Log para debug
+        Log::info('sanitizeViewData input:', ['data' => $viewData, 'type' => gettype($viewData)]);
+        
         if (!is_array($viewData)) {
+            Log::info('ViewData no es array, retornando array vacío');
             return [];
         }
 
-        // Validación básica de estructura
-        return array_filter($viewData, function ($item) {
-            return is_array($item) && isset($item['type']);
-        });
-    }
-
-    /**
-     * Muestra la vista previa temporal del editor
-     *
-     * @param string|null $expectedSlug
-     * @return \Illuminate\View\View
-     */
-    private function showEditorPreview(string $expectedSlug = null): View
-    {
-        try {
-            // Obtener datos temporales del editor desde la sesión
-            $previewData = session('editor_preview_data', []);
-            $pageId = session('editor_preview_page_id');
-            
-            // Obtener información de la página si se especificó
-            $pageTitle = config('app.name', 'CMS Zajuna');
-            $pageSlug = '';
-            
-            if ($pageId) {
-                try {
-                    $page = Page::find($pageId);
-                    if ($page) {
-                        $pageTitle = $page->title . ' (Vista previa)';
-                        $pageSlug = $page->slug;
-                        
-                        // Verificar que estamos viendo la página correcta si se especificó un slug
-                        if ($expectedSlug && $page->slug !== $expectedSlug) {
-                            // Si no coincide el slug, redirigir a la página correcta con preview
-                            return redirect("/{$page->slug}?preview=editor");
-                        }
-                    }
-                } catch (\Exception $e) {
-                    Log::warning('Error al obtener página para vista previa: ' . $e->getMessage());
-                    // Continuar sin información de página
-                }
-            } else {
-                $pageTitle .= ' (Vista previa)';
-            }
-            
-            // Sanitizar los datos de vista previa
-            $viewData = $this->sanitizeViewData($previewData);
-            
-            Log::info('Showing editor preview', [
-                'page_id' => $pageId,
-                'expected_slug' => $expectedSlug,
-                'actual_slug' => $pageSlug,
-                'has_preview_data' => !empty($previewData)
-            ]);
-            
-            return view('pagerender', [
-                'pageData' => $viewData,
-                'pageTitle' => $pageTitle,
-                'pageSlug' => $pageSlug,
-                'isPreview' => true
-            ]);
-            
-        } catch (\Exception $e) {
-            Log::error('Error al mostrar vista previa del editor: ' . $e->getMessage(), [
-                'expected_slug' => $expectedSlug,
-                'trace' => $e->getTraceAsString()
-            ]);
-            
-            // En lugar de mostrar error, redirigir al editor
-            if (auth()->check()) {
-                return redirect()->route('dashboard.editor')
-                    ->with('error', 'Error en la vista previa. Por favor, intenta nuevamente.');
-            }
-            
-            return view('pagerender', [
-                'pageData' => [],
-                'pageTitle' => 'Error en vista previa',
-                'isPreview' => true
-            ]);
+        // Si está vacío, retornar array vacío
+        if (empty($viewData)) {
+            Log::info('ViewData está vacío');
+            return [];
         }
+
+        // Retornar tal como está sin filtrar por ahora
+        Log::info('ViewData válido, retornando:', ['count' => count($viewData)]);
+        return $viewData;
     }
 
     /**

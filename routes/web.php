@@ -4,9 +4,10 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\PageController;
 use Livewire\Livewire;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\ForgotPasswordController;
-use App\Http\Controllers\Auth\AccountController;
+// Controladores comentados temporalmente (no existen)
+// use App\Http\Controllers\Auth\LoginController;
+// use App\Http\Controllers\Auth\ForgotPasswordController;
+// use App\Http\Controllers\Auth\AccountController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -62,13 +63,14 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
 });
 
-Livewire::setUpdateRoute(function ($handle) {
-    return Route::post('/cms/livewire/update', $handle);
-});
+// Configuraciones personalizadas de Livewire comentadas temporalmente
+// Livewire::setUpdateRoute(function ($handle) {
+//     return Route::post('/cms/livewire/update', $handle);
+// });
 
-Livewire::setScriptRoute(function ($handle) {
-    return Route::get('/cms/livewire/livewire.js', $handle);
-});
+// Livewire::setScriptRoute(function ($handle) {
+//     return Route::get('/cms/livewire/livewire.js', $handle);
+// });
 
 require __DIR__ . '/auth.php';
 
@@ -82,8 +84,8 @@ Route::get('/{pageSlug}', [PageController::class, 'show'])
     ->where('pageSlug', '[a-z0-9\\-]+') 
     ->name('page.show');
 
-// Rutas de autenticación
-Route::post('/login/user', [LoginController::class, 'userLogin'])->name('login.user');
-Route::post('/login/admin', [LoginController::class, 'adminLogin'])->name('admin.login');
-Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-Route::get('/account/locked', [AccountController::class, 'showLockedForm'])->name('account.locked');
+// Rutas de autenticación comentadas temporalmente (controladores no existen)
+// Route::post('/login/user', [LoginController::class, 'userLogin'])->name('login.user');
+// Route::post('/login/admin', [LoginController::class, 'adminLogin'])->name('admin.login');
+// Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+// Route::get('/account/locked', [AccountController::class, 'showLockedForm'])->name('account.locked');

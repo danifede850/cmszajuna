@@ -74,7 +74,7 @@
                     @foreach ($menu as $item)
                     <li>
                         <a class="flex items-center gap-2 hover:text-[#39a900]" 
-                           href="{{ $item->url }}"
+                           href="{{ str_starts_with($item->url, 'http') ? $item->url : '/' . ltrim($item->url, '/') }}"
                            target="{{ $item->target }}"
                         >
                             {{ $item->name }}

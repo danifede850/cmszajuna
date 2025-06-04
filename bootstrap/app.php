@@ -14,7 +14,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // Middleware de optimización para mejorar rendimiento
         $middleware->web(append: [
             \App\Http\Middleware\OptimizeResponse::class,
-            \App\Http\Middleware\PreservePreviewMode::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
