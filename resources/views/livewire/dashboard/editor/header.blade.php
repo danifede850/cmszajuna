@@ -14,12 +14,15 @@
         </div>
         <div class="flex gap-2">
             @php
-                $previewUrl = '/';
                 if ($pageId) {
                     $page = $pages->find($pageId);
                     if ($page) {
-                        $previewUrl = $page->is_homepage ? '/' : '/' . ltrim($page->slug, '/');
+                        $previewUrl = $page->is_homepage ? route('homepage') : route('page.show', ['pageSlug' => $page->slug]);
+                    } else {
+                        $previewUrl = route('homepage');
                     }
+                } else {
+                    $previewUrl = route('homepage');
                 }
             @endphp
             <a href="{{ $previewUrl }}" target="_blank">

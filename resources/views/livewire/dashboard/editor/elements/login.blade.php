@@ -84,8 +84,7 @@
       </button>
     </div>
     @if(!$loginAdmin && !$isCAP)
-      <form class="flex flex-col mt-2 gap-2" action="{{ route('login.user') }}" method="post">
-        @csrf
+      <form class="flex flex-col mt-2 gap-2" action="{{ route('login') }}" method="get">
         <label class="text-primary-default text-lg font-bold" for="documentType">Tipo de documento</label>
         <select class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" id="documentType" name="typeDocument" required>
           <option value="" disabled selected>Seleccione su documento</option>
@@ -103,15 +102,14 @@
         <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="password" id="password" name="password" placeholder="Escriba su contraseña" required />
 
         <a class="text-secondary-default font-semibold hover:underline text-sm underline" href="{{ route('password.request') }}">Olvidé mi contraseña</a>
-        <a class="text-secondary-default font-semibold hover:underline text-sm underline" href="{{ route('account.locked') }}">Mi usuario está bloqueado o inactivo</a>
+        <a class="text-secondary-default font-semibold hover:underline text-sm underline" href="{{ route('login') }}">Mi usuario está bloqueado o inactivo</a>
 
         <button class="bg-primary-default w-44 font-bold text-white p-1 rounded-2xl mt-2 self-center" type="submit" name="form_login_user">
           Ingresar
         </button>
       </form>
     @else
-      <form class="flex flex-col mt-12 gap-2" action="{{ route('admin.login') }}" method="post">
-        @csrf
+      <form class="flex flex-col mt-12 gap-2" action="{{ route('login') }}" method="get">
         <input type="hidden" name="logintoken" value="Qi1ugRPujlsHOdPXnCzQnhlytHYzRYCt" />
         
         <label class="text-primary-default text-lg font-bold" for="username">Usuario</label>
