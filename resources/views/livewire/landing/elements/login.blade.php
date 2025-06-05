@@ -28,48 +28,86 @@
         <div class=" w-fit mx-auto  flex flex-row gap-4 ">
             <div class="bg-[#e6e6e6] rounded-[50px] h-fit p-[40px] w-full flex flex-col ">
                 <div class="flex gap-4 ">
-                    <a href="#" class="text-[#04324d] font-bold text-[13px]" onclick="mostrarFormulario('aprendices')">Ingreso curso
-                        Zajuna</a>
+                    <a href="#" class="text-[#04324d] font-bold text-[13px] {{ $showStudentForm ? 'underline' : '' }}" 
+                       wire:click="toggleForm('students')">Ingreso curso Zajuna</a>
                     <div class=" border-l-4 border-[#39a900] "></div>
-                    <a href="#" class="text-[#04324d] font-bold text-[13px]" onclick="mostrarFormulario('administrativos')">Ingreso
-                        Administrativos Zajuna</a>
+                    <a href="#" class="text-[#04324d] font-bold text-[13px] {{ !$showStudentForm ? 'underline' : '' }}" 
+                       wire:click="toggleForm('admin')">Ingreso Administrativos Zajuna</a>
                 </div>
 
-                <div id="formulario-aprendices" class="pt-[20px] flex flex-col gap-2">
-                    <h1 class="text-[18px] font-bold text-[#39a900]">Tipo de Documento</h1>
-                    <select name="typeDocuments" class="bg-white border border-gray-300 rounded-xl p-4 w-full">
-                        <option value="Cedula de Identidad">Cédula de Identidad</option>
-                        <option value="DNI">DNI</option>
-                        <option value="Carnet de Extranjeria">Carnet de Extranjería</option>
-                        <option value="Pasaporte">Pasaporte</option>
-                        <option value="PPT">Permiso por Protección Temporal</option>
-                    </select>
+                <!-- Mostrar errores -->
+                @if($showError && $errorMessage)
+                    <div class="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                        {{ $errorMessage }}
+                    </div>
+                @endif
 
-                    <h1 class="text-[18px] font-bold text-[#39a900]">Número de Documento</h1>
-                    <input type="text" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
-                        placeholder="Ingrese su número de documento">
+                <!-- Mostrar errores de validación -->
+                @if($errors->any())
+                    <div class="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                        <ul class="list-disc list-inside">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-                    <h1 class="text-[18px] font-bold text-[#39a900]">Contraseña</h1>
-                    <input type="password" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
-                        placeholder="Ingrese su contraseña">
-                </div>
+                <!-- Formulario de estudiantes -->
+                @if($showStudentForm)
+                    <form action="{{ route('zajuna.login.student') }}" method="POST" class="pt-[20px] flex flex-col gap-2">
+                        @csrf
+                        
+                        <h1 class="text-[18px] font-bold text-[#39a900]">Tipo de Documento</h1>
+                        <select name="typeDocument" class="bg-white border border-gray-300 rounded-xl p-4 w-full" required>
+                            <option value="Cedula de Ciudadania" {{ old('typeDocument', $typeDocument) == 'Cedula de Ciudadania' ? 'selected' : '' }}>Cédula de Ciudadanía</option>
+                            <option value="Tarjeta de Identidad" {{ old('typeDocument', $typeDocument) == 'Tarjeta de Identidad' ? 'selected' : '' }}>Tarjeta de Identidad</option>
+                            <option value="DNI" {{ old('typeDocument', $typeDocument) == 'DNI' ? 'selected' : '' }}>DNI</option>
+                            <option value="Carnet de Extranjeria" {{ old('typeDocument', $typeDocument) == 'Carnet de Extranjeria' ? 'selected' : '' }}>Carnet de Extranjería</option>
+                            <option value="Pasaporte" {{ old('typeDocument', $typeDocument) == 'Pasaporte' ? 'selected' : '' }}>Pasaporte</option>
+                            <option value="PPT" {{ old('typeDocument', $typeDocument) == 'PPT' ? 'selected' : '' }}>Permiso por Protección Temporal</option>
+                        </select>
 
-                <div id="formulario-administrativos" class="pt-[20px] flex flex-col gap-4 hidden">
-                    <h1 class="text-[18px] font-bold text-[#39a900]">Usuario</h1>
-                    <input type="text" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
-                        placeholder="Ingrese su número de documento">
+                        <h1 class="text-[18px] font-bold text-[#39a900]">Número de Documento</h1>
+                        <input type="text" name="document" value="{{ old('document', $document) }}" 
+                               class="bg-white border border-gray-300 rounded-xl p-2 w-full"
+                               placeholder="Ingrese su número de documento" required minlength="6">
 
-                    <h1 class="text-[18px] font-bold text-[#39a900]">Contraseña</h1>
-                    <input type="password" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
-                        placeholder="Ingrese su contraseña">
-                </div>
+                        <h1 class="text-[18px] font-bold text-[#39a900]">Contraseña</h1>
+                        <input type="password" name="password" 
+                               class="bg-white border border-gray-300 rounded-xl p-2 w-full"
+                               placeholder="Ingrese su contraseña" required minlength="6">
 
-                <div class="flex flex-col p-2">
-                    <a href="#" class="text-[#04324d] underline font-bold text-[15px]">Olvidé mi Contraseña</a>
-                    <a href="#" class="text-[#04324d] underline font-bold text-[15px]">Mi usuario está bloqueado o inactivo</a>
-                </div>
+                        <div class="flex flex-col p-2">
+                            <a href="#" class="text-[#04324d] underline font-bold text-[15px]">Olvidé mi Contraseña</a>
+                            <a href="#" class="text-[#04324d] underline font-bold text-[15px]">Mi usuario está bloqueado o inactivo</a>
+                        </div>
 
-                <button class="bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px]">Iniciar Sesión</button>
+                        <button type="submit" class="bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px] hover:bg-[#2d7a00] transition-colors">
+                            Iniciar Sesión
+                        </button>
+                    </form>
+                @else
+                    <!-- Formulario de administrativos -->
+                    <div class="pt-[20px] flex flex-col gap-4">
+                        <h1 class="text-[18px] font-bold text-[#39a900]">Usuario</h1>
+                        <input type="text" wire:model="adminUser" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
+                            placeholder="Ingrese su usuario">
+
+                        <h1 class="text-[18px] font-bold text-[#39a900]">Contraseña</h1>
+                        <input type="password" wire:model="adminPassword" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
+                            placeholder="Ingrese su contraseña">
+
+                        <div class="flex flex-col p-2">
+                            <a href="#" class="text-[#04324d] underline font-bold text-[15px]">Olvidé mi Contraseña</a>
+                            <a href="#" class="text-[#04324d] underline font-bold text-[15px]">Mi usuario está bloqueado o inactivo</a>
+                        </div>
+
+                        <button wire:click="loginAdmin" class="bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px]">
+                            Iniciar Sesión
+                        </button>
+                    </div>
+                @endif
             </div>
             <div class="flex flex-col gap-3 justify-center">
                 @foreach($redes as $red)
@@ -80,13 +118,4 @@
             </div>
         </div>
     </div>
-
-    <script>
-        function mostrarFormulario(tipo) {
-            document.getElementById('formulario-aprendices').classList.add('hidden');
-            document.getElementById('formulario-administrativos').classList.add('hidden');
-
-            document.getElementById(`formulario-${tipo}`).classList.remove('hidden');
-        }
-    </script>
 </x-landing.elements>

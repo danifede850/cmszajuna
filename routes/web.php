@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\ZajunaLoginController;
 use Livewire\Livewire;
 // Controladores comentados temporalmente (no existen)
 // use App\Http\Controllers\Auth\LoginController;
@@ -73,6 +74,9 @@ Livewire::setScriptRoute(function ($handle) {
 });
 
 require __DIR__ . '/auth.php';
+
+// --- Rutas de Login Zajuna ---
+Route::post('/zajuna/login/student', [ZajunaLoginController::class, 'loginStudent'])->name('zajuna.login.student');
 
 // --- Rutas de Página Principal y Dinámica (Definidas al final) ---
 
