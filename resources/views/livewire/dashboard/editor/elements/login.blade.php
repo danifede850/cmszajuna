@@ -118,7 +118,10 @@
         <label class="text-primary-default text-lg font-bold" for="inputPassword">Contraseña</label>
         <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="password" id="inputPassword" name="inputPassword" placeholder="Escriba su contraseña" />
 
-        <button class="bg-primary-default w-44 font-bold text-white p-1 rounded-2xl mt-2 self-center" type="submit">
+        <a class="text-secondary-default font-semibold hover:underline text-sm underline" href="{{ route('password.request') }}">Olvidé mi contraseña</a>
+        <a class="text-secondary-default font-semibold hover:underline text-sm underline" href="{{ route('login') }}">Mi usuario está bloqueado o inactivo</a>
+
+        <button class="pointer bg-primary-default w-44 font-bold text-white p-1 rounded-2xl mt-2 self-center" type="submit">
           Ingresar
         </button>
       </form>
