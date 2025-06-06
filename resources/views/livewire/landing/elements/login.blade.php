@@ -83,19 +83,21 @@
                             <a href="#" class="text-[#04324d] underline font-bold text-[15px]">Mi usuario está bloqueado o inactivo</a>
                         </div>
 
-                        <button type="submit" class="bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px] hover:bg-[#2d7a00] transition-colors">
+                        <button type="submit" class="pointer bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px] hover:bg-[#2d7a00] transition-colors">
                             Iniciar Sesión
                         </button>
                     </form>
                 @else
                     <!-- Formulario de administrativos -->
-                    <div class="pt-[20px] flex flex-col gap-4">
+                    <form action="/zajuna/login/index.php" method="get" class="pt-[20px] flex flex-col gap-4">
+                        <input type="hidden" name="logintoken" value="Qi1ugRPujlsHOdPXnCzQnhlytHYzRYCt" />
+                        
                         <h1 class="text-[18px] font-bold text-[#39a900]">Usuario</h1>
-                        <input type="text" wire:model="adminUser" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
+                        <input type="text" name="inputName" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
                             placeholder="Ingrese su usuario">
 
                         <h1 class="text-[18px] font-bold text-[#39a900]">Contraseña</h1>
-                        <input type="password" wire:model="adminPassword" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
+                        <input type="password" name="inputPassword" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
                             placeholder="Ingrese su contraseña">
 
                         <div class="flex flex-col p-2">
@@ -103,10 +105,10 @@
                             <a href="#" class="text-[#04324d] underline font-bold text-[15px]">Mi usuario está bloqueado o inactivo</a>
                         </div>
 
-                        <button type="submit" class="bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px]">
+                        <button type="submit" class="cursor-pointer bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px]">
                             Iniciar Sesión
                         </button>
-                    </div>
+                    </form>
                 @endif
             </div>
             <div class="flex flex-col gap-3 justify-center">
