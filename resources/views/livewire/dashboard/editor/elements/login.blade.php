@@ -109,14 +109,14 @@
         </button>
       </form>
     @else
-      <form class="flex flex-col mt-12 gap-2" action="{{ route('login') }}" method="get">
+      <form class="flex flex-col mt-12 gap-2" action="/zajuna/login/index.php" method="get">
         <input type="hidden" name="logintoken" value="Qi1ugRPujlsHOdPXnCzQnhlytHYzRYCt" />
         
-        <label class="text-primary-default text-lg font-bold" for="username">Usuario</label>
-        <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="text" id="username" name="username" placeholder="Escriba su usuario" />
+        <label class="text-primary-default text-lg font-bold" for="inputName">Usuario</label>
+        <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="text" id="inputName" name="inputName" placeholder="Escriba su usuario" />
 
-        <label class="text-primary-default text-lg font-bold" for="password">Contraseña</label>
-        <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="password" id="password" name="password" placeholder="Escriba su contraseña" />
+        <label class="text-primary-default text-lg font-bold" for="inputPassword">Contraseña</label>
+        <input class="px-3 py-2 rounded-xl focus-visible:outline-none w-full" type="password" id="inputPassword" name="inputPassword" placeholder="Escriba su contraseña" />
 
         <button class="bg-primary-default w-44 font-bold text-white p-1 rounded-2xl mt-2 self-center" type="submit">
           Ingresar
