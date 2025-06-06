@@ -103,7 +103,7 @@
                             <a href="#" class="text-[#04324d] underline font-bold text-[15px]">Mi usuario está bloqueado o inactivo</a>
                         </div>
 
-                        <button wire:click="loginAdmin" class="bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px]">
+                        <button type="submit" class="bg-[#39a900] text-white rounded-xl p-2 font-bold text-[15px]">
                             Iniciar Sesión
                         </button>
                     </div>
