@@ -286,6 +286,7 @@
                                     <div class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
                                         @if($isImage)
                                             <div wire:click="selectImageFromManager('{{ $file['url'] }}')">
+                                                <!-- DEBUG: {{ $file['url'] }} -->
                                                 <img src="{{ $file['url'] }}" alt="{{ $file['name'] }}" class="w-full aspect-square object-cover mb-1 rounded">
                                                 <p class="text-xs truncate">{{ $file['name'] }}</p>
                                             </div>
