@@ -143,7 +143,7 @@ class FileManager extends Component
     protected function getFileUrl($path)
     {
         if ($this->disk === 'public') {
-            return asset('storage/' . $path);
+            return request()->getSchemeAndHttpHost() . '/storage/' . $path;
         }
         
         // Para otros discos, simplemente devolvemos una cadena vacía

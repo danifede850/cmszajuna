@@ -64,7 +64,7 @@ class Menu extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = asset('storage/' . $path);
+                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
                     }
                     
                     $this->files[] = [
@@ -130,7 +130,8 @@ class Menu extends Component
         
         if ($this->icon) {
             $this->icon->store('menu', 'public');
-            $iconPath = asset('storage/menu/' . $this->icon->hashName());
+            $storedPath = $this->icon->store('menu', 'public');
+        $iconPath = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
         } elseif ($this->selectedImageFromManager) {
             $iconPath = $this->selectedImageFromManager;
         }
@@ -173,7 +174,8 @@ class Menu extends Component
         
         if ($this->icon) {
             $this->icon->store('menu', 'public');
-            $item['icon'] = asset('storage/menu/' . $this->icon->hashName());
+            $storedPath = $this->icon->store('menu', 'public');
+            $item['icon'] = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
         } elseif ($this->selectedImageFromManager) {
             $item['icon'] = $this->selectedImageFromManager;
         }

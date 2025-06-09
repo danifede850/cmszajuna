@@ -59,7 +59,7 @@ class Image extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = asset('storage/' . $path);
+                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
                     }
                     
                     $this->files[] = [
@@ -121,8 +121,8 @@ class Image extends Component
             'src' => 'required|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
         ]);
 
-        $this->src->store('images', 'public');
-        $this->content['src'] = asset('storage/images/' . $this->src->hashName());
+        $imagePath = $this->src->store('images', 'public');
+        $this->content['src'] = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
         $this->hasChanges = true;
     }
 

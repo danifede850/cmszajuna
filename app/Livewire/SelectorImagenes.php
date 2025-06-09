@@ -35,7 +35,7 @@ class SelectorImagenes extends Component
                     $this->imagenes[] = [
                         'nombre' => basename($path),
                         'ruta' => $path,
-                        'url' => asset('storage/' . $path),
+                        'url' => request()->getSchemeAndHttpHost() . '/storage/' . $path,
                         'extension' => $extension
                     ];
                 }

@@ -81,7 +81,7 @@ class Youtube extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = asset('storage/' . $path);
+                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
                     }
                     
                     $this->files[] = [
@@ -155,7 +155,7 @@ class Youtube extends Component
 
         if ($this->localVideoFile) {
             $path = $this->localVideoFile->store('videos', 'public');
-            $this->src = asset('storage/' . $path);
+            $this->src = request()->getSchemeAndHttpHost() . '/storage/' . $path;
             $this->videoType = 'local';
             $this->hasChanges = true;
         }

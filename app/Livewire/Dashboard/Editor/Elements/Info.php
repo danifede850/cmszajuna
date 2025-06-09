@@ -136,7 +136,7 @@ class Info extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = asset('storage/' . $path);
+                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
                     }
                     
                     $this->files[] = [

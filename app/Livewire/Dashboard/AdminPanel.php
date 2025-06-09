@@ -79,7 +79,7 @@ class AdminPanel extends Component
                             'name' => basename($path),
                             'path' => $path,
                             'folder' => dirname($path) === '.' ? '' : dirname($path),
-                            'url' => asset('storage/' . $path),
+                            'url' => request()->getSchemeAndHttpHost() . '/storage/' . $path,
                             'extension' => $extension,
                             'type' => $type,
                             'size' => $this->formatSize($size),

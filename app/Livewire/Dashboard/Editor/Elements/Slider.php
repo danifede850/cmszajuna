@@ -62,7 +62,7 @@ class Slider extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = asset('storage/' . $path);
+                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
                     }
                     
                     $this->files[] = [
@@ -127,8 +127,8 @@ class Slider extends Component
         $imagePath = null;
         
         if ($this->image) {
-            $this->image->store('slider', 'public');
-            $imagePath = asset('storage/slider/' . $this->image->hashName());
+            $storedPath = $this->image->store('slider', 'public');
+            $imagePath = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
         } elseif ($this->selectedImageFromManager) {
             $imagePath = $this->selectedImageFromManager;
         }
@@ -170,8 +170,8 @@ class Slider extends Component
         $slide = &$this->content['slides'][$this->editingIndex];
         
         if ($this->image) {
-            $this->image->store('slider', 'public');
-            $slide['image'] = asset('storage/slider/' . $this->image->hashName());
+            $storedPath = $this->image->store('slider', 'public');
+            $slide['image'] = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
         } elseif ($this->selectedImageFromManager) {
             $slide['image'] = $this->selectedImageFromManager;
         }
