@@ -70,7 +70,7 @@
                     </form>
                 @else
                     <!-- Formulario de administrativos -->
-                    <form action="/zajuna/login/index.php" method="get" class="pt-[20px] flex flex-col gap-4">
+                    <form action="/zajuna/login/index.php" method="post" class="pt-[20px] flex flex-col gap-4">
                         <input type="hidden" name="logintoken" value="Qi1ugRPujlsHOdPXnCzQnhlytHYzRYCt" />
                         
                         <h1 class="text-[18px] font-bold text-[#39a900]">Usuario</h1>

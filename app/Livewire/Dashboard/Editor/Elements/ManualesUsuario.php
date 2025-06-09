@@ -50,7 +50,7 @@ class ManualesUsuario extends Component
         try {
             $this->files = collect(\Storage::disk($this->disk)->files($this->currentPath))
                 ->map(function ($file) {
-                    // Usar asset() que respeta la configuración de APP_URL del entorno
+                    // Usar asset() que respeta la configuración de APP_URL 
                     $url = asset('storage/' . $file);
                     return [
                         'name' => basename($file),
@@ -94,15 +94,15 @@ class ManualesUsuario extends Component
         $pdfUrl = '';
 
         if ($this->image) {
-            $this->image->store('manuales/images', 'public');
-            $imageUrl = asset('storage/manuales/images/' . $this->image->hashName());
+            $imagePath = $this->image->store('manuales/images', 'public');
+            $imageUrl = \Storage::disk('public')->url($imagePath);
         } elseif ($this->selectedImageFromManager) {
             $imageUrl = $this->selectedImageFromManager;
         }
 
         if ($this->pdfFile) {
-            $this->pdfFile->store('manuales/pdfs', 'public');
-            $pdfUrl = asset('storage/manuales/pdfs/' . $this->pdfFile->hashName());
+            $pdfPath = $this->pdfFile->store('manuales/pdfs', 'public');
+            $pdfUrl = \Storage::disk('public')->url($pdfPath);
         } elseif ($this->selectedPdfFromManager) {
             $pdfUrl = $this->selectedPdfFromManager;
         }
@@ -140,15 +140,15 @@ class ManualesUsuario extends Component
         $tab = &$this->content['tabs'][$this->editingIndex];
 
         if ($this->image) {
-            $this->image->store('manuales/images', 'public');
-            $tab['img'] = asset('storage/manuales/images/' . $this->image->hashName());
+            $imagePath = $this->image->store('manuales/images', 'public');
+            $tab['img'] = \Storage::disk('public')->url($imagePath);
         } elseif ($this->selectedImageFromManager) {
             $tab['img'] = $this->selectedImageFromManager;
         }
 
         if ($this->pdfFile) {
-            $this->pdfFile->store('manuales/pdfs', 'public');
-            $tab['pdf'] = asset('storage/manuales/pdfs/' . $this->pdfFile->hashName());
+            $pdfPath = $this->pdfFile->store('manuales/pdfs', 'public');
+            $tab['pdf'] = \Storage::disk('public')->url($pdfPath);
         } elseif ($this->selectedPdfFromManager) {
             $tab['pdf'] = $this->selectedPdfFromManager;
         }
