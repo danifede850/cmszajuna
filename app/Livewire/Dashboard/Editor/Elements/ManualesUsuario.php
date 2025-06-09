@@ -50,8 +50,8 @@ class ManualesUsuario extends Component
         try {
             $this->files = collect(\Storage::disk($this->disk)->files($this->currentPath))
                 ->map(function ($file) {
-                    // Usar asset() que respeta la configuración de APP_URL 
-                    $url = asset('storage/' . $file);
+                    // Generar URL dinámica que funciona en cualquier servidor
+                    $url = request()->getSchemeAndHttpHost() . '/storage/' . $file;
                     return [
                         'name' => basename($file),
                         'path' => $file,
@@ -95,14 +95,14 @@ class ManualesUsuario extends Component
 
         if ($this->image) {
             $imagePath = $this->image->store('manuales/images', 'public');
-            $imageUrl = \Storage::disk('public')->url($imagePath);
+            $imageUrl = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
         } elseif ($this->selectedImageFromManager) {
             $imageUrl = $this->selectedImageFromManager;
         }
 
         if ($this->pdfFile) {
             $pdfPath = $this->pdfFile->store('manuales/pdfs', 'public');
-            $pdfUrl = \Storage::disk('public')->url($pdfPath);
+            $pdfUrl = request()->getSchemeAndHttpHost() . '/storage/' . $pdfPath;
         } elseif ($this->selectedPdfFromManager) {
             $pdfUrl = $this->selectedPdfFromManager;
         }
@@ -141,14 +141,14 @@ class ManualesUsuario extends Component
 
         if ($this->image) {
             $imagePath = $this->image->store('manuales/images', 'public');
-            $tab['img'] = \Storage::disk('public')->url($imagePath);
+            $tab['img'] = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
         } elseif ($this->selectedImageFromManager) {
             $tab['img'] = $this->selectedImageFromManager;
         }
 
         if ($this->pdfFile) {
             $pdfPath = $this->pdfFile->store('manuales/pdfs', 'public');
-            $tab['pdf'] = \Storage::disk('public')->url($pdfPath);
+            $tab['pdf'] = request()->getSchemeAndHttpHost() . '/storage/' . $pdfPath;
         } elseif ($this->selectedPdfFromManager) {
             $tab['pdf'] = $this->selectedPdfFromManager;
         }
