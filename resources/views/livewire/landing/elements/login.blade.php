@@ -74,11 +74,11 @@
                         <input type="hidden" name="logintoken" value="Qi1ugRPujlsHOdPXnCzQnhlytHYzRYCt" />
                         
                         <h1 class="text-[18px] font-bold text-[#39a900]">Usuario</h1>
-                        <input type="text" name="inputName" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
+                        <input type="text" name="inputName" id="inputName" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
                             placeholder="Escriba su usuario">
 
                         <h1 class="text-[18px] font-bold text-[#39a900]">Contraseña</h1>
-                        <input type="password" name="inputPassword" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
+                        <input type="password" name="inputPassword" id="inputPassword" class="bg-white border border-gray-300 rounded-xl p-2 w-full"
                             placeholder="Escriba su contraseña">
 
                         <div class="flex flex-col p-2">
