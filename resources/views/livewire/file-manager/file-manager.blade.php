@@ -51,8 +51,15 @@
         handleFileDrop(event) {
             this.isDragging = false;
             if (event.dataTransfer.files.length) {
-                this.$refs.fileInput.files = event.dataTransfer.files;
-                this.$wire.uploadFile();
+                if (event.dataTransfer.files.length === 1) {
+                    // Archivo único
+                    this.$refs.fileInput.files = event.dataTransfer.files;
+                    this.$wire.uploadFile();
+                } else {
+                    // Múltiples archivos - cambiar al modo múltiple automáticamente
+                    this.uploadMode = 'multiple';
+                    this.$wire.set('multipleFiles', Array.from(event.dataTransfer.files));
+                }
             }
         },
         
@@ -66,6 +73,7 @@
     @dragleave.prevent="isDragging = false"
     @drop.prevent="handleFileDrop($event)"
     @file-uploaded.window="$wire.refreshFiles()"
+    @files-uploaded.window="$wire.refreshFiles()"
     @files-deleted.window="closePreviewAndReset(); $wire.refreshFiles()"
     @file-extracted.window="$wire.refreshFiles()"
     @files-moved.window="closePreviewAndReset(); $wire.refreshFiles()"
@@ -450,56 +458,168 @@
         x-show="showUploadModal" 
         x-cloak
         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+        x-data="{ uploadMode: 'single' }"
     >
         <div 
-            class="bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-w-md w-full p-3 dark:text-zinc-100"
+            class="bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-w-lg w-full p-4 dark:text-zinc-100"
             @click.outside="showUploadModal = false"
         >
-            <h2 class="text-base font-semibold mb-2">Subir archivo</h2>
+            <h2 class="text-lg font-semibold mb-4">Subir archivos</h2>
             
-            <form wire:submit="uploadFile">
-                <div class="mb-3">
-                    <label class="block text-sm mb-1">Seleccionar archivo <span class="text-red-500">*</span></label>
-                    <input 
-                        type="file" 
-                        wire:model="fileUpload"
-                        x-ref="fileInput"
-                        class="w-full text-sm px-2 py-1 border rounded dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-                        accept="image/*,video/*,audio/*,.pdf,.zip,.rar,.doc,.docx,.xls,.xlsx,.txt"
-                    >
-                    <div class="mt-1 text-xs text-gray-500 dark:text-zinc-400">
-                        Formatos de video soportados: MP4, WebM, OGG, MOV, AVI, WMV (máx. 50MB)
-                    </div>
-                    @error('fileUpload') 
-                        <span class="text-red-500 text-xs block mt-1">{{ $message }}</span> 
-                    @enderror
-                </div>
-                
-                <div class="flex justify-end space-x-1">
+            <!-- Selector de modo de subida -->
+            <div class="mb-4">
+                <div class="flex space-x-2 p-1 bg-gray-100 dark:bg-zinc-700 rounded-lg">
                     <button 
                         type="button"
-                        @click="showUploadModal = false"
-                        class="px-3 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                        @click="uploadMode = 'single'"
+                        :class="uploadMode === 'single' ? 'bg-white dark:bg-zinc-600 shadow-sm' : 'hover:bg-gray-200 dark:hover:bg-zinc-600'"
+                        class="flex-1 px-3 py-2 text-sm font-medium rounded-md transition-colors"
                     >
-                        Cancelar
+                        <i class="fas fa-file mr-1"></i> Archivo único
                     </button>
                     <button 
-                        type="submit"
-                        class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
-                        wire:loading.attr="disabled"
-                        wire:loading.class="opacity-75"
+                        type="button"
+                        @click="uploadMode = 'multiple'"
+                        :class="uploadMode === 'multiple' ? 'bg-white dark:bg-zinc-600 shadow-sm' : 'hover:bg-gray-200 dark:hover:bg-zinc-600'"
+                        class="flex-1 px-3 py-2 text-sm font-medium rounded-md transition-colors"
                     >
-                        <span wire:loading.remove wire:target="uploadFile">Subir</span>
-                        <span wire:loading wire:target="uploadFile">
-                            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                            Subiendo...
-                        </span>
+                        <i class="fas fa-files mr-1"></i> Múltiples archivos
                     </button>
                 </div>
-            </form>
+            </div>
+            
+            <!-- Formulario de archivo único -->
+            <div x-show="uploadMode === 'single'">
+                <form wire:submit="uploadFile">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-2">Seleccionar archivo <span class="text-red-500">*</span></label>
+                        <input 
+                            type="file" 
+                            wire:model="fileUpload"
+                            x-ref="fileInput"
+                            class="w-full text-sm px-3 py-2 border rounded-lg dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                            accept="image/*,.webp,video/*,audio/*,.pdf,.zip,.rar,.doc,.docx,.xls,.xlsx,.txt"
+                        >
+                        <div class="mt-2 text-xs text-gray-500 dark:text-zinc-400">
+                            Formatos soportados: Imágenes (JPG, PNG, GIF, WebP, SVG), videos (MP4, WebM, OGG, MOV, AVI, WMV), documentos, archivos comprimidos (máx. 50MB)
+                        </div>
+                        @error('fileUpload') 
+                            <span class="text-red-500 text-xs block mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+                    
+                    <div class="flex justify-end space-x-2">
+                        <button 
+                            type="button"
+                            @click="showUploadModal = false"
+                            class="px-4 py-2 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded-lg hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                        >
+                            Cancelar
+                        </button>
+                        <button 
+                            type="submit"
+                            class="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                            wire:loading.attr="disabled"
+                            wire:loading.class="opacity-75"
+                        >
+                            <span wire:loading.remove wire:target="uploadFile">
+                                <i class="fas fa-upload mr-1"></i> Subir archivo
+                            </span>
+                            <span wire:loading wire:target="uploadFile">
+                                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Subiendo...
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Formulario de múltiples archivos -->
+            <div x-show="uploadMode === 'multiple'">
+                <form wire:submit="uploadMultipleFiles">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-2">Seleccionar múltiples archivos <span class="text-red-500">*</span></label>
+                        <input 
+                            type="file" 
+                            wire:model="multipleFiles"
+                            multiple
+                            class="w-full text-sm px-3 py-2 border rounded-lg dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                            accept="image/*,.webp,video/*,audio/*,.pdf,.zip,.rar,.doc,.docx,.xls,.xlsx,.txt"
+                        >
+                        <div class="mt-2 text-xs text-gray-500 dark:text-zinc-400">
+                            Puedes seleccionar múltiples archivos a la vez. Mantén presionado Ctrl (Cmd en Mac) para seleccionar varios archivos. Se recomienda WebP para mejor compresión.
+                        </div>
+                        @error('multipleFiles') 
+                            <span class="text-red-500 text-xs block mt-1">{{ $message }}</span> 
+                        @enderror
+                        @error('multipleFiles.*') 
+                            <span class="text-red-500 text-xs block mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+                    
+                    <!-- Vista previa de archivos seleccionados -->
+                    @if(count($multipleFiles) > 0)
+                        <div class="mb-4">
+                            <h4 class="text-sm font-medium mb-2">Archivos seleccionados ({{ count($multipleFiles) }}):</h4>
+                            <div class="max-h-32 overflow-y-auto bg-gray-50 dark:bg-zinc-700 rounded-lg p-2">
+                                @foreach($multipleFiles as $index => $file)
+                                    <div class="flex items-center justify-between py-1 px-2 text-xs">
+                                        <span class="text-gray-700 dark:text-zinc-300">{{ $file->getClientOriginalName() }}</span>
+                                        <span class="text-gray-500 dark:text-zinc-400">{{ number_format($file->getSize() / 1024, 1) }} KB</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                    
+                    <!-- Progreso de subida -->
+                    @if($uploadingMultiple)
+                        <div class="mb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium">Subiendo archivos...</span>
+                                <span class="text-sm text-gray-500">{{ count($uploadProgress) }}/{{ count($multipleFiles) }}</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-zinc-700 rounded-full h-2">
+                                <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" 
+                                     style="width: {{ count($multipleFiles) > 0 ? (count($uploadProgress) / count($multipleFiles)) * 100 : 0 }}%"></div>
+                            </div>
+                        </div>
+                    @endif
+                    
+                    <div class="flex justify-end space-x-2">
+                        <button 
+                            type="button"
+                            @click="showUploadModal = false"
+                            class="px-4 py-2 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded-lg hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                            wire:loading.attr="disabled"
+                            wire:target="uploadMultipleFiles"
+                        >
+                            Cancelar
+                        </button>
+                        <button 
+                            type="submit"
+                            class="px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                            wire:loading.attr="disabled"
+                            wire:loading.class="opacity-75"
+                            wire:target="uploadMultipleFiles"
+                        >
+                            <span wire:loading.remove wire:target="uploadMultipleFiles">
+                                <i class="fas fa-cloud-upload-alt mr-1"></i> Subir {{ count($multipleFiles) }} archivos
+                            </span>
+                            <span wire:loading wire:target="uploadMultipleFiles">
+                                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Subiendo archivos...
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
     

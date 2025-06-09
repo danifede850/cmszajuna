@@ -53,6 +53,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/activity-history', function () {
         return view('dashboard.activity-history');
     })->name('dashboard.activity-history');
+    
+    // Página de prueba para carga múltiple de imágenes
+    Route::get('/test-upload', function () {
+        return view('test-upload');
+    })->name('test.upload');
 });
 
 

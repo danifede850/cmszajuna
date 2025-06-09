@@ -17,6 +17,7 @@ class FileManager extends Component
     public $directories = [];
     public $currentPath = '';
     public $fileUpload;
+    public $multipleFiles = [];
     public $newDirectoryName = '';
     public $selectedFiles = [];
     public $viewMode = 'grid';
@@ -28,6 +29,8 @@ class FileManager extends Component
     public $movingFiles = false;
     public $directoryTree = [];
     public $fileManagerMode = 'normal'; // normal o selector
+    public $uploadProgress = [];
+    public $uploadingMultiple = false;
     
     protected $listeners = [
         'refreshFileManager' => 'refreshFiles',
@@ -275,6 +278,114 @@ class FileManager extends Component
             
         } catch (\Exception $e) {
             $this->addError('fileUpload', 'Error al subir el archivo: ' . $e->getMessage());
+        }
+    }
+
+    public function uploadMultipleFiles()
+    {
+        try {
+            $this->uploadingMultiple = true;
+            $this->uploadProgress = [];
+            
+            $validatedData = $this->validate([
+                'multipleFiles.*' => 'required|file|max:51200', // 50MB máximo por archivo
+            ], [
+                'multipleFiles.*.required' => 'Todos los archivos son requeridos.',
+                'multipleFiles.*.file' => 'Todos los elementos deben ser archivos válidos.',
+                'multipleFiles.*.max' => 'Ningún archivo debe superar los 50MB.',
+            ]);
+            
+            if (empty($this->multipleFiles)) {
+                $this->addError('multipleFiles', 'Debes seleccionar al menos un archivo para subir.');
+                $this->uploadingMultiple = false;
+                return;
+            }
+            
+            $uploadedCount = 0;
+            $errorCount = 0;
+            $errorMessages = [];
+            
+            foreach ($this->multipleFiles as $index => $file) {
+                try {
+                    $filename = $file->getClientOriginalName();
+                    $extension = pathinfo($filename, PATHINFO_EXTENSION);
+                    $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
+                    
+                    // Verificar formato si es imagen (para modo selector de imágenes)
+                    if ($this->fileManagerMode === 'selector') {
+                        $allowedImageFormats = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                        if (!in_array(strtolower($extension), $allowedImageFormats)) {
+                            $errorMessages[] = "El archivo {$filename} no es una imagen válida.";
+                            $errorCount++;
+                            continue;
+                        }
+                    }
+                    
+                    // Verificar si es un video y validar el formato
+                    $mimeType = $file->getMimeType();
+                    $isVideo = str_starts_with($mimeType, 'video/');
+                    
+                    if ($isVideo) {
+                        $allowedVideoFormats = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv'];
+                        if (!in_array(strtolower($extension), $allowedVideoFormats)) {
+                            $errorMessages[] = "Formato de video no soportado para {$filename}. Use: mp4, webm, ogg, mov, avi o wmv";
+                            $errorCount++;
+                            continue;
+                        }
+                    }
+                    
+                    // Si ya existe un archivo con el mismo nombre, añadimos un timestamp
+                    if (Storage::disk($this->disk)->exists($path)) {
+                        $nameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
+                        $filename = $nameWithoutExt . '_' . time() . '_' . $index . '.' . $extension;
+                        $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
+                    }
+                    
+                    // Intentar guardar el archivo
+                    $file->storeAs($this->currentPath, $filename, $this->disk);
+                    
+                    // Verificar que el archivo se guardó correctamente
+                    if (!Storage::disk($this->disk)->exists($path)) {
+                        throw new \Exception('El archivo no se pudo guardar correctamente');
+                    }
+                    
+                    $uploadedCount++;
+                    $this->uploadProgress[$index] = 100;
+                    
+                } catch (\Exception $e) {
+                    $errorMessages[] = "Error al subir {$filename}: " . $e->getMessage();
+                    $errorCount++;
+                }
+            }
+            
+            // Limpiar los archivos después de subir
+            $this->reset(['multipleFiles', 'uploadProgress']);
+            $this->uploadingMultiple = false;
+            $this->refreshFiles();
+            
+            // Mostrar mensajes de resultado
+            if ($uploadedCount > 0) {
+                $successMessage = "Se subieron correctamente {$uploadedCount} archivo(s).";
+                if ($errorCount > 0) {
+                    $successMessage .= " {$errorCount} archivo(s) tuvieron errores.";
+                }
+                $this->dispatch('files-uploaded', ['message' => $successMessage]);
+            }
+            
+            if (!empty($errorMessages)) {
+                foreach ($errorMessages as $errorMessage) {
+                    $this->addError('multipleFiles', $errorMessage);
+                }
+            }
+            
+            // Cerrar modal si todo salió bien
+            if ($errorCount === 0) {
+                $this->dispatch('close-upload-modal');
+            }
+            
+        } catch (\Exception $e) {
+            $this->uploadingMultiple = false;
+            $this->addError('multipleFiles', 'Error general al subir archivos: ' . $e->getMessage());
         }
     }
 
