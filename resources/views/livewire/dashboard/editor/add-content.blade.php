@@ -82,6 +82,12 @@
             colspan: 1,
         },
         {
+            type: 'manuales-usuario',
+            icon: 'book-open',
+            colspan: 1,
+            tabs: [],
+        },
+        {
             type: 'campesena-desplegable',
             icon: 'chevron-down',
             colspan: 1,
