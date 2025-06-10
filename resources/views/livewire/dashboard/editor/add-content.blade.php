@@ -122,6 +122,7 @@
             ],
             additionalText: ''
         },
+
     ],
 
     changeTab(tab) {
