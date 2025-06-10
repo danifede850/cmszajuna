@@ -1,4 +1,4 @@
-<div class="w-full col-span-{{ $content['colspan'] ?? 12 }}">
+<div class="w-full">
     <!-- Vista previa del VideoSection con el mismo estilo que el editor -->
     <div class="border border-black rounded-lg shadow-lg p-6 relative">
         @if($content['videoPosition'] === 'right')
