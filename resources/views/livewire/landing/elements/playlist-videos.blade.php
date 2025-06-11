@@ -28,7 +28,16 @@
             <!-- Grid de videos (3 por fila) -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                 @foreach ($paginatedVideos as $video)
-                    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="bg-white rounded-lg shadow-lg overflow-hidden" x-data="{ 
+                        playing: false,
+                        videoId: '{{ $this->getYoutubeId($video['url'] ?? '') }}',
+                        playVideo() {
+                            this.playing = true;
+                        },
+                        stopVideo() {
+                            this.playing = false;
+                        }
+                    }">
                         <!-- Título superior con background #04324d -->
                         <div class="bg-[#04324d] text-white text-center py-3">
                             <h3 class="font-bold text-lg">
@@ -38,13 +47,13 @@
 
                         <!-- Contenedor del video -->
                         <div class="relative">
-                            <!-- Miniatura del video -->
-                            @php
-                                $thumbnail = $this->getThumbnail($video['url'] ?? '');
-                                $youtubeId = $this->getYoutubeId($video['url'] ?? '');
-                            @endphp
-                            
-                            <div class="relative aspect-video bg-gray-200">
+                            <!-- Miniatura del video (mostrar cuando no está reproduciendo) -->
+                            <div x-show="!playing" class="relative aspect-video bg-gray-200">
+                                @php
+                                    $thumbnail = $this->getThumbnail($video['url'] ?? '');
+                                    $youtubeId = $this->getYoutubeId($video['url'] ?? '');
+                                @endphp
+                                
                                 @if($thumbnail)
                                     <img 
                                         src="{{ $thumbnail }}" 
@@ -61,20 +70,39 @@
 
                                 <!-- Botón de play superpuesto -->
                                 <div class="absolute inset-0 flex items-center justify-center">
-                                    <a 
-                                        href="{{ $video['url'] }}" 
-                                        target="_blank" 
-                                        class="bg-red-600 hover:bg-red-700 text-white rounded-full p-4 transition-colors duration-200 shadow-lg"
+                                    <button 
+                                        @click="playVideo()"
+                                        class="bg-red-600 hover:bg-red-700 text-white rounded-full p-4 transition-colors duration-200 shadow-lg hover:scale-110 transform"
                                     >
                                         <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
                                             <path d="M8 5v14l11-7z"/>
                                         </svg>
-                                    </a>
+                                    </button>
                                 </div>
                             </div>
+
+                            <!-- Iframe del video (mostrar cuando está reproduciendo) -->
+                            <div x-show="playing" class="relative aspect-video bg-black">
+                                <iframe 
+                                    :src="'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0'"
+                                    class="w-full h-full"
+                                    frameborder="0" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allowfullscreen
+                                ></iframe>
+                                
+                                <!-- Botón para cerrar video -->
+                                <button 
+                                    @click="stopVideo()"
+                                    class="absolute top-2 right-2 bg-black bg-opacity-50 hover:bg-opacity-75 text-white rounded-full p-2 transition-all duration-200"
+                                    title="Cerrar video"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
-
-
 
                         <!-- Descripción -->
                         @if(!empty($video['description']))
@@ -93,7 +121,6 @@
                                 </span>
                             </div>
                         @endif
-
 
                     </div>
                 @endforeach
