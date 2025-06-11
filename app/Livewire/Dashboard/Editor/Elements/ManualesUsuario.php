@@ -29,10 +29,18 @@ class ManualesUsuario extends Component
 
     public function mount()
     {
-        // Inicializar propiedades por defecto si no existen
         if (!isset($this->content['tabs']) || !is_array($this->content['tabs'])) {
             $this->content['tabs'] = [];
         }
+        
+        // Agregar pestañas de ejemplo si no existen
+        if (empty($this->content['tabs'])) {
+            $this->content['tabs'] = [
+                ['label' => 'Instructor'],
+                ['label' => 'Aprendiz']
+            ];
+        }
+        
         $this->colspan = $this->content['colspan'] ?? 1;
         
         // Asegurar que activeTab esté dentro del rango válido
@@ -43,6 +51,24 @@ class ManualesUsuario extends Component
         }
         
         $this->refreshFiles();
+        
+        // Agregar listener para solicitudes de pestañas (solo una vez)
+        $this->js('
+            if (!window.manualTabsListenerAdded) {
+                window.addEventListener("request-manual-tabs", function(event) {
+                    console.log("📨 Manual recibió solicitud de pestañas:", event.detail);
+                    $wire.call("triggerTabsSync");
+                });
+                window.manualTabsListenerAdded = true;
+                console.log("👂 Manual escuchando eventos request-manual-tabs");
+            }
+        ');
+    }
+
+    public function hydrate()
+    {
+        // Emitir eventos después de la hidratación también
+        $this->emitTabsChanged();
     }
 
     public function refreshFiles()
@@ -116,6 +142,9 @@ class ManualesUsuario extends Component
 
         $this->reset(['label', 'image', 'pdfFile', 'selectedImageFromManager', 'selectedPdfFromManager']);
         $this->hasChanges = true;
+        
+        // Emitir evento para sincronizar con PlaylistVideos
+        $this->emitTabsChanged();
     }
 
     public function editTab($index)
@@ -158,6 +187,9 @@ class ManualesUsuario extends Component
         $this->editingIndex = null;
         $this->reset(['label', 'image', 'pdfFile', 'selectedImageFromManager', 'selectedPdfFromManager']);
         $this->hasChanges = true;
+        
+        // Emitir evento para sincronizar con PlaylistVideos
+        $this->emitTabsChanged();
     }
 
     public function removeTab($index)
@@ -175,6 +207,9 @@ class ManualesUsuario extends Component
             }
             
             $this->hasChanges = true;
+            
+            // Emitir evento para sincronizar con PlaylistVideos
+            $this->emitTabsChanged();
         }
     }
 
@@ -233,8 +268,40 @@ class ManualesUsuario extends Component
         $this->reset(['label', 'image', 'pdfFile', 'selectedImageFromManager', 'selectedPdfFromManager']);
     }
 
+    /**
+     * Método público para emitir eventos de pestañas (puede ser llamado desde JavaScript)
+     */
+    public function triggerTabsSync()
+    {
+        $this->emitTabsChanged();
+    }
+
     public function render()
     {
         return view('livewire.dashboard.editor.elements.manuales-usuario');
+    }
+
+    /**
+     * Emitir evento cuando cambien las pestañas para que PlaylistVideos se sincronice
+     */
+    private function emitTabsChanged()
+    {
+        if (!isset($this->content['tabs']) || !is_array($this->content['tabs'])) {
+            $this->dispatch('manual-tabs-updated', availableTabs: []);
+            return;
+        }
+        
+        // Obtener todas las pestañas disponibles
+        $availableTabs = [];
+        foreach ($this->content['tabs'] as $index => $tab) {
+            $availableTabs[] = [
+                'index' => $index,
+                'label' => $tab['label'] ?? "Pestaña " . ($index + 1),
+                'value' => $tab['label'] ?? "pestana_" . ($index + 1)
+            ];
+        }
+        
+        // Solo enviar evento Livewire, sin JavaScript para evitar loops
+        $this->dispatch('manual-tabs-updated', availableTabs: $availableTabs);
     }
 } 

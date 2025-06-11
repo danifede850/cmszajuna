@@ -1,5 +1,7 @@
 <x-landing.elements :content="$content">
     @if (isset($content['tabs']) && count($content['tabs']) > 0)
+
+        
         <div class="flex justify-center">
             <div class="w-full">
                 <!-- Pestañas -->
@@ -49,6 +51,30 @@
                 </div>
             </div>
         </div>
+        
+        <!-- Script para asegurar la sincronización con PlaylistVideos -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Emitir eventos después de que el DOM esté listo
+                setTimeout(function() {
+                    @this.call('triggerTabSync');
+                }, 200);
+            });
+            
+            // También emitir cuando Livewire esté completamente cargado
+            document.addEventListener('livewire:navigated', function() {
+                setTimeout(function() {
+                    @this.call('triggerTabSync');
+                }, 200);
+            });
+            
+            // Emitir cuando el componente Livewire se monte
+            window.addEventListener('livewire:init', function() {
+                setTimeout(function() {
+                    @this.call('triggerTabSync');
+                }, 300);
+            });
+        </script>
     @else
         <div class="text-center py-8 text-gray-500 dark:text-gray-400">
             <div class="flex flex-col items-center">

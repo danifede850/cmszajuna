@@ -88,6 +88,14 @@
             tabs: [],
         },
         {
+            type: 'playlist-videos',
+            icon: 'play-circle',
+            colspan: 1,
+            videos: [],
+            userType: '',
+            availableUserTypes: [],
+        },
+        {
             type: 'campesena-desplegable',
             icon: 'chevron-down',
             colspan: 1,

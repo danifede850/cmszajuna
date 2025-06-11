@@ -58,6 +58,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/test-upload', function () {
         return view('test-upload');
     })->name('test.upload');
+    
+    // Página de prueba para sincronización Manual + Playlist
+    Route::get('/test-playlist', function () {
+        return view('test-playlist');
+    })->name('test.playlist');
 });
 
 

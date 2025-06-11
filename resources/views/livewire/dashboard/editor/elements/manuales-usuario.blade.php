@@ -332,4 +332,19 @@
             </div>
         </div>
     </flux:modal>
+    
+    <!-- Script para responder a solicitudes de sincronización de PlaylistVideos -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Escuchar cuando PlaylistVideos solicite sincronización
+            window.addEventListener('request-manual-tabs', function(event) {
+                console.log('📚 ManualesUsuario: Recibiendo solicitud de sincronización de:', event.detail.source);
+                
+                // Emitir nuestras pestañas inmediatamente
+                @this.call('triggerTabsSync');
+            });
+            
+            console.log('📚 ManualesUsuario: Listener de request-manual-tabs registrado');
+        });
+    </script>
 </x-dashboard.editor.card-elements> 

@@ -237,6 +237,7 @@ class Header extends Component
             'text' => 'Texto',
             'image' => 'Imagen',
             'video' => 'Video',
+            'playlist-videos' => 'Lista de Reproducción',
             'gallery' => 'Galería',
             'form' => 'Formulario',
             'map' => 'Mapa',
