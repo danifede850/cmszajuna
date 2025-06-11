@@ -1,5 +1,5 @@
 <x-landing.elements :content="$content">
-    <div class="w-full">
+    <div class="w-full bg-[#e6e6e6]">
         <!-- Título principal -->
         <div class="bg-[#04324d] text-white text-center py-4 mb-6 rounded-t-lg">
             <h2 class="text-2xl font-bold">{{ $content['title'] ?? 'Lista de Reproducción' }}</h2>
@@ -8,8 +8,8 @@
 
 
         <!-- Buscador -->
-        <div class="mb-6">
-            <div class="relative max-w-md mx-auto">
+        <div class="mb-6 flex justify-end px-4">
+            <div class="relative max-w-md">
                 <input 
                     type="text" 
                     wire:model.live="searchTerm" 
@@ -26,7 +26,7 @@
 
         @if (count($paginatedVideos) > 0)
             <!-- Grid de videos (3 por fila) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 p-4">
                 @foreach ($paginatedVideos as $video)
                     <div class="bg-white rounded-lg shadow-lg overflow-hidden" x-data="{ 
                         playing: false,
