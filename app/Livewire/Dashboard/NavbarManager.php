@@ -480,23 +480,11 @@ class NavbarManager extends Component
             'order' => Page::max('order') + 1
         ]);
         
-        // Crear enlace de navegación automáticamente
-        $url = $this->newPageIsHomepage ? '/' : '/' . $this->newPageSlug;
-        NavbarLink::create([
-            'name' => $this->newPageName,
-            'url' => $url,
-            'target' => '_self',
-            'active' => true,
-            'notification' => false,
-            'order' => NavbarLink::max('order') + 1,
-            'page_id' => $page->id
-        ]);
-        
         $this->reset(['newPageName', 'newPageSlug', 'newPageIsHomepage']);
         $this->loadPages();
         $this->loadNavbarItems();
         
-        session()->flash('message', 'Página creada correctamente y añadida al menú.');
+        session()->flash('message', 'Página creada correctamente. Puedes añadirla al menú de navegación si lo deseas.');
     }
     
     public function editPage($pageId)
@@ -670,6 +658,38 @@ class NavbarManager extends Component
         $this->loadPages();
         
         session()->flash('message', 'Página duplicada correctamente.');
+    }
+    
+    public function addPageToMenu($pageId)
+    {
+        $page = Page::find($pageId);
+        if (!$page) {
+            session()->flash('error', 'Página no encontrada.');
+            return;
+        }
+        
+        // Verificar si ya existe un enlace para esta página
+        $existingLink = NavbarLink::where('page_id', $page->id)->first();
+        if ($existingLink) {
+            session()->flash('message', 'Esta página ya está en el menú de navegación.');
+            return;
+        }
+        
+        // Crear el enlace de navegación
+        $url = $page->is_homepage ? '/' : '/' . $page->slug;
+        NavbarLink::create([
+            'name' => $page->name,
+            'url' => $url,
+            'target' => '_self',
+            'active' => true,
+            'notification' => false,
+            'order' => NavbarLink::max('order') + 1,
+            'page_id' => $page->id
+        ]);
+        
+        $this->loadNavbarItems();
+        
+        session()->flash('message', "Página '{$page->name}' añadida al menú de navegación.");
     }
     
     public function render()

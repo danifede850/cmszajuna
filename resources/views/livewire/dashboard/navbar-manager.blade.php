@@ -536,9 +536,40 @@
                                                         Página estándar
                                                     </span>
                                                 @endif
+                                                
+                                                <!-- Mostrar si está en el menú -->
+                                                @php
+                                                    $isInMenu = collect($navItems)->contains('page_id', $page['id']);
+                                                @endphp
+                                                
+                                                @if($isInMenu)
+                                                    <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                                        En menú
+                                                    </span>
+                                                @else
+                                                    <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                                                        No en menú
+                                                    </span>
+                                                @endif
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                                                 <div class="flex justify-end items-center space-x-2">
+                                                    @php
+                                                        $isInMenu = collect($navItems)->contains('page_id', $page['id']);
+                                                    @endphp
+                                                    
+                                                    @if(!$isInMenu)
+                                                        <button 
+                                                            wire:click="addPageToMenu({{ $page['id'] }})" 
+                                                            class="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
+                                                            title="Añadir página al menú de navegación"
+                                                        >
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                                            </svg>
+                                                        </button>
+                                                    @endif
+                                                    
                                                     @if(!$page['is_homepage'])
                                                         <button 
                                                             wire:click="setPageAsHomepage({{ $page['id'] }})" 
