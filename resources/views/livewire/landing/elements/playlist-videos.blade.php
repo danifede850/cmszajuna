@@ -84,10 +84,10 @@
                             <!-- Iframe del video (mostrar cuando está reproduciendo) -->
                             <div x-show="playing" class="relative aspect-video bg-black">
                                 <iframe 
-                                    :src="'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0'"
+                                    :src="'https://www.youtube.com/embed/' + videoId + '?rel=0'"
                                     class="w-full h-full"
                                     frameborder="0" 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
                                     allowfullscreen
                                 ></iframe>
                                 

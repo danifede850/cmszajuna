@@ -122,9 +122,29 @@ class PageController extends Controller
             return [];
         }
 
-        // Retornar tal como está sin filtrar por ahora
-        Log::info('ViewData válido, retornando:', ['count' => count($viewData)]);
-        return $viewData;
+        // Validar y limpiar cada elemento
+        $sanitizedData = [];
+        foreach ($viewData as $index => $content) {
+            if (!is_array($content)) {
+                Log::warning("Elemento en índice {$index} no es un array:", ['content' => $content]);
+                continue;
+            }
+            
+            if (!isset($content['type'])) {
+                Log::warning("Elemento en índice {$index} no tiene tipo:", ['content' => $content]);
+                continue;
+            }
+            
+            if (!isset($content['id'])) {
+                $content['id'] = 'element-' . $index;
+                Log::info("Agregando ID faltante para elemento {$index}");
+            }
+            
+            $sanitizedData[] = $content;
+        }
+
+        Log::info('ViewData sanitizado:', ['count' => count($sanitizedData)]);
+        return $sanitizedData;
     }
 
     /**

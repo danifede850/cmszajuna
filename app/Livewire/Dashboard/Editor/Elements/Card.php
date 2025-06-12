@@ -1,0 +1,269 @@
+<?php
+
+namespace App\Livewire\Dashboard\Editor\Elements;
+
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class Card extends Component
+{
+    use WithFileUploads;
+
+    public $content;
+    
+    // Propiedades para edición
+    public $description;
+    public $image;
+    public $imageUrl; // URL de redirección al hacer clic en la imagen
+    public $colspan;
+    public $imageHeight = 'auto'; // auto, small, medium, large, full
+    public $imageObjectFit = 'contain'; // contain, cover, fill
+    public $showFileManager = false;
+    public $selectedImageFromManager = null;
+    public $hasChanges = false;
+    public $files = [];
+    public $directories = [];
+    public $currentPath = '';
+    public $disk = 'public';
+    
+    public function mount()
+    {
+        // Asegurar que $content es un array
+        if (!is_array($this->content)) {
+            $this->content = [];
+        }
+        
+        // Asegurar que tiene un ID único
+        if (!isset($this->content['id'])) {
+            $this->content['id'] = random_int(10000000, 99999999);
+        }
+        
+        // Asegurar que tiene un tipo
+        if (!isset($this->content['type'])) {
+            $this->content['type'] = 'card';
+        }
+        
+        // Inicializar valores por defecto si no existen
+        $this->content['description'] = $this->content['description'] ?? '';
+        $this->content['image'] = $this->content['image'] ?? '';
+        $this->content['imageUrl'] = $this->content['imageUrl'] ?? '';
+        $this->content['icon'] = $this->content['icon'] ?? 'identification';
+        $this->content['imageHeight'] = $this->content['imageHeight'] ?? 'auto';
+        $this->content['imageObjectFit'] = $this->content['imageObjectFit'] ?? 'contain';
+        $this->colspan = $this->content['colspan'] ?? 1;
+        
+        // Cargar valores en las propiedades de edición
+        $this->description = $this->content['description'];
+        $this->image = $this->content['image'];
+        $this->imageUrl = $this->content['imageUrl'];
+        $this->imageHeight = $this->content['imageHeight'];
+        $this->imageObjectFit = $this->content['imageObjectFit'];
+        
+        // Inicializar arrays
+        $this->files = [];
+        $this->directories = [];
+        
+        // Inicializar gestor de archivos
+        try {
+            $this->refreshFiles();
+        } catch (\Exception $e) {
+            // Si hay error, mantener arrays vacíos
+            $this->files = [];
+            $this->directories = [];
+        }
+    }
+
+    public function refreshFiles()
+    {
+        $this->files = [];
+        $this->directories = [];
+        
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath ?: '');
+            $directories = Storage::disk($this->disk)->directories($this->currentPath ?: '');
+            
+            // Procesar archivos (sólo imágenes)
+            if (is_array($contents)) {
+                foreach ($contents as $path) {
+                    if (!Storage::disk($this->disk)->exists($path)) {
+                        continue;
+                    }
+                    
+                    try {
+                        $extension = pathinfo($path, PATHINFO_EXTENSION);
+                        
+                        // Solo procesamos imágenes
+                        $validExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                        if (!in_array(strtolower($extension), $validExtensions)) {
+                            continue;
+                        }
+                        
+                        $fileUrl = '';
+                        // Solo generar URL si el disco es público
+                        if ($this->disk === 'public') {
+                            $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
+                        }
+                        
+                        $this->files[] = [
+                            'name' => basename($path) ?: 'Sin nombre',
+                            'path' => $path,
+                            'url' => $fileUrl,
+                        ];
+                    } catch (\Exception $e) {
+                        continue;
+                    }
+                }
+            }
+            
+            // Procesar directorios
+            if (is_array($directories)) {
+                foreach ($directories as $path) {
+                    if (!Storage::disk($this->disk)->exists($path)) {
+                        continue;
+                    }
+                    
+                    $this->directories[] = [
+                        'name' => basename($path) ?: 'Sin nombre',
+                        'path' => $path,
+                    ];
+                }
+            }
+        } catch (\Exception $e) {
+            // Si hay error, simplemente mantener arrays vacíos
+            $this->files = [];
+            $this->directories = [];
+            
+            // Resetear path si está causando problemas
+            if (!empty($this->currentPath)) {
+                $this->currentPath = '';
+            }
+        }
+    }
+    
+    public function navigateTo($path)
+    {
+        $this->currentPath = $path;
+        $this->refreshFiles();
+    }
+    
+    public function goToParentDirectory()
+    {
+        if (empty($this->currentPath) || trim($this->currentPath) === '') {
+            return;
+        }
+        
+        $pathParts = array_filter(explode('/', $this->currentPath), function($part) {
+            return trim($part) !== '';
+        });
+        
+        if (count($pathParts) <= 1) {
+            $this->navigateTo('');
+            return;
+        }
+        
+        array_pop($pathParts); // Remover la última parte
+        $parentPath = implode('/', $pathParts);
+        $this->navigateTo($parentPath);
+    }
+    
+    public function selectImageFromManager($url = null)
+    {
+        if (empty($url)) {
+            return;
+        }
+        
+        $this->selectedImageFromManager = $url;
+        $this->showFileManager = false;
+        $this->content['image'] = $url;
+        $this->image = $url;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedDescription()
+    {
+        $this->content['description'] = $this->description;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedImage()
+    {
+        if ($this->image && is_object($this->image)) {
+            // Es un archivo subido
+            $this->validate([
+                'image' => 'required|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
+            ]);
+
+            $imagePath = $this->image->store('images', 'public');
+            $this->content['image'] = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
+            $this->hasChanges = true;
+        } elseif (is_string($this->image)) {
+            // Es una URL o string
+            $this->content['image'] = $this->image;
+            $this->hasChanges = true;
+        }
+    }
+    
+    public function updatedImageHeight()
+    {
+        $this->content['imageHeight'] = $this->imageHeight;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedImageObjectFit()
+    {
+        $this->content['imageObjectFit'] = $this->imageObjectFit;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedImageUrl()
+    {
+        $this->content['imageUrl'] = $this->imageUrl;
+        $this->hasChanges = true;
+    }
+    
+
+    
+    public function updateColspan()
+    {
+        if ($this->colspan < 1) $this->colspan = 1;
+        if ($this->colspan > 12) $this->colspan = 12;
+        
+        $this->content['colspan'] = $this->colspan;
+        $this->hasChanges = true;
+    }
+    
+    public function saveChanges()
+    {
+        $this->validate([
+            'description' => 'nullable|string',
+            'image' => 'nullable|string',
+            'imageUrl' => 'nullable|url',
+        ]);
+        
+        // Actualizar el contenido local también
+        $this->content['description'] = $this->description ?? '';
+        $this->content['image'] = $this->image ?? '';
+        $this->content['imageUrl'] = $this->imageUrl ?? '';
+        $this->content['imageHeight'] = $this->imageHeight;
+        $this->content['imageObjectFit'] = $this->imageObjectFit;
+        $this->content['colspan'] = $this->colspan;
+        
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'description' => $this->description ?? '',
+            'image' => $this->image ?? '',
+            'imageUrl' => $this->imageUrl ?? '',
+            'imageHeight' => $this->imageHeight,
+            'imageObjectFit' => $this->imageObjectFit,
+            'colspan' => $this->colspan
+        ]);
+        
+        $this->hasChanges = false;
+    }
+    
+    public function render()
+    {
+        return view('livewire.dashboard.editor.elements.card');
+    }
+} 

@@ -130,6 +130,22 @@
             ],
             additionalText: ''
         },
+        {
+            type: 'card',
+            icon: 'identification',
+            colspan: 1,
+            image: '',
+            imageUrl: '',
+            description: '',
+        },
+        {
+            type: 'icon-text',
+            icon: 'image',
+            colspan: 6,
+            description: 'Descripción del componente...',
+            image: '',
+            textColor: '#374151',
+        },
 
     ],
 

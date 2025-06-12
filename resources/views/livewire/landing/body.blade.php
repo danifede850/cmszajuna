@@ -11,28 +11,43 @@
                 {{-- Componente optimizado con manejo de errores mejorado --}}
                 @php
                     $componentType = 'landing.elements.' . $content['type'];
-                    $componentKey = $content['id'] ?? 'component-' . $index;
+                    $componentKey = isset($content['id']) && !empty($content['id']) ? $content['id'] : 'component-' . $index;
+                    $componentExists = class_exists('App\\Livewire\\Landing\\Elements\\' . ucfirst($content['type']));
                 @endphp
 
-                @php
-                try {
-                @endphp
-                    @livewire($componentType, ['content' => $content], key($componentKey))
-                @php
-                } catch (\Exception $error) {
-                @endphp
-                    <div class="p-4 my-2 border border-red-200 rounded-lg bg-red-50 dark:bg-red-900/10 dark:border-red-800" role="alert">
-                        <p class="text-red-600 dark:text-red-400 text-sm font-medium">
-                            <span class="sr-only">Error:</span>
-                            Error al cargar el componente: {{ $content['type'] ?? 'desconocido' }}
+                @if($componentExists)
+                    @php
+                    try {
+                    @endphp
+                        <div wire:key="{{ $componentKey }}">
+                            @livewire($componentType, ['content' => $content])
+                        </div>
+                    @php
+                    } catch (\Exception $error) {
+                    @endphp
+                        <div class="p-4 my-2 border border-red-200 rounded-lg bg-red-50 dark:bg-red-900/10 dark:border-red-800" role="alert">
+                            <p class="text-red-600 dark:text-red-400 text-sm font-medium">
+                                <span class="sr-only">Error:</span>
+                                Error al cargar el componente: {{ $content['type'] ?? 'desconocido' }}
+                            </p>
+                            @if (config('app.debug'))
+                                <p class="text-red-500 text-xs mt-1">{{ $error->getMessage() }}</p>
+                            @endif
+                        </div>
+                    @php
+                    }
+                    @endphp
+                @else
+                    <div class="p-4 my-2 border border-yellow-200 rounded-lg bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-800" role="alert">
+                        <p class="text-yellow-600 dark:text-yellow-400 text-sm font-medium">
+                            <span class="sr-only">Advertencia:</span>
+                            Componente no encontrado: {{ $content['type'] ?? 'desconocido' }}
                         </p>
                         @if (config('app.debug'))
-                            <p class="text-red-500 text-xs mt-1">{{ $error->getMessage() }}</p>
+                            <p class="text-yellow-500 text-xs mt-1">Clase esperada: App\Livewire\Landing\Elements\{{ ucfirst($content['type']) }}</p>
                         @endif
                     </div>
-                @php
-                }
-                @endphp
+                @endif
             @else
                 <div class="p-4 my-2 border border-yellow-200 rounded-lg bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-800" role="alert">
                     <p class="text-yellow-600 dark:text-yellow-400 text-sm font-medium">
