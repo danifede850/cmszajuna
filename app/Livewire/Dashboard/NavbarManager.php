@@ -22,6 +22,17 @@ class NavbarManager extends Component
     public $editItemTarget = '_self';
     public $editItemHasBell = false;
     
+    // Propiedades para el CRUD de páginas
+    public $showPageManager = false;
+    public $pages = [];
+    public $editingPage = null;
+    public $newPageName = '';
+    public $newPageSlug = '';
+    public $newPageIsHomepage = false;
+    public $editPageName = '';
+    public $editPageSlug = '';
+    public $editPageIsHomepage = false;
+    
     public function mount()
     {
         $this->loadNavbarItems();
@@ -416,6 +427,249 @@ class NavbarManager extends Component
         } else {
             session()->flash('error', 'No se pudo encontrar la página para establecerla como principal.');
         }
+    }
+    
+    // =====================================================
+    // FUNCIONES CRUD PARA PÁGINAS
+    // =====================================================
+    
+    public function togglePageManager()
+    {
+        $this->showPageManager = !$this->showPageManager;
+        if ($this->showPageManager) {
+            $this->loadPages();
+        }
+    }
+    
+    public function loadPages()
+    {
+        $this->pages = Page::orderBy('order', 'asc')->orderBy('created_at', 'desc')->get()->toArray();
+    }
+    
+    public function createPage()
+    {
+        $this->validate([
+            'newPageName' => 'required|min:2|max:255',
+            'newPageSlug' => 'nullable|string|max:255|unique:pages,slug',
+        ]);
+        
+        // Generar slug si no se proporciona
+        if (empty($this->newPageSlug)) {
+            $this->newPageSlug = Str::slug($this->newPageName);
+        } else {
+            $this->newPageSlug = Str::slug($this->newPageSlug);
+        }
+        
+        // Verificar unicidad del slug
+        $existingPage = Page::where('slug', $this->newPageSlug)->first();
+        if ($existingPage) {
+            $this->addError('newPageSlug', 'Ya existe una página con este slug.');
+            return;
+        }
+        
+        // Si se marca como página principal, desmarcar la actual
+        if ($this->newPageIsHomepage) {
+            Page::where('is_homepage', true)->update(['is_homepage' => false]);
+        }
+        
+        $page = Page::create([
+            'name' => $this->newPageName,
+            'slug' => $this->newPageSlug,
+            'is_homepage' => $this->newPageIsHomepage,
+            'view' => [],
+            'order' => Page::max('order') + 1
+        ]);
+        
+        // Crear enlace de navegación automáticamente
+        $url = $this->newPageIsHomepage ? '/' : '/' . $this->newPageSlug;
+        NavbarLink::create([
+            'name' => $this->newPageName,
+            'url' => $url,
+            'target' => '_self',
+            'active' => true,
+            'notification' => false,
+            'order' => NavbarLink::max('order') + 1,
+            'page_id' => $page->id
+        ]);
+        
+        $this->reset(['newPageName', 'newPageSlug', 'newPageIsHomepage']);
+        $this->loadPages();
+        $this->loadNavbarItems();
+        
+        session()->flash('message', 'Página creada correctamente y añadida al menú.');
+    }
+    
+    public function editPage($pageId)
+    {
+        $page = Page::find($pageId);
+        if ($page) {
+            $this->editingPage = $pageId;
+            $this->editPageName = $page->name;
+            $this->editPageSlug = $page->slug;
+            $this->editPageIsHomepage = $page->is_homepage;
+        }
+    }
+    
+    public function updatePage()
+    {
+        $this->validate([
+            'editPageName' => 'required|min:2|max:255',
+            'editPageSlug' => 'required|string|max:255|unique:pages,slug,' . $this->editingPage,
+        ]);
+        
+        $page = Page::find($this->editingPage);
+        if (!$page) {
+            session()->flash('error', 'Página no encontrada.');
+            return;
+        }
+        
+        // Asegurar que el slug esté bien formateado
+        $this->editPageSlug = Str::slug($this->editPageSlug);
+        
+        // Si se marca como página principal, desmarcar la actual
+        if ($this->editPageIsHomepage && !$page->is_homepage) {
+            Page::where('is_homepage', true)->update(['is_homepage' => false]);
+        }
+        
+        $oldSlug = $page->slug;
+        $oldIsHomepage = $page->is_homepage;
+        
+        $page->update([
+            'name' => $this->editPageName,
+            'slug' => $this->editPageSlug,
+            'is_homepage' => $this->editPageIsHomepage,
+        ]);
+        
+        // Actualizar enlaces de navegación relacionados
+        $navbarLinks = NavbarLink::where('page_id', $page->id)->get();
+        foreach ($navbarLinks as $link) {
+            $newUrl = $this->editPageIsHomepage ? '/' : '/' . $this->editPageSlug;
+            $link->update([
+                'name' => $this->editPageName,
+                'url' => $newUrl
+            ]);
+        }
+        
+        $this->reset(['editingPage', 'editPageName', 'editPageSlug', 'editPageIsHomepage']);
+        $this->loadPages();
+        $this->loadNavbarItems();
+        
+        session()->flash('message', 'Página actualizada correctamente.');
+    }
+    
+    public function cancelEditPage()
+    {
+        $this->reset(['editingPage', 'editPageName', 'editPageSlug', 'editPageIsHomepage']);
+    }
+    
+    public function deletePage($pageId)
+    {
+        $page = Page::find($pageId);
+        if (!$page) {
+            session()->flash('error', 'Página no encontrada.');
+            return;
+        }
+        
+        // No permitir eliminar la página principal si es la única
+        if ($page->is_homepage) {
+            $totalPages = Page::count();
+            if ($totalPages <= 1) {
+                session()->flash('error', 'No se puede eliminar la única página principal del sitio.');
+                return;
+            }
+        }
+        
+        // Eliminar enlaces de navegación relacionados
+        NavbarLink::where('page_id', $page->id)->delete();
+        
+        // Eliminar la página
+        $page->delete();
+        
+        // Si era la página principal, asignar otra como principal
+        if ($page->is_homepage) {
+            $newHomepage = Page::first();
+            if ($newHomepage) {
+                $newHomepage->update(['is_homepage' => true]);
+                
+                // Actualizar enlaces de navegación
+                $homeLink = NavbarLink::where('url', '/')->first();
+                if ($homeLink) {
+                    $homeLink->update(['page_id' => $newHomepage->id]);
+                }
+            }
+        }
+        
+        $this->loadPages();
+        $this->loadNavbarItems();
+        
+        session()->flash('message', 'Página eliminada correctamente.');
+    }
+    
+    public function setPageAsHomepage($pageId)
+    {
+        $page = Page::find($pageId);
+        if (!$page) {
+            session()->flash('error', 'Página no encontrada.');
+            return;
+        }
+        
+        if ($page->is_homepage) {
+            session()->flash('message', 'Esta página ya es la página principal.');
+            return;
+        }
+        
+        // Desmarcar página principal actual
+        Page::where('is_homepage', true)->update(['is_homepage' => false]);
+        
+        // Marcar nueva página principal
+        $page->update(['is_homepage' => true]);
+        
+        // Actualizar enlaces de navegación
+        $navbarLinks = NavbarLink::where('page_id', $page->id)->get();
+        foreach ($navbarLinks as $link) {
+            $link->update(['url' => '/']);
+        }
+        
+        // Actualizar enlaces que apuntaban a '/' pero tenían otro page_id
+        $homeLinks = NavbarLink::where('url', '/')->where('page_id', '!=', $page->id)->get();
+        foreach ($homeLinks as $link) {
+            $link->update(['page_id' => $page->id]);
+        }
+        
+        $this->loadPages();
+        $this->loadNavbarItems();
+        
+        session()->flash('message', "'{$page->name}' establecida como página principal.");
+    }
+    
+    public function duplicatePage($pageId)
+    {
+        $page = Page::find($pageId);
+        if (!$page) {
+            session()->flash('error', 'Página no encontrada.');
+            return;
+        }
+        
+        $newSlug = $page->slug . '-copia';
+        $counter = 1;
+        
+        // Asegurar que el slug sea único
+        while (Page::where('slug', $newSlug)->exists()) {
+            $newSlug = $page->slug . '-copia-' . $counter;
+            $counter++;
+        }
+        
+        $newPage = Page::create([
+            'name' => $page->name . ' (Copia)',
+            'slug' => $newSlug,
+            'is_homepage' => false, // La copia nunca es página principal
+            'view' => $page->view,
+            'order' => Page::max('order') + 1
+        ]);
+        
+        $this->loadPages();
+        
+        session()->flash('message', 'Página duplicada correctamente.');
     }
     
     public function render()

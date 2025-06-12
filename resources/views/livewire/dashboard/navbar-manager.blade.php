@@ -416,6 +416,283 @@
                     </table>
                 </div>
             </div>
+            
+            <!-- Gestor de páginas -->
+            <div class="bg-white dark:bg-zinc-800 rounded-lg shadow overflow-hidden">
+                <div class="p-4 border-b border-gray-200 dark:border-zinc-700 flex justify-between items-center">
+                    <flux:heading size="lg">Gestor de Páginas</flux:heading>
+                    <flux:button 
+                        wire:click="togglePageManager" 
+                        variant="{{ $showPageManager ? 'danger' : 'primary' }}"
+                        size="sm"
+                    >
+                        {{ $showPageManager ? 'Ocultar páginas' : 'Mostrar páginas' }}
+                    </flux:button>
+                </div>
+                
+                @if($showPageManager)
+                    <div class="p-6 space-y-6">
+                        <!-- Formulario para crear nueva página -->
+                        <div class="bg-gray-50 dark:bg-zinc-700 rounded-lg p-4 space-y-4">
+                            <flux:heading size="md">Crear nueva página</flux:heading>
+                            <form wire:submit.prevent="createPage" class="space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <flux:input 
+                                            label="Nombre de la página" 
+                                            placeholder="Ej: Acerca de nosotros" 
+                                            wire:model="newPageName" 
+                                            required
+                                        />
+                                        @error('newPageName') 
+                                            <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                        @enderror
+                                    </div>
+                                    
+                                    <div>
+                                        <flux:input 
+                                            label="Slug (URL)" 
+                                            placeholder="acerca-de-nosotros" 
+                                            wire:model="newPageSlug"
+                                        />
+                                        <p class="text-xs text-gray-500 mt-1">
+                                            URL será: <span class="font-mono text-blue-600">
+                                                /{{ $newPageSlug ?: ($newPageName ? \Illuminate\Support\Str::slug($newPageName) : 'nueva-pagina') }}
+                                            </span>
+                                        </p>
+                                        @error('newPageSlug') 
+                                            <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                        @enderror
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <flux:checkbox
+                                        label="Página principal" 
+                                        wire:model="newPageIsHomepage"
+                                    />
+                                    <div class="ml-2 text-sm text-gray-500 dark:text-zinc-400">
+                                        (Solo puede haber una página principal)
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-end">
+                                    <flux:button type="submit" variant="primary">
+                                        Crear página
+                                    </flux:button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Lista de páginas existentes -->
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-zinc-700">
+                                <thead class="bg-gray-50 dark:bg-zinc-800">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                            Nombre
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                            Slug
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                            Estado
+                                        </th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                            Acciones
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white dark:bg-zinc-900 divide-y divide-gray-200 dark:divide-zinc-800">
+                                    @forelse ($pages as $page)
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="text-sm font-medium text-gray-900 dark:text-zinc-100">
+                                                        {{ $page['name'] }}
+                                                    </div>
+                                                    @if($page['is_homepage'])
+                                                        <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+                                                            <svg class="-ml-0.5 mr-1.5 h-3 w-3 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                                                            </svg>
+                                                            Principal
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-500 dark:text-zinc-400">
+                                                    /{{ $page['slug'] }}
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                @if($page['is_homepage'])
+                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                                        Página principal
+                                                    </span>
+                                                @else
+                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                                                        Página estándar
+                                                    </span>
+                                                @endif
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                                <div class="flex justify-end items-center space-x-2">
+                                                    @if(!$page['is_homepage'])
+                                                        <button 
+                                                            wire:click="setPageAsHomepage({{ $page['id'] }})" 
+                                                            class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                                                            title="Establecer como página principal"
+                                                        >
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                                            </svg>
+                                                        </button>
+                                                    @endif
+                                                    
+                                                    <button 
+                                                        wire:click="duplicatePage({{ $page['id'] }})" 
+                                                        class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                                                        title="Duplicar página"
+                                                    >
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                                        </svg>
+                                                    </button>
+                                                    
+                                                    <flux:modal.trigger name="edit-page-{{ $page['id'] }}">
+                                                        <button 
+                                                            wire:click="editPage({{ $page['id'] }})" 
+                                                            class="text-yellow-600 hover:text-yellow-800 dark:text-yellow-400 dark:hover:text-yellow-300"
+                                                            title="Editar página"
+                                                        >
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                            </svg>
+                                                        </button>
+                                                    </flux:modal.trigger>
+                                                    
+                                                    <flux:modal.trigger name="delete-page-{{ $page['id'] }}">
+                                                        <button 
+                                                            class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                                            title="Eliminar página"
+                                                        >
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                            </svg>
+                                                        </button>
+                                                    </flux:modal.trigger>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        
+                                        <!-- Modal de Edición de Página -->
+                                        <flux:modal name="edit-page-{{ $page['id'] }}" class="md:max-w-lg">
+                                            <div class="p-6 space-y-4">
+                                                <flux:heading size="lg">Editar página</flux:heading>
+                                                
+                                                <form wire:submit.prevent="updatePage" class="space-y-4">
+                                                    <div class="grid grid-cols-1 gap-4">
+                                                        <div>
+                                                            <flux:input 
+                                                                label="Nombre de la página" 
+                                                                wire:model="editPageName" 
+                                                                required
+                                                            />
+                                                            @error('editPageName') 
+                                                                <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                                            @enderror
+                                                        </div>
+                                                        
+                                                        <div>
+                                                            <flux:input 
+                                                                label="Slug (URL)" 
+                                                                wire:model="editPageSlug" 
+                                                                required
+                                                            />
+                                                            @error('editPageSlug') 
+                                                                <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                                            @enderror
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="flex items-center">
+                                                        <flux:checkbox
+                                                            label="Página principal" 
+                                                            wire:model="editPageIsHomepage"
+                                                        />
+                                                        <div class="ml-2 text-sm text-gray-500 dark:text-zinc-400">
+                                                            (Solo puede haber una página principal)
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="flex justify-end space-x-2">
+                                                        <flux:modal.close>
+                                                            <flux:button 
+                                                                wire:click="cancelEditPage"
+                                                                variant="ghost"
+                                                            >
+                                                                Cancelar
+                                                            </flux:button>
+                                                        </flux:modal.close>
+                                                        
+                                                        <flux:modal.close>
+                                                            <flux:button 
+                                                                type="submit"
+                                                                variant="primary"
+                                                            >
+                                                                Guardar cambios
+                                                            </flux:button>
+                                                        </flux:modal.close>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </flux:modal>
+                                        
+                                        <!-- Modal de Confirmación para Eliminar Página -->
+                                        <flux:modal name="delete-page-{{ $page['id'] }}" class="max-w-md">
+                                            <div class="p-6 space-y-4">
+                                                <flux:heading size="lg">Confirmar eliminación</flux:heading>
+                                                <p class="text-gray-600 dark:text-zinc-300">
+                                                    ¿Estás seguro de que deseas eliminar la página "{{ $page['name'] }}"?
+                                                    <br><br>
+                                                    <strong>Esta acción no se puede deshacer.</strong> También se eliminarán todos los enlaces de navegación asociados a esta página.
+                                                </p>
+                                                
+                                                <div class="flex justify-end space-x-2">
+                                                    <flux:modal.close>
+                                                        <flux:button
+                                                            variant="ghost"
+                                                        >
+                                                            Cancelar
+                                                        </flux:button>
+                                                    </flux:modal.close>
+                                                    
+                                                    <flux:modal.close>
+                                                        <flux:button
+                                                            wire:click="deletePage({{ $page['id'] }})"
+                                                            variant="danger"
+                                                        >
+                                                            Eliminar página
+                                                        </flux:button>
+                                                    </flux:modal.close>
+                                                </div>
+                                            </div>
+                                        </flux:modal>
+                                    @empty
+                                        <tr>
+                                            <td colspan="4" class="px-6 py-4 text-center text-gray-500 dark:text-zinc-400">
+                                                No hay páginas creadas. ¡Crea tu primera página!
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+            </div>
         </div>
         
         <!-- Vista previa del navbar -->
