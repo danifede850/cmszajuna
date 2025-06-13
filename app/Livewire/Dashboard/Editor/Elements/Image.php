@@ -19,6 +19,13 @@ class Image extends Component
     public $showFileManager = false;
     public $selectedImageFromManager = null;
     public $hasChanges = false;
+    
+    // Propiedades para el tamaño personalizado
+    public $width;
+    public $widthUnit;
+    public $height;
+    public $heightUnit;
+    public $useCustomSize;
     public $files = [];
     public $directories = [];
     public $currentPath = '';
@@ -29,6 +36,14 @@ class Image extends Component
         $this->alt = $this->content['alt'] ?? '';
         $this->redirect = $this->content['redirect'] ?? '';
         $this->colspan = $this->content['colspan'] ?? 12;
+        
+        // Inicializar propiedades de tamaño
+        $this->width = $this->content['width'] ?? '';
+        $this->widthUnit = $this->content['widthUnit'] ?? 'px';
+        $this->height = $this->content['height'] ?? '';
+        $this->heightUnit = $this->content['heightUnit'] ?? 'px';
+        $this->useCustomSize = $this->content['useCustomSize'] ?? false;
+        
         $this->refreshFiles();
     }
 
@@ -135,6 +150,11 @@ class Image extends Component
         $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
     }
+    
+    public function updateSize()
+    {
+        $this->hasChanges = true;
+    }
 
     public function saveChanges()
     {
@@ -142,6 +162,10 @@ class Image extends Component
             'alt' => 'nullable|string',
             'redirect' => 'nullable|string',
             'colspan' => 'required|integer|min:1|max:12',
+            'width' => 'nullable|numeric|min:0',
+            'height' => 'nullable|numeric|min:0',
+            'widthUnit' => 'nullable|string|in:px,%,rem,em,vw,vh',
+            'heightUnit' => 'nullable|string|in:px,%,rem,em,vw,vh',
         ]);
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -149,6 +173,11 @@ class Image extends Component
             'alt' => $this->alt,
             'redirect' => $this->redirect,
             'colspan' => $this->colspan,
+            'width' => $this->width,
+            'widthUnit' => $this->widthUnit,
+            'height' => $this->height,
+            'heightUnit' => $this->heightUnit,
+            'useCustomSize' => $this->useCustomSize,
         ]);
         
         $this->hasChanges = false;

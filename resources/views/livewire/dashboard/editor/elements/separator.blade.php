@@ -1,14 +1,19 @@
 <div>
     <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'table-rows-split'">
         <!-- Vista previa del Separador -->
-        <div class="w-full p-4 flex items-center gap-2 bg-[#04324d] rounded-lg">
-            @if(!empty($separatorIcon))
-                <img class="size-6" src="{{ $separatorIcon }}" alt="Icono" class="w-6 h-6 object-contain">
-            @else
-                <img class="size-6" src="https://zajuna.sena.edu.co/img/icons/pulgar-icon.svg" alt="SENA" class="w-6 h-6">
+        <div class="w-full p-4 bg-[#04324d] rounded-lg 
+                    @if($textAlign === 'center') flex justify-center items-center gap-2
+                    @elseif($textAlign === 'right') flex justify-end items-center gap-2
+                    @else flex items-center gap-2 @endif">
+            @if($showIcon)
+                @if(!empty($separatorIcon))
+                    <img class="size-6 w-6 h-6 object-contain" src="{{ $separatorIcon }}" alt="Icono">
+                @else
+                    <img class="size-6 w-6 h-6" src="https://zajuna.sena.edu.co/img/icons/pulgar-icon.svg" alt="SENA">
+                @endif
             @endif
             <flux:text class="text-white font-bold text-lg">{{ $text }}</flux:text>
-    </div>
+        </div>
     </x-dashboard.editor.card-elements>
 
     <!-- Modal de edición -->
@@ -43,8 +48,22 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Configuración del texto</flux:heading>
                 
-                <div class="mt-4">
+                <div class="mt-4 space-y-4">
                     <flux:input wire:model.live="text" label="Texto del separador" placeholder="Separador" />
+                    
+                    <div>
+                        <flux:field>
+                            <flux:label>Alineación del texto</flux:label>
+                            <flux:select wire:model.live="textAlign" placeholder="Selecciona la alineación">
+                                <option value="left">Izquierda</option>
+                                <option value="center">Centro</option>
+                                <option value="right">Derecha</option>
+                            </flux:select>
+                        </flux:field>
+                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Define cómo se alinea el texto e icono en el separador
+                        </flux:text>
+                    </div>
                 </div>
             </div>
 
@@ -52,6 +71,15 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Configuración del icono</flux:heading>
                 
+                <!-- Control para mostrar/ocultar icono -->
+                <div class="mt-4 mb-4">
+                    <flux:checkbox wire:model.live="showIcon" label="Mostrar icono en el separador" />
+                    <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        Desactiva esta opción si quieres un separador solo con texto
+                    </flux:text>
+                </div>
+                
+                @if($showIcon)
                 <div class="mt-4">
                     @if(!empty($separatorIcon))
                         <div class="mt-2 mb-3">
@@ -116,6 +144,7 @@
                         Formatos permitidos: PNG, JPG, SVG (máx. 1MB). Si no seleccionas ninguna, se usará el icono por defecto.
                     </flux:text>
                 </div>
+                @endif
             </div>
 
             <!-- Configuración del layout -->

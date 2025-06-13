@@ -83,17 +83,17 @@
                         @foreach ($content['tabs'] as $index => $tab)
                             <div class="flex items-center justify-between p-3 bg-white dark:bg-zinc-700 rounded-lg border">
                                 <div class="flex items-center gap-3">
-                                    @if ($tab['img'])
-                                        <img src="{{ $tab['img'] }}" alt="{{ $tab['label'] }}" class="w-12 h-12 object-cover rounded">
+                                    @if (isset($tab['img']) && $tab['img'])
+                                        <img src="{{ $tab['img'] }}" alt="{{ $tab['label'] ?? 'Manual' }}" class="w-12 h-12 object-cover rounded">
                                     @else
                                         <div class="w-12 h-12 bg-gray-200 dark:bg-gray-600 rounded flex items-center justify-center">
                                             <flux:icon name="image" class="w-6 h-6 text-gray-400" />
                                         </div>
                                     @endif
                                     <div>
-                                        <h4 class="font-medium text-zinc-800 dark:text-zinc-200">{{ $tab['label'] }}</h4>
+                                        <h4 class="font-medium text-zinc-800 dark:text-zinc-200">{{ $tab['label'] ?? 'Manual' }}</h4>
                                         <p class="text-sm text-zinc-600 dark:text-zinc-400">
-                                            @if ($tab['pdf'])
+                                            @if (isset($tab['pdf']) && $tab['pdf'])
                                                 <span class="text-green-600">PDF configurado</span>
                                             @else
                                                 <span class="text-orange-600">Sin PDF</span>

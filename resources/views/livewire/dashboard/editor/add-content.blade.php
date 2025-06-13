@@ -17,6 +17,11 @@
             src: '',
             alt: '',
             redirect: '',
+            width: '',
+            widthUnit: 'px',
+            height: '',
+            heightUnit: 'px',
+            useCustomSize: false,
         },
         {
             type: 'video',
@@ -46,6 +51,8 @@
             colspan: 1,
             text: '',
             separatorIcon: '',
+            textAlign: 'left',
+            showIcon: true,
         },
         {
             type: 'login',

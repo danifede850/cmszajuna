@@ -17,6 +17,8 @@ class Separator extends Component
     public $separatorIcon;
     public $iconFile; // Para el archivo de icono
     public $colspan;
+    public $textAlign; // Nueva propiedad para alineación del texto
+    public $showIcon; // Nueva propiedad para mostrar/ocultar icono
     public $hasChanges = false;
     
     // Propiedades para el gestor de archivos
@@ -32,6 +34,8 @@ class Separator extends Component
         $this->text = $this->content['text'] ?? 'Separador';
         $this->separatorIcon = $this->content['separatorIcon'] ?? '';
         $this->colspan = $this->content['colspan'] ?? 12;
+        $this->textAlign = $this->content['textAlign'] ?? 'left'; // Por defecto a la izquierda
+        $this->showIcon = $this->content['showIcon'] ?? true; // Por defecto mostrar icono
     }
     
     public function updatedIconFile()
@@ -64,7 +68,9 @@ class Separator extends Component
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'text' => $this->text,
             'separatorIcon' => $this->separatorIcon,
-            'colspan' => $this->colspan
+            'colspan' => $this->colspan,
+            'textAlign' => $this->textAlign,
+            'showIcon' => $this->showIcon
         ]);
         
         $this->hasChanges = false;

@@ -1,6 +1,24 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
     @if (($content['src']) != '')
-        <img src="{{ $content['src'] }}" alt="{{ $content['alt'] }}" class="w-full h-full object-cover">
+        @php
+            $style = '';
+            if (isset($content['useCustomSize']) && $content['useCustomSize']) {
+                $styles = [];
+                if (!empty($content['width'])) {
+                    $styles[] = 'width: ' . $content['width'] . ($content['widthUnit'] ?? 'px');
+                }
+                if (!empty($content['height'])) {
+                    $styles[] = 'height: ' . $content['height'] . ($content['heightUnit'] ?? 'px');
+                }
+                $style = implode('; ', $styles);
+            }
+        @endphp
+        <img 
+            src="{{ $content['src'] }}" 
+            alt="{{ $content['alt'] }}" 
+            class="@if(!isset($content['useCustomSize']) || !$content['useCustomSize']) w-full h-full @endif object-cover"
+            @if($style) style="{{ $style }}" @endif
+        >
     @else
         <div
             class="w-full aspect-video flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
@@ -72,6 +90,98 @@
                             <flux:input wire:model="redirect" label="URL de redirección (opcional)" placeholder="https://ejemplo.com" />
                             @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
+                    </div>
+                </div>
+
+                <!-- Configuración del tamaño de la imagen -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <flux:heading size="sm">Tamaño de la imagen</flux:heading>
+                    
+                    <div class="mt-4 space-y-4">
+                        <!-- Control para activar tamaño personalizado -->
+                        <div>
+                            <flux:checkbox wire:model.live="useCustomSize" wire:change="updateSize" label="Usar tamaño personalizado" />
+                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                Activa esta opción para definir ancho y alto específicos
+                            </flux:text>
+                        </div>
+                        
+                        @if($useCustomSize)
+                            <!-- Configuración del ancho -->
+                            <div class="grid grid-cols-12 gap-2">
+                                <div class="col-span-8">
+                                    <flux:input 
+                                        wire:model.live="width" 
+                                        wire:change="updateSize"
+                                        label="Ancho" 
+                                        type="number" 
+                                        min="0" 
+                                        step="0.1"
+                                        placeholder="Ej: 300"
+                                    />
+                                </div>
+                                <div class="col-span-4">
+                                    <flux:field>
+                                        <flux:label>Unidad</flux:label>
+                                        <flux:select wire:model.live="widthUnit" wire:change="updateSize">
+                                            <option value="px">px</option>
+                                            <option value="%">%</option>
+                                            <option value="rem">rem</option>
+                                            <option value="em">em</option>
+                                            <option value="vw">vw</option>
+                                            <option value="vh">vh</option>
+                                        </flux:select>
+                                    </flux:field>
+                                </div>
+                            </div>
+                            
+                            <!-- Configuración del alto -->
+                            <div class="grid grid-cols-12 gap-2">
+                                <div class="col-span-8">
+                                    <flux:input 
+                                        wire:model.live="height" 
+                                        wire:change="updateSize"
+                                        label="Alto" 
+                                        type="number" 
+                                        min="0" 
+                                        step="0.1"
+                                        placeholder="Ej: 200"
+                                    />
+                                </div>
+                                <div class="col-span-4">
+                                    <flux:field>
+                                        <flux:label>Unidad</flux:label>
+                                        <flux:select wire:model.live="heightUnit" wire:change="updateSize">
+                                            <option value="px">px</option>
+                                            <option value="%">%</option>
+                                            <option value="rem">rem</option>
+                                            <option value="em">em</option>
+                                            <option value="vw">vw</option>
+                                            <option value="vh">vh</option>
+                                        </flux:select>
+                                    </flux:field>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                                <div class="flex items-start">
+                                    <svg class="w-4 h-4 text-blue-500 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <div>
+                                        <p class="text-blue-700 dark:text-blue-300 text-xs font-medium">Unidades disponibles:</p>
+                                        <ul class="text-blue-600 dark:text-blue-400 text-xs mt-1 space-y-1">
+                                            <li><strong>px:</strong> Píxeles (fijo)</li>
+                                            <li><strong>%:</strong> Porcentaje del contenedor padre</li>
+                                            <li><strong>rem:</strong> Relativo al tamaño de fuente raíz</li>
+                                            <li><strong>em:</strong> Relativo al tamaño de fuente del elemento</li>
+                                            <li><strong>vw:</strong> Porcentaje del ancho de la ventana</li>
+                                            <li><strong>vh:</strong> Porcentaje del alto de la ventana</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
 
