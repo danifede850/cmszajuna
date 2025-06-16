@@ -31,7 +31,7 @@
     }
 @endphp
 
-<div class="bg-white dark:bg-zinc-900 rounded-xl shadow-lg overflow-hidden">
+<div class="bg-white dark:bg-zinc-900 rounded-lg shadow-lg overflow-hidden">
     @if(isset($content['image']) && !empty($content['image']))
         <div class="w-full {{ $imageHeightClass }} overflow-hidden">
             @if(isset($content['imageUrl']) && !empty($content['imageUrl']))
@@ -56,7 +56,7 @@
     
     @if(isset($content['description']) && !empty($content['description']))
         <div class="p-6">
-            <div class="text-sm font-bold text-center">
+            <div class="text-gray-700 dark:text-gray-300 leading-relaxed">
                 {!! nl2br(e($content['description'])) !!}
             </div>
         </div>
