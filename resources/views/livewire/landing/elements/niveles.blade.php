@@ -1,3 +1,4 @@
+<x-landing.elements :content="$content">
 @if(isset($content['items']) && count($content['items']) > 0)
     <div class="flex flex-col gap-4">
         @foreach($content['items'] as $item)
@@ -41,4 +42,5 @@
             <a href="#" class="w-1/2" style="background:#FFA900; color:#222; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s; opacity:0.5; pointer-events:none;">Inscríbete</a>
         </div>
     </div>
-@endif 
+@endif
+</x-landing.elements> 

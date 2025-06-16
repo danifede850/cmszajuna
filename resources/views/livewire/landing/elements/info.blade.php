@@ -1,3 +1,4 @@
+<x-landing.elements :content="$content">
 @if(isset($content['items']) && count($content['items']) > 0)
     <div class="space-y-4">
         @foreach($content['items'] as $item)
@@ -195,4 +196,5 @@
             </div>
         </div>
     </div>
-@endif 
+@endif
+</x-landing.elements> 

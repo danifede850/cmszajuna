@@ -1,3 +1,4 @@
+<x-landing.elements :content="$content">
 @php
     // Configurar clases dinámicas para la imagen
     $imageHeightClass = '';
@@ -61,4 +62,5 @@
             </div>
         </div>
     @endif
-</div> 
+</div>
+</x-landing.elements> 
