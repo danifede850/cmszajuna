@@ -57,7 +57,7 @@
     
     @if(isset($content['description']) && !empty($content['description']))
         <div class="p-6">
-            <div class="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <div class="text-gray-700 dark:text-gray-300 leading-relaxed text-center">
                 {!! nl2br(e($content['description'])) !!}
             </div>
         </div>
