@@ -71,11 +71,8 @@ class Image extends Component
                         continue;
                     }
                     
-                    $fileUrl = '';
-                    // Solo generar URL si el disco es público
-                    if ($this->disk === 'public') {
-                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
-                    }
+                    // Usar Storage::url() para generar la URL correcta
+                    $fileUrl = Storage::disk($this->disk)->url($path);
                     
                     $this->files[] = [
                         'name' => basename($path),
@@ -137,7 +134,7 @@ class Image extends Component
         ]);
 
         $imagePath = $this->src->store('images', 'public');
-        $this->content['src'] = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
+        $this->content['src'] = Storage::disk('public')->url($imagePath);
         $this->hasChanges = true;
     }
 
