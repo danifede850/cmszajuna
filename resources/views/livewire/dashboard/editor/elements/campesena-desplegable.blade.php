@@ -1,5 +1,4 @@
-<div>
-    <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'chevron-down'">
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'chevron-down'">
         <!-- Vista previa de los desplegables con título general -->
         <div class="space-y-6">
             <!-- Título general -->
@@ -472,5 +471,4 @@
                 </div>
             </div>
         </flux:modal>
-    </x-dashboard.editor.card-elements>
-</div> 
+</x-dashboard.editor.card-elements> 

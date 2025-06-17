@@ -1,4 +1,4 @@
-<div>
+<x-landing.elements :content="$content">
     <!-- Desplegables Campesena -->
     <div class="space-y-6">
         <!-- Título general -->
@@ -97,4 +97,4 @@
             </div>
         @endif
     </div>
-</div> 
+</x-landing.elements> 
