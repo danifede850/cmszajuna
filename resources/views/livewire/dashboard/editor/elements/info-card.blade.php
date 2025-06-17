@@ -1,37 +1,35 @@
-<div>
-    <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'information-circle'">
-        <!-- Vista previa del InfoCard -->
-        @if (count($content['items'] ?? []) > 0)
-            <div class="space-y-4 p-4">
-                @foreach ($content['items'] as $item)
-                    <div class="flex items-start gap-4 p-4 rounded-lg shadow-sm border border-gray-200" 
-                         style="background-color: {{ $item['backgroundColor'] ?? '#f3f4f6' }};">
-                        
-                        <!-- Círculo con número -->
-                        <div class="flex-shrink-0">
-                            <div class="w-12 h-12 rounded-full font-bold text-lg shadow-md"
-                                 style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; position: relative; right: 40px; display: flex; justify-content: center; align-items: center;">
-                                {{ $item['number'] ?? '1' }}
-                            </div>
-                        </div>
-                        
-                        <!-- Contenido de texto -->
-                        <div class="flex-1 min-w-0">
-                            <p class="text-gray-700 text-sm leading-relaxed">
-                                <span class="font-bold" style="color: #04324d;">{{ $item['title'] ?? 'Material de apoyo' }}:</span>
-                                {{ $item['description'] ?? 'son las cartillas digitales e impresas en las que se encuentra el contenido técnico para fortalecer las competencias de cada programa de formación.' }}
-                            </p>
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'information-circle'">
+    <!-- Vista previa del InfoCard -->
+    @if (count($content['items'] ?? []) > 0)
+        <div class="space-y-4 p-4">
+            @foreach ($content['items'] as $item)
+                <div class="flex items-start gap-4 p-4 rounded-lg shadow-sm border border-gray-200" 
+                     style="background-color: {{ $item['backgroundColor'] ?? '#f3f4f6' }};">
+                    
+                    <!-- Círculo con número -->
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 rounded-full font-bold text-lg shadow-md"
+                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; position: relative; right: 40px; display: flex; justify-content: center; align-items: center;">
+                            {{ $item['number'] ?? '1' }}
                         </div>
                     </div>
-                @endforeach
-            </div>
-        @else
-            <div class="p-4 text-center text-gray-500 dark:text-gray-400">
-                <p>No hay elementos InfoCard configurados.</p>
-                <p class="text-xs mt-1">Haz clic en el botón de editar para añadir elementos.</p>
-            </div>
-        @endif
-    </x-dashboard.editor.card-elements>
+                    
+                    <!-- Contenido de texto -->
+                    <div class="flex-1 min-w-0">
+                        <p class="text-gray-700 text-sm leading-relaxed">
+                            <span class="font-bold" style="color: #04324d;">{{ $item['title'] ?? 'Material de apoyo' }}:</span>
+                            {{ $item['description'] ?? 'son las cartillas digitales e impresas en las que se encuentra el contenido técnico para fortalecer las competencias de cada programa de formación.' }}
+                        </p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @else
+        <div class="p-4 text-center text-gray-500 dark:text-gray-400">
+            <p>No hay elementos InfoCard configurados.</p>
+            <p class="text-xs mt-1">Haz clic en el botón de editar para añadir elementos.</p>
+        </div>
+    @endif
 
     <!-- Modal de edición -->
     <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] overflow-y-auto max-h-[90vh]">
@@ -202,4 +200,4 @@
             </div>
         </div>
     </flux:modal>
-</div> 
+</x-dashboard.editor.card-elements> 
