@@ -1,19 +1,4 @@
-@php
-    $colspan = $content['colspan'] ?? 12;
-    $widthClass = match($colspan) {
-        1 => 'w-1/12',
-        2 => 'w-1/6',  // 2/12 = 1/6
-        3 => 'w-1/4',  // 3/12 = 1/4
-        4 => 'w-1/3',  // 4/12 = 1/3
-        6 => 'w-1/2',  // 6/12 = 1/2
-        8 => 'w-2/3',  // 8/12 = 2/3
-        9 => 'w-3/4',  // 9/12 = 3/4
-        12 => 'w-full',
-        default => 'w-full'
-    };
-@endphp
-
-<div class="{{ $widthClass }}">
+<div class="col-span-{{ $content['colspan'] ?? 1 }}">
     <!-- Vista previa del VideoSection con el mismo estilo que el editor -->
     <div class="border border-black rounded-lg shadow-lg p-6 relative">
         @if($content['videoPosition'] === 'right')

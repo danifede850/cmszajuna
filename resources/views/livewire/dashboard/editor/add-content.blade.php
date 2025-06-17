@@ -124,7 +124,7 @@
         {
             type: 'video-section',
             icon: 'play',
-            colspan: 12,
+            colspan: 1,
             buttonText: '¿Qué es esto?',
             buttonColor: '#22c55e',
             buttonTextColor: '#ffffff',

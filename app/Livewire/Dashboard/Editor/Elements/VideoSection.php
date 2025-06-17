@@ -49,7 +49,7 @@ class VideoSection extends Component
             'Esta estrategia resalta la importancia de la **radio como un poderoso medio** de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
         ];
         $this->additionalText = $this->content['additionalText'] ?? '';
-        $this->colspan = $this->content['colspan'] ?? 12;
+        $this->colspan = $this->content['colspan'] ?? 1;
     }
     
     public function addParagraph()
@@ -135,7 +135,7 @@ class VideoSection extends Component
             'Esta estrategia resalta la importancia de la **radio como un poderoso medio** de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
         ];
         $this->additionalText = '';
-        $this->colspan = 12;
+        $this->colspan = 1;
         $this->hasChanges = true;
     }
     
