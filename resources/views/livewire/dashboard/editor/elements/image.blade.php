@@ -13,11 +13,43 @@
                 $style = implode('; ', $styles);
             }
         @endphp
+        @php
+            $previewClasses = (!isset($content['useCustomSize']) || !$content['useCustomSize']) ? 'w-full h-full object-cover' : 'object-cover';
+            $previewStyle = $style;
+            
+            // Agregar animación a la vista previa si está activada
+            if (isset($content['hasAnimation']) && $content['hasAnimation']) {
+                $animationType = $content['animationType'] ?? 'margin';
+                $duration = $content['animationDuration'] ?? '150ms';
+                
+                $transition = match($animationType) {
+                    'margin' => "transition: margin {$duration} ease-in-out, filter {$duration} ease-in-out, opacity {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
+                    'transform' => "transition: transform {$duration} ease-in-out, filter {$duration} ease-in-out, opacity {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
+                    'opacity' => "transition: opacity {$duration} ease-in-out, filter {$duration} ease-in-out, transform {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
+                    'scale' => "transition: transform {$duration} ease-in-out, filter {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
+                    default => "transition: margin {$duration} ease-in-out, filter {$duration} ease-in-out, opacity {$duration} ease-in-out, border-radius {$duration} ease-in-out;"
+                };
+                
+                if ($previewStyle) {
+                    $previewStyle .= ' ' . $transition;
+                } else {
+                    $previewStyle = $transition;
+                }
+                
+                $previewClasses .= match($animationType) {
+                    'margin' => ' hover:mx-1 hover:brightness-110 hover:opacity-95 hover:rounded-none',
+                    'transform' => ' hover:-translate-y-1 hover:brightness-105 hover:opacity-98 hover:rounded-none',
+                    'opacity' => ' hover:opacity-90 hover:brightness-125 hover:scale-102 hover:rounded-none',
+                    'scale' => ' hover:scale-105 hover:brightness-110 hover:rounded-none',
+                    default => ' hover:mx-1 hover:brightness-110 hover:opacity-95 hover:rounded-none'
+                };
+            }
+        @endphp
         <img 
             src="{{ $content['src'] }}" 
             alt="{{ $content['alt'] }}" 
-            class="@if(!isset($content['useCustomSize']) || !$content['useCustomSize']) w-full h-full @endif object-cover"
-            @if($style) style="{{ $style }}" @endif
+            class="{{ $previewClasses }}"
+            @if($previewStyle) style="{{ $previewStyle }}" @endif
         >
     @else
         <div
@@ -177,6 +209,75 @@
                                             <li><strong>em:</strong> Relativo al tamaño de fuente del elemento</li>
                                             <li><strong>vw:</strong> Porcentaje del ancho de la ventana</li>
                                             <li><strong>vh:</strong> Porcentaje del alto de la ventana</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Configuración de animación -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <flux:heading size="sm">Animación</flux:heading>
+                    
+                    <div class="mt-4 space-y-4">
+                        <!-- Control para activar animación -->
+                        <div>
+                            <flux:checkbox wire:model.live="hasAnimation" wire:change="updateAnimation" label="Activar animación" />
+                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                Aplica una transición suave a la imagen
+                            </flux:text>
+                        </div>
+                        
+                        @if($hasAnimation)
+                            <!-- Tipo de animación -->
+                            <div>
+                                <flux:field>
+                                    <flux:label>Tipo de animación</flux:label>
+                                    <flux:select wire:model.live="animationType" wire:change="updateAnimation">
+                                        <option value="margin">Margin (espaciado)</option>
+                                        <option value="transform">Transform (posición)</option>
+                                        <option value="opacity">Opacity (transparencia)</option>
+                                        <option value="scale">Scale (tamaño)</option>
+                                    </flux:select>
+                                </flux:field>
+                                <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    Selecciona qué propiedad CSS animar
+                                </flux:text>
+                            </div>
+                            
+                            <!-- Duración de la animación -->
+                            <div>
+                                <flux:field>
+                                    <flux:label>Duración</flux:label>
+                                    <flux:select wire:model.live="animationDuration" wire:change="updateAnimation">
+                                        <option value="200ms">200ms (normal)</option>
+                                        <option value="300ms">300ms (suave)</option>
+                                        <option value="400ms">400ms (muy suave)</option>
+                                        <option value="500ms">500ms (extra suave)</option>
+                                        <option value="700ms">700ms (ultra suave)</option>
+                                        <option value="1000ms">1000ms (sedosa)</option>
+                                        <option value="1500ms">1500ms (cremosa)</option>
+                                    </flux:select>
+                                </flux:field>
+                                <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    Tiempo que toma la transición
+                                </flux:text>
+                            </div>
+                            
+                            <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3">
+                                <div class="flex items-start">
+                                    <svg class="w-4 h-4 text-green-500 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <div>
+                                        <p class="text-green-700 dark:text-green-300 text-xs font-medium">Tipos de animación:</p>
+                                        <ul class="text-green-600 dark:text-green-400 text-xs mt-1 space-y-1">
+                                            <li><strong>Margin:</strong> Anima el espaciado alrededor de la imagen</li>
+                                            <li><strong>Transform:</strong> Anima movimientos y rotaciones</li>
+                                            <li><strong>Opacity:</strong> Anima la transparencia de la imagen</li>
+                                            <li><strong>Scale:</strong> Anima el cambio de tamaño</li>
                                         </ul>
                                     </div>
                                 </div>

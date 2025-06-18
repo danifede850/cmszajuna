@@ -1,8 +1,9 @@
 <x-landing.elements :content="$content">
     @php
         $style = '';
-        $classes = 'object-cover rounded-2xl max-w-full overflow-auto';
+        $classes = 'object-cover rounded-2xl max-w-full overflow-hidden';
         
+        // Configuración de tamaño personalizado
         if (isset($content['useCustomSize']) && $content['useCustomSize']) {
             $styles = [];
             if (!empty($content['width'])) {
@@ -14,6 +15,35 @@
             $style = implode('; ', $styles);
         } else {
             $classes .= ' w-full';
+        }
+        
+        // Configuración de animación
+        if (isset($content['hasAnimation']) && $content['hasAnimation']) {
+            $animationType = $content['animationType'] ?? 'margin';
+            $duration = $content['animationDuration'] ?? '150ms';
+            
+            $transition = match($animationType) {
+                'margin' => "transition: margin {$duration} ease-in-out, filter {$duration} ease-in-out, opacity {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
+                'transform' => "transition: transform {$duration} ease-in-out, filter {$duration} ease-in-out, opacity {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
+                'opacity' => "transition: opacity {$duration} ease-in-out, filter {$duration} ease-in-out, transform {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
+                'scale' => "transition: transform {$duration} ease-in-out, filter {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
+                default => "transition: margin {$duration} ease-in-out, filter {$duration} ease-in-out, opacity {$duration} ease-in-out, border-radius {$duration} ease-in-out;"
+            };
+            
+            if ($style) {
+                $style .= ' ' . $transition;
+            } else {
+                $style = $transition;
+            }
+            
+            // Agregar clases hover para la animación multi-propiedad (esquinas en punta al hacer hover)
+            $classes .= match($animationType) {
+                'margin' => ' hover:mx-1 hover:brightness-110 hover:opacity-95 hover:rounded-none',
+                'transform' => ' hover:-translate-y-1 hover:brightness-105 hover:opacity-98 hover:rounded-none',
+                'opacity' => ' hover:opacity-90 hover:brightness-125 hover:scale-102 hover:rounded-none',
+                'scale' => ' hover:scale-105 hover:brightness-110 hover:rounded-none',
+                default => ' hover:mx-1 hover:brightness-110 hover:opacity-95 hover:rounded-none'
+            };
         }
     @endphp
     
@@ -32,7 +62,7 @@
     };
 @endphp
 
-    <div class="{{ $widthClass }} overflow-auto">
+    <div class="{{ $widthClass }} overflow-hidden">
     @if(!empty($content['redirect']))
         <a href="{{ $content['redirect'] }}" target="_blank" class="block">
             <img 

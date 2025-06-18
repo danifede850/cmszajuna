@@ -26,6 +26,11 @@ class Image extends Component
     public $height;
     public $heightUnit;
     public $useCustomSize;
+    
+    // Propiedades para animación
+    public $hasAnimation;
+    public $animationType;
+    public $animationDuration;
     public $files = [];
     public $directories = [];
     public $currentPath = '';
@@ -43,6 +48,11 @@ class Image extends Component
         $this->height = $this->content['height'] ?? '';
         $this->heightUnit = $this->content['heightUnit'] ?? 'px';
         $this->useCustomSize = $this->content['useCustomSize'] ?? false;
+        
+        // Inicializar propiedades de animación
+        $this->hasAnimation = $this->content['hasAnimation'] ?? false;
+        $this->animationType = $this->content['animationType'] ?? 'margin';
+        $this->animationDuration = $this->content['animationDuration'] ?? '1000ms';
         
         $this->refreshFiles();
     }
@@ -152,6 +162,11 @@ class Image extends Component
     {
         $this->hasChanges = true;
     }
+    
+    public function updateAnimation()
+    {
+        $this->hasChanges = true;
+    }
 
     public function saveChanges()
     {
@@ -163,6 +178,9 @@ class Image extends Component
             'height' => 'nullable|numeric|min:0',
             'widthUnit' => 'nullable|string|in:px,%,rem,em,vw,vh',
             'heightUnit' => 'nullable|string|in:px,%,rem,em,vw,vh',
+            'hasAnimation' => 'boolean',
+            'animationType' => 'nullable|string|in:margin,transform,opacity,scale',
+            'animationDuration' => 'nullable|string',
         ]);
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -175,6 +193,9 @@ class Image extends Component
             'height' => $this->height,
             'heightUnit' => $this->heightUnit,
             'useCustomSize' => $this->useCustomSize,
+            'hasAnimation' => $this->hasAnimation,
+            'animationType' => $this->animationType,
+            'animationDuration' => $this->animationDuration,
         ]);
         
         $this->hasChanges = false;
