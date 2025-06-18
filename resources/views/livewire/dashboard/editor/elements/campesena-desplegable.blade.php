@@ -452,9 +452,11 @@
 
                 <!-- Botones de acción -->
                 <div class="flex justify-between">
-                    <flux:button wire:click="$parent.deleteElement('{{ $content['id'] }}')" variant="danger" size="sm">
-                        Eliminar
-                    </flux:button>
+                    <flux:modal.trigger name="delete-element-{{ $content['id'] }}">
+                        <flux:button variant="danger" size="sm">
+                            Eliminar
+                        </flux:button>
+                    </flux:modal.trigger>
                     
                     <div class="flex gap-2">
                         <flux:button 
