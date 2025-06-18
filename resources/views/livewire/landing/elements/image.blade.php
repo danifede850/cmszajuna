@@ -23,11 +23,11 @@
             $duration = $content['animationDuration'] ?? '150ms';
             
             $transition = match($animationType) {
-                'margin' => "transition: margin {$duration} ease-in-out, filter {$duration} ease-in-out, opacity {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
-                'transform' => "transition: transform {$duration} ease-in-out, filter {$duration} ease-in-out, opacity {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
-                'opacity' => "transition: opacity {$duration} ease-in-out, filter {$duration} ease-in-out, transform {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
-                'scale' => "transition: transform {$duration} ease-in-out, filter {$duration} ease-in-out, border-radius {$duration} ease-in-out;",
-                default => "transition: margin {$duration} ease-in-out, filter {$duration} ease-in-out, opacity {$duration} ease-in-out, border-radius {$duration} ease-in-out;"
+                'margin' => "transition: margin {$duration} ease-in-out, opacity {$duration} ease-in-out;",
+                'transform' => "transition: transform {$duration} ease-in-out, opacity {$duration} ease-in-out;",
+                'opacity' => "transition: opacity {$duration} ease-in-out, transform {$duration} ease-in-out;",
+                'scale' => "transition: transform {$duration} ease-in-out;",
+                default => "transition: margin {$duration} ease-in-out, opacity {$duration} ease-in-out;"
             };
             
             if ($style) {
@@ -36,13 +36,13 @@
                 $style = $transition;
             }
             
-            // Agregar clases hover para la animación multi-propiedad (esquinas en punta al hacer hover)
+            // Agregar clases hover para la animación multi-propiedad
             $classes .= match($animationType) {
-                'margin' => ' hover:mx-1 hover:brightness-110 hover:opacity-95 hover:rounded-none',
-                'transform' => ' hover:-translate-y-1 hover:brightness-105 hover:opacity-98 hover:rounded-none',
-                'opacity' => ' hover:opacity-90 hover:brightness-125 hover:scale-102 hover:rounded-none',
-                'scale' => ' hover:scale-105 hover:brightness-110 hover:rounded-none',
-                default => ' hover:mx-1 hover:brightness-110 hover:opacity-95 hover:rounded-none'
+                'margin' => ' hover:mx-1 hover:opacity-95',
+                'transform' => ' hover:-translate-y-1 hover:opacity-98',
+                'opacity' => ' hover:opacity-90 hover:scale-102',
+                'scale' => ' hover:scale-105',
+                default => ' hover:mx-1 hover:opacity-95'
             };
         }
     @endphp
