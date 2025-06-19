@@ -18,6 +18,9 @@
     <livewire:landing.navbar />
     {{ $slot }}
     
+    <!-- Botón de Accesibilidad Nativo (como en gov.co) -->
+    <x-accessibility-native />
+    
     @livewireScripts
     <livewire:landing.footer />
 </body>

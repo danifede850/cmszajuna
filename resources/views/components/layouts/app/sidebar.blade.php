@@ -127,7 +127,7 @@
 
     {{ $slot }}
     
-    <livewire:toast /> 
+    <livewire:toast />
     @fluxScripts
 </body>
 
