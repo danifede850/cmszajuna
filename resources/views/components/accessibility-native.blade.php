@@ -78,23 +78,23 @@
         
         <div class="accesibilidad__container">
             <div class="contraste_buttons" id="toggle-contraste-buttons">
-                <button class="contrast_types">
+                <button class="contrast_types" title="Alto Contraste - Fondo negro con texto blanco y enlaces amarillos" aria-label="Alto contraste tipo A">
                     <p class="contrast_types-text">A</p>
                 </button>
-                <button class="contrast_types">
+                <button class="contrast_types" title="Escala de Grises - Sin colores, solo blanco y negro con alto contraste" aria-label="Contraste en escala de grises tipo B">
                     <p class="contrast_types-text">B</p>
                 </button>
-                <button class="contrast_types">
+                <button class="contrast_types" title="Modo Oscuro Invertido - Invierte todos los colores de la página" aria-label="Modo oscuro invertido tipo C">
                     <p class="contrast_types-text">C</p>
                 </button>
             </div>
-            <button class="accesibilidad__boton" id="toggle-contrast">
+            <button class="accesibilidad__boton" id="toggle-contrast" title="Ver opciones de contraste para personas con daltonismo" aria-label="Opciones de contraste">
                 <div class="icono-contenedor">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="#04324d">
                         <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
                     </svg>
                 </div>
-                <div class="accesibilidad__boton--text">Daltonismo</div>
+                <div class="accesibilidad__boton--text">Contraste</div>
             </button>
         </div>
         
@@ -275,27 +275,318 @@
 
 /* Estilos para Fuente Apta para Dislexia */
 .dyslexia-friendly {
-    font-family: 'OpenDyslexic', sans-serif !important;
+    font-family: 'OpenDyslexic', sans-serif !important; poengo el contraste 
     letter-spacing: 0.2em !important;
     word-spacing: 0.2em !important;
     line-height: 1.6 !important;
 }
 
-/* Estilos de contraste */
+/* Contraste básico - Fondo negro, barras verdes, texto blanco */
 .contrast {
-    filter: contrast(150%) brightness(1.2);
+    background-color: #000000 !important;
+    color: #ffffff !important;
 }
 
+.contrast img,
+.contrast iframe,
+.contrast video {
+    /* Mantener imágenes sin inversión para mejor legibilidad */
+}
+
+/* Reglas específicas para contraste básico (puedes personalizar aquí) */
+.contrast *:not(img):not(iframe):not(video) {
+    /* Personaliza aquí si necesitas estilos específicos para el contraste básico */
+}
+
+/* Cambiar colores principales en contraste básico - Targeting específico */
+.contrast header > div:first-child, /* Barra azul #3366cc del navbar */
+.contrast header > div:nth-child(3), /* Barra azul marina #04324d del navbar */
+.contrast footer > div:first-child, /* Primera sección del footer "Sector empleo" */
+.contrast footer > div:nth-child(3) { /* Tercera sección del footer con ministerios */
+    background-color: #39a900 !important; /* Barras verde SENA */
+}
+
+/* Backup: si las reglas anteriores no funcionan, forzar por clases */
+.contrast .bg-\[#04324d\],
+.contrast .bg-\[#3366cc\] {
+    background-color: #39a900 !important;
+}
+
+.contrast [style*="color: #04324d"],
+.contrast [style*="color:#04324d"],
+.contrast .text-\[#04324d\] {
+    color: #ffffff !important; /* Texto blanco */
+}
+
+.contrast svg[fill="#04324d"] {
+    fill: #ffffff !important; /* Iconos blancos */
+}
+
+/* Forzar fondo negro solo en elementos estructurales principales */
+.contrast body {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+/* Asegurar texto blanco solo en elementos de navegación y estructura */
+.contrast header,
+.contrast footer,
+.contrast nav {
+    color: #ffffff !important;
+}
+
+/* Excepciones para mantener colores específicos */
+.contrast .bg-\[#04324d\],
+.contrast .bg-\[#3366cc\],
+.contrast [style*="background-color: #04324d"],
+.contrast [style*="background-color:#04324d"],
+.contrast [style*="background-color: #3366cc"],
+.contrast [style*="background-color:#3366cc"] {
+    color: #ffffff !important; /* Texto blanco en barras verdes */
+}
+
+.contrast a {
+    /* Personaliza enlaces del contraste básico aquí */
+}
+
+.contrast button {
+    /* Personaliza botones del contraste básico aquí */
+}
+
+/* Contraste A: Modo oscuro invertido personalizable */
 .contrast-a {
-    filter: contrast(120%) brightness(1.1);
+    background-color: #000000 !important;
+    color: #ffffff !important;
 }
 
+.contrast-a img,
+.contrast-a iframe,
+.contrast-a video {
+    filter: invert(1) hue-rotate(180deg) !important;
+}
+
+/* Reglas específicas para contraste A (puedes personalizar aquí) */
+.contrast-a *:not(img):not(iframe):not(video) {
+    /* Personaliza aquí si necesitas estilos específicos para A */
+}
+
+.contrast-a header > div:first-child, /* Barra azul #3366cc del navbar */
+.contrast-a header > div:nth-child(3), /* Barra azul marina #04324d del navbar */
+.contrast-a footer > div:first-child, /* Primera sección del footer "Sector empleo" */
+.contrast-a footer > div:nth-child(3) { /* Tercera sección del footer con ministerios */
+    background-color: #96caff !important; /* Barras verde SENA */
+}
+
+/* Cambiar colores principales a verde en contraste A */
+.contrast-a [style*="background-color: #04324d"],
+.contrast-a [style*="background-color:#04324d"],
+.contrast-a .bg-\[#04324d\] {
+    background-color: #059669 !important;
+}
+
+.contrast-a [style*="color: #04324d"],
+.contrast-a [style*="color:#04324d"],
+.contrast-a .text-\[#04324d\] {
+    color: #059669 !important;
+}
+
+.contrast-a svg[fill="#04324d"] {
+    fill: #059669 !important;
+}
+
+.contrast-a a {
+    /* Personaliza enlaces del contraste A aquí */
+}
+
+.contrast-a button {
+    /* Personaliza botones del contraste A aquí */
+}
+
+/* Contraste B: Modo oscuro invertido personalizable */
 .contrast-b {
-    filter: grayscale(100%);
+    background-color:rgb(255, 255, 255) !important;
+    color: #000000 !important;
 }
 
+.contrast-b img,
+.contrast-b iframe,
+.contrast-b video {
+    filter: invert(1) hue-rotate(180deg) !important;
+}
+
+/* Reglas específicas para contraste B (puedes personalizar aquí) */
+.contrast-b *:not(img):not(iframe):not(video) {
+    /* Personaliza aquí si necesitas estilos específicos para B */
+}
+
+.contrast-b header > div:first-child, /* Barra azul #3366cc del navbar */
+.contrast-b header > div:nth-child(3), /* Barra azul marina #04324d del navbar */
+.contrast-b footer > div:first-child, /* Primera sección del footer "Sector empleo" */
+.contrast-b footer > div:nth-child(3) { /* Tercera sección del footer con ministerios */
+    background-color: #007bff !important; /* Barras verde SENA */
+}
+
+/* Cambiar colores principales a verde en contraste B */
+.contrast-b [style*="background-color: #04324d"],
+.contrast-b [style*="background-color:#04324d"],
+.contrast-b .bg-\[#04324d\] {
+    background-color:rgb(0, 26, 255) !important;
+}
+
+.contrast-b [style*="color: #04324d"],
+.contrast-b [style*="color:#04324d"],
+.contrast-b .text-\[#04324d\] {
+    color:rgb(0, 0, 0) !important;
+}
+
+.contrast-b svg[fill="#04324d"] {
+    fill: #059669 !important;
+}
+
+.contrast-b a {
+    /* Personaliza enlaces del contraste B aquí */
+}
+
+.contrast-b button {
+    /* Personaliza botones del contraste B aquí */
+}
+
+/* Contraste C: Modo oscuro invertido personalizable */
 .contrast-c {
-    filter: invert(1) hue-rotate(180deg);
+    
+}
+
+.contrast-c img,
+.contrast-c iframe,
+.contrast-c video {
+    filter: invert(1) hue-rotate(180deg) !important;
+}
+
+/* Reglas específicas para contraste C (puedes personalizar aquí) */
+.contrast-c *:not(img):not(iframe):not(video) {
+    /* Personaliza aquí si necesitas estilos específicos para C */
+}
+
+.contrast-b header > div:first-child, /* Barra azul #3366cc del navbar */
+.contrast-b header > div:nth-child(3), /* Barra azul marina #04324d del navbar */
+.contrast-b footer > div:first-child, /* Primera sección del footer "Sector empleo" */
+.contrast-b footer > div:nth-child(3) { /* Tercera sección del footer con ministerios */
+    background-color: #ff6600 !important; /* Barras verde SENA */
+}
+
+/* Cambiar colores principales a verde en contraste C */
+.contrast-c [style*="background-color: #04324d"],
+.contrast-c [style*="background-color:#04324d"],
+.contrast-c .bg-\[#04324d\] {
+    background-color: #059669 !important;
+}
+
+.contrast-c [style*="color: #04324d"],
+.contrast-c [style*="color:#04324d"],
+.contrast-c .text-\[#04324d\] {
+    color: #059669 !important;
+}
+
+.contrast-c svg[fill="#04324d"] {
+    fill: #059669 !important;
+}
+
+.contrast-c a {
+    /* Personaliza enlaces del contraste C aquí */
+}
+
+.contrast-c button {
+    /* Personaliza botones del contraste C aquí */
+}
+
+/* Estilos adicionales para mejor legibilidad */
+.contrast *:focus,
+.contrast-a *:focus,
+.contrast-b *:focus,
+.contrast-c *:focus {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 2px !important;
+}
+
+/* Mejorar contraste en formularios */
+.contrast input,
+.contrast textarea,
+.contrast select,
+.contrast-a input,
+.contrast-a textarea,
+.contrast-a select,
+.contrast-b input,
+.contrast-b textarea,
+.contrast-b select {
+    background-color: #fff !important;
+    color: #000 !important;
+    border: 2px solid #000 !important;
+}
+
+.contrast-c input,
+.contrast-c textarea,
+.contrast-c select {
+    filter: invert(1) hue-rotate(180deg) !important;
+}
+
+/* Todos los contrastes ahora usan el mismo filtro de inversión - no necesitamos reglas específicas */
+
+/* Estilos para tooltips mejorados */
+.contrast_types {
+    position: relative;
+}
+
+.contrast_types:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1000;
+    opacity: 0;
+    animation: tooltipFadeIn 0.3s ease-in-out forwards;
+    max-width: 200px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+}
+
+.contrast_types:hover::before {
+    content: '';
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #333;
+    z-index: 1000;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+/* Indicadores visuales para botones activos */
+.contrast_types.active {
+    background-color: #fbad20 !important;
+}
+
+.contrast_types.active .contrast_types-text {
+    color: #fff !important;
+    font-weight: bold;
 }
 </style>
 
@@ -337,32 +628,61 @@ document.addEventListener('DOMContentLoaded', function() {
             const contrastClasses = ['contrast-a', 'contrast-b', 'contrast-c'];
             const currentClass = contrastClasses[index];
 
+            // Remover clase active de todos los botones
+            contrastTypes.forEach(btn => btn.classList.remove('active'));
+
             if (rootElement.classList.contains(currentClass)) {
+                // Si ya está activo, desactivar
                 rootElement.classList.remove(currentClass);
+                localStorage.setItem('contrastSetting', 'none');
             } else {
+                // Activar el nuevo contraste
                 rootElement.classList.remove(...contrastClasses);
+                rootElement.classList.remove('contrast'); // También remover el contraste básico
                 rootElement.classList.add(currentClass);
+                button.classList.add('active');
+                localStorage.setItem('contrastSetting', currentClass);
             }
             applyImageContrast();
-            localStorage.setItem('contrastSetting', currentClass);
+            updateContrastButtons();
         });
     });
 
-    // Función para aplicar el contraste a las imágenes
+    // Función para actualizar el estado visual de los botones
+    function updateContrastButtons() {
+        contrastTypes.forEach((button, index) => {
+            const contrastClasses = ['contrast-a', 'contrast-b', 'contrast-c'];
+            const currentClass = contrastClasses[index];
+            
+            if (rootElement.classList.contains(currentClass)) {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+        });
+    }
+
+    // Función mejorada para aplicar el contraste a medios
     function applyImageContrast() {
-        const images = document.querySelectorAll('iframe, img');
+        const images = document.querySelectorAll('img, iframe, video, canvas, svg');
         
         images.forEach(img => {
+            // Limpiar filtros anteriores
+            img.style.filter = '';
+            
             if (rootElement.classList.contains('contrast')) {
-                img.style.filter = 'grayscale(0%)';
+                // Contraste básico: mantener colores pero aumentar contraste
+                img.style.filter = 'contrast(150%) brightness(1.2)';
             } else if (rootElement.classList.contains('contrast-a')) {
-                img.style.filter = 'grayscale(0%)';
+                // Contraste A: alto contraste manteniendo algo de color
+                img.style.filter = 'contrast(200%) brightness(1.3) saturate(0.8)';
             } else if (rootElement.classList.contains('contrast-b')) {
-                img.style.filter = 'grayscale(100%)';
+                // Contraste B: escala de grises con alto contraste
+                img.style.filter = 'grayscale(100%) contrast(180%) brightness(1.2)';
             } else if (rootElement.classList.contains('contrast-c')) {
-                img.style.filter = 'grayscale(100%)';
-            } else {
-                img.style.filter = 'none';
+                // Contraste C: invertido (se aplica automáticamente por CSS)
+                // No necesita filtro adicional ya que se maneja por CSS
+                img.style.filter = '';
             }
         });
     }
@@ -386,23 +706,116 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    // Variables para el control de tamaño de fuente
+    let currentFontScale = 100; // Porcentaje base
+    
+    // Cargar tamaño de fuente desde localStorage
+    const storedFontScale = localStorage.getItem('fontScale');
+    if (storedFontScale) {
+        currentFontScale = parseInt(storedFontScale);
+        applyFontScale(currentFontScale);
+    }
+
+    // Función para aplicar el escalado de fuente
+    function applyFontScale(scale) {
+        // Aplicar al elemento raíz usando CSS custom property
+        document.documentElement.style.setProperty('--accessibility-font-scale', scale / 100);
+        
+        // También aplicar directamente para compatibilidad
+        document.body.style.fontSize = (scale / 100) + 'rem';
+        
+        // Aplicar a elementos específicos que necesiten escalado
+        const textElements = document.querySelectorAll('p, span, a, button, input, textarea, label, h1, h2, h3, h4, h5, h6, li, td, th');
+        textElements.forEach(element => {
+            if (!element.hasAttribute('data-accessibility-font-applied')) {
+                const originalSize = window.getComputedStyle(element).fontSize;
+                const numericSize = parseFloat(originalSize);
+                element.style.fontSize = (numericSize * (scale / 100)) + 'px';
+                element.setAttribute('data-accessibility-font-applied', 'true');
+            } else {
+                // Recalcular basado en el tamaño original
+                const originalSize = element.getAttribute('data-original-font-size') || window.getComputedStyle(element).fontSize;
+                if (!element.getAttribute('data-original-font-size')) {
+                    element.setAttribute('data-original-font-size', originalSize);
+                }
+                const numericSize = parseFloat(originalSize);
+                element.style.fontSize = (numericSize * (scale / 100)) + 'px';
+            }
+        });
+        
+        console.log(`Tamaño de fuente ajustado a: ${scale}%`);
+    }
+
     // Aumentar tamaño de fuente
     toggleZoomInButton.addEventListener('click', () => {
-        let fontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        fontSize += 1;
-        fontSize = Math.min(20, fontSize);
-        document.documentElement.style.fontSize = fontSize + 'px';
-        localStorage.setItem('fontSize', fontSize);
+        if (currentFontScale < 150) { // Límite máximo 150%
+            currentFontScale += 10; // Incremento de 10%
+            applyFontScale(currentFontScale);
+            localStorage.setItem('fontScale', currentFontScale);
+        }
     });
 
     // Disminuir tamaño de fuente
     toggleZoomOutButton.addEventListener('click', () => {
-        let fontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        fontSize -= 1;
-        fontSize = Math.max(13, fontSize);
-        document.documentElement.style.fontSize = fontSize + 'px';
-        localStorage.setItem('fontSize', fontSize);
+        if (currentFontScale > 80) { // Límite mínimo 80%
+            currentFontScale -= 10; // Decremento de 10%
+            applyFontScale(currentFontScale);
+            localStorage.setItem('fontScale', currentFontScale);
+        }
     });
+
+    // Función para mostrar feedback visual del tamaño de fuente
+    function showFontSizeFeedback(message) {
+        // Remover feedback anterior si existe
+        const existingFeedback = document.querySelector('.font-size-feedback');
+        if (existingFeedback) {
+            existingFeedback.remove();
+        }
+
+        // Crear nuevo feedback
+        const feedback = document.createElement('div');
+        feedback.className = 'font-size-feedback';
+        feedback.textContent = message;
+        feedback.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #04324d;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 9999;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: fadeInOut 2s ease-in-out;
+        `;
+
+        // Agregar animación CSS si no existe
+        if (!document.querySelector('#font-feedback-styles')) {
+            const style = document.createElement('style');
+            style.id = 'font-feedback-styles';
+            style.textContent = `
+                @keyframes fadeInOut {
+                    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                    20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        document.body.appendChild(feedback);
+
+        // Remover después de 2 segundos
+        setTimeout(() => {
+            if (feedback.parentNode) {
+                feedback.remove();
+            }
+        }, 2000);
+    }
 
     // Mostrar mensaje al pasar el cursor
     toggleLectorButton.addEventListener('mouseover', () => {
@@ -441,15 +854,39 @@ document.addEventListener('DOMContentLoaded', function() {
             img.style.filter = 'none';
         });
 
+        // Restaurar fuentes
         document.body.style.fontFamily = '';
         document.body.style.letterSpacing = '';
         document.body.style.wordSpacing = '';
         document.body.style.lineHeight = '';
+        document.body.style.fontSize = '';
         document.documentElement.style.fontSize = '';
+        document.documentElement.style.removeProperty('--accessibility-font-scale');
 
+        // Restaurar tamaños de fuente de todos los elementos
+        const textElements = document.querySelectorAll('[data-accessibility-font-applied]');
+        textElements.forEach(element => {
+            const originalSize = element.getAttribute('data-original-font-size');
+            if (originalSize) {
+                element.style.fontSize = originalSize;
+            } else {
+                element.style.fontSize = '';
+            }
+            element.removeAttribute('data-accessibility-font-applied');
+            element.removeAttribute('data-original-font-size');
+        });
+
+        // Restaurar variable de escalado
+        currentFontScale = 100;
+
+        // Limpiar estados visuales de botones
+        contrastTypes.forEach(btn => btn.classList.remove('active'));
+
+        // Limpiar localStorage
         localStorage.removeItem('contrastSetting');
         localStorage.removeItem('dyslexiaSetting');
-        localStorage.removeItem('fontSize');
+        localStorage.removeItem('fontSize'); // Mantener por compatibilidad
+        localStorage.removeItem('fontScale'); // Nueva implementación
 
         toggleButtons.classList.remove('visible');
         toggleContrasteButtons.classList.remove('visible');
@@ -462,11 +899,21 @@ document.addEventListener('DOMContentLoaded', function() {
     // Cargar configuraciones desde localStorage al iniciar
     const storedContrast = localStorage.getItem('contrastSetting');
     const storedDyslexia = localStorage.getItem('dyslexiaSetting');
-    const storedFontSize = localStorage.getItem('fontSize');
+    
+    // Migrar fontSize antigua a fontScale nueva si existe
+    const oldFontSize = localStorage.getItem('fontSize');
+    if (oldFontSize && !localStorage.getItem('fontScale')) {
+        // Convertir px a porcentaje aproximado (asumiendo base de 16px)
+        const baseSize = 16;
+        const percentage = Math.round((parseFloat(oldFontSize) / baseSize) * 100);
+        localStorage.setItem('fontScale', percentage);
+        localStorage.removeItem('fontSize');
+    }
 
     if (storedContrast && storedContrast !== 'none') {
         rootElement.classList.add(storedContrast);
         applyImageContrast();
+        updateContrastButtons(); // Actualizar estado visual de botones
     }
 
     if (storedDyslexia === 'true') {
@@ -475,10 +922,6 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.style.letterSpacing = '0.1em';
         document.body.style.wordSpacing = '0.15em';
         document.body.style.lineHeight = '1.6';
-    }
-
-    if (storedFontSize) {
-        document.documentElement.style.fontSize = storedFontSize + 'px';
     }
 
     // Cerrar los menús cuando se hace clic fuera de ellos
