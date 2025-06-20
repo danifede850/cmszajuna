@@ -345,6 +345,47 @@
     color: #ffffff !important; /* Texto blanco en barras verdes */
 }
 
+/* Reglas específicas para componente de info */
+.contrast .bg-white {
+    background-color: #000000 !important; /* Fondo negro */
+}
+
+.contrast .text-zinc-800 {
+    color: #ffffff !important; /* Texto blanco */
+}
+
+.contrast .border-red-900 {
+    border-color: #ffffff !important; /* Bordes blancos */
+}
+
+/* Forzar cambio de color con máxima especificidad - Targeting directo a Tailwind */
+.contrast [class~="bg-[#04324d]"],
+.contrast .bg-\[#04324d\],
+html .contrast [class~="bg-[#04324d]"],
+html body .contrast [class~="bg-[#04324d]"],
+html body div .contrast [class~="bg-[#04324d]"] {
+    background-color: #39a900 !important; /* Barra verde SENA */
+}
+
+/* Regla nuclear - usar el selector de atributo más específico */
+.contrast *[class*="bg-[#04324d]"] {
+    background-color: #39a900 !important; /* Barra verde SENA */
+}
+
+/* Arreglar estados hover específicos en modo contraste - Solo el elemento tocado */
+.contrast a:hover {
+    color: #000000 !important; /* Texto negro solo para el enlace tocado */
+}
+
+.contrast button:hover {
+    color: #000000 !important; /* Texto negro solo para el botón tocado */
+}
+
+/* Sobrescribir clases específicas de hover de Tailwind */
+.contrast .hover\:text-\[#39a900\]:hover {
+    color: #000000 !important; /* Forzar texto negro en hover específico */
+}
+
 .contrast a {
     /* Personaliza enlaces del contraste básico aquí */
 }
@@ -467,10 +508,10 @@
     /* Personaliza aquí si necesitas estilos específicos para C */
 }
 
-.contrast-b header > div:first-child, /* Barra azul #3366cc del navbar */
-.contrast-b header > div:nth-child(3), /* Barra azul marina #04324d del navbar */
-.contrast-b footer > div:first-child, /* Primera sección del footer "Sector empleo" */
-.contrast-b footer > div:nth-child(3) { /* Tercera sección del footer con ministerios */
+.contrast-c header > div:first-child, /* Barra azul #3366cc del navbar */
+.contrast-c header > div:nth-child(3), /* Barra azul marina #04324d del navbar */
+.contrast-c footer > div:first-child, /* Primera sección del footer "Sector empleo" */
+.contrast-c footer > div:nth-child(3) { /* Tercera sección del footer con ministerios */
     background-color: #ff6600 !important; /* Barras verde SENA */
 }
 
