@@ -1,25 +1,21 @@
 <!-- Botón de Accesibilidad Nativo -->
 <div class="accesibilidad">
     <button class="accesibilidad__inicio" id="toggle-inicio">
-        <svg width="35" height="35" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 5.5C14.8 5.4 14.6 5.4 14.4 5.5L12 6.5L9.6 5.5C9.4 5.4 9.2 5.4 9 5.5L3 7V9L9 7.5L12 8.5L15 7.5L21 9ZM12 20.5C11.2 20.5 10.5 20.3 9.9 19.9L7 18.5V22H5V17.5L9.2 19.3C10.1 19.7 11.1 19.7 12 19.3L14.8 18.1L17 19.5V22H19V18.5L15.1 16.9C14.5 16.6 13.8 16.6 13.2 16.9L12 17.5V20.5Z"/>
-        </svg>
     </button>
 
     <div class="accesibilidad__buttons" id="toggle-buttons">
         <div class="accesibilidad__inicio-1">
-            <svg width="35" height="35" viewBox="0 0 24 24" fill="white">
-                <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 5.5C14.8 5.4 14.6 5.4 14.4 5.5L12 6.5L9.6 5.5C9.4 5.4 9.2 5.4 9 5.5L3 7V9L9 7.5L12 8.5L15 7.5L21 9ZM12 20.5C11.2 20.5 10.5 20.3 9.9 19.9L7 18.5V22H5V17.5L9.2 19.3C10.1 19.7 11.1 19.7 12 19.3L14.8 18.1L17 19.5V22H19V18.5L15.1 16.9C14.5 16.6 13.8 16.6 13.2 16.9L12 17.5V20.5Z"/>
-            </svg>
+            <span style="color: white; font-weight: bold; font-size: 14px;">Accesibilidad</span>
         </div>
 
         <div class="accesibilidad__container">
             <button class="accesibilidad__boton" id="toggle-zoom-in">
                 <div class="icono-contenedor">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                        <path d="M7 14h2v2H7v-2zm4 0h2v2h-2v-2zm4 0h2v2h-2v-2z"/>
                     </svg>
-                    <span class="letra-muestra">A</span>
+                    <span class="letra-muestra">A+</span>
                 </div>
                 <div class="accesibilidad__boton--text">Aumentar<br>Letra</div>
             </button>
@@ -29,9 +25,10 @@
             <button class="accesibilidad__boton" id="toggle-zoom-out">
                 <div class="icono-contenedor">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M19 13H5v-2h14v2z"/>
+                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                        <path d="M9 14h6v2H9v-2z"/>
                     </svg>
-                    <span class="letra-muestra">A</span>
+                    <span class="letra-muestra">A-</span>
                 </div>
                 <div class="accesibilidad__boton--text">Disminuir<br>Letra</div>
             </button>
@@ -41,7 +38,10 @@
             <button class="accesibilidad__boton" id="toggle-contrast-propio">
                 <div class="icono-contenedor">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM12 20c-4.41 0-8-3.59-8-8s3.59-8 8-8c4.41 0 8 3.59 8 8s-3.59 8-8 8zM12 4v8l-5.66-5.66A7.95 7.95 0 0112 4z"/>
+                        <path d="M12 18C8.69 18 6 15.31 6 12S8.69 6 12 6V18Z"/>
+                        <path d="M12 2C6.48 2 2 6.48 2 12S6.48 22 12 22S22 17.52 22 12S17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12S7.59 4 12 4S20 7.59 20 12S16.41 20 12 20Z"/>
+                        <circle cx="8" cy="8" r="1.5"/>
+                        <circle cx="16" cy="8" r="1.5"/>
                     </svg>
                 </div>
                 <div class="accesibilidad__boton--text">Contraste</div>
@@ -52,8 +52,10 @@
             <button class="accesibilidad__boton" id="toggle-dislexia">
                 <div class="icono-contenedor">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M3 3h18v2H3V3zm0 4h12v2H3V7zm0 4h18v2H3v-2zm0 4h12v2H3v-2zm0 4h18v2H3v-2z"/>
-                        <path d="M16 7h5v10h-5V7zm2 2v6h1V9h-1z"/>
+                        <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.89 22 5.99 22H18C19.1 22 20 21.1 20 20V8L14 2ZM18 20H6V4H13V9H18V20Z"/>
+                        <path d="M8 12H16V14H8V12Z"/>
+                        <path d="M8 16H13V18H8V16Z"/>
+                        <path d="M8 8H12V10H8V8Z"/>
                     </svg>
                 </div>
                 <div class="accesibilidad__boton--text">Dislexia</div>
@@ -64,7 +66,10 @@
             <button class="accesibilidad__boton" id="toggle-lector">
                 <div class="icono-contenedor">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                        <path d="M12 14C9.79 14 8 15.79 8 18V22H16V18C16 15.79 14.21 14 12 14ZM12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2Z"/>
+                        <path d="M21 9V7L15 5.5C14.8 5.4 14.6 5.4 14.4 5.5L12 6.5L9.6 5.5C9.4 5.4 9.2 5.4 9 5.5L3 7V9L9 7.5L12 8.5L15 7.5L21 9Z"/>
+                        <path d="M6 10H18V12H6V10Z"/>
+                        <path d="M9 12H15V13H9V12Z"/>
                     </svg>
                 </div>
                 <div class="accesibilidad__boton--text">Lector</div>
@@ -91,7 +96,12 @@
             <button class="accesibilidad__boton" id="toggle-contrast" title="Ver opciones de contraste para personas con daltonismo" aria-label="Opciones de contraste">
                 <div class="icono-contenedor">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12C2.73 16.39 7 19.5 12 19.5S21.27 16.39 23 12C21.27 7.61 17 4.5 12 4.5ZM12 17C9.24 17 7 14.76 7 12S9.24 7 12 7S17 9.24 17 12S14.76 17 12 17Z"/>
+                        <path d="M12 9C10.34 9 9 10.34 9 12S10.34 15 12 15S15 13.66 15 12S13.66 9 12 9Z"/>
+                        <path d="M18 6H20V8H18V6Z"/>
+                        <path d="M4 6H6V8H4V6Z"/>
+                        <path d="M18 16H20V18H18V16Z"/>
+                        <path d="M4 16H6V18H4V16Z"/>
                     </svg>
                 </div>
                 <div class="accesibilidad__boton--text">Contraste</div>
@@ -101,7 +111,9 @@
         <div class="accesibilidad__container-rest">
             <button class="accesibilidad__boton" id="toggle-restore">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
-                    <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                    <path d="M12 5V1L7 6L12 11V7C15.31 7 18 9.69 18 13S15.31 19 12 19S6 16.31 6 13H4C4 17.42 7.58 21 12 21S20 17.42 20 13S16.42 5 12 5Z"/>
+                    <path d="M10 15H14V17H10V15Z"/>
+                    <path d="M10 9H14V11H10V9Z"/>
                 </svg>
             </button>
         </div>
