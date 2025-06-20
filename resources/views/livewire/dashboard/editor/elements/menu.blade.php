@@ -106,9 +106,9 @@
                                 
                                 <div class="text-center">ó</div>
                                 
-                                <flux:input type="file" wire:model="icon" accept="image/*,.svg" class="flex-grow" />
+                                <flux:input type="file" wire:model="icon" accept="image/*,.svg,.webp" class="flex-grow" />
                             </div>
-                            @error('icon') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen o SVG (máx 2MB)' }}</span> @enderror
+                            @error('icon') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen, SVG o WebP (máx 2MB)' }}</span> @enderror
                             <div wire:loading wire:target="icon" class="text-sm text-blue-500 mt-1">
                                 Subiendo imagen...
                             </div>
@@ -190,10 +190,10 @@
                                     
                                     <div class="text-center">ó</div>
                                     
-                                    <flux:input type="file" wire:model="icon" accept="image/*,.svg" class="flex-grow" />
+                                    <flux:input type="file" wire:model="icon" accept="image/*,.svg,.webp" class="flex-grow" />
                                 </div>
-                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Deja vacío para mantener el icono actual. Formatos: JPG, PNG, GIF, SVG</p>
-                                @error('icon') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen o SVG (máx 2MB)' }}</span> @enderror
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Deja vacío para mantener el icono actual. Formatos: JPG, PNG, GIF, SVG, WebP</p>
+                                @error('icon') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen, SVG o WebP (máx 2MB)' }}</span> @enderror
                                 <div wire:loading wire:target="icon" class="text-sm text-blue-500 mt-1">
                                     Subiendo imagen...
                                 </div>

@@ -415,7 +415,7 @@ html body div .contrast [class~="bg-[#04324d]"] {
 .contrast-a img,
 .contrast-a iframe,
 .contrast-a video {
-    filter: invert(1) hue-rotate(180deg) !important;
+    /* Sin filtros para mantener las imágenes normales */
 }
 
 /* Reglas específicas para contraste A (puedes personalizar aquí) */
@@ -464,7 +464,7 @@ html body div .contrast [class~="bg-[#04324d]"] {
 .contrast-b img,
 .contrast-b iframe,
 .contrast-b video {
-    filter: invert(1) hue-rotate(180deg) !important;
+    /* Sin filtros para mantener las imágenes normales */
 }
 
 /* Reglas específicas para contraste B (puedes personalizar aquí) */
@@ -512,7 +512,7 @@ html body div .contrast [class~="bg-[#04324d]"] {
 .contrast-c img,
 .contrast-c iframe,
 .contrast-c video {
-    filter: invert(1) hue-rotate(180deg) !important;
+    /* Sin filtros para mantener las imágenes normales */
 }
 
 /* Reglas específicas para contraste C (puedes personalizar aquí) */
@@ -579,7 +579,7 @@ html body div .contrast [class~="bg-[#04324d]"] {
 .contrast-c input,
 .contrast-c textarea,
 .contrast-c select {
-    filter: invert(1) hue-rotate(180deg) !important;
+    /* Sin filtros para mantener los formularios normales */
 }
 
 /* Todos los contrastes ahora usan el mismo filtro de inversión - no necesitamos reglas específicas */
@@ -720,23 +720,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const images = document.querySelectorAll('img, iframe, video, canvas, svg');
         
         images.forEach(img => {
-            // Limpiar filtros anteriores
+            // Mantener las imágenes sin filtros para preservar su apariencia original
             img.style.filter = '';
-            
-            if (rootElement.classList.contains('contrast')) {
-                // Contraste básico: mantener colores pero aumentar contraste
-                img.style.filter = 'contrast(150%) brightness(1.2)';
-            } else if (rootElement.classList.contains('contrast-a')) {
-                // Contraste A: alto contraste manteniendo algo de color
-                img.style.filter = 'contrast(200%) brightness(1.3) saturate(0.8)';
-            } else if (rootElement.classList.contains('contrast-b')) {
-                // Contraste B: escala de grises con alto contraste
-                img.style.filter = 'grayscale(100%) contrast(180%) brightness(1.2)';
-            } else if (rootElement.classList.contains('contrast-c')) {
-                // Contraste C: invertido (se aplica automáticamente por CSS)
-                // No necesita filtro adicional ya que se maneja por CSS
-                img.style.filter = '';
-            }
         });
     }
 

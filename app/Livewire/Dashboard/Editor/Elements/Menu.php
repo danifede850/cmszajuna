@@ -121,7 +121,7 @@ class Menu extends Component
     public function addItem()
     {
         $this->validate([
-            'icon' => 'nullable|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'icon' => 'nullable|mimes:jpg,jpeg,png,gif,svg,webp|max:2048',
             'title' => 'required|string',
             'redirect' => 'nullable|string',
         ]);
@@ -165,7 +165,7 @@ class Menu extends Component
         if ($this->editingIndex === null) return;
         
         $this->validate([
-            'icon' => 'nullable|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'icon' => 'nullable|mimes:jpg,jpeg,png,gif,svg,webp|max:2048',
             'title' => 'required|string',
             'redirect' => 'nullable|string',
         ]);
