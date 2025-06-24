@@ -1,6 +1,8 @@
 <!-- Botón de Accesibilidad Nativo -->
 <div class="accesibilidad">
     <button class="accesibilidad__inicio" id="toggle-inicio">
+        <!-- Icono de persona para accesibilidad -->
+        <span style="font-family: 'zajunaicons'; font-size: 30px; color: white;">&#xe909;</span>
     </button>
 
     <div class="accesibilidad__buttons" id="toggle-buttons">
@@ -11,11 +13,8 @@
         <div class="accesibilidad__container">
             <button class="accesibilidad__boton" id="toggle-zoom-in">
                 <div class="icono-contenedor">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-                        <path d="M7 14h2v2H7v-2zm4 0h2v2h-2v-2zm4 0h2v2h-2v-2z"/>
-                    </svg>
-                    <span class="letra-muestra">A+</span>
+                    <span style="font-family: 'zajunaicons'; font-size: 20px; color: #04324d;">&#xe906;</span>
+                    
                 </div>
                 <div class="accesibilidad__boton--text">Aumentar<br>Letra</div>
             </button>
@@ -24,11 +23,7 @@
         <div class="accesibilidad__container">
             <button class="accesibilidad__boton" id="toggle-zoom-out">
                 <div class="icono-contenedor">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-                        <path d="M9 14h6v2H9v-2z"/>
-                    </svg>
-                    <span class="letra-muestra">A-</span>
+                    <span style="font-family: 'zajunaicons'; font-size: 20px; color: #04324d;">&#xe905;</span>
                 </div>
                 <div class="accesibilidad__boton--text">Disminuir<br>Letra</div>
             </button>
@@ -37,12 +32,7 @@
         <div class="accesibilidad__container">
             <button class="accesibilidad__boton" id="toggle-contrast-propio">
                 <div class="icono-contenedor">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M12 18C8.69 18 6 15.31 6 12S8.69 6 12 6V18Z"/>
-                        <path d="M12 2C6.48 2 2 6.48 2 12S6.48 22 12 22S22 17.52 22 12S17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12S7.59 4 12 4S20 7.59 20 12S16.41 20 12 20Z"/>
-                        <circle cx="8" cy="8" r="1.5"/>
-                        <circle cx="16" cy="8" r="1.5"/>
-                    </svg>
+                    <span style="font-family: 'zajunaicons'; font-size: 24px; color: #04324d;">&#xe902;</span>
                 </div>
                 <div class="accesibilidad__boton--text">Contraste</div>
             </button>
@@ -51,12 +41,7 @@
         <div class="accesibilidad__container">
             <button class="accesibilidad__boton" id="toggle-dislexia">
                 <div class="icono-contenedor">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.89 22 5.99 22H18C19.1 22 20 21.1 20 20V8L14 2ZM18 20H6V4H13V9H18V20Z"/>
-                        <path d="M8 12H16V14H8V12Z"/>
-                        <path d="M8 16H13V18H8V16Z"/>
-                        <path d="M8 8H12V10H8V8Z"/>
-                    </svg>
+                    <span style="font-family: 'zajunaicons'; font-size: 24px; color: #04324d;">&#xe903;</span>
                 </div>
                 <div class="accesibilidad__boton--text">Dislexia</div>
             </button>
@@ -65,12 +50,7 @@
         <div class="accesibilidad__container">
             <button class="accesibilidad__boton" id="toggle-lector">
                 <div class="icono-contenedor">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M12 14C9.79 14 8 15.79 8 18V22H16V18C16 15.79 14.21 14 12 14ZM12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2Z"/>
-                        <path d="M21 9V7L15 5.5C14.8 5.4 14.6 5.4 14.4 5.5L12 6.5L9.6 5.5C9.4 5.4 9.2 5.4 9 5.5L3 7V9L9 7.5L12 8.5L15 7.5L21 9Z"/>
-                        <path d="M6 10H18V12H6V10Z"/>
-                        <path d="M9 12H15V13H9V12Z"/>
-                    </svg>
+                    <span style="font-family: 'zajunaicons'; font-size: 24px; color: #04324d;">&#xe904;</span>
                 </div>
                 <div class="accesibilidad__boton--text">Lector</div>
             </button>
@@ -84,25 +64,18 @@
         <div class="accesibilidad__container">
             <div class="contraste_buttons" id="toggle-contraste-buttons">
                 <button class="contrast_types" title="Alto Contraste - Fondo negro con texto blanco y enlaces amarillos" aria-label="Alto contraste tipo A">
-                    <p class="contrast_types-text">A</p>
+                    <span style="font-family: 'zajunaicons'; font-size: 16px; color: #04324d;">&#xe965;</span>
                 </button>
                 <button class="contrast_types" title="Escala de Grises - Sin colores, solo blanco y negro con alto contraste" aria-label="Contraste en escala de grises tipo B">
-                    <p class="contrast_types-text">B</p>
+                    <span style="font-family: 'zajunaicons'; font-size: 16px; color: #04324d;">&#xe916;</span>
                 </button>
                 <button class="contrast_types" title="Modo Oscuro Invertido - Invierte todos los colores de la página" aria-label="Modo oscuro invertido tipo C">
-                    <p class="contrast_types-text">C</p>
+                    <span style="font-family: 'zajunaicons'; font-size: 16px; color: #04324d;">&#xe902;</span>
                 </button>
             </div>
             <button class="accesibilidad__boton" id="toggle-contrast" title="Ver opciones de contraste para personas con daltonismo" aria-label="Opciones de contraste">
                 <div class="icono-contenedor">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="#04324d">
-                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12C2.73 16.39 7 19.5 12 19.5S21.27 16.39 23 12C21.27 7.61 17 4.5 12 4.5ZM12 17C9.24 17 7 14.76 7 12S9.24 7 12 7S17 9.24 17 12S14.76 17 12 17Z"/>
-                        <path d="M12 9C10.34 9 9 10.34 9 12S10.34 15 12 15S15 13.66 15 12S13.66 9 12 9Z"/>
-                        <path d="M18 6H20V8H18V6Z"/>
-                        <path d="M4 6H6V8H4V6Z"/>
-                        <path d="M18 16H20V18H18V16Z"/>
-                        <path d="M4 16H6V18H4V16Z"/>
-                    </svg>
+                    <span style="font-family: 'zajunaicons'; font-size: 28px; color: #04324d;">&#xe91a;</span>
                 </div>
                 <div class="accesibilidad__boton--text">Contraste</div>
             </button>
@@ -110,17 +83,78 @@
         
         <div class="accesibilidad__container-rest">
             <button class="accesibilidad__boton" id="toggle-restore">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
-                    <path d="M12 5V1L7 6L12 11V7C15.31 7 18 9.69 18 13S15.31 19 12 19S6 16.31 6 13H4C4 17.42 7.58 21 12 21S20 17.42 20 13S16.42 5 12 5Z"/>
-                    <path d="M10 15H14V17H10V15Z"/>
-                    <path d="M10 9H14V11H10V9Z"/>
-                </svg>
+                <span style="font-family: 'zajunaicons'; font-size: 24px; color: white;">&#xe908;</span>
             </button>
         </div>
     </div>
 </div>
 
 <style>
+/* Importar fuente de iconos directamente */
+@font-face {
+  font-family: 'zajunaicons';
+  src:  url('/zajunaicons/fonts/zajunaicons.eot?dxziyx');
+  src:  url('/zajunaicons/fonts/zajunaicons.eot?dxziyx#iefix') format('embedded-opentype'),
+    url('/zajunaicons/fonts/zajunaicons.ttf?dxziyx') format('truetype'),
+    url('/zajunaicons/fonts/zajunaicons.woff?dxziyx') format('woff'),
+    url('/zajunaicons/fonts/zajunaicons.svg?dxziyx#zajunaicons') format('svg');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+[class^="zicon-"], [class*=" zicon-"] {
+  font-family: 'zajunaicons' !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.zicon-relation-1:before {
+  content: "\e909";
+}
+
+.zicon-a:before {
+  content: "\e906";
+}
+
+.zicon-a-:before {
+  content: "\e905";
+}
+
+.zicon-contrast:before {
+  content: "\e91a";
+}
+
+.zicon-dislexia:before {
+  content: "\e903";
+}
+
+.zicon-voice-assistant:before {
+  content: "\e904";
+}
+
+.zicon-resotore:before {
+  content: "\e908";
+}
+
+.zicon-open-eye:before {
+  content: "\e965";
+}
+
+.zicon-closed-eyes:before {
+  content: "\e916";
+}
+
+.zicon-open-eye-2:before {
+  content: "\e902";
+}
+
 .accesibilidad {
     position: fixed;
     z-index: 3000;
@@ -205,6 +239,13 @@
     font-size: 13px;
     text-align: center;
     margin-top: 4px;
+}
+
+.contrast_types svg,
+.contrast_types i {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
 }
 
 .contrast_types-text{
@@ -635,6 +676,14 @@ html body div .contrast [class~="bg-[#04324d]"] {
 /* Indicadores visuales para botones activos */
 .contrast_types.active {
     background-color: #fbad20 !important;
+}
+
+.contrast_types.active svg {
+    fill: #fff !important;
+}
+
+.contrast_types.active i {
+    color: #fff !important;
 }
 
 .contrast_types.active .contrast_types-text {
