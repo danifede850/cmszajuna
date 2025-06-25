@@ -18,7 +18,14 @@
                         <div @click="open = !open" class="relative flex items-center cursor-pointer">
                             <!-- Elemento azul con estilos específicos -->
                             <div class="relative h-16 bg-[#04324d] rounded-l-[8rem] rounded-r-[3rem] text-start flex items-center pl-4 shadow-lg z-0" style="right: calc(var(--spacing) * -1); width: 95%;">
-                                <flux:icon name="{{ $desplegable['icon'] ?? 'academic-cap' }}" class="w-8 h-8 text-white" />
+                                @if(!empty($desplegable['zajunaIcon']))
+                                    <i class="{{ $desplegable['zajunaIcon'] }} text-white" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                @else
+                                    <!-- Icono por defecto si no hay Zajuna -->
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m0 0l7-7m0 0l7 7"/>
+                                    </svg>
+                                @endif
                             </div>
                             
                             <!-- Barra principal verde con estilos específicos -->

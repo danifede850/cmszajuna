@@ -26,6 +26,11 @@ class Menu extends Component
     public $currentPath = '';
     public $disk = 'public';
     
+    // Propiedades para iconos Zajuna
+    public $selectedZajunaIcon = null;
+    public $showZajunaIcons = false;
+    public $availableZajunaIcons = [];
+    
     public function mount()
     {
         if (!isset($this->content['items']) || !is_array($this->content['items'])) {
@@ -34,6 +39,39 @@ class Menu extends Component
         
         $this->colspan = $this->content['colspan'] ?? 1;
         $this->hoverColor = $this->content['hoverColor'] ?? '#39a900';
+        
+        // Lista de iconos Zajuna disponibles
+        $this->availableZajunaIcons = [
+            'zicon-247', 'zicon-a', 'zicon-a-', 'zicon-add', 'zicon-administration-server',
+            'zicon-alert', 'zicon-api', 'zicon-assitent', 'zicon-calendar-check', 'zicon-calendar',
+            'zicon-campesena', 'zicon-camp', 'zicon-cancel', 'zicon-certificated', 'zicon-change-image',
+            'zicon-change', 'zicon-clock', 'zicon-closed-eyes', 'zicon-color', 'zicon-computer',
+            'zicon-conference', 'zicon-contrast', 'zicon-conversation-1', 'zicon-conversation', 'zicon-cv',
+            'zicon-dashboard', 'zicon-data-analyze', 'zicon-dislexia', 'zicon-document', 'zicon-down',
+            'zicon-download-1', 'zicon-download', 'zicon-edit-text', 'zicon-edit', 'zicon-educate',
+            'zicon-email', 'zicon-employment-sector', 'zicon-evidence-a', 'zicon-evidence', 'zicon-excelent',
+            'zicon-facebook', 'zicon-facetime', 'zicon-farmer', 'zicon-feedback', 'zicon-feel',
+            'zicon-feel1', 'zicon-field', 'zicon-folder', 'zicon-graduate', 'zicon-hans',
+            'zicon-help-world', 'zicon-help', 'zicon-home', 'zicon-id', 'zicon-instagram',
+            'zicon-instruction', 'zicon-instructors', 'zicon-integration', 'zicon-investigation-1', 'zicon-investigation',
+            'zicon-key', 'zicon-lawer', 'zicon-left', 'zicon-level', 'zicon-library',
+            'zicon-listen', 'zicon-loading', 'zicon-location', 'zicon-locker', 'zicon-logo-zajuna',
+            'zicon-logout-a', 'zicon-logout', 'zicon-math', 'zicon-meet', 'zicon-menu',
+            'zicon-message', 'zicon-metadata', 'zicon-name', 'zicon-navegation', 'zicon-notebook',
+            'zicon-notification-c', 'zicon-notification', 'zicon-numbers', 'zicon-open-eye-2', 'zicon-open-eye',
+            'zicon-paper', 'zicon-pdf-download', 'zicon-person', 'zicon-point-refer', 'zicon-pqr',
+            'zicon-preview-picture', 'zicon-process', 'zicon-profile', 'zicon-prosecution', 'zicon-red',
+            'zicon-relation-1', 'zicon-relation-2', 'zicon-relation', 'zicon-resotore', 'zicon-review-time',
+            'zicon-review', 'zicon-right', 'zicon-search', 'zicon-security', 'zicon-seeds',
+            'zicon-send-mensagge', 'zicon-server-1', 'zicon-server', 'zicon-settings-1', 'zicon-settings-2',
+            'zicon-settings-doc', 'zicon-settings-folder', 'zicon-settings-red', 'zicon-settings-world', 'zicon-settings',
+            'zicon-social-media', 'zicon-sofia-plus', 'zicon-star', 'zicon-support-1', 'zicon-support',
+            'zicon-team', 'zicon-teamwork', 'zicon-test', 'zicon-time-line', 'zicon-time',
+            'zicon-touch', 'zicon-training', 'zicon-up', 'zicon-upgrade', 'zicon-upload',
+            'zicon-user-review', 'zicon-user-sena', 'zicon-verficated', 'zicon-verificate', 'zicon-verified',
+            'zicon-video', 'zicon-voice', 'zicon-voice-assistant', 'zicon-win', 'zicon-x', 'zicon-youtube'
+        ];
+        
         $this->refreshFiles();
     }
     
@@ -118,6 +156,21 @@ class Menu extends Component
         $this->showFileManager = false;
     }
     
+    public function selectZajunaIcon($iconClass)
+    {
+        $this->selectedZajunaIcon = $iconClass;
+        $this->showZajunaIcons = false;
+        
+        // Limpiar imagen seleccionada cuando se elige icono Zajuna
+        $this->selectedImageFromManager = null;
+        $this->icon = null;
+    }
+    
+    public function clearZajunaIcon()
+    {
+        $this->selectedZajunaIcon = null;
+    }
+    
     public function addItem()
     {
         $this->validate([
@@ -127,28 +180,33 @@ class Menu extends Component
         ]);
         
         $iconPath = null;
+        $zajunaIcon = null;
         
-        if ($this->icon) {
+        // Prioridad: Zajuna > Archivo subido > Gestor
+        if ($this->selectedZajunaIcon) {
+            $zajunaIcon = $this->selectedZajunaIcon;
+        } elseif ($this->icon) {
             $this->icon->store('menu', 'public');
             $storedPath = $this->icon->store('menu', 'public');
-        $iconPath = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
+            $iconPath = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
         } elseif ($this->selectedImageFromManager) {
             $iconPath = $this->selectedImageFromManager;
         }
         
-        if (!$iconPath) {
-            session()->flash('error', 'Debes seleccionar una imagen para el icono');
+        if (!$iconPath && !$zajunaIcon) {
+            session()->flash('error', 'Debes seleccionar un icono (Zajuna o imagen)');
             return;
         }
         
         $this->content['items'][] = [
             'id' => uniqid(),
             'icon' => $iconPath,
+            'zajunaIcon' => $zajunaIcon,
             'title' => $this->title,
             'redirect' => $this->redirect,
         ];
         
-        $this->reset(['icon', 'title', 'redirect', 'selectedImageFromManager']);
+        $this->reset(['icon', 'title', 'redirect', 'selectedImageFromManager', 'selectedZajunaIcon']);
         $this->hasChanges = true;
     }
     
@@ -172,18 +230,24 @@ class Menu extends Component
         
         $item = &$this->content['items'][$this->editingIndex];
         
-        if ($this->icon) {
+        // Prioridad: Zajuna > Archivo subido > Gestor
+        if ($this->selectedZajunaIcon) {
+            $item['zajunaIcon'] = $this->selectedZajunaIcon;
+            $item['icon'] = null; // Limpiar imagen cuando se usa Zajuna
+        } elseif ($this->icon) {
             $this->icon->store('menu', 'public');
             $storedPath = $this->icon->store('menu', 'public');
             $item['icon'] = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
+            $item['zajunaIcon'] = null; // Limpiar icono Zajuna cuando se usa imagen
         } elseif ($this->selectedImageFromManager) {
             $item['icon'] = $this->selectedImageFromManager;
+            $item['zajunaIcon'] = null; // Limpiar icono Zajuna cuando se usa imagen
         }
         
         $item['title'] = $this->title;
         $item['redirect'] = $this->redirect;
         
-        $this->reset(['icon', 'title', 'redirect', 'editingIndex', 'selectedImageFromManager']);
+        $this->reset(['icon', 'title', 'redirect', 'editingIndex', 'selectedImageFromManager', 'selectedZajunaIcon']);
         $this->hasChanges = true;
     }
     

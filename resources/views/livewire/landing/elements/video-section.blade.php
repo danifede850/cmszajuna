@@ -37,12 +37,14 @@
     /* width: 3rem; */
     z-index: 11;
 ">
-                            @if(!empty($content['buttonIcon']))
+                            @if(!empty($content['selectedZajunaIcon']))
+                                <i class="{{ $content['selectedZajunaIcon'] }} text-white" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                            @elseif(!empty($content['buttonIcon']))
                                 <img src="{{ $content['buttonIcon'] }}" alt="Icono" class="w-5 h-5 object-contain">
                             @else
-                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
                             @endif
                         </div>
                         <!-- Texto del botón -->
@@ -109,12 +111,14 @@
     /* width: 3rem; */
     z-index: 11;
 ">
-                            @if(!empty($content['buttonIcon']))
+                            @if(!empty($content['selectedZajunaIcon']))
+                                <i class="{{ $content['selectedZajunaIcon'] }} text-white" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                            @elseif(!empty($content['buttonIcon']))
                                 <img src="{{ $content['buttonIcon'] }}" alt="Icono" class="w-5 h-5 object-contain">
                             @else
-                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
                             @endif
                         </div>
                         <!-- Texto del botón -->

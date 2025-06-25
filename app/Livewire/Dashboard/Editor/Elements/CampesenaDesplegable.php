@@ -22,12 +22,16 @@ class CampesenaDesplegable extends Component
     
     // Propiedades para agregar nuevo desplegable
     public $newDesplegableTitle = '';
-    public $newDesplegableIcon = 'academic-cap';
+    public $newDesplegableZajunaIcon = null;
     
     // Propiedades para editar desplegable
     public $editingDesplegableIndex = null;
     public $editDesplegableTitle = '';
-    public $editDesplegableIcon = 'academic-cap';
+    public $editDesplegableZajunaIcon = null;
+    
+    // Propiedades para iconos Zajuna
+    public $showZajunaIcons = false;
+    public $availableZajunaIcons = [];
     
     // Propiedades para gestionar elementos dentro de un desplegable
     public $selectedDesplegableIndex = null;
@@ -43,47 +47,7 @@ class CampesenaDesplegable extends Component
     public $editElementDescargarApp = '';
     public $editElementCartilla = '';
     
-    // Iconos disponibles para seleccionar
-    public $availableIcons = [
-        'academic-cap',
-        'archive-box',
-        'beaker',
-        'book-open',
-        'building-office',
-        'chart-bar',
-        'chat-bubble-bottom-center-text',
-        'chat-bubble-left-right',
-        'check-circle',
-        'clipboard-document-check',
-        'cog-6-tooth',
-        'command-line',
-        'computer-desktop',
-        'cube',
-        'document-text',
-        'eye',
-        'face-smile',
-        'fire',
-        'flag',
-        'folder',
-        'globe-alt',
-        'heart',
-        'home',
-        'information-circle',
-        'light-bulb',
-        'map',
-        'megaphone',
-        'microphone',
-        'pencil',
-        'presentation-chart-line',
-        'puzzle-piece',
-        'rocket-launch',
-        'shield-check',
-        'sparkles',
-        'star',
-        'truck',
-        'user-group',
-        'wrench-screwdriver'
-    ];
+
     
     public function mount()
     {
@@ -98,6 +62,38 @@ class CampesenaDesplegable extends Component
         $this->migrateLegacyData();
         
         $this->desplegables = $this->content['desplegables'] ?? [];
+        
+        // Lista de iconos Zajuna disponibles
+        $this->availableZajunaIcons = [
+            'zicon-247', 'zicon-a', 'zicon-a-', 'zicon-add', 'zicon-administration-server',
+            'zicon-alert', 'zicon-api', 'zicon-assitent', 'zicon-calendar-check', 'zicon-calendar',
+            'zicon-campesena', 'zicon-camp', 'zicon-cancel', 'zicon-certificated', 'zicon-change-image',
+            'zicon-change', 'zicon-clock', 'zicon-closed-eyes', 'zicon-color', 'zicon-computer',
+            'zicon-conference', 'zicon-contrast', 'zicon-conversation-1', 'zicon-conversation', 'zicon-cv',
+            'zicon-dashboard', 'zicon-data-analyze', 'zicon-dislexia', 'zicon-document', 'zicon-down',
+            'zicon-download-1', 'zicon-download', 'zicon-edit-text', 'zicon-edit', 'zicon-educate',
+            'zicon-email', 'zicon-employment-sector', 'zicon-evidence-a', 'zicon-evidence', 'zicon-excelent',
+            'zicon-facebook', 'zicon-facetime', 'zicon-farmer', 'zicon-feedback', 'zicon-feel',
+            'zicon-feel1', 'zicon-field', 'zicon-folder', 'zicon-graduate', 'zicon-hans',
+            'zicon-help-world', 'zicon-help', 'zicon-home', 'zicon-id', 'zicon-instagram',
+            'zicon-instruction', 'zicon-instructors', 'zicon-integration', 'zicon-investigation-1', 'zicon-investigation',
+            'zicon-key', 'zicon-lawer', 'zicon-left', 'zicon-level', 'zicon-library',
+            'zicon-listen', 'zicon-loading', 'zicon-location', 'zicon-locker', 'zicon-logo-zajuna',
+            'zicon-logout-a', 'zicon-logout', 'zicon-math', 'zicon-meet', 'zicon-menu',
+            'zicon-message', 'zicon-metadata', 'zicon-name', 'zicon-navegation', 'zicon-notebook',
+            'zicon-notification-c', 'zicon-notification', 'zicon-numbers', 'zicon-open-eye-2', 'zicon-open-eye',
+            'zicon-paper', 'zicon-pdf-download', 'zicon-person', 'zicon-point-refer', 'zicon-pqr',
+            'zicon-preview-picture', 'zicon-process', 'zicon-profile', 'zicon-prosecution', 'zicon-red',
+            'zicon-relation-1', 'zicon-relation-2', 'zicon-relation', 'zicon-resotore', 'zicon-review-time',
+            'zicon-review', 'zicon-right', 'zicon-search', 'zicon-security', 'zicon-seeds',
+            'zicon-send-mensagge', 'zicon-server-1', 'zicon-server', 'zicon-settings-1', 'zicon-settings-2',
+            'zicon-settings-doc', 'zicon-settings-folder', 'zicon-settings-red', 'zicon-settings-world', 'zicon-settings',
+            'zicon-social-media', 'zicon-sofia-plus', 'zicon-star', 'zicon-support-1', 'zicon-support',
+            'zicon-team', 'zicon-teamwork', 'zicon-test', 'zicon-time-line', 'zicon-time',
+            'zicon-touch', 'zicon-training', 'zicon-up', 'zicon-upgrade', 'zicon-upload',
+            'zicon-user-review', 'zicon-user-sena', 'zicon-verficated', 'zicon-verificate', 'zicon-verified',
+            'zicon-video', 'zicon-voice', 'zicon-voice-assistant', 'zicon-win', 'zicon-x', 'zicon-youtube'
+        ];
     }
     
     private function migrateLegacyData()
@@ -122,18 +118,17 @@ class CampesenaDesplegable extends Component
     {
         $this->validate([
             'newDesplegableTitle' => 'required|string|max:255',
-            'newDesplegableIcon' => 'required|string',
+            'newDesplegableZajunaIcon' => 'required|string',
         ]);
         
         $this->desplegables[] = [
             'id' => uniqid(),
             'title' => $this->newDesplegableTitle,
-            'icon' => $this->newDesplegableIcon,
+            'zajunaIcon' => $this->newDesplegableZajunaIcon,
             'elements' => []
         ];
         
-        $this->reset(['newDesplegableTitle', 'newDesplegableIcon']);
-        $this->newDesplegableIcon = 'academic-cap'; // Reset al valor por defecto
+        $this->reset(['newDesplegableTitle', 'newDesplegableZajunaIcon']);
         $this->hasChanges = true;
     }
     
@@ -142,7 +137,7 @@ class CampesenaDesplegable extends Component
         $this->editingDesplegableIndex = $index;
         $desplegable = $this->desplegables[$index];
         $this->editDesplegableTitle = $desplegable['title'];
-        $this->editDesplegableIcon = $desplegable['icon'];
+        $this->editDesplegableZajunaIcon = $desplegable['zajunaIcon'] ?? null;
     }
     
     public function updateDesplegable()
@@ -151,13 +146,13 @@ class CampesenaDesplegable extends Component
         
         $this->validate([
             'editDesplegableTitle' => 'required|string|max:255',
-            'editDesplegableIcon' => 'required|string',
+            'editDesplegableZajunaIcon' => 'required|string',
         ]);
         
         $this->desplegables[$this->editingDesplegableIndex]['title'] = $this->editDesplegableTitle;
-        $this->desplegables[$this->editingDesplegableIndex]['icon'] = $this->editDesplegableIcon;
+        $this->desplegables[$this->editingDesplegableIndex]['zajunaIcon'] = $this->editDesplegableZajunaIcon;
         
-        $this->reset(['editDesplegableTitle', 'editDesplegableIcon', 'editingDesplegableIndex']);
+        $this->reset(['editDesplegableTitle', 'editDesplegableZajunaIcon', 'editingDesplegableIndex']);
         $this->hasChanges = true;
     }
     
@@ -308,6 +303,29 @@ class CampesenaDesplegable extends Component
         
         $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
+    }
+    
+    // Métodos para iconos Zajuna
+    public function selectZajunaIconForNew($iconClass)
+    {
+        $this->newDesplegableZajunaIcon = $iconClass;
+        $this->showZajunaIcons = false;
+    }
+    
+    public function selectZajunaIconForEdit($iconClass)
+    {
+        $this->editDesplegableZajunaIcon = $iconClass;
+        $this->showZajunaIcons = false;
+    }
+    
+    public function clearZajunaIconForNew()
+    {
+        $this->newDesplegableZajunaIcon = null;
+    }
+    
+    public function clearZajunaIconForEdit()
+    {
+        $this->editDesplegableZajunaIcon = null;
     }
     
     public function saveChanges()

@@ -17,7 +17,14 @@
                         <div @click="open = !open" class="relative flex items-center cursor-pointer">
                             <!-- Elemento azul con estilos específicos -->
                             <div class="relative h-16 bg-[#04324d] rounded-l-[8rem] rounded-r-[3rem] text-start flex items-center pl-4 shadow-lg z-0" style="right: calc(var(--spacing) * -1); width: 95%;">
-                                <flux:icon name="{{ $desplegable['icon'] ?? 'academic-cap' }}" class="w-8 h-8 text-white" />
+                                @if(!empty($desplegable['zajunaIcon']))
+                                    <i class="{{ $desplegable['zajunaIcon'] }} text-white" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                @else
+                                    <!-- Icono por defecto si no hay Zajuna -->
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m0 0l7-7m0 0l7 7"/>
+                                    </svg>
+                                @endif
                             </div>
                             
                             <!-- Barra principal verde con estilos específicos -->
@@ -133,24 +140,29 @@
                                     <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                                 @enderror
                                 
-                                <!-- Selector de ícono para nuevo desplegable -->
-                                <div>
-                                    <flux:label>Ícono</flux:label>
-                                    <div class="grid grid-cols-8 gap-2 mt-2 p-4 border border-gray-200 dark:border-gray-700 rounded-lg max-h-32 overflow-y-auto">
-                                        @foreach($availableIcons as $icon)
-                                            <button 
-                                                wire:click="$set('newDesplegableIcon', '{{ $icon }}')" 
-                                                type="button"
-                                                class="w-8 h-8 flex items-center justify-center rounded-lg border text-xs @if($newDesplegableIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/20 @else border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 @endif"
-                                            >
-                                                <flux:icon name="{{ $icon }}" class="w-4 h-4 @if($newDesplegableIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" />
-                                            </button>
-                                        @endforeach
+                                <!-- Vista previa del icono seleccionado -->
+                                @if($newDesplegableZajunaIcon)
+                                    <div class="mb-3">
+                                        <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
+                                            <i class="{{ $newDesplegableZajunaIcon }} text-gray-700 dark:text-gray-300" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $newDesplegableZajunaIcon }}</p>
+                                                <p class="text-xs text-zinc-500 dark:text-zinc-400">Icono Zajuna</p>
+                                            </div>
+                                            <flux:button wire:click="clearZajunaIconForNew" variant="ghost" size="xs" class="text-red-500">
+                                                <flux:icon name="trash" class="w-4 h-4" />
+                                            </flux:button>
+                                        </div>
                                     </div>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                        Ícono seleccionado: <span class="font-medium">{{ $newDesplegableIcon }}</span>
-                                    </p>
-                                </div>
+                                @endif
+
+                                <!-- Selector de iconos Zajuna -->
+                                <flux:button wire:click="$toggle('showZajunaIcons')" variant="primary" class="w-full justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                                    </svg>
+                                    Seleccionar icono ({{ count($availableZajunaIcons) }} disponibles)
+                                </flux:button>
                                 
                                 <flux:button wire:click="addDesplegable" variant="primary" class="w-full">
                                     <div wire:loading.remove wire:target="addDesplegable">Añadir desplegable</div>
@@ -168,7 +180,14 @@
                                     <div class="flex items-start gap-3 p-3 bg-white dark:bg-zinc-900 rounded border">
                                         <div class="flex-1 min-w-0">
                                             <div class="flex items-center gap-2 mb-2">
-                                                <flux:icon name="{{ $desplegable['icon'] }}" class="w-5 h-5 text-gray-600" />
+                                                @if(!empty($desplegable['zajunaIcon']))
+                                                    <i class="{{ $desplegable['zajunaIcon'] }} text-gray-600" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                                @else
+                                                    <!-- Icono por defecto si no hay Zajuna -->
+                                                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m0 0l7-7m0 0l7 7"/>
+                                                    </svg>
+                                                @endif
                                                 <p class="font-medium text-sm text-zinc-900 dark:text-white">
                                                     {{ $desplegable['title'] }}
                                                 </p>
@@ -238,21 +257,29 @@
                                     <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                                 @enderror
                                 
-                                <!-- Selector de ícono para edición -->
-                                <div>
-                                    <flux:label>Ícono</flux:label>
-                                    <div class="grid grid-cols-8 gap-2 mt-2 p-4 border border-gray-200 dark:border-gray-700 rounded-lg max-h-32 overflow-y-auto">
-                                        @foreach($availableIcons as $icon)
-                                            <button 
-                                                wire:click="$set('editDesplegableIcon', '{{ $icon }}')" 
-                                                type="button"
-                                                class="w-8 h-8 flex items-center justify-center rounded-lg border text-xs @if($editDesplegableIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/20 @else border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 @endif"
-                                            >
-                                                <flux:icon name="{{ $icon }}" class="w-4 h-4 @if($editDesplegableIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" />
-                                            </button>
-                                        @endforeach
+                                <!-- Vista previa del icono seleccionado -->
+                                @if($editDesplegableZajunaIcon)
+                                    <div class="mb-3">
+                                        <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
+                                            <i class="{{ $editDesplegableZajunaIcon }} text-gray-700 dark:text-gray-300" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $editDesplegableZajunaIcon }}</p>
+                                                <p class="text-xs text-zinc-500 dark:text-zinc-400">Icono Zajuna</p>
+                                            </div>
+                                            <flux:button wire:click="clearZajunaIconForEdit" variant="ghost" size="xs" class="text-red-500">
+                                                <flux:icon name="trash" class="w-4 h-4" />
+                                            </flux:button>
+                                        </div>
                                     </div>
-                                </div>
+                                @endif
+
+                                <!-- Selector de iconos Zajuna -->
+                                <flux:button wire:click="$toggle('showZajunaIcons')" variant="primary" class="w-full justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 718.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                                    </svg>
+                                    Seleccionar icono ({{ count($availableZajunaIcons) }} disponibles)
+                                </flux:button>
                                 
                                 <div class="flex space-x-2">
                                     <flux:button wire:click="updateDesplegable" variant="primary">
@@ -449,6 +476,47 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Selector de iconos Zajuna -->
+                @if($showZajunaIcons)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <div class="flex justify-between items-center mb-3">
+                            <flux:heading size="sm">Seleccionar icono Zajuna ({{ count($availableZajunaIcons) }} disponibles)</flux:heading>
+                            <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" size="sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </flux:button>
+                        </div>
+                        
+                        <div class="max-h-80 overflow-y-auto">
+                            <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-3">
+                                @foreach($availableZajunaIcons as $iconClass)
+                                    <div class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900">
+                                        <div class="flex flex-col items-center gap-2">
+                                            @if($editingDesplegableIndex !== null)
+                                                <i wire:click="selectZajunaIconForEdit('{{ $iconClass }}')" 
+                                                   class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
+                                                   style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                            @else
+                                                <i wire:click="selectZajunaIconForNew('{{ $iconClass }}')" 
+                                                   class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
+                                                   style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                            @endif
+                                            <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                                                {{ str_replace('zicon-', '', $iconClass) }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                            💡 Haz clic en cualquier icono para seleccionarlo.
+                        </div>
+                    </div>
+                @endif
 
                 <!-- Botones de acción -->
                 <div class="flex justify-between">

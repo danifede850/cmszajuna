@@ -27,6 +27,11 @@ class VideoSection extends Component
     public $buttonIcon;
     public $iconFile;
     
+    // Propiedades para iconos Zajuna
+    public $selectedZajunaIcon = null;
+    public $showZajunaIcons = false;
+    public $availableZajunaIcons = [];
+    
     // Propiedades para el gestor de archivos
     public $showFileManager = false;
     public $files = [];
@@ -50,6 +55,39 @@ class VideoSection extends Component
         ];
         $this->additionalText = $this->content['additionalText'] ?? '';
         $this->colspan = $this->content['colspan'] ?? 1;
+        $this->selectedZajunaIcon = $this->content['selectedZajunaIcon'] ?? null;
+        
+        // Lista de iconos Zajuna disponibles
+        $this->availableZajunaIcons = [
+            'zicon-247', 'zicon-a', 'zicon-a-', 'zicon-add', 'zicon-administration-server',
+            'zicon-alert', 'zicon-api', 'zicon-assitent', 'zicon-calendar-check', 'zicon-calendar',
+            'zicon-campesena', 'zicon-camp', 'zicon-cancel', 'zicon-certificated', 'zicon-change-image',
+            'zicon-change', 'zicon-clock', 'zicon-closed-eyes', 'zicon-color', 'zicon-computer',
+            'zicon-conference', 'zicon-contrast', 'zicon-conversation-1', 'zicon-conversation', 'zicon-cv',
+            'zicon-dashboard', 'zicon-data-analyze', 'zicon-dislexia', 'zicon-document', 'zicon-down',
+            'zicon-download-1', 'zicon-download', 'zicon-edit-text', 'zicon-edit', 'zicon-educate',
+            'zicon-email', 'zicon-employment-sector', 'zicon-evidence-a', 'zicon-evidence', 'zicon-excelent',
+            'zicon-facebook', 'zicon-facetime', 'zicon-farmer', 'zicon-feedback', 'zicon-feel',
+            'zicon-feel1', 'zicon-field', 'zicon-folder', 'zicon-graduate', 'zicon-hans',
+            'zicon-help-world', 'zicon-help', 'zicon-home', 'zicon-id', 'zicon-instagram',
+            'zicon-instruction', 'zicon-instructors', 'zicon-integration', 'zicon-investigation-1', 'zicon-investigation',
+            'zicon-key', 'zicon-lawer', 'zicon-left', 'zicon-level', 'zicon-library',
+            'zicon-listen', 'zicon-loading', 'zicon-location', 'zicon-locker', 'zicon-logo-zajuna',
+            'zicon-logout-a', 'zicon-logout', 'zicon-math', 'zicon-meet', 'zicon-menu',
+            'zicon-message', 'zicon-metadata', 'zicon-name', 'zicon-navegation', 'zicon-notebook',
+            'zicon-notification-c', 'zicon-notification', 'zicon-numbers', 'zicon-open-eye-2', 'zicon-open-eye',
+            'zicon-paper', 'zicon-pdf-download', 'zicon-person', 'zicon-point-refer', 'zicon-pqr',
+            'zicon-preview-picture', 'zicon-process', 'zicon-profile', 'zicon-prosecution', 'zicon-red',
+            'zicon-relation-1', 'zicon-relation-2', 'zicon-relation', 'zicon-resotore', 'zicon-review-time',
+            'zicon-review', 'zicon-right', 'zicon-search', 'zicon-security', 'zicon-seeds',
+            'zicon-send-mensagge', 'zicon-server-1', 'zicon-server', 'zicon-settings-1', 'zicon-settings-2',
+            'zicon-settings-doc', 'zicon-settings-folder', 'zicon-settings-red', 'zicon-settings-world', 'zicon-settings',
+            'zicon-social-media', 'zicon-sofia-plus', 'zicon-star', 'zicon-support-1', 'zicon-support',
+            'zicon-team', 'zicon-teamwork', 'zicon-test', 'zicon-time-line', 'zicon-time',
+            'zicon-touch', 'zicon-training', 'zicon-up', 'zicon-upgrade', 'zicon-upload',
+            'zicon-user-review', 'zicon-user-sena', 'zicon-verficated', 'zicon-verificate', 'zicon-verified',
+            'zicon-video', 'zicon-voice', 'zicon-voice-assistant', 'zicon-win', 'zicon-x', 'zicon-youtube'
+        ];
     }
     
     public function addParagraph()
@@ -110,6 +148,10 @@ class VideoSection extends Component
         if ($this->iconFile) {
             $path = $this->iconFile->store('icons', 'public');
             $this->buttonIcon = '/storage/' . $path;
+            
+            // Limpiar icono Zajuna cuando se sube archivo
+            $this->selectedZajunaIcon = null;
+            
             $this->hasChanges = true;
         }
     }
@@ -118,6 +160,24 @@ class VideoSection extends Component
     {
         $this->buttonIcon = '';
         $this->iconFile = null;
+        $this->selectedZajunaIcon = null;
+        $this->hasChanges = true;
+    }
+    
+    public function selectZajunaIcon($iconClass)
+    {
+        $this->selectedZajunaIcon = $iconClass;
+        $this->showZajunaIcons = false;
+        
+        // Limpiar imagen seleccionada cuando se elige icono Zajuna
+        $this->buttonIcon = '';
+        $this->iconFile = null;
+        $this->hasChanges = true;
+    }
+    
+    public function clearZajunaIcon()
+    {
+        $this->selectedZajunaIcon = null;
         $this->hasChanges = true;
     }
     
@@ -130,6 +190,7 @@ class VideoSection extends Component
         $this->videoTitle = 'Video Informativo';
         $this->videoPosition = 'right';
         $this->buttonIcon = '';
+        $this->selectedZajunaIcon = null;
         $this->paragraphs = [
             'Es una **iniciativa transformadora** para nuestros campesinos y campesinas, marcando un antes y un después en su desarrollo profesional y personal.',
             'Esta estrategia resalta la importancia de la **radio como un poderoso medio** de difusión cultural y educativo, capaz de fortalecer competencias, conocimientos y habilidades esenciales en el campo, mejorando así la competitividad y productividad del sector rural.'
@@ -151,7 +212,8 @@ class VideoSection extends Component
             'paragraphs' => $this->paragraphs,
             'additionalText' => $this->additionalText,
             'colspan' => $this->colspan,
-            'buttonIcon' => $this->buttonIcon
+            'buttonIcon' => $this->buttonIcon,
+            'selectedZajunaIcon' => $this->selectedZajunaIcon
         ]);
         
         $this->hasChanges = false;
@@ -261,6 +323,10 @@ class VideoSection extends Component
     {
         $this->buttonIcon = $imageUrl;
         $this->showFileManager = false;
+        
+        // Limpiar icono Zajuna cuando se selecciona del gestor
+        $this->selectedZajunaIcon = null;
+        
         $this->hasChanges = true;
     }
     
