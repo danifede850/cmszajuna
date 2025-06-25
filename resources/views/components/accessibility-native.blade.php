@@ -173,6 +173,8 @@
     border: none;
     cursor: pointer;
     display: flex;
+    width: 60px;
+    justify-content: center;
     transition: background-color 0.25s ease-in-out;
 }
 
