@@ -28,6 +28,42 @@ class Separator extends Component
     public $currentPath = '';
     public $disk = 'public';
     
+    // Propiedades para iconos zajuna
+    public $selectedZajunaIcon = '';
+    public $showZajunaIcons = false;
+    
+    // Lista completa de iconos disponibles en la fuente zajuna
+    public $availableZajunaIcons = [
+        'zicon-247', 'zicon-a', 'zicon-a-', 'zicon-add', 'zicon-administration-server',
+        'zicon-alert', 'zicon-api', 'zicon-assitent', 'zicon-calendar', 'zicon-calendar-check',
+        'zicon-camp', 'zicon-campesena', 'zicon-cancel', 'zicon-certificated', 'zicon-change',
+        'zicon-change-image', 'zicon-clock', 'zicon-closed-eyes', 'zicon-color', 'zicon-computer',
+        'zicon-conference', 'zicon-contrast', 'zicon-conversation', 'zicon-conversation-1', 'zicon-cv',
+        'zicon-dashboard', 'zicon-data-analyze', 'zicon-dislexia', 'zicon-document', 'zicon-down',
+        'zicon-download', 'zicon-download-1', 'zicon-edit', 'zicon-edit-text', 'zicon-educate',
+        'zicon-email', 'zicon-employment-sector', 'zicon-evidence', 'zicon-evidence-a', 'zicon-excelent',
+        'zicon-facebook', 'zicon-facetime', 'zicon-farmer', 'zicon-feedback', 'zicon-feel',
+        'zicon-feel1', 'zicon-field', 'zicon-folder', 'zicon-graduate', 'zicon-hans',
+        'zicon-help', 'zicon-help-world', 'zicon-home', 'zicon-id', 'zicon-instagram',
+        'zicon-instruction', 'zicon-instructors', 'zicon-integration', 'zicon-investigation', 'zicon-investigation-1',
+        'zicon-key', 'zicon-lawer', 'zicon-left', 'zicon-level', 'zicon-library',
+        'zicon-listen', 'zicon-loading', 'zicon-location', 'zicon-locker', 'zicon-logout',
+        'zicon-logout-a', 'zicon-logo-zajuna', 'zicon-math', 'zicon-meet', 'zicon-menu',
+        'zicon-message', 'zicon-metadata', 'zicon-name', 'zicon-navegation', 'zicon-notebook',
+        'zicon-notification', 'zicon-notification-c', 'zicon-numbers', 'zicon-open-eye', 'zicon-open-eye-2',
+        'zicon-paper', 'zicon-pdf-download', 'zicon-person', 'zicon-point-refer', 'zicon-pqr',
+        'zicon-preview-picture', 'zicon-process', 'zicon-profile', 'zicon-prosecution', 'zicon-red',
+        'zicon-relation', 'zicon-relation-1', 'zicon-relation-2', 'zicon-resotore', 'zicon-review',
+        'zicon-review-time', 'zicon-right', 'zicon-search', 'zicon-security', 'zicon-seeds',
+        'zicon-send-mensagge', 'zicon-server', 'zicon-server-1', 'zicon-settings', 'zicon-settings-1',
+        'zicon-settings-2', 'zicon-settings-doc', 'zicon-settings-folder', 'zicon-settings-red', 'zicon-settings-world',
+        'zicon-social-media', 'zicon-sofia-plus', 'zicon-star', 'zicon-support', 'zicon-support-1',
+        'zicon-team', 'zicon-teamwork', 'zicon-test', 'zicon-time', 'zicon-time-line',
+        'zicon-touch', 'zicon-training', 'zicon-up', 'zicon-upgrade', 'zicon-upload',
+        'zicon-user-review', 'zicon-user-sena', 'zicon-verficated', 'zicon-verificate', 'zicon-verified',
+        'zicon-video', 'zicon-voice', 'zicon-voice-assistant', 'zicon-win', 'zicon-x', 'zicon-youtube'
+    ];
+    
     public function mount()
     {
         // Valores por defecto
@@ -36,6 +72,23 @@ class Separator extends Component
         $this->colspan = $this->content['colspan'] ?? 12;
         $this->textAlign = $this->content['textAlign'] ?? 'left'; // Por defecto a la izquierda
         $this->showIcon = $this->content['showIcon'] ?? true; // Por defecto mostrar icono
+        
+        // Inicializar icono seleccionado de zajuna si es aplicable
+        $this->selectedZajunaIcon = $this->content['selectedZajunaIcon'] ?? '';
+    }
+    
+    public function selectZajunaIcon($iconName)
+    {
+        $this->selectedZajunaIcon = $iconName;
+        $this->separatorIcon = ''; // Limpiar el icono de archivo
+        $this->showZajunaIcons = false;
+        $this->hasChanges = true;
+    }
+    
+    public function clearZajunaIcon()
+    {
+        $this->selectedZajunaIcon = '';
+        $this->hasChanges = true;
     }
     
     public function updatedIconFile()
@@ -47,6 +100,7 @@ class Separator extends Component
         if ($this->iconFile) {
             $path = $this->iconFile->store('icons', 'public');
             $this->separatorIcon = '/storage/' . $path;
+            $this->selectedZajunaIcon = ''; // Limpiar el icono de zajuna
             $this->hasChanges = true;
         }
     }
@@ -54,6 +108,7 @@ class Separator extends Component
     public function removeIcon()
     {
         $this->separatorIcon = '';
+        $this->selectedZajunaIcon = '';
         $this->iconFile = null;
         $this->hasChanges = true;
     }
@@ -68,6 +123,7 @@ class Separator extends Component
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'text' => $this->text,
             'separatorIcon' => $this->separatorIcon,
+            'selectedZajunaIcon' => $this->selectedZajunaIcon,
             'colspan' => $this->colspan,
             'textAlign' => $this->textAlign,
             'showIcon' => $this->showIcon

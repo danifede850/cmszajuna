@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Iconos Zajuna</title>
+    <link rel="stylesheet" href="zajunaicons/style.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .icon-test {
+            font-size: 32px;
+            margin: 10px;
+            display: inline-block;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .separator-preview {
+            background: #04324d;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Prueba de Iconos Zajuna en Separator</h1>
+    
+    <div class="test-container">
+        <h2>Vista previa como en el Separator</h2>
+        <div class="separator-preview">
+            <i class="zicon-campesena" style="font-size: 27px;"></i>
+            <span style="font-weight: bold;">Texto del Separador</span>
+        </div>
+    </div>
+
+    <div class="test-container">
+        <h2>Iconos de muestra</h2>
+        <p>Si ves los iconos abajo, la fuente funciona correctamente:</p>
+        
+        <i class="zicon-campesena icon-test" title="zicon-campesena"></i>
+        <i class="zicon-person icon-test" title="zicon-person"></i>
+        <i class="zicon-home icon-test" title="zicon-home"></i>
+        <i class="zicon-menu icon-test" title="zicon-menu"></i>
+        <i class="zicon-add icon-test" title="zicon-add"></i>
+        <i class="zicon-edit icon-test" title="zicon-edit"></i>
+        <i class="zicon-dashboard icon-test" title="zicon-dashboard"></i>
+        <i class="zicon-settings icon-test" title="zicon-settings"></i>
+        
+        <br><br>
+        
+        <h3>Iconos de accesibilidad:</h3>
+        <i class="zicon-contrast icon-test" title="zicon-contrast"></i>
+        <i class="zicon-dislexia icon-test" title="zicon-dislexia"></i>
+        <i class="zicon-voice-assistant icon-test" title="zicon-voice-assistant"></i>
+        <i class="zicon-a icon-test" title="zicon-a"></i>
+    </div>
+    
+    <div class="test-container">
+        <h2>Debugging</h2>
+        <p><strong>Ruta del CSS:</strong> <code>zajunaicons/style.css</code></p>
+        <p><strong>Fuente:</strong> zajunaicons</p>
+        <p>Si no ves los iconos, abre la consola del navegador (F12) para ver errores.</p>
+    </div>
+
+    <script>
+        // Verificar si la fuente se cargó
+        document.fonts.ready.then(function() {
+            console.log('Fuentes cargadas:', document.fonts);
+            
+            // Verificar si zajunaicons está disponible
+            if (document.fonts.check('1em zajunaicons')) {
+                console.log('✅ Fuente zajunaicons detectada');
+            } else {
+                console.log('❌ Fuente zajunaicons NO detectada');
+            }
+        });
+    </script>
+</body>
+</html> 

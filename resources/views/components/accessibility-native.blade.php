@@ -7,7 +7,7 @@
 
     <div class="accesibilidad__buttons" id="toggle-buttons">
         <div class="accesibilidad__inicio-1">
-            <span style="color: white; font-weight: bold; font-size: 14px;">Accesibilidad</span>
+        <span style="font-family: 'zajunaicons'; font-size: 30px; color: white;">&#xe909;</span>
         </div>
 
         <div class="accesibilidad__container">

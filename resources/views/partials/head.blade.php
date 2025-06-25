@@ -8,3 +8,6 @@
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @fluxAppearance
+
+<!-- Fuente de iconos Zajuna - Cargada después de Vite para evitar conflictos -->
+<link rel="stylesheet" href="{{ asset('zajunaicons/style-fixed.css') }}">

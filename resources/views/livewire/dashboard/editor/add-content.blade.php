@@ -51,6 +51,7 @@
             colspan: 1,
             text: '',
             separatorIcon: '',
+            selectedZajunaIcon: '',
             textAlign: 'left',
             showIcon: true,
         },

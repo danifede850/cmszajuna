@@ -63,6 +63,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/test-playlist', function () {
         return view('test-playlist');
     })->name('test.playlist');
+    
+    // Página de prueba para iconos Zajuna
+    Route::get('/test-icons', function () {
+        return view('test-icons');
+    })->name('test.icons');
 });
 
 

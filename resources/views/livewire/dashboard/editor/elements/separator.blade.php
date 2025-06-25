@@ -6,7 +6,11 @@
                     @elseif($textAlign === 'right') flex justify-end items-center gap-2
                     @else flex items-center gap-2 @endif">
             @if($showIcon)
-                @if(!empty($separatorIcon))
+                @if(!empty($selectedZajunaIcon))
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background-color: #39a900;">
+                        <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                    </div>
+                @elseif(!empty($separatorIcon))
                     <img class="size-6 w-6 h-6 object-contain" src="{{ $separatorIcon }}" alt="Icono">
                 @else
                     <img class="size-6 w-6 h-6" src="https://zajuna.sena.edu.co/img/icons/pulgar-icon.svg" alt="SENA">
@@ -81,7 +85,22 @@
                 
                 @if($showIcon)
                 <div class="mt-4">
-                    @if(!empty($separatorIcon))
+                    @if(!empty($selectedZajunaIcon))
+                        <div class="mt-2 mb-3">
+                            <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #39a900;">
+                                    <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-zinc-900 dark:text-white">Icono Zajuna: {{ $selectedZajunaIcon }}</p>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Icono de fuente personalizada</p>
+                                </div>
+                                <flux:button wire:click="removeIcon" variant="ghost" size="xs" class="text-red-500">
+                                    <flux:icon name="trash" class="w-4 h-4" />
+                                </flux:button>
+                            </div>
+                        </div>
+                    @elseif(!empty($separatorIcon))
                         <div class="mt-2 mb-3">
                             <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
                                 <div class="w-10 h-10 bg-[#04324d] rounded-full flex items-center justify-center">
@@ -89,7 +108,7 @@
                                 </div>
                                 <div class="flex-1">
                                     <p class="text-sm font-medium text-zinc-900 dark:text-white">Icono personalizado</p>
-                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Actualmente configurado</p>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Archivo subido</p>
                                 </div>
                                 <flux:button wire:click="removeIcon" variant="ghost" size="xs" class="text-red-500">
                                     <flux:icon name="trash" class="w-4 h-4" />
@@ -100,6 +119,24 @@
                     
                     <!-- Diseño mejorado responsive -->
                     <div class="space-y-3">
+                        <!-- Selector de iconos Zajuna -->
+                        <flux:button wire:click="$toggle('showZajunaIcons')" variant="primary" class="w-full justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                            </svg>
+                            Iconos Zajuna ({{ count($availableZajunaIcons) }} disponibles)
+                        </flux:button>
+                        
+                        <!-- Separador con "o" -->
+                        <div class="relative">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-zinc-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400">o</span>
+                            </div>
+                        </div>
+                        
                         <!-- Botón del gestor -->
                         <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full justify-center">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -220,6 +257,54 @@
                             </div>
                         @endif
                     </div>
+                </div>
+            @endif
+
+            <!-- Selector de iconos Zajuna (cuando está activado) -->
+            @if($showZajunaIcons)
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="flex justify-between items-center mb-3">
+                        <flux:heading size="sm">Seleccionar icono Zajuna</flux:heading>
+                        <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" size="sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </flux:button>
+                    </div>
+                    
+                    <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
+                        Selecciona uno de los {{ count($availableZajunaIcons) }} iconos personalizados de Zajuna:
+                    </div>
+                    
+                    <!-- Grid de iconos -->
+                    <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-2 max-h-64 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg p-2">
+                        @foreach($availableZajunaIcons as $icon)
+                            <button 
+                                wire:click="selectZajunaIcon('{{ $icon }}')" 
+                                type="button"
+                                class="w-8 h-8 flex items-center justify-center rounded-lg border @if($selectedZajunaIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/20 @else border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 @endif"
+                                title="{{ $icon }}"
+                            >
+                                <i class="{{ $icon }} @if($selectedZajunaIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" style="font-size: 16px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                            </button>
+                        @endforeach
+                    </div>
+                    
+                    @if($selectedZajunaIcon)
+                        <div class="mt-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="flex items-center gap-2">
+                                <i class="{{ $selectedZajunaIcon }} text-blue-600 dark:text-blue-400" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                <span class="text-sm font-medium text-blue-800 dark:text-blue-200">{{ $selectedZajunaIcon }}</span>
+                                <flux:button wire:click="clearZajunaIcon" variant="ghost" size="xs" class="ml-auto text-red-500">
+                                    Limpiar
+                                </flux:button>
+                            </div>
+                        </div>
+                    @endif
+                    
+                    <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                        Estos iconos se cargan desde la fuente personalizada de Zajuna. Hacé clic en cualquier icono para seleccionarlo.
+                    </flux:text>
                 </div>
             @endif
 
