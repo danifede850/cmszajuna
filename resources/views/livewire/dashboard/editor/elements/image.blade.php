@@ -114,12 +114,18 @@
                         @endif
                         
                         <div class="col-span-12">
-                            <flux:input wire:model="alt" label="Alt (texto alternativo)" placeholder="Descripción de la imagen" />
+                            <div class="flex items-center gap-2">
+                                <flux:input wire:model="alt" label="Alt (texto alternativo)" placeholder="Descripción de la imagen" class="flex-1" />
+                                <x-help-tooltip content="{{ config('help.images.alt') }}" />
+                            </div>
                             @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                         
                         <div class="col-span-12">
-                            <flux:input wire:model="redirect" label="URL de redirección (opcional)" placeholder="https://ejemplo.com" />
+                            <div class="flex items-center gap-2">
+                                <flux:input wire:model="redirect" label="URL de redirección (opcional)" placeholder="https://ejemplo.com" class="flex-1" />
+                                <x-help-tooltip content="{{ config('help.images.redirect') }}" />
+                            </div>
                             @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -132,10 +138,10 @@
                     <div class="mt-4 space-y-4">
                         <!-- Control para activar tamaño personalizado -->
                         <div>
-                            <flux:checkbox wire:model.live="useCustomSize" wire:change="updateSize" label="Usar tamaño personalizado" />
-                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                Activa esta opción para definir ancho y alto específicos
-                            </flux:text>
+                            <div class="flex items-center gap-2">
+                                <flux:checkbox wire:model.live="useCustomSize" wire:change="updateSize" label="Usar tamaño personalizado" />
+                                <x-help-tooltip content="{{ config('help.images.use_custom_size') }}" />
+                            </div>
                         </div>
                         
                         @if($useCustomSize)

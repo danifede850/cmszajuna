@@ -3,14 +3,59 @@
     loadEditorData() {
         this.editorData = JSON.parse(localStorage.getItem('editor-page') || '[]');
         $wire.set('view', this.editorData);
+        
+        // También cargar el pageId seleccionado
+        const savedPageId = localStorage.getItem('editor-selected-page-id');
+        if (savedPageId && !$wire.get('pageId')) {
+            $wire.set('pageId', savedPageId);
+        }
     }
-}">
+}" x-init="loadEditorData()">
     <div class="flex justify-between items-center">
         <div>
             <flux:heading size="xl">Editor de páginas</flux:heading>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
                 Cree su contenido y luego presione "Guardar" para guardarlo en una página
             </p>
+            
+            @if($pageId)
+                @php
+                    $selectedPage = $pages->find($pageId);
+                @endphp
+                @if($selectedPage)
+                    <div class="mt-3 flex items-center gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <div>
+                            <p class="text-sm font-medium text-blue-900 dark:text-blue-100">
+                                Editando: <span class="font-semibold">{{ $selectedPage->name }}</span>
+                            </p>
+                            <p class="text-xs text-blue-700 dark:text-blue-300">
+                                @if($selectedPage->is_homepage)
+                                    Página principal (/)
+                                @else
+                                    URL: /{{ $selectedPage->slug }}
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                @endif
+            @else
+                <div class="mt-3 flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.664-.833-2.464 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                    <div>
+                        <p class="text-sm font-medium text-amber-900 dark:text-amber-100">
+                            Ninguna página seleccionada
+                        </p>
+                        <p class="text-xs text-amber-700 dark:text-amber-300">
+                            Seleccione una página para comenzar a editar
+                        </p>
+                    </div>
+                </div>
+            @endif
         </div>
         <div class="flex gap-2">
             @php

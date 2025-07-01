@@ -53,20 +53,23 @@
                 <flux:heading size="sm">Configuración del texto</flux:heading>
                 
                 <div class="mt-4 space-y-4">
-                    <flux:input wire:model.live="text" label="Texto del separador" placeholder="Separador" />
+                    <div class="flex items-center gap-2">
+                        <flux:input wire:model.live="text" label="Texto del separador" placeholder="Separador" class="flex-1" />
+                        <x-help-tooltip content="{{ config('help.separators.text') }}" />
+                    </div>
                     
                     <div>
                         <flux:field>
-                            <flux:label>Alineación del texto</flux:label>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Alineación del texto</flux:label>
+                                <x-help-tooltip content="{{ config('help.separators.text_align') }}" />
+                            </div>
                             <flux:select wire:model.live="textAlign" placeholder="Selecciona la alineación">
                                 <option value="left">Izquierda</option>
                                 <option value="center">Centro</option>
                                 <option value="right">Derecha</option>
                             </flux:select>
                         </flux:field>
-                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            Define cómo se alinea el texto e icono en el separador
-                        </flux:text>
                     </div>
                 </div>
             </div>

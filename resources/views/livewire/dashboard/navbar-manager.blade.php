@@ -18,6 +18,16 @@
             <!-- Formulario para añadir nuevo elemento -->
             <div class="bg-white dark:bg-zinc-800 rounded-lg shadow p-6 space-y-4">
                 <flux:heading size="lg">Añadir nuevo elemento</flux:heading>
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                    <div class="flex">
+                        <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                        <p class="ml-3 text-sm text-blue-800 dark:text-blue-200">
+                            <strong>Nota:</strong> Los nuevos elementos se crean en estado <strong>borrador</strong> por defecto. Debes activarlos manualmente para que aparezcan publicados en el menú de navegación.
+                        </p>
+                    </div>
+                </div>
                 <form wire:submit.prevent="addNavItem" class="space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -111,7 +121,19 @@
             <!-- Listado de elementos actuales -->
             <div class="bg-white dark:bg-zinc-800 rounded-lg shadow overflow-hidden">
                 <div class="p-4 border-b border-gray-200 dark:border-zinc-700">
-                    <flux:heading size="lg">Elementos actuales</flux:heading>
+                    <div class="flex justify-between items-center">
+                        <flux:heading size="lg">Elementos actuales</flux:heading>
+                        <div class="flex items-center space-x-4 text-xs">
+                            <div class="flex items-center">
+                                <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                                <span class="text-gray-600 dark:text-gray-400">Publicado</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-3 h-3 bg-orange-400 rounded-full mr-2"></div>
+                                <span class="text-gray-600 dark:text-gray-400">Borrador</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="overflow-x-auto">
@@ -131,7 +153,7 @@
                                     Objetivo
                                 </th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
-                                    Estado
+                                    Estado de publicación
                                 </th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
                                     Campana
@@ -146,7 +168,7 @@
                         </thead>
                         <tbody class="bg-white dark:bg-zinc-900 divide-y divide-gray-200 dark:divide-zinc-800">
                             @forelse ($navItems as $index => $item)
-                                <tr>
+                                <tr class="{{ !$item['active'] ? 'bg-orange-50 dark:bg-orange-900/10 border-l-4 border-orange-400' : '' }}">
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         {{ $item['name'] }}
                                         @if(isset($item['notification']) && $item['notification'])
@@ -199,8 +221,8 @@
                                                     :class="{{ $item['active'] ? 'true' : 'false' }} ? 'translate-x-5' : 'translate-x-0'"
                                                 ></span>
                                             </button>
-                                            <span class="ml-2 text-sm text-gray-500 dark:text-zinc-400">
-                                                {{ $item['active'] ? 'Activo' : 'Inactivo' }}
+                                            <span class="ml-2 text-sm {{ $item['active'] ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400' }}">
+                                                {{ $item['active'] ? 'Publicado' : 'Borrador' }}
                                             </span>
                                         </div>
                                     </td>

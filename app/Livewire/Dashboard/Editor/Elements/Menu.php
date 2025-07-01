@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Models\Page;
 
 class Menu extends Component
 {
@@ -17,6 +18,7 @@ class Menu extends Component
     public $redirect;
     public $colspan;
     public $hoverColor;
+    public $barColor;
     public $editingIndex = null;
     public $hasChanges = false;
     public $showFileManager = false;
@@ -31,6 +33,11 @@ class Menu extends Component
     public $showZajunaIcons = false;
     public $availableZajunaIcons = [];
     
+    // Propiedades para páginas del sistema
+    public $availablePages = [];
+    public $selectedPageId = null;
+    public $redirectType = 'url'; // 'url' o 'page'
+    
     public function mount()
     {
         if (!isset($this->content['items']) || !is_array($this->content['items'])) {
@@ -39,6 +46,10 @@ class Menu extends Component
         
         $this->colspan = $this->content['colspan'] ?? 1;
         $this->hoverColor = $this->content['hoverColor'] ?? '#39a900';
+        $this->barColor = $this->content['barColor'] ?? '#04324d';
+        
+        // Cargar páginas disponibles del sistema
+        $this->loadAvailablePages();
         
         // Lista de iconos Zajuna disponibles
         $this->availableZajunaIcons = [
@@ -73,6 +84,23 @@ class Menu extends Component
         ];
         
         $this->refreshFiles();
+    }
+    
+    public function loadAvailablePages()
+    {
+        $this->availablePages = Page::orderBy('order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'is_homepage'])
+            ->map(function ($page) {
+                return [
+                    'id' => $page->id,
+                    'name' => $page->name,
+                    'slug' => $page->slug,
+                    'is_homepage' => $page->is_homepage,
+                    'url' => $page->is_homepage ? '/' : '/' . $page->slug,
+                ];
+            })
+            ->toArray();
     }
     
     public function refreshFiles()
@@ -171,6 +199,22 @@ class Menu extends Component
         $this->selectedZajunaIcon = null;
     }
     
+    public function updateRedirectType()
+    {
+        // Limpiar campos cuando se cambia el tipo
+        if ($this->redirectType === 'page') {
+            $this->redirect = '';
+        } else {
+            $this->selectedPageId = null;
+        }
+    }
+    
+    public function refreshPages()
+    {
+        $this->loadAvailablePages();
+        session()->flash('message', 'Lista de páginas actualizada (' . count($this->availablePages) . ' páginas disponibles)');
+    }
+    
     public function addItem()
     {
         $this->validate([
@@ -193,9 +237,17 @@ class Menu extends Component
             $iconPath = $this->selectedImageFromManager;
         }
         
-        if (!$iconPath && !$zajunaIcon) {
-            session()->flash('error', 'Debes seleccionar un icono (Zajuna o imagen)');
-            return;
+        // El icono es opcional, no es necesario validar que exista
+        
+        // Determinar la URL de redirección
+        $finalRedirect = '';
+        if ($this->redirectType === 'page' && $this->selectedPageId) {
+            $selectedPage = collect($this->availablePages)->firstWhere('id', $this->selectedPageId);
+            if ($selectedPage) {
+                $finalRedirect = $selectedPage['url'];
+            }
+        } elseif ($this->redirectType === 'url' && $this->redirect) {
+            $finalRedirect = $this->redirect;
         }
         
         $this->content['items'][] = [
@@ -203,11 +255,21 @@ class Menu extends Component
             'icon' => $iconPath,
             'zajunaIcon' => $zajunaIcon,
             'title' => $this->title,
-            'redirect' => $this->redirect,
+            'redirect' => $finalRedirect,
+            'redirectType' => $this->redirectType,
+            'selectedPageId' => $this->selectedPageId,
         ];
         
-        $this->reset(['icon', 'title', 'redirect', 'selectedImageFromManager', 'selectedZajunaIcon']);
+        $this->reset(['icon', 'title', 'redirect', 'selectedImageFromManager', 'selectedZajunaIcon', 'selectedPageId', 'redirectType']);
         $this->hasChanges = true;
+        
+        // Actualizar vista previa inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'],
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor
+        ]);
     }
     
     public function editItem($index)
@@ -216,6 +278,8 @@ class Menu extends Component
         $item = $this->content['items'][$index];
         $this->title = $item['title'];
         $this->redirect = $item['redirect'] ?? '';
+        $this->redirectType = $item['redirectType'] ?? 'url';
+        $this->selectedPageId = $item['selectedPageId'] ?? null;
     }
     
     public function updateItem()
@@ -244,17 +308,46 @@ class Menu extends Component
             $item['zajunaIcon'] = null; // Limpiar icono Zajuna cuando se usa imagen
         }
         
-        $item['title'] = $this->title;
-        $item['redirect'] = $this->redirect;
+        // Determinar la URL de redirección para la edición
+        $finalRedirect = '';
+        if ($this->redirectType === 'page' && $this->selectedPageId) {
+            $selectedPage = collect($this->availablePages)->firstWhere('id', $this->selectedPageId);
+            if ($selectedPage) {
+                $finalRedirect = $selectedPage['url'];
+            }
+        } elseif ($this->redirectType === 'url' && $this->redirect) {
+            $finalRedirect = $this->redirect;
+        }
         
-        $this->reset(['icon', 'title', 'redirect', 'editingIndex', 'selectedImageFromManager', 'selectedZajunaIcon']);
+        $item['title'] = $this->title;
+        $item['redirect'] = $finalRedirect;
+        $item['redirectType'] = $this->redirectType;
+        $item['selectedPageId'] = $this->selectedPageId;
+        
+        $this->reset(['icon', 'title', 'redirect', 'editingIndex', 'selectedImageFromManager', 'selectedZajunaIcon', 'selectedPageId', 'redirectType']);
         $this->hasChanges = true;
+        
+        // Actualizar vista previa inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'],
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor
+        ]);
     }
     
     public function removeItem($index)
     {
         array_splice($this->content['items'], $index, 1);
         $this->hasChanges = true;
+        
+        // Actualizar vista previa inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'],
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor
+        ]);
     }
     
     public function moveItemUp($index)
@@ -266,6 +359,14 @@ class Menu extends Component
         $this->content['items'][$index - 1] = $temp;
         
         $this->hasChanges = true;
+        
+        // Actualizar vista previa inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'],
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor
+        ]);
     }
     
     public function moveItemDown($index)
@@ -277,18 +378,56 @@ class Menu extends Component
         $this->content['items'][$index + 1] = $temp;
         
         $this->hasChanges = true;
+        
+        // Actualizar vista previa inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'],
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor
+        ]);
     }
     
     public function updateColspan()
     {
         $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
+        
+        // Actualizar vista previa inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'],
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor
+        ]);
     }
     
     public function updateHoverColor()
     {
         $this->content['hoverColor'] = $this->hoverColor;
         $this->hasChanges = true;
+        
+        // Emitir evento para actualizar la vista previa inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'],
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor
+        ]);
+    }
+    
+    public function updateBarColor()
+    {
+        $this->content['barColor'] = $this->barColor;
+        $this->hasChanges = true;
+        
+        // Emitir evento para actualizar la vista previa inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'],
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor
+        ]);
     }
     
     public function saveChanges()
@@ -297,7 +436,8 @@ class Menu extends Component
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'], 
             'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor
         ]);
         
         // Reiniciar estado de cambios

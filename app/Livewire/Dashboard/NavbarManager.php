@@ -73,7 +73,7 @@ class NavbarManager extends Component
                 'url' => '/',
                 'notification' => false,
                 'target' => '_self',
-                'active' => true,
+                'active' => false,
                 'order' => 1,
                 'page_id' => $homePage->id
             ]);
@@ -92,7 +92,7 @@ class NavbarManager extends Component
                 'url' => '/about',
                 'notification' => false,
                 'target' => '_self',
-                'active' => true,
+                'active' => false,
                 'order' => 2,
                 'page_id' => $aboutPage->id
             ]);
@@ -111,7 +111,7 @@ class NavbarManager extends Component
                 'url' => '/contact',
                 'notification' => false,
                 'target' => '_self',
-                'active' => true,
+                'active' => false,
                 'order' => 3,
                 'page_id' => $contactPage->id
             ]);
@@ -204,7 +204,7 @@ class NavbarManager extends Component
             'name' => $this->newItemLabel,
             'url' => $url,
             'target' => $this->newItemTarget,
-            'active' => true,
+            'active' => false,
             'notification' => $this->newItemHasBell,
             'order' => $lastOrder + 1
         ]);
@@ -214,9 +214,9 @@ class NavbarManager extends Component
         $this->reset(['newItemLabel', 'newItemUrl', 'newItemTarget', 'newItemHasBell', 'newItemType', 'newItemSlug']);
         
         if ($this->newItemType === 'page') {
-            session()->flash('message', 'Elemento añadido correctamente con página creada');
+            session()->flash('message', 'Elemento añadido en estado borrador con página creada. Actívalo para que aparezca en el menú.');
         } else {
-            session()->flash('message', 'Elemento añadido correctamente');
+            session()->flash('message', 'Elemento añadido en estado borrador. Actívalo para que aparezca en el menú.');
         }
     }
     
@@ -249,13 +249,13 @@ class NavbarManager extends Component
                 'name' => $page->name,
                 'url' => $page->is_homepage ? '/' : '/' . $page->slug,
                 'target' => '_self',
-                'active' => true,
+                'active' => false,
                 'notification' => false,
                 'order' => $lastOrder + 1,
                 'page_id' => $page->id
             ]);
             
-            session()->flash('message', 'Página añadida al menú correctamente');
+            session()->flash('message', 'Página añadida al menú en estado borrador. Actívala para que aparezca publicada.');
         } else {
             session()->flash('message', 'Esta página ya está en el menú');
         }
@@ -681,7 +681,7 @@ class NavbarManager extends Component
             'name' => $page->name,
             'url' => $url,
             'target' => '_self',
-            'active' => true,
+            'active' => false,
             'notification' => false,
             'order' => NavbarLink::max('order') + 1,
             'page_id' => $page->id
@@ -689,7 +689,7 @@ class NavbarManager extends Component
         
         $this->loadNavbarItems();
         
-        session()->flash('message', "Página '{$page->name}' añadida al menú de navegación.");
+        session()->flash('message', "Página '{$page->name}' añadida al menú en estado borrador. Actívala para que aparezca publicada.");
     }
     
     public function render()

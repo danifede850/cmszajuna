@@ -25,8 +25,33 @@ class Header extends Component
         $page = Page::find($pageId);
         if ($page) {
             $this->view = $page->view ?? [];
+            
+            // Guardar tanto la vista como el ID de la página seleccionada
             $this->js('localStorage.setItem("editor-page", JSON.stringify(' . json_encode($this->view) . '))');
-            $this->js('window.location.reload()');
+            $this->js('localStorage.setItem("editor-selected-page-id", "' . $pageId . '")');
+            
+            // Mostrar mensaje de confirmación con el nombre de la página
+            $this->dispatch('showToastMessage', [
+                'text' => "Cargando página: {$page->name}...",
+                'heading' => 'Cambiando página',
+                'variant' => 'info',
+                'position' => 'top-right',
+                'duration' => 2000,
+            ]);
+            
+            // Realizar reload para cargar el contenido de la nueva página
+            // Ahora mantendrá la selección gracias al localStorage
+            $this->js('setTimeout(() => { window.location.reload(); }, 500);');
+            
+        } else {
+            // Si no se encuentra la página, mostrar mensaje de error
+            $this->dispatch('showToastMessage', [
+                'text' => 'No se pudo cargar la página seleccionada',
+                'heading' => 'Error',
+                'variant' => 'danger',
+                'position' => 'top-right',
+                'duration' => 3000,
+            ]);
         }
     }
 

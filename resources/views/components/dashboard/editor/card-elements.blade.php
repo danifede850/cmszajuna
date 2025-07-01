@@ -109,47 +109,64 @@
                 </flux:heading>
             </div>
             <div class="flex gap-2 items-center">
-                <!-- #region bottones para cambiar de posicion -->
-                <flux:button size="xs" icon="arrow-up" variant="ghost"
-                    class="hover:text-accent transition-colors duration-200"
-                    x-on:click="moveElementUp({{ $content['id'] }})">
-                </flux:button>
-                <flux:button size="xs" icon="arrow-down" variant="ghost"
-                    class="hover:text-accent transition-colors duration-200"
-                    x-on:click="moveElementDown({{ $content['id'] }})">
-                </flux:button>
-                <flux:button size="xs" icon="pencil" variant="ghost"
-                    class="hover:text-accent transition-colors duration-200"
-                    x-on:click="$flux.modal('edit-element-' + {{ $content['id'] }}).show()">
-                </flux:button>
+                <!-- Botones de acción con tooltips -->
+                <flux:tooltip content="{{ config('help.general.move_up') }}" position="bottom">
+                    <flux:button size="xs" icon="arrow-up" variant="ghost"
+                        class="hover:text-accent transition-colors duration-200"
+                        x-on:click="moveElementUp({{ $content['id'] }})">
+                    </flux:button>
+                </flux:tooltip>
+                
+                <flux:tooltip content="{{ config('help.general.move_down') }}" position="bottom">
+                    <flux:button size="xs" icon="arrow-down" variant="ghost"
+                        class="hover:text-accent transition-colors duration-200"
+                        x-on:click="moveElementDown({{ $content['id'] }})">
+                    </flux:button>
+                </flux:tooltip>
+                
+                <flux:tooltip content="{{ config('help.general.edit') }}" position="bottom">
+                    <flux:button size="xs" icon="pencil" variant="ghost"
+                        class="hover:text-accent transition-colors duration-200"
+                        x-on:click="$flux.modal('edit-element-' + {{ $content['id'] }}).show()">
+                    </flux:button>
+                </flux:tooltip>
+                
+                <!-- Botón de eliminar con tooltip correctamente estructurado -->
                 <flux:modal.trigger name="delete-element-{{ $content['id'] }}">
-                    <flux:button size="xs" icon="trash" variant="ghost"
-                        class="hover:text-red-500 transition-colors duration-200"></flux:button>
+                    <flux:tooltip content="{{ config('help.general.delete') }}" position="bottom">
+                        <flux:button size="xs" icon="trash" variant="ghost"
+                            class="hover:text-red-500 transition-colors duration-200">
+                        </flux:button>
+                    </flux:tooltip>
                 </flux:modal.trigger>
 
                 @if ($content['type'] === 'section')
-                    <livewire:dashboard.editor.add-content :contentId="$content['id']" size="xs" variant="ghost" />
+                    <flux:tooltip content="{{ config('help.general.add_content') }}" position="bottom">
+                        <livewire:dashboard.editor.add-content :contentId="$content['id']" size="xs" variant="ghost" />
+                    </flux:tooltip>
                 @endif
-
-                <flux:modal name="delete-element-{{ $content['id'] }}" class="min-w-[22rem]">
-                    <div class="space-y-6">
-                        <div>
-                            <flux:heading size="lg">¿Estas seguro de querer eliminar este elemento?</flux:heading>
-                            <flux:text class="mt-2">
-                                <p>Esta acción no se puede revertir.</p>
-                            </flux:text>
-                        </div>
-                        <div class="flex gap-2">
-                            <flux:spacer />
-                            <flux:modal.close>
-                                <flux:button variant="ghost">Cancel</flux:button>
-                            </flux:modal.close>
-                            <flux:button type="submit" variant="danger" x-on:click="removeElement({{ $content['id'] }})">
-                                Eliminar elemento</flux:button>
-                        </div>
-                    </div>
-                </flux:modal>
             </div>
         </div>
     {{ $slot }}
+    
+    <!-- Modal de eliminación posicionado fuera del área de botones -->
+    <flux:modal name="delete-element-{{ $content['id'] }}" class="min-w-[22rem]">
+        <div class="space-y-6">
+            <div>
+                <flux:heading size="lg">¿Estás seguro de querer eliminar este elemento?</flux:heading>
+                <flux:text class="mt-2">
+                    <p>Esta acción no se puede revertir.</p>
+                </flux:text>
+            </div>
+            <div class="flex gap-2">
+                <flux:spacer />
+                <flux:modal.close>
+                    <flux:button variant="ghost">Cancelar</flux:button>
+                </flux:modal.close>
+                <flux:button type="submit" variant="danger" x-on:click="removeElement({{ $content['id'] }})">
+                    Eliminar elemento
+                </flux:button>
+            </div>
+        </div>
+    </flux:modal>
 </div>

@@ -16,19 +16,26 @@
             @foreach ($content['items'] as $index => $item)
                 <div class="flex items-center gap-2">
                     <a href="{{ $item['redirect'] ?? '#' }}" class="menu-hover flex items-center gap-2 w-full {{ !empty($item['redirect']) ? '' : 'pointer-events-none' }}">
-                        <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
-                             style="background-color: #34a900;">
-                                                         @if(!empty($item['zajunaIcon']))
-                                 <i class="{{ $item['zajunaIcon'] }} text-white" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                             @else
-                                <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}"
-                                    class="menu-icon size-10 object-cover rounded-full">
-                            @endif
-                        </div>
-                        <p class="menu-text w-full text-white py-2 pl-6 pr-1  -translate-x-3 z-0 font-bold"
-                           style="background-color: #04324d; border-radius: 10px; 10px 10px 10px ">
-                            {{ $item['title'] }}
-                        </p>
+                        @if(!empty($item['zajunaIcon']) || !empty($item['icon']))
+                            <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
+                                 style="background-color: #34a900;">
+                                @if(!empty($item['zajunaIcon']))
+                                    <i class="{{ $item['zajunaIcon'] }} text-white" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                @else
+                                    <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}"
+                                        class="menu-icon size-10 object-cover rounded-full">
+                                @endif
+                            </div>
+                            <p class="menu-text w-full text-white py-2 pl-6 pr-1  -translate-x-3 z-0 font-bold"
+                               style="background-color: {{ $content['barColor'] ?? '#04324d' }}; border-radius: 10px; 10px 10px 10px ">
+                                {{ $item['title'] }}
+                            </p>
+                        @else
+                            <p class="menu-text w-full text-white py-2 px-4 rounded-lg font-bold"
+                               style="background-color: {{ $content['barColor'] ?? '#04324d' }};">
+                                {{ $item['title'] }}
+                            </p>
+                        @endif
                     </a>
                 </div>
             @endforeach
@@ -69,13 +76,13 @@
                                 <div class="w-12 h-12 rounded-full translate-x-3 z-10" 
                                      style="background-color: {{ $hoverColor }};">
                                 </div>
-                                <div class="w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold" 
-                                     style="background-color: {{ $hoverColor }};">
-                                    Color seleccionado
-                                </div>
+                                                            <div class="w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold" 
+                                 style="background-color: {{ $barColor }};">
+                                Color seleccionado
+                            </div>
                             </div>
                             
-                            <!-- Elemento con hover -->
+                            <!-- Elemento con hover (con icono) -->
                             <div class="mt-3 border rounded-lg p-2">
                                 <div class="flex items-center gap-2">
                                     <a href="#" class="menu-hover flex items-center gap-2 w-full">
@@ -84,8 +91,20 @@
                                             <div class="w-6 h-6 bg-gray-300 rounded-full"></div>
                                         </div>
                                         <p class="menu-text w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold"
-                                           style="background-color: #04324d;">
-                                            Pasa el cursor aquí
+                                           style="background-color: {{ $barColor }};">
+                                            Con icono
+                                        </p>
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <!-- Elemento sin icono -->
+                            <div class="mt-2 border rounded-lg p-2">
+                                <div class="flex items-center gap-2">
+                                    <a href="#" class="menu-hover flex items-center gap-2 w-full">
+                                        <p class="menu-text w-full text-white py-2 px-4 rounded-lg font-bold"
+                                           style="background-color: {{ $barColor }};">
+                                            Solo texto
                                         </p>
                                     </a>
                                 </div>
@@ -159,6 +178,9 @@
                             <div wire:loading wire:target="icon" class="text-sm text-blue-500 mt-1">
                                 Subiendo imagen...
                             </div>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">
+                                💡 El icono es opcional. Si no seleccionas ninguno, solo se mostrará el texto.
+                            </p>
                         </div>
                         
                         @if($selectedImageFromManager)
@@ -179,8 +201,57 @@
                         </div>
                         
                         <div class="col-span-12">
-                            <flux:input wire:model="redirect" label="URL de redirección" placeholder="https://ejemplo.com" />
-                            @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La URL no es válida' }}</span> @enderror
+                            <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Tipo de enlace</label>
+                            <div class="grid grid-cols-2 gap-2 mb-4">
+                                <label class="flex items-center space-x-2 p-3 border rounded-lg cursor-pointer {{ $redirectType === 'url' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-300 dark:border-gray-600' }}">
+                                    <input type="radio" wire:model.live="redirectType" wire:change="updateRedirectType" value="url" class="text-blue-600">
+                                    <span class="text-sm">URL Externa</span>
+                                </label>
+                                <label class="flex items-center space-x-2 p-3 border rounded-lg cursor-pointer {{ $redirectType === 'page' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-300 dark:border-gray-600' }}">
+                                    <input type="radio" wire:model.live="redirectType" wire:change="updateRedirectType" value="page" class="text-blue-600">
+                                    <span class="text-sm">Página Interna</span>
+                                </label>
+                            </div>
+                            
+                            @if($redirectType === 'url')
+                                <flux:input wire:model="redirect" label="URL de redirección" placeholder="https://ejemplo.com" />
+                                @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La URL no es válida' }}</span> @enderror
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                                    💡 Ingresa una URL completa (ej: https://google.com) o relativa (ej: /contacto)
+                                </p>
+                            @else
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="page-selector" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Seleccionar página</label>
+                                    <button wire:click="refreshPages" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                        </svg>
+                                        Actualizar
+                                    </button>
+                                </div>
+                                <select wire:model="selectedPageId" id="page-selector" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600">
+                                    <option value="">Seleccione una página...</option>
+                                    @foreach($availablePages as $page)
+                                        <option value="{{ $page['id'] }}">
+                                            {{ $page['name'] }} 
+                                            @if($page['is_homepage'])
+                                                (Inicio)
+                                            @else
+                                                ({{ $page['url'] }})
+                                            @endif
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @if(count($availablePages) === 0)
+                                    <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                        ⚠️ No hay páginas disponibles. Crea páginas desde el <a href="{{ route('dashboard.navbar') }}" target="_blank" class="underline">Gestor de Navegación</a>.
+                                    </p>
+                                @else
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                                        💡 Selecciona una página existente del sistema ({{ count($availablePages) }} páginas disponibles)
+                                    </p>
+                                @endif
+                            @endif
                         </div>
 
                         <div class="col-span-12">
@@ -196,25 +267,32 @@
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Configuración del menú</flux:heading>
                     <div class="grid grid-cols-12 gap-4 mt-4">
-                        <div class="col-span-6">
-                            <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
-                            <div class="mt-2">
-                                <flux:button wire:click="updateColspan" variant="primary" size="sm">
-                                    Actualizar ancho
-                                </flux:button>
+                        <div class="col-span-4">
+                            <flux:input wire:model.live="colspan" wire:change="updateColspan" label="Ancho (1-12)" type="number" min="1" max="12" />
+                            <div class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                Los cambios se aplican automáticamente
                             </div>
                         </div>
                         
-                        <div class="col-span-6">
+                        <div class="col-span-4">
                             <label for="hover-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Color al pasar el cursor</label>
                             <div class="flex items-center gap-2">
-                                <input type="color" id="hover-color" wire:model.live="hoverColor" class="h-10 w-full rounded border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 shadow-sm cursor-pointer" />
+                                <input type="color" id="hover-color" wire:model.live="hoverColor" wire:change="updateHoverColor" class="h-10 w-full rounded border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 shadow-sm cursor-pointer" />
                                 <div class="text-xs text-zinc-600 dark:text-zinc-400 font-mono">{{ $hoverColor }}</div>
                             </div>
-                            <div class="mt-2">
-                                <flux:button wire:click="updateHoverColor" variant="primary" size="sm">
-                                    Guardar color
-                                </flux:button>
+                            <div class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                Los cambios se aplican automáticamente
+                            </div>
+                        </div>
+                        
+                        <div class="col-span-4">
+                            <label for="bar-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Color de la barra</label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="bar-color" wire:model.live="barColor" wire:change="updateBarColor" class="h-10 w-full rounded border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 shadow-sm cursor-pointer" />
+                                <div class="text-xs text-zinc-600 dark:text-zinc-400 font-mono">{{ $barColor }}</div>
+                            </div>
+                            <div class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                Los cambios se aplican automáticamente
                             </div>
                         </div>
                     </div>
@@ -244,6 +322,9 @@
                                 <div wire:loading wire:target="icon" class="text-sm text-blue-500 mt-1">
                                     Subiendo imagen...
                                 </div>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                                    💡 El icono es opcional. Puedes eliminar el icono actual dejando todos los campos vacíos.
+                                </p>
                             </div>
                             
                             @if($selectedImageFromManager)
@@ -264,8 +345,51 @@
                             </div>
                             
                             <div class="col-span-12">
-                                <flux:input wire:model="redirect" label="URL de redirección" />
-                                @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La URL no es válida' }}</span> @enderror
+                                <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Tipo de enlace</label>
+                                <div class="grid grid-cols-2 gap-2 mb-4">
+                                    <label class="flex items-center space-x-2 p-3 border rounded-lg cursor-pointer {{ $redirectType === 'url' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-300 dark:border-gray-600' }}">
+                                        <input type="radio" wire:model.live="redirectType" wire:change="updateRedirectType" value="url" class="text-blue-600">
+                                        <span class="text-sm">URL Externa</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 p-3 border rounded-lg cursor-pointer {{ $redirectType === 'page' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-300 dark:border-gray-600' }}">
+                                        <input type="radio" wire:model.live="redirectType" wire:change="updateRedirectType" value="page" class="text-blue-600">
+                                        <span class="text-sm">Página Interna</span>
+                                    </label>
+                                </div>
+                                
+                                @if($redirectType === 'url')
+                                    <flux:input wire:model="redirect" label="URL de redirección" />
+                                    @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La URL no es válida' }}</span> @enderror
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                                        💡 Ingresa una URL completa (ej: https://google.com) o relativa (ej: /contacto)
+                                    </p>
+                                @else
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label for="edit-page-selector" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Seleccionar página</label>
+                                        <button wire:click="refreshPages" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                            </svg>
+                                            Actualizar
+                                        </button>
+                                    </div>
+                                    <select wire:model="selectedPageId" id="edit-page-selector" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600">
+                                        <option value="">Seleccione una página...</option>
+                                        @foreach($availablePages as $page)
+                                            <option value="{{ $page['id'] }}">
+                                                {{ $page['name'] }} 
+                                                @if($page['is_homepage'])
+                                                    (Inicio)
+                                                @else
+                                                    ({{ $page['url'] }})
+                                                @endif
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                                        💡 Selecciona una página existente del sistema ({{ count($availablePages) }} páginas disponibles)
+                                    </p>
+                                @endif
                             </div>
 
                             <div class="col-span-12 flex space-x-2">
@@ -290,19 +414,36 @@
                             @foreach($content['items'] as $index => $item)
                                 <div class="flex items-center border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-700">
                                     <div class="w-14 h-14 flex-shrink-0 flex items-center justify-center">
-                                                                                 @if(!empty($item['zajunaIcon']))
-                                             <i class="{{ $item['zajunaIcon'] }} text-[#04324d]" style="font-size: 32px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                         @else
+                                        @if(!empty($item['zajunaIcon']))
+                                            <i class="{{ $item['zajunaIcon'] }}" style="font-size: 32px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; color: {{ $content['barColor'] ?? '#04324d' }};"></i>
+                                        @elseif(!empty($item['icon']))
                                             <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}" class="w-full h-full object-cover rounded-full">
+                                        @else
+                                            <div class="w-14 h-14 bg-gray-200 dark:bg-gray-600 rounded-full flex items-center justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                            </div>
                                         @endif
                                     </div>
                                     
                                     <div class="ml-4 flex-grow">
                                         <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $item['title'] }}</p>
                                         @if(!empty($item['redirect']))
-                                            <p class="text-xs text-blue-600 dark:text-blue-400 truncate">{{ $item['redirect'] }}</p>
+                                            <div class="flex items-center gap-2">
+                                                @if(isset($item['redirectType']) && $item['redirectType'] === 'page')
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                                        📄 Página
+                                                    </span>
+                                                @else
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                                        🔗 URL
+                                                    </span>
+                                                @endif
+                                                <p class="text-xs text-blue-600 dark:text-blue-400 truncate">{{ $item['redirect'] }}</p>
+                                            </div>
                                         @else
-                                            <p class="text-xs text-zinc-500 dark:text-zinc-400">Sin URL de redirección</p>
+                                            <p class="text-xs text-zinc-500 dark:text-zinc-400">Sin enlace de redirección</p>
                                         @endif
                                     </div>
                                     
