@@ -35,8 +35,12 @@ class FileUpload
                 throw new \Exception('El disco especificado no existe.');
             }
 
-            // Verificar permisos de escritura en el disco
-            if (!Storage::disk($disk)->getDriver()->getAdapter()->getPathPrefix()) {
+            // Verificar que podemos escribir en el disco (simplificado)
+            try {
+                $testPath = $folder ? $folder . '/test_write.tmp' : 'test_write.tmp';
+                Storage::disk($disk)->put($testPath, 'test');
+                Storage::disk($disk)->delete($testPath);
+            } catch (\Exception $e) {
                 throw new \Exception('No hay permisos de escritura en el disco.');
             }
 
