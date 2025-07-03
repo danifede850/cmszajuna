@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard\Editor\Elements;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
+use App\Helpers\FileUpload;
 
 class Separator extends Component
 {
@@ -98,7 +99,7 @@ class Separator extends Component
         ]);
 
         if ($this->iconFile) {
-            $path = $this->iconFile->store('icons', 'public');
+            $path = FileUpload::storeWithOriginalName($this->iconFile, 'icons', 'public');
             $this->separatorIcon = '/storage/' . $path;
             $this->selectedZajunaIcon = ''; // Limpiar el icono de zajuna
             $this->hasChanges = true;

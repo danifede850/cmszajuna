@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Helpers\FileUpload;
 
 class Youtube extends Component
 {
@@ -154,7 +155,7 @@ class Youtube extends Component
         ]);
 
         if ($this->localVideoFile) {
-            $path = $this->localVideoFile->store('videos', 'public');
+            $path = FileUpload::storeWithOriginalName($this->localVideoFile, 'videos', 'public');
             $this->src = request()->getSchemeAndHttpHost() . '/storage/' . $path;
             $this->videoType = 'local';
             $this->hasChanges = true;

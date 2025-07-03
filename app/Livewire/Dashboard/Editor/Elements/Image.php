@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Helpers\FileUpload;
 
 class Image extends Component
 {
@@ -143,7 +144,7 @@ class Image extends Component
             'src' => 'required|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
         ]);
 
-        $imagePath = $this->src->store('images', 'public');
+        $imagePath = FileUpload::storeWithOriginalName($this->src, 'images', 'public');
         $this->content['src'] = Storage::disk('public')->url($imagePath);
         $this->hasChanges = true;
     }

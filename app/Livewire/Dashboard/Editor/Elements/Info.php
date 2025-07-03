@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Helpers\FileUpload;
 
 class Info extends Component
 {
@@ -200,8 +201,8 @@ class Info extends Component
         
         $imageUrl = '';
         if ($this->newElementImage) {
-            $this->newElementImage->store('images', 'public');
-            $imageUrl = asset('storage/images/' . $this->newElementImage->hashName());
+            $imagePath = FileUpload::storeWithOriginalName($this->newElementImage, 'images', 'public');
+            $imageUrl = asset('storage/' . $imagePath);
         } elseif ($this->selectedImageFromManager) {
             $imageUrl = $this->selectedImageFromManager;
         }
@@ -245,8 +246,8 @@ class Info extends Component
         $element = &$this->content['items'][$this->editingIndex]['elements'][$this->editingElementIndex];
         
         if ($this->editElementImage) {
-            $this->editElementImage->store('images', 'public');
-            $element['imageUrl'] = asset('storage/images/' . $this->editElementImage->hashName());
+            $imagePath = FileUpload::storeWithOriginalName($this->editElementImage, 'images', 'public');
+            $element['imageUrl'] = asset('storage/' . $imagePath);
         } elseif ($this->selectedImageFromManager) {
             $element['imageUrl'] = $this->selectedImageFromManager;
         }

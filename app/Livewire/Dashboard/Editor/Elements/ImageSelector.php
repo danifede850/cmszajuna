@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Helpers\FileUpload;
 
 class ImageSelector extends Component
 {
@@ -124,7 +125,7 @@ class ImageSelector extends Component
                 'imageLink' => 'nullable|string',
             ]);
             
-            $storedPath = $this->image->store('images', 'public');
+            $storedPath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
             
             $this->content['images'][] = [
                 'id' => uniqid(),
@@ -166,7 +167,7 @@ class ImageSelector extends Component
         $item = &$this->content['images'][$this->editingIndex];
         
         if ($this->image) {
-            $storedPath = $this->image->store('images', 'public');
+            $storedPath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
             $item['src'] = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
         } elseif ($this->selectedImageFromManager) {
             $item['src'] = $this->selectedImageFromManager;

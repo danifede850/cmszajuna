@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Helpers\FileUpload;
 
 class Slider extends Component
 {
@@ -127,7 +128,7 @@ class Slider extends Component
         $imagePath = null;
         
         if ($this->image) {
-            $storedPath = $this->image->store('slider', 'public');
+            $storedPath = FileUpload::storeWithOriginalName($this->image, 'slider', 'public');
             $imagePath = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
         } elseif ($this->selectedImageFromManager) {
             $imagePath = $this->selectedImageFromManager;
@@ -170,7 +171,7 @@ class Slider extends Component
         $slide = &$this->content['slides'][$this->editingIndex];
         
         if ($this->image) {
-            $storedPath = $this->image->store('slider', 'public');
+            $storedPath = FileUpload::storeWithOriginalName($this->image, 'slider', 'public');
             $slide['image'] = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
         } elseif ($this->selectedImageFromManager) {
             $slide['image'] = $this->selectedImageFromManager;

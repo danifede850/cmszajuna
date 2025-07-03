@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Helpers\FileUpload;
 
 class Niveles extends Component
 {
@@ -129,8 +130,8 @@ class Niveles extends Component
         $imagePath = null;
         
         if ($this->image) {
-            $this->image->store('images', 'public');
-            $imagePath = asset('storage/images/' . $this->image->hashName());
+            $imagePath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
+            $imagePath = asset('storage/' . $imagePath);
         } elseif ($this->selectedImageFromManager) {
             $imagePath = $this->selectedImageFromManager;
         }
@@ -170,8 +171,8 @@ class Niveles extends Component
         $item = &$this->content['items'][$this->editingIndex];
         
         if ($this->image) {
-            $this->image->store('images', 'public');
-            $item['image'] = asset('storage/images/' . $this->image->hashName());
+            $imagePath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
+            $item['image'] = asset('storage/' . $imagePath);
         } elseif ($this->selectedImageFromManager) {
             $item['image'] = $this->selectedImageFromManager;
         }

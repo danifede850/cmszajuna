@@ -4,6 +4,7 @@ namespace App\Livewire\Dashboard\Editor\Elements;
 
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use App\Helpers\FileUpload;
 
 class ManualesUsuario extends Component
 {
@@ -120,14 +121,14 @@ class ManualesUsuario extends Component
         $pdfUrl = '';
 
         if ($this->image) {
-            $imagePath = $this->image->store('manuales/images', 'public');
+            $imagePath = FileUpload::storeWithOriginalName($this->image, 'manuales/images', 'public');
             $imageUrl = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
         } elseif ($this->selectedImageFromManager) {
             $imageUrl = $this->selectedImageFromManager;
         }
 
         if ($this->pdfFile) {
-            $pdfPath = $this->pdfFile->store('manuales/pdfs', 'public');
+            $pdfPath = FileUpload::storeWithOriginalName($this->pdfFile, 'manuales/pdfs', 'public');
             $pdfUrl = request()->getSchemeAndHttpHost() . '/storage/' . $pdfPath;
         } elseif ($this->selectedPdfFromManager) {
             $pdfUrl = $this->selectedPdfFromManager;
@@ -169,14 +170,14 @@ class ManualesUsuario extends Component
         $tab = &$this->content['tabs'][$this->editingIndex];
 
         if ($this->image) {
-            $imagePath = $this->image->store('manuales/images', 'public');
+            $imagePath = FileUpload::storeWithOriginalName($this->image, 'manuales/images', 'public');
             $tab['img'] = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
         } elseif ($this->selectedImageFromManager) {
             $tab['img'] = $this->selectedImageFromManager;
         }
 
         if ($this->pdfFile) {
-            $pdfPath = $this->pdfFile->store('manuales/pdfs', 'public');
+            $pdfPath = FileUpload::storeWithOriginalName($this->pdfFile, 'manuales/pdfs', 'public');
             $tab['pdf'] = request()->getSchemeAndHttpHost() . '/storage/' . $pdfPath;
         } elseif ($this->selectedPdfFromManager) {
             $tab['pdf'] = $this->selectedPdfFromManager;

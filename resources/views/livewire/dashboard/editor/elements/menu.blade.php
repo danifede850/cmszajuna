@@ -16,26 +16,22 @@
             @foreach ($content['items'] as $index => $item)
                 <div class="flex items-center gap-2">
                     <a href="{{ $item['redirect'] ?? '#' }}" class="menu-hover flex items-center gap-2 w-full {{ !empty($item['redirect']) ? '' : 'pointer-events-none' }}">
-                        @if(!empty($item['zajunaIcon']) || !empty($item['icon']))
-                            <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
-                                 style="background-color: #34a900;">
-                                @if(!empty($item['zajunaIcon']))
-                                    <i class="{{ $item['zajunaIcon'] }} text-white" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                @else
-                                    <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}"
-                                        class="menu-icon size-10 object-cover rounded-full">
-                                @endif
-                            </div>
-                            <p class="menu-text w-full text-white py-2 pl-6 pr-1  -translate-x-3 z-0 font-bold"
-                               style="background-color: {{ $content['barColor'] ?? '#04324d' }}; border-radius: 10px; 10px 10px 10px ">
-                                {{ $item['title'] }}
-                            </p>
-                        @else
-                            <p class="menu-text w-full text-white py-2 px-4 rounded-lg font-bold"
-                               style="background-color: {{ $content['barColor'] ?? '#04324d' }};">
-                                {{ $item['title'] }}
-                            </p>
-                        @endif
+                        <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
+                             style="background-color: #34a900;">
+                            @if(!empty($item['zajunaIcon']))
+                                <i class="{{ $item['zajunaIcon'] }} text-white" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                            @elseif(!empty($item['icon']))
+                                <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}"
+                                    class="menu-icon size-10 object-cover rounded-full">
+                            @else
+                                <!-- Círculo vacío cuando no hay icono -->
+                                <div class="w-6 h-6 bg-white/20 rounded-full"></div>
+                            @endif
+                        </div>
+                        <p class="menu-text w-full text-white py-2 pl-6 pr-1  -translate-x-3 z-0 font-bold"
+                           style="background-color: {{ $content['barColor'] ?? '#04324d' }}; border-radius: 10px; 10px 10px 10px ">
+                            {{ $item['title'] }}
+                        </p>
                     </a>
                 </div>
             @endforeach
@@ -102,9 +98,13 @@
                             <div class="mt-2 border rounded-lg p-2">
                                 <div class="flex items-center gap-2">
                                     <a href="#" class="menu-hover flex items-center gap-2 w-full">
-                                        <p class="menu-text w-full text-white py-2 px-4 rounded-lg font-bold"
+                                        <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
+                                             style="background-color: #34a900;">
+                                            <div class="w-6 h-6 bg-white/20 rounded-full"></div>
+                                        </div>
+                                        <p class="menu-text w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold"
                                            style="background-color: {{ $barColor }};">
-                                            Solo texto
+                                            Sin icono
                                         </p>
                                     </a>
                                 </div>
@@ -179,7 +179,7 @@
                                 Subiendo imagen...
                             </div>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">
-                                💡 El icono es opcional. Si no seleccionas ninguno, solo se mostrará el texto.
+                                💡 El icono es opcional. Si no seleccionas ninguno, se mostrará el círculo verde vacío.
                             </p>
                         </div>
                         
@@ -323,7 +323,7 @@
                                     Subiendo imagen...
                                 </div>
                                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                                    💡 El icono es opcional. Puedes eliminar el icono actual dejando todos los campos vacíos.
+                                    💡 El icono es opcional. Puedes quitar el icono actual dejando todos los campos vacíos (se mostrará el círculo verde vacío).
                                 </p>
                             </div>
                             
@@ -419,10 +419,8 @@
                                         @elseif(!empty($item['icon']))
                                             <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}" class="w-full h-full object-cover rounded-full">
                                         @else
-                                            <div class="w-14 h-14 bg-gray-200 dark:bg-gray-600 rounded-full flex items-center justify-center">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                                </svg>
+                                            <div class="w-14 h-14 rounded-full flex items-center justify-center" style="background-color: #34a900;">
+                                                <div class="w-6 h-6 bg-white/20 rounded-full"></div>
                                             </div>
                                         @endif
                                     </div>

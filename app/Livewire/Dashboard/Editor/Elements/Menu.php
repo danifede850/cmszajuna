@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\Page;
+use App\Helpers\FileUpload;
 
 class Menu extends Component
 {
@@ -230,8 +231,7 @@ class Menu extends Component
         if ($this->selectedZajunaIcon) {
             $zajunaIcon = $this->selectedZajunaIcon;
         } elseif ($this->icon) {
-            $this->icon->store('menu', 'public');
-            $storedPath = $this->icon->store('menu', 'public');
+            $storedPath = FileUpload::storeWithOriginalName($this->icon, 'menu', 'public');
             $iconPath = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
         } elseif ($this->selectedImageFromManager) {
             $iconPath = $this->selectedImageFromManager;
@@ -299,8 +299,7 @@ class Menu extends Component
             $item['zajunaIcon'] = $this->selectedZajunaIcon;
             $item['icon'] = null; // Limpiar imagen cuando se usa Zajuna
         } elseif ($this->icon) {
-            $this->icon->store('menu', 'public');
-            $storedPath = $this->icon->store('menu', 'public');
+            $storedPath = FileUpload::storeWithOriginalName($this->icon, 'menu', 'public');
             $item['icon'] = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
             $item['zajunaIcon'] = null; // Limpiar icono Zajuna cuando se usa imagen
         } elseif ($this->selectedImageFromManager) {

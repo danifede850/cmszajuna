@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Livewire\Attributes\Reactive;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Helpers\FileUpload;
 
 class Video extends Component
 {
@@ -134,7 +135,7 @@ class Video extends Component
     public function updatedVideoFile()
     {
         if ($this->videoFile) {
-            $path = $this->videoFile->store('videos', 'public');
+            $path = FileUpload::storeWithOriginalName($this->videoFile, 'videos', 'public');
             $this->src = Storage::url($path);
             $this->reset('videoFile');
         }

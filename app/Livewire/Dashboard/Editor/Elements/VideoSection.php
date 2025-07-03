@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard\Editor\Elements;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
+use App\Helpers\FileUpload;
 
 class VideoSection extends Component
 {
@@ -146,7 +147,7 @@ class VideoSection extends Component
         ]);
 
         if ($this->iconFile) {
-            $path = $this->iconFile->store('icons', 'public');
+            $path = FileUpload::storeWithOriginalName($this->iconFile, 'icons', 'public');
             $this->buttonIcon = '/storage/' . $path;
             
             // Limpiar icono Zajuna cuando se sube archivo

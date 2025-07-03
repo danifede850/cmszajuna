@@ -253,11 +253,9 @@ class FileManager extends Component
                 }
             }
             
-            // Si ya existe un archivo con el mismo nombre, añadimos un timestamp
+            // Si ya existe un archivo con el mismo nombre, lo eliminamos para sobrescribirlo con el nuevo
             if (Storage::disk($this->disk)->exists($path)) {
-                $nameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
-                $filename = $nameWithoutExt . '_' . time() . '.' . $extension;
-                $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
+                Storage::disk($this->disk)->delete($path);
             }
             
             // Intentar guardar el archivo
@@ -334,11 +332,9 @@ class FileManager extends Component
                         }
                     }
                     
-                    // Si ya existe un archivo con el mismo nombre, añadimos un timestamp
+                    // Si ya existe un archivo con el mismo nombre, lo eliminamos para sobrescribirlo con el nuevo
                     if (Storage::disk($this->disk)->exists($path)) {
-                        $nameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
-                        $filename = $nameWithoutExt . '_' . time() . '_' . $index . '.' . $extension;
-                        $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
+                        Storage::disk($this->disk)->delete($path);
                     }
                     
                     // Intentar guardar el archivo

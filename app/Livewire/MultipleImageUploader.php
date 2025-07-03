@@ -91,11 +91,9 @@ class MultipleImageUploader extends Component
                     $extension = $image->getClientOriginalExtension();
                     $path = $this->uploadPath ? $this->uploadPath . '/' . $filename : $filename;
                     
-                    // Si ya existe un archivo con el mismo nombre, añadimos un timestamp
+                    // Si ya existe un archivo con el mismo nombre, lo eliminamos para sobrescribirlo con el nuevo
                     if (Storage::disk($this->disk)->exists($path)) {
-                        $nameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
-                        $filename = $nameWithoutExt . '_' . time() . '_' . $index . '.' . $extension;
-                        $path = $this->uploadPath ? $this->uploadPath . '/' . $filename : $filename;
+                        Storage::disk($this->disk)->delete($path);
                     }
                     
                     // Guardar la imagen

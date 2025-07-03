@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Helpers\FileUpload;
 
 class IconText extends Component
 {
@@ -165,7 +166,7 @@ class IconText extends Component
                 'image' => 'required|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
             ]);
 
-            $imagePath = $this->image->store('images', 'public');
+            $imagePath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
             $this->content['image'] = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
             $this->hasChanges = true;
         } elseif (is_string($this->image)) {
