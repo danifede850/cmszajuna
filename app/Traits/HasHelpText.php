@@ -71,7 +71,7 @@ trait HasHelpText
     /**
      * Obtiene ayuda contextual basada en el tipo de componente
      * 
-     * @param string $componentType Tipo de componente (section, image, video, etc.)
+     * @param string $componentType Tipo de componente (section, image, menu, etc.)
      * @return array
      */
     public function getComponentHelp(string $componentType): array
@@ -79,7 +79,6 @@ trait HasHelpText
         return match($componentType) {
             'section' => $this->getCategoryHelp('sections'),
             'image' => $this->getCategoryHelp('images'),
-            'video' => $this->getCategoryHelp('videos'),
             'menu' => $this->getCategoryHelp('menus'),
             'separator' => $this->getCategoryHelp('separators'),
             'slider' => $this->getCategoryHelp('sliders'),

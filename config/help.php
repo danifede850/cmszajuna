@@ -29,10 +29,7 @@ return [
         'use_custom_size' => 'Activa esta opción para usar dimensiones personalizadas en lugar del tamaño original.',
     ],
 
-    'videos' => [
-        'src' => 'URL del video que deseas reproducir.',
-        'background' => 'Color de fondo del reproductor de video.',
-    ],
+
 
     'menus' => [
         'items' => 'Lista de elementos que aparecerán en el menú de navegación.',
@@ -174,7 +171,7 @@ return [
         
         // Elementos multimedia
         'image' => 'Añade imágenes con opciones de redimensionado, enlaces y texto alternativo para accesibilidad.',
-        'video' => 'Integra videos locales o externos con controles personalizables y reproducción automática.',
+
         'youtube' => 'Inserta videos de YouTube de forma optimizada, responsive y con carga diferida.',
         'twitter' => 'Embebe contenido de Twitter (posts, hilos) de forma nativa en tu página.',
         
