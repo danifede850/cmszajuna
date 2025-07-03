@@ -1,16 +1,54 @@
 <x-landing.elements :content="$content">
     @if (!empty($content['src']))
-        <div class="relative">
-            <video class="w-full aspect-video rounded-2xl" controls controlsList="nodownload" preload="metadata">
-                <source src="{{ $content['src'] }}" type="video/mp4">
-                <source src="{{ $content['src'] }}" type="video/webm">
-                <source src="{{ $content['src'] }}" type="video/ogg">
-                Tu navegador no soporta el elemento de video.
-            </video>
+        @php
+            // Configuración del fondo y título
+            $backgroundColor = $content['backgroundColor'] ?? '#000000';
+            $showTitle = $content['showTitle'] ?? true;
+            $titlePosition = $content['titlePosition'] ?? 'top';
             
-            @if(!empty($content['title']))
-                <div class="absolute bottom-4 left-4 bg-black bg-opacity-70 text-white px-3 py-1 rounded-md">
-                    <h3 class="text-sm font-semibold">{{ $content['title'] }}</h3>
+            // Configuración del tamaño personalizado
+            $style = '';
+            if (isset($content['useCustomSize']) && $content['useCustomSize']) {
+                $styles = [];
+                if (!empty($content['width'])) {
+                    $styles[] = 'width: ' . $content['width'] . ($content['widthUnit'] ?? 'px');
+                }
+                if (!empty($content['height'])) {
+                    $styles[] = 'height: ' . $content['height'] . ($content['heightUnit'] ?? 'px');
+                }
+                $style = implode('; ', $styles);
+            }
+            
+            $videoClasses = (!isset($content['useCustomSize']) || !$content['useCustomSize']) ? 'w-full aspect-video rounded-2xl' : 'rounded-2xl';
+        @endphp
+        
+        <div class="w-full rounded-2xl overflow-hidden" style="background-color: {{ $backgroundColor }};">
+            <!-- Título encima del video -->
+            @if(!empty($content['title']) && $showTitle && $titlePosition === 'top')
+                <div class="px-6 py-4 text-center">
+                    <h3 class="text-xl font-bold text-white drop-shadow-lg">{{ $content['title'] }}</h3>
+                </div>
+            @endif
+            
+            <div class="relative">
+                <video 
+                    class="{{ $videoClasses }}" 
+                    controls 
+                    controlsList="nodownload" 
+                    preload="metadata"
+                    @if($style) style="{{ $style }}" @endif
+                >
+                    <source src="{{ $content['src'] }}" type="video/mp4">
+                    <source src="{{ $content['src'] }}" type="video/webm">
+                    <source src="{{ $content['src'] }}" type="video/ogg">
+                    Tu navegador no soporta el elemento de video.
+                </video>
+            </div>
+            
+            <!-- Título debajo del video -->
+            @if(!empty($content['title']) && $showTitle && $titlePosition === 'bottom')
+                <div class="px-6 py-4 text-center">
+                    <h3 class="text-xl font-bold text-white drop-shadow-lg">{{ $content['title'] }}</h3>
                 </div>
             @endif
         </div>

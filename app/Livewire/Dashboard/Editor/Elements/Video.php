@@ -35,6 +35,11 @@ class Video extends Component
     public $heightUnit;
     public $useCustomSize;
     
+    // Propiedades para fondo y título
+    public $backgroundColor;
+    public $showTitle;
+    public $titlePosition;
+    
     public $disk = 'public';
     
     public function mount()
@@ -54,6 +59,11 @@ class Video extends Component
         $this->height = $this->content['height'] ?? '';
         $this->heightUnit = $this->content['heightUnit'] ?? 'px';
         $this->useCustomSize = $this->content['useCustomSize'] ?? false;
+        
+        // Inicializar propiedades de fondo y título
+        $this->backgroundColor = $this->content['backgroundColor'] ?? '#000000';
+        $this->showTitle = $this->content['showTitle'] ?? true;
+        $this->titlePosition = $this->content['titlePosition'] ?? 'top';
         
         $this->refreshFiles();
     }
@@ -228,6 +238,11 @@ class Video extends Component
         $this->hasChanges = true;
     }
     
+    public function updateBackground()
+    {
+        $this->hasChanges = true;
+    }
+    
     public function saveChanges()
     {
         $this->validate([
@@ -237,6 +252,8 @@ class Video extends Component
             'height' => 'nullable|numeric|min:0',
             'widthUnit' => 'nullable|string|in:px,%,rem,em,vw,vh',
             'heightUnit' => 'nullable|string|in:px,%,rem,em,vw,vh',
+            'backgroundColor' => 'nullable|string',
+            'titlePosition' => 'nullable|string|in:top,bottom',
         ]);
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -248,6 +265,9 @@ class Video extends Component
             'height' => $this->height,
             'heightUnit' => $this->heightUnit,
             'useCustomSize' => $this->useCustomSize,
+            'backgroundColor' => $this->backgroundColor,
+            'showTitle' => $this->showTitle,
+            'titlePosition' => $this->titlePosition,
         ]);
         
         $this->hasChanges = false;

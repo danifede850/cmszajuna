@@ -14,31 +14,47 @@
                     }
                     $style = implode('; ', $styles);
                 }
+                
+                // Configuración del fondo
+                $backgroundColor = $content['backgroundColor'] ?? '#000000';
+                $showTitle = $content['showTitle'] ?? true;
+                $titlePosition = $content['titlePosition'] ?? 'top';
             @endphp
             @php
                 $previewClasses = (!isset($content['useCustomSize']) || !$content['useCustomSize']) ? 'w-full h-full object-cover' : 'object-cover';
                 $previewStyle = $style;
             @endphp
-            <div class="relative">
-                <video 
-                    class="{{ $previewClasses }}" 
-                    controls 
-                    controlsList="nodownload" 
-                    preload="metadata"
-                    @if($previewStyle) style="{{ $previewStyle }}" @endif
-                >
-                    <source src="{{ $content['src'] }}" type="video/mp4">
-                    <source src="{{ $content['src'] }}" type="video/webm">
-                    <source src="{{ $content['src'] }}" type="video/ogg">
-                    Tu navegador no soporta el elemento de video.
-                </video>
-                
-                @if(!empty($content['title']))
-                    <div class="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white px-3 py-1 rounded-md">
-                        <h3 class="text-sm font-semibold">{{ $content['title'] }}</h3>
+            
+            <div class="w-full p-1 rounded-t-lg" style="background-color: {{ $backgroundColor }};">
+                <!-- Título encima del video -->
+                @if(!empty($content['title']) && $showTitle && $titlePosition === 'top')
+                    <div class="px-4 py-3 text-center">
+                        <h3 class="text-lg font-semibold text-white drop-shadow-lg">{{ $content['title'] }}</h3>
                     </div>
-            @endif
-        </div>
+                @endif
+                
+                <div class="relative">
+                    <video 
+                        class="{{ $previewClasses }}" 
+                        controls 
+                        controlsList="nodownload" 
+                        preload="metadata"
+                        @if($previewStyle) style="{{ $previewStyle }}" @endif
+                    >
+                        <source src="{{ $content['src'] }}" type="video/mp4">
+                        <source src="{{ $content['src'] }}" type="video/webm">
+                        <source src="{{ $content['src'] }}" type="video/ogg">
+                        Tu navegador no soporta el elemento de video.
+                    </video>
+                </div>
+                
+                <!-- Título debajo del video -->
+                @if(!empty($content['title']) && $showTitle && $titlePosition === 'bottom')
+                    <div class="px-4 py-3 text-center">
+                        <h3 class="text-lg font-semibold text-white drop-shadow-lg">{{ $content['title'] }}</h3>
+                    </div>
+                @endif
+            </div>
     @else
             <div
                 class="w-full aspect-video flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
@@ -243,6 +259,72 @@
                     @endif
                 </div>
                                 </div>
+                                
+            <!-- Configuración de fondo y título -->
+            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                <flux:heading size="sm">Fondo y título</flux:heading>
+                
+                <div class="mt-4 space-y-4">
+                    <!-- Mostrar título -->
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <flux:checkbox wire:model.live="showTitle" wire:change="updateBackground" label="Mostrar título" />
+                            <x-help-tooltip content="Activa esta opción para mostrar el título del video" />
+                        </div>
+                    </div>
+                    
+                    @if($showTitle)
+                        <!-- Posición del título -->
+                        <div>
+                            <flux:field>
+                                <flux:label>Posición del título</flux:label>
+                                <flux:select wire:model.live="titlePosition" wire:change="updateBackground">
+                                    <option value="top">Encima del video</option>
+                                    <option value="bottom">Debajo del video</option>
+                                </flux:select>
+                            </flux:field>
+                        </div>
+                    @endif
+                    
+                    <!-- Color de fondo -->
+                    <div>
+                        <flux:field>
+                            <flux:label>Color de fondo</flux:label>
+                            <div class="flex items-center gap-2">
+                                <flux:input 
+                                    wire:model.live="backgroundColor" 
+                                    wire:change="updateBackground"
+                                    type="color" 
+                                    class="w-12 h-8" 
+                                />
+                                <flux:input 
+                                    wire:model.live="backgroundColor" 
+                                    wire:change="updateBackground"
+                                    type="text" 
+                                    placeholder="#000000" 
+                                    class="flex-1"
+                                />
+                                <x-help-tooltip content="Color de fondo que aparecerá detrás del video y título" />
+                            </div>
+                        </flux:field>
+                        @error('backgroundColor') 
+                            <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                        @enderror
+                    </div>
+                    
+                    <!-- Vista previa del fondo -->
+                    <div class="bg-white dark:bg-zinc-900 rounded-lg p-3 border">
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">Vista previa:</p>
+                        <div class="w-full h-20 rounded-lg flex items-center justify-center" style="background-color: {{ $backgroundColor }};">
+                            @if($showTitle && !empty($title))
+                                <span class="text-white text-sm font-semibold drop-shadow-lg">{{ $title ?: 'Título del video' }}</span>
+                            @else
+                                <span class="text-white text-xs opacity-75">Fondo del video</span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
                                 
             <!-- Configuración del bloque -->
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
