@@ -65,7 +65,7 @@ return [
         'landing' => [
             'max_components_per_page' => 50,
             'allowed_types' => [
-                'section', 'image', 'youtube', 'slider',
+                'section', 'image', 'video', 'youtube', 'slider',
                 'menu', 'info', 'desplegable', 'niveles', 'separator',
                 'login', 'twitter', 'info-card', 'video-section', 'campesena-desplegable'
             ],

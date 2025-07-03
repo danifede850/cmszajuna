@@ -16,15 +16,46 @@ class FileUpload
      *
      * @return string Ruta relativa donde quedó guardado (igual que storeAs)
      */
-    public static function storeWithOriginalName(UploadedFile $file, string $folder = '', string $disk = 'public'): string
+    public static function storeWithOriginalName(UploadedFile $file, string $folder = '', string $disk = 'public'): ?string
     {
-        $filename = $file->getClientOriginalName();
-        $path = $folder ? $folder . '/' . $filename : $filename;
+        try {
+            if (!$file->isValid()) {
+                throw new \Exception('El archivo no es válido o está corrupto.');
+            }
 
-        if (Storage::disk($disk)->exists($path)) {
-            Storage::disk($disk)->delete($path);
+            $filename = $file->getClientOriginalName();
+            
+            // Sanitizar el nombre del archivo
+            $filename = preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
+            
+            $path = $folder ? $folder . '/' . $filename : $filename;
+
+            // Verificar si el disco existe
+            if (!in_array($disk, array_keys(config('filesystems.disks')))) {
+                throw new \Exception('El disco especificado no existe.');
+            }
+
+            // Verificar permisos de escritura en el disco
+            if (!Storage::disk($disk)->getDriver()->getAdapter()->getPathPrefix()) {
+                throw new \Exception('No hay permisos de escritura en el disco.');
+            }
+
+            // Eliminar archivo existente si existe
+            if (Storage::disk($disk)->exists($path)) {
+                Storage::disk($disk)->delete($path);
+            }
+
+            $result = $file->storeAs($folder, $filename, $disk);
+            
+            if (!$result || !Storage::disk($disk)->exists($path)) {
+                throw new \Exception('Error al guardar el archivo.');
+            }
+
+            return $result;
+
+        } catch (\Exception $e) {
+            \Log::error('Error en FileUpload::storeWithOriginalName: ' . $e->getMessage());
+            return null;
         }
-
-        return $file->storeAs($folder, $filename, $disk);
     }
 } 

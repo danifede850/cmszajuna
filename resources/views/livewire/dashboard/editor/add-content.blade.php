@@ -5,7 +5,7 @@
     // Textos de ayuda para cada elemento
     helpTexts: {
         'image': '{{ config('help.add_content.image') }}',
-
+        'video': '{{ config('help.add_content.video') }}',
         'youtube': '{{ config('help.add_content.youtube') }}',
         'twitter': '{{ config('help.add_content.twitter') }}',
         'separator': '{{ config('help.add_content.separator') }}',
@@ -45,7 +45,14 @@
             heightUnit: 'px',
             useCustomSize: false,
         },
-
+        {
+            type: 'video',
+            icon: 'video',
+            colspan: 1,
+            src: '',
+            title: '',
+            background: '#f3f4f6',
+        },
         {
             type: 'youtube',
             icon: 'youtube',

@@ -222,12 +222,15 @@ class Header extends Component
                 }
                 break;
                 
-            case 'image':
+                        case 'image':
                 // Para imágenes, incluir la URL o descripción
                 $details = isset($component['content']['alt']) ? $component['content']['alt'] : 'Imagen sin descripción';
                 break;
                 
-
+            case 'video':
+                // Para videos, incluir el título o URL
+                $details = isset($component['content']['title']) ? $component['content']['title'] : 'Video';
+                break;
                 
             case 'form':
                 // Para formularios, incluir el tipo
@@ -258,6 +261,7 @@ class Header extends Component
         return match($type) {
             'text' => 'Texto',
             'image' => 'Imagen',
+            'video' => 'Video',
             'playlist-videos' => 'Lista de Reproducción',
             'gallery' => 'Galería',
             'form' => 'Formulario',

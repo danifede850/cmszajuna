@@ -20,7 +20,7 @@ return [
         'section_padding' => 'Espacio interno de la sección. Controla la distancia entre el borde y el contenido interno (ej: 20px).',
     ],
 
-    'images' => [
+        'images' => [
         'src' => 'URL o ruta de la imagen que deseas mostrar.',
         'alt' => 'Texto alternativo para accesibilidad. Describe la imagen para usuarios con discapacidades visuales.',
         'redirect' => 'URL a la que se redirigirá al hacer clic en la imagen. Déjalo vacío si no quieres redirección.',
@@ -29,7 +29,13 @@ return [
         'use_custom_size' => 'Activa esta opción para usar dimensiones personalizadas en lugar del tamaño original.',
     ],
 
+    'videos' => [
+        'src' => 'URL del video que deseas reproducir.',
+        'title' => 'Título opcional que aparecerá superpuesto en el video.',
+        'background' => 'Color de fondo del reproductor de video.',
+    ],
 
+ 
 
     'menus' => [
         'items' => 'Lista de elementos que aparecerán en el menú de navegación.',
@@ -171,7 +177,7 @@ return [
         
         // Elementos multimedia
         'image' => 'Añade imágenes con opciones de redimensionado, enlaces y texto alternativo para accesibilidad.',
-
+        'video' => 'Integra videos locales con controles personalizables y reproducción manual.',
         'youtube' => 'Inserta videos de YouTube de forma optimizada, responsive y con carga diferida.',
         'twitter' => 'Embebe contenido de Twitter (posts, hilos) de forma nativa en tu página.',
         

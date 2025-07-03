@@ -25,7 +25,7 @@ class PageActivitySeeder extends Seeder
         }
         
         $sectionNames = ['Hero', 'Características', 'Servicios', 'Testimonios', 'Contacto', 'Galería', 'Formulario', 'Mapa', 'Equipo', 'FAQ'];
-        $componentTypes = ['Texto', 'Imagen', 'Formulario', 'Mapa', 'Galería', 'Grid', 'Carrusel', 'Botón', 'Tarjeta'];
+        $componentTypes = ['Texto', 'Imagen', 'Video', 'Formulario', 'Mapa', 'Galería', 'Grid', 'Carrusel', 'Botón', 'Tarjeta'];
         $actionTypes = ['created', 'edited', 'deleted'];
         
         // Crear 20 registros de actividad de ejemplo

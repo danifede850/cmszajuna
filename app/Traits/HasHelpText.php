@@ -79,6 +79,7 @@ trait HasHelpText
         return match($componentType) {
             'section' => $this->getCategoryHelp('sections'),
             'image' => $this->getCategoryHelp('images'),
+            'video' => $this->getCategoryHelp('videos'),
             'menu' => $this->getCategoryHelp('menus'),
             'separator' => $this->getCategoryHelp('separators'),
             'slider' => $this->getCategoryHelp('sliders'),

@@ -104,7 +104,7 @@
                                             @if($componentDetail['type'] == 'Sección') text-emerald-600 dark:text-emerald-400
                                             @elseif($componentDetail['type'] == 'Texto') text-purple-600 dark:text-purple-400
                                             @elseif($componentDetail['type'] == 'Imagen') text-amber-600 dark:text-amber-400
-
+                                            @elseif($componentDetail['type'] == 'Video') text-green-600 dark:text-green-400
                                             @elseif($componentDetail['type'] == 'Formulario') text-indigo-600 dark:text-indigo-400
                                             @elseif($componentDetail['type'] == 'Mapa') text-blue-600 dark:text-blue-400
                                             @elseif($componentDetail['type'] == 'Galería') text-red-600 dark:text-red-400
