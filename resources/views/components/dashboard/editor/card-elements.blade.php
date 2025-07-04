@@ -1,5 +1,5 @@
 @props(['content', 'icon'])
-<div class="grid grid-cols-{{ $content['columns'] ?? 1 }} col-span-{{ $content['colspan'] ?? 1 }} border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit"
+<div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit @if(isset($content['columns'])) grid grid-cols-{{ $content['columns'] }} @else grid grid-cols-1 @endif"
     x-data="{
     content: @entangle('content').live,
 

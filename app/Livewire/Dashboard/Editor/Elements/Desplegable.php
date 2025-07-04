@@ -3,9 +3,12 @@
 namespace App\Livewire\Dashboard\Editor\Elements;
 
 use Livewire\Component;
+use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\Storage;
 
 class Desplegable extends Component
 {
+    use WithFileUploads;
     public $content;
     
     // Propiedades para edición
@@ -20,6 +23,58 @@ class Desplegable extends Component
     public $sniesCode;
     public $editingIndex = null;
     public $hasChanges = false;
+    
+    // Iconos personalizados para cada elemento
+    public $pdfIcon = '';
+    public $videoIcon = '';
+    public $offerIcon = '';
+    
+    // Propiedades para iconos Zajuna específicos de elementos
+    public $showIconSelector = null; // 'pdf', 'video', 'offer' o null
+    
+    // Propiedades para el gestor de archivos
+    public $showFileManager = false;
+    public $files = [];
+    public $directories = [];
+    public $currentPath = '';
+    public $disk = 'public';
+    public $currentIconType = null; // 'pdf', 'video', 'offer'
+    
+    // Imágenes específicas del gestor
+    public $pdfImage = '';
+    public $videoImage = '';
+    public $offerImage = '';
+    
+    // Propiedades para subir archivos
+    public $uploadingPdfIcon = null;
+    public $uploadingVideoIcon = null;
+    public $uploadingOfferIcon = null;
+    
+    // Lista de iconos Zajuna disponibles
+    public $availableZajunaIcons = [
+        'zicon-247', 'zicon-a', 'zicon-a-', 'zicon-add', 'zicon-administration-server',
+        'zicon-alert', 'zicon-api', 'zicon-assitent', 'zicon-calendar-check', 'zicon-calendar',
+        'zicon-campesena', 'zicon-camp', 'zicon-cancel', 'zicon-certificated', 'zicon-change-image',
+        'zicon-change', 'zicon-clock', 'zicon-closed-eyes', 'zicon-color', 'zicon-computer',
+        'zicon-conference', 'zicon-contrast', 'zicon-conversation-1', 'zicon-conversation', 'zicon-cv',
+        'zicon-dashboard', 'zicon-data-analyze', 'zicon-dislexia', 'zicon-document', 'zicon-down',
+        'zicon-download-1', 'zicon-download', 'zicon-edit-text', 'zicon-edit', 'zicon-educate',
+        'zicon-email', 'zicon-employment-sector', 'zicon-evidence-a', 'zicon-evidence', 'zicon-excelent',
+        'zicon-facebook', 'zicon-facetime', 'zicon-farmer', 'zicon-feedback', 'zicon-feel',
+        'zicon-feel1', 'zicon-field', 'zicon-folder', 'zicon-graduate', 'zicon-hans',
+        'zicon-help-world', 'zicon-help', 'zicon-home', 'zicon-id', 'zicon-instagram',
+        'zicon-instruction', 'zicon-instructors', 'zicon-integration', 'zicon-investigation-1', 'zicon-investigation',
+        'zicon-key', 'zicon-lawer', 'zicon-left', 'zicon-level', 'zicon-library',
+        'zicon-listen', 'zicon-loading', 'zicon-location', 'zicon-locker', 'zicon-logo-zajuna',
+        'zicon-marketing', 'zicon-mensaje', 'zicon-menu', 'zicon-mic', 'zicon-mic-off',
+        'zicon-microphone', 'zicon-money', 'zicon-monitor', 'zicon-moon', 'zicon-navigation',
+        'zicon-next', 'zicon-notification', 'zicon-ok', 'zicon-open-eyes', 'zicon-pause',
+        'zicon-pdf', 'zicon-people', 'zicon-phone', 'zicon-plus', 'zicon-previous',
+        'zicon-print', 'zicon-question', 'zicon-refresh', 'zicon-right', 'zicon-save',
+        'zicon-search', 'zicon-security', 'zicon-send-mensagge', 'zicon-settings', 'zicon-star',
+        'zicon-support', 'zicon-team', 'zicon-time', 'zicon-training', 'zicon-upload',
+        'zicon-user-review', 'zicon-verified', 'zicon-video', 'zicon-youtube'
+    ];
     
     public function mount()
     {
@@ -70,9 +125,15 @@ class Desplegable extends Component
             'offerText' => $this->offerText,
             'tipoFormacion' => $this->tipoFormacion,
             'sniesCode' => $this->sniesCode,
+            'pdfIcon' => $this->pdfIcon,
+            'videoIcon' => $this->videoIcon,
+            'offerIcon' => $this->offerIcon,
+            'pdfImage' => $this->pdfImage,
+            'videoImage' => $this->videoImage,
+            'offerImage' => $this->offerImage,
         ];
         
-        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode']);
+        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon']);
         $this->hasChanges = true;
     }
     
@@ -88,6 +149,12 @@ class Desplegable extends Component
         $this->offerText = $item['offerText'] ?? 'Ver oferta';
         $this->tipoFormacion = $item['tipoFormacion'] ?? '';
         $this->sniesCode = $item['sniesCode'] ?? '110731';
+        $this->pdfIcon = $item['pdfIcon'] ?? '';
+        $this->videoIcon = $item['videoIcon'] ?? '';
+        $this->offerIcon = $item['offerIcon'] ?? '';
+        $this->pdfImage = $item['pdfImage'] ?? '';
+        $this->videoImage = $item['videoImage'] ?? '';
+        $this->offerImage = $item['offerImage'] ?? '';
     }
     
     public function updateItem()
@@ -114,8 +181,14 @@ class Desplegable extends Component
         $item['offerText'] = $this->offerText;
         $item['tipoFormacion'] = $this->tipoFormacion;
         $item['sniesCode'] = $this->sniesCode;
+        $item['pdfIcon'] = $this->pdfIcon;
+        $item['videoIcon'] = $this->videoIcon;
+        $item['offerIcon'] = $this->offerIcon;
+        $item['pdfImage'] = $this->pdfImage;
+        $item['videoImage'] = $this->videoImage;
+        $item['offerImage'] = $this->offerImage;
         
-        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode', 'editingIndex']);
+        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon', 'editingIndex']);
         $this->hasChanges = true;
     }
     
@@ -153,11 +226,192 @@ class Desplegable extends Component
         $this->hasChanges = true;
     }
     
+
+    
+    // Métodos para iconos específicos de elementos
+    public function selectPdfIcon($iconClass)
+    {
+        $this->pdfIcon = $iconClass;
+        $this->pdfImage = ''; // Limpiar imagen del gestor
+        $this->hasChanges = true;
+    }
+    
+    public function selectVideoIcon($iconClass)
+    {
+        $this->videoIcon = $iconClass;
+        $this->videoImage = ''; // Limpiar imagen del gestor
+        $this->hasChanges = true;
+    }
+    
+    public function selectOfferIcon($iconClass)
+    {
+        $this->offerIcon = $iconClass;
+        $this->offerImage = ''; // Limpiar imagen del gestor
+        $this->hasChanges = true;
+    }
+    
+    public function clearPdfIcon()
+    {
+        $this->pdfIcon = '';
+        $this->pdfImage = '';
+        $this->hasChanges = true;
+    }
+    
+    public function clearVideoIcon()
+    {
+        $this->videoIcon = '';
+        $this->videoImage = '';
+        $this->hasChanges = true;
+    }
+    
+    public function clearOfferIcon()
+    {
+        $this->offerIcon = '';
+        $this->offerImage = '';
+        $this->hasChanges = true;
+    }
+    
+    // Métodos para el gestor de archivos
+    public function openFileManager($iconType)
+    {
+        $this->currentIconType = $iconType;
+        $this->showFileManager = true;
+        $this->loadFiles();
+    }
+    
+    public function loadFiles()
+    {
+        try {
+            $path = $this->currentPath;
+            $contents = Storage::disk($this->disk)->listContents($path, false);
+            
+            $this->directories = [];
+            $this->files = [];
+            
+            foreach ($contents as $item) {
+                if ($item['type'] === 'dir') {
+                    $this->directories[] = [
+                        'name' => basename($item['path']),
+                        'path' => $item['path']
+                    ];
+                } elseif ($item['type'] === 'file' && $this->isImageFile($item['path'])) {
+                    $this->files[] = [
+                        'name' => basename($item['path']),
+                        'path' => $item['path'],
+                        'url' => Storage::disk($this->disk)->url($item['path'])
+                    ];
+                }
+            }
+            
+            // Ordenar directorios y archivos alfabéticamente
+            usort($this->directories, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+            usort($this->files, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+            
+        } catch (\Exception $e) {
+            $this->directories = [];
+            $this->files = [];
+        }
+    }
+    
+    private function isImageFile($path)
+    {
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        return in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp']);
+    }
+    
+    public function navigateTo($directory)
+    {
+        $this->currentPath = $directory;
+        $this->loadFiles();
+    }
+    
+    public function navigateUp()
+    {
+        if (empty($this->currentPath)) {
+            return;
+        }
+        
+        $parentPath = dirname($this->currentPath);
+        if ($parentPath === '.') {
+            $parentPath = '';
+        }
+        $this->currentPath = $parentPath;
+        $this->loadFiles();
+    }
+    
+    public function selectImageFromManager($imageUrl)
+    {
+        if ($this->currentIconType === 'pdf') {
+            $this->pdfIcon = ''; // Limpiar icono Zajuna
+            $this->pdfImage = $imageUrl;
+        } elseif ($this->currentIconType === 'video') {
+            $this->videoIcon = ''; // Limpiar icono Zajuna
+            $this->videoImage = $imageUrl;
+        } elseif ($this->currentIconType === 'offer') {
+            $this->offerIcon = ''; // Limpiar icono Zajuna
+            $this->offerImage = $imageUrl;
+        }
+        
+        $this->showFileManager = false;
+        $this->hasChanges = true;
+    }
+    
+    // Métodos para subir archivos
+    public function uploadPdfIcon()
+    {
+        $this->validate([
+            'uploadingPdfIcon' => 'required|image|max:2048', // 2MB máximo
+        ]);
+        
+        $path = $this->uploadingPdfIcon->store('icons', 'public');
+        $url = Storage::disk('public')->url($path);
+        
+        // Limpiar otros iconos y establecer la nueva imagen
+        $this->pdfIcon = '';
+        $this->pdfImage = $url;
+        $this->uploadingPdfIcon = null;
+        $this->hasChanges = true;
+    }
+    
+    public function uploadVideoIcon()
+    {
+        $this->validate([
+            'uploadingVideoIcon' => 'required|image|max:2048', // 2MB máximo
+        ]);
+        
+        $path = $this->uploadingVideoIcon->store('icons', 'public');
+        $url = Storage::disk('public')->url($path);
+        
+        // Limpiar otros iconos y establecer la nueva imagen
+        $this->videoIcon = '';
+        $this->videoImage = $url;
+        $this->uploadingVideoIcon = null;
+        $this->hasChanges = true;
+    }
+    
+    public function uploadOfferIcon()
+    {
+        $this->validate([
+            'uploadingOfferIcon' => 'required|image|max:2048', // 2MB máximo
+        ]);
+        
+        $path = $this->uploadingOfferIcon->store('icons', 'public');
+        $url = Storage::disk('public')->url($path);
+        
+        // Limpiar otros iconos y establecer la nueva imagen
+        $this->offerIcon = '';
+        $this->offerImage = $url;
+        $this->uploadingOfferIcon = null;
+        $this->hasChanges = true;
+    }
+    
     public function saveChanges()
     {
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'], 
-            'colspan' => $this->colspan
+            'colspan' => $this->colspan,
+            'icon' => $this->content['icon'],
+            'type' => $this->content['type'] ?? 'desplegable'
         ]);
         
         $this->hasChanges = false;

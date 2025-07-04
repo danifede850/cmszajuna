@@ -36,7 +36,13 @@
                                     <a href="{{ $item['pdfUrl'] }}" target="_blank"
                                         class="text-[#04324d] hover:text-primary-800 dark:text-primary-400 hover:underline font-medium flex items-center gap-3">
                                         Ver PDF
-                                        <flux:icon name="scroll-text" class="w-5 h-5" />
+                                        @if(!empty($item['pdfImage']))
+                                            <img src="{{ $item['pdfImage'] }}" alt="Icono PDF" class="w-5 h-5 object-cover rounded">
+                                        @elseif(!empty($item['pdfIcon']))
+                                            <i class="{{ $item['pdfIcon'] }} text-[#04324d]" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @else
+                                            <flux:icon name="scroll-text" class="w-5 h-5" />
+                                        @endif
                                     </a>
                                 </div>
                                 @endif
@@ -46,7 +52,13 @@
                                     <a href="{{ $item['videoUrl'] }}" target="_blank"
                                         class="text-[#04324d] hover:text-primary-800 dark:text-primary-400 hover:underline font-medium flex items-center gap-3">
                                         Ver Video
-                                        <flux:icon name="youtube" class="w-5 h-5" />
+                                        @if(!empty($item['videoImage']))
+                                            <img src="{{ $item['videoImage'] }}" alt="Icono Video" class="w-5 h-5 object-cover rounded">
+                                        @elseif(!empty($item['videoIcon']))
+                                            <i class="{{ $item['videoIcon'] }} text-[#04324d]" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @else
+                                            <flux:icon name="youtube" class="w-5 h-5" />
+                                        @endif
                                     </a>
                                 </div>
                                 @endif
@@ -56,16 +68,22 @@
                                     <a href="{{ $item['offerUrl'] ?? '#' }}" target="_blank"
                                         class="text-[#04324d] hover:text-primary-800 dark:text-primary-400 hover:underline font-medium flex items-center gap-3">
                                         {{ $item['offerText'] ?? 'Ver oferta' }}
-                                        <div class="flex items-center justify-center w-5 h-5">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                                                fill="none" stroke="#39a900" stroke-width="2" stroke-linecap="round"
-                                                stroke-linejoin="round">
-                                                <circle cx="12" cy="12" r="10" />
-                                                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-                                                <line x1="9" y1="9" x2="9.01" y2="9" />
-                                                <line x1="15" y1="9" x2="15.01" y2="9" />
-                                            </svg>
-                                        </div>
+                                        @if(!empty($item['offerImage']))
+                                            <img src="{{ $item['offerImage'] }}" alt="Icono Oferta" class="w-5 h-5 object-cover rounded">
+                                        @elseif(!empty($item['offerIcon']))
+                                            <i class="{{ $item['offerIcon'] }} text-[#39a900]" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @else
+                                            <div class="flex items-center justify-center w-5 h-5">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                                    fill="none" stroke="#39a900" stroke-width="2" stroke-linecap="round"
+                                                    stroke-linejoin="round">
+                                                    <circle cx="12" cy="12" r="10" />
+                                                    <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                                                    <line x1="9" y1="9" x2="9.01" y2="9" />
+                                                    <line x1="15" y1="9" x2="15.01" y2="9" />
+                                                </svg>
+                                            </div>
+                                        @endif
                                     </a>
                                 </div>
                                 @endif
@@ -76,7 +94,7 @@
             @endforeach
         </div>
     @else
-        <div class="w-full aspect-video flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
+        <div class="w-full min-h-[200px] flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
             <div class="text-zinc-400 dark:text-zinc-500 mb-2">
                 <flux:icon name="chevron-down" class="w-12 h-12" />
             </div>
@@ -139,6 +157,137 @@
                             <flux:input wire:model="videoUrl" label="URL del Video" placeholder="URL al video" />
                         </div>
 
+                        <!-- Selección de iconos personalizados -->
+                        <div class="col-span-12 border-t pt-4">
+                            <flux:heading size="xs">Iconos personalizados</flux:heading>
+                            <flux:text class="text-xs text-gray-500 mt-1">Selecciona iconos Zajuna para cada tipo de enlace</flux:text>
+                            
+                            <div class="grid grid-cols-3 gap-4 mt-4">
+                                <!-- Icono PDF -->
+                                <div class="space-y-2">
+                                    <flux:text class="text-xs font-medium">Icono PDF</flux:text>
+                                    @if($pdfIcon)
+                                        <div class="flex items-center gap-2 p-2 bg-blue-50 border rounded">
+                                            <i class="{{ $pdfIcon }}" style="font-size: 16px; font-family: 'zajunaicons' !important;"></i>
+                                            <flux:button wire:click="clearPdfIcon" variant="ghost" size="xs">×</flux:button>
+                                        </div>
+                                    @elseif($pdfImage)
+                                        <div class="flex items-center gap-2 p-2 bg-green-50 border rounded">
+                                            <img src="{{ $pdfImage }}" alt="Icono PDF" class="w-4 h-4 object-cover rounded">
+                                            <flux:text class="text-xs text-green-700">Del gestor</flux:text>
+                                            <flux:button wire:click="clearPdfIcon" variant="ghost" size="xs">×</flux:button>
+                                        </div>
+                                    @endif
+                                    <div class="space-y-1">
+                                        <flux:button wire:click="$set('showIconSelector', 'pdf')" variant="ghost" size="sm" class="w-full text-xs">
+                                            {{ $pdfIcon ? 'Cambiar Zajuna' : 'Icono Zajuna' }}
+                                        </flux:button>
+                                        <flux:button wire:click="openFileManager('pdf')" variant="outline" size="sm" class="w-full text-xs">
+                                            {{ $pdfImage ? 'Cambiar del gestor' : 'Elegir del gestor' }}
+                                        </flux:button>
+                                        <div class="space-y-1">
+                                            <input type="file" wire:model="uploadingPdfIcon" accept="image/*" class="hidden" id="upload-pdf-{{ $content['id'] }}">
+                                            <flux:button @click="document.getElementById('upload-pdf-{{ $content['id'] }}').click()" variant="primary" size="sm" class="w-full text-xs">
+                                                <flux:icon name="upload" class="w-3 h-3 mr-1" />
+                                                Subir archivo
+                                            </flux:button>
+                                            @if($uploadingPdfIcon)
+                                                <flux:button wire:click="uploadPdfIcon" variant="primary" size="sm" class="w-full text-xs bg-green-600 hover:bg-green-700">
+                                                    <div wire:loading.remove wire:target="uploadPdfIcon">Confirmar subida</div>
+                                                    <div wire:loading wire:target="uploadPdfIcon">Subiendo...</div>
+                                                </flux:button>
+                                            @endif
+                                            @error('uploadingPdfIcon') 
+                                                <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Icono Video -->
+                                <div class="space-y-2">
+                                    <flux:text class="text-xs font-medium">Icono Video</flux:text>
+                                    @if($videoIcon)
+                                        <div class="flex items-center gap-2 p-2 bg-blue-50 border rounded">
+                                            <i class="{{ $videoIcon }}" style="font-size: 16px; font-family: 'zajunaicons' !important;"></i>
+                                            <flux:button wire:click="clearVideoIcon" variant="ghost" size="xs">×</flux:button>
+                                        </div>
+                                    @elseif($videoImage)
+                                        <div class="flex items-center gap-2 p-2 bg-green-50 border rounded">
+                                            <img src="{{ $videoImage }}" alt="Icono Video" class="w-4 h-4 object-cover rounded">
+                                            <flux:text class="text-xs text-green-700">Del gestor</flux:text>
+                                            <flux:button wire:click="clearVideoIcon" variant="ghost" size="xs">×</flux:button>
+                                        </div>
+                                    @endif
+                                    <div class="space-y-1">
+                                        <flux:button wire:click="$set('showIconSelector', 'video')" variant="ghost" size="sm" class="w-full text-xs">
+                                            {{ $videoIcon ? 'Cambiar Zajuna' : 'Icono Zajuna' }}
+                                        </flux:button>
+                                        <flux:button wire:click="openFileManager('video')" variant="outline" size="sm" class="w-full text-xs">
+                                            {{ $videoImage ? 'Cambiar del gestor' : 'Elegir del gestor' }}
+                                        </flux:button>
+                                        <div class="space-y-1">
+                                            <input type="file" wire:model="uploadingVideoIcon" accept="image/*" class="hidden" id="upload-video-{{ $content['id'] }}">
+                                            <flux:button @click="document.getElementById('upload-video-{{ $content['id'] }}').click()" variant="primary" size="sm" class="w-full text-xs">
+                                                <flux:icon name="upload" class="w-3 h-3 mr-1" />
+                                                Subir archivo
+                                            </flux:button>
+                                            @if($uploadingVideoIcon)
+                                                <flux:button wire:click="uploadVideoIcon" variant="primary" size="sm" class="w-full text-xs bg-green-600 hover:bg-green-700">
+                                                    <div wire:loading.remove wire:target="uploadVideoIcon">Confirmar subida</div>
+                                                    <div wire:loading wire:target="uploadVideoIcon">Subiendo...</div>
+                                                </flux:button>
+                                            @endif
+                                            @error('uploadingVideoIcon') 
+                                                <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Icono Oferta -->
+                                <div class="space-y-2">
+                                    <flux:text class="text-xs font-medium">Icono Oferta</flux:text>
+                                    @if($offerIcon)
+                                        <div class="flex items-center gap-2 p-2 bg-blue-50 border rounded">
+                                            <i class="{{ $offerIcon }}" style="font-size: 16px; font-family: 'zajunaicons' !important;"></i>
+                                            <flux:button wire:click="clearOfferIcon" variant="ghost" size="xs">×</flux:button>
+                                        </div>
+                                    @elseif($offerImage)
+                                        <div class="flex items-center gap-2 p-2 bg-green-50 border rounded">
+                                            <img src="{{ $offerImage }}" alt="Icono Oferta" class="w-4 h-4 object-cover rounded">
+                                            <flux:text class="text-xs text-green-700">Del gestor</flux:text>
+                                            <flux:button wire:click="clearOfferIcon" variant="ghost" size="xs">×</flux:button>
+                                        </div>
+                                    @endif
+                                    <div class="space-y-1">
+                                        <flux:button wire:click="$set('showIconSelector', 'offer')" variant="ghost" size="sm" class="w-full text-xs">
+                                            {{ $offerIcon ? 'Cambiar Zajuna' : 'Icono Zajuna' }}
+                                        </flux:button>
+                                        <flux:button wire:click="openFileManager('offer')" variant="outline" size="sm" class="w-full text-xs">
+                                            {{ $offerImage ? 'Cambiar del gestor' : 'Elegir del gestor' }}
+                                        </flux:button>
+                                        <div class="space-y-1">
+                                            <input type="file" wire:model="uploadingOfferIcon" accept="image/*" class="hidden" id="upload-offer-{{ $content['id'] }}">
+                                            <flux:button @click="document.getElementById('upload-offer-{{ $content['id'] }}').click()" variant="primary" size="sm" class="w-full text-xs">
+                                                <flux:icon name="upload" class="w-3 h-3 mr-1" />
+                                                Subir archivo
+                                            </flux:button>
+                                            @if($uploadingOfferIcon)
+                                                <flux:button wire:click="uploadOfferIcon" variant="primary" size="sm" class="w-full text-xs bg-green-600 hover:bg-green-700">
+                                                    <div wire:loading.remove wire:target="uploadOfferIcon">Confirmar subida</div>
+                                                    <div wire:loading wire:target="uploadOfferIcon">Subiendo...</div>
+                                                </flux:button>
+                                            @endif
+                                            @error('uploadingOfferIcon') 
+                                                <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="col-span-12 border-t pt-4">
                             <flux:field>
                                 <flux:label>Botón de oferta</flux:label>
@@ -172,6 +321,8 @@
                         </div>
                     </div>
                 </div>
+
+
 
                 <!-- Edición de desplegable -->
                 @if($editingIndex !== null)
@@ -211,6 +362,137 @@
 
                             <div class="col-span-12">
                                 <flux:input wire:model="videoUrl" label="URL del Video" placeholder="URL al video" />
+                            </div>
+
+                            <!-- Selección de iconos personalizados en edición -->
+                            <div class="col-span-12 border-t pt-4">
+                                <flux:heading size="xs">Iconos personalizados</flux:heading>
+                                <flux:text class="text-xs text-gray-500 mt-1">Selecciona iconos Zajuna para cada tipo de enlace</flux:text>
+                                
+                                <div class="grid grid-cols-3 gap-4 mt-4">
+                                    <!-- Icono PDF -->
+                                    <div class="space-y-2">
+                                        <flux:text class="text-xs font-medium">Icono PDF</flux:text>
+                                        @if($pdfIcon)
+                                            <div class="flex items-center gap-2 p-2 bg-blue-50 border rounded">
+                                                <i class="{{ $pdfIcon }}" style="font-size: 16px; font-family: 'zajunaicons' !important;"></i>
+                                                <flux:button wire:click="clearPdfIcon" variant="ghost" size="xs">×</flux:button>
+                                            </div>
+                                        @elseif($pdfImage)
+                                            <div class="flex items-center gap-2 p-2 bg-green-50 border rounded">
+                                                <img src="{{ $pdfImage }}" alt="Icono PDF" class="w-4 h-4 object-cover rounded">
+                                                <flux:text class="text-xs text-green-700">Del gestor</flux:text>
+                                                <flux:button wire:click="clearPdfIcon" variant="ghost" size="xs">×</flux:button>
+                                            </div>
+                                        @endif
+                                        <div class="space-y-1">
+                                            <flux:button wire:click="$set('showIconSelector', 'pdf')" variant="ghost" size="sm" class="w-full text-xs">
+                                                {{ $pdfIcon ? 'Cambiar Zajuna' : 'Icono Zajuna' }}
+                                            </flux:button>
+                                            <flux:button wire:click="openFileManager('pdf')" variant="outline" size="sm" class="w-full text-xs">
+                                                {{ $pdfImage ? 'Cambiar del gestor' : 'Elegir del gestor' }}
+                                            </flux:button>
+                                            <div class="space-y-1">
+                                                <input type="file" wire:model="uploadingPdfIcon" accept="image/*" class="hidden" id="upload-pdf-edit-{{ $content['id'] }}">
+                                                <flux:button @click="document.getElementById('upload-pdf-edit-{{ $content['id'] }}').click()" variant="primary" size="sm" class="w-full text-xs">
+                                                    <flux:icon name="upload" class="w-3 h-3 mr-1" />
+                                                    Subir archivo
+                                                </flux:button>
+                                                @if($uploadingPdfIcon)
+                                                    <flux:button wire:click="uploadPdfIcon" variant="primary" size="sm" class="w-full text-xs bg-green-600 hover:bg-green-700">
+                                                        <div wire:loading.remove wire:target="uploadPdfIcon">Confirmar subida</div>
+                                                        <div wire:loading wire:target="uploadPdfIcon">Subiendo...</div>
+                                                    </flux:button>
+                                                @endif
+                                                @error('uploadingPdfIcon') 
+                                                    <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Icono Video -->
+                                    <div class="space-y-2">
+                                        <flux:text class="text-xs font-medium">Icono Video</flux:text>
+                                        @if($videoIcon)
+                                            <div class="flex items-center gap-2 p-2 bg-blue-50 border rounded">
+                                                <i class="{{ $videoIcon }}" style="font-size: 16px; font-family: 'zajunaicons' !important;"></i>
+                                                <flux:button wire:click="clearVideoIcon" variant="ghost" size="xs">×</flux:button>
+                                            </div>
+                                        @elseif($videoImage)
+                                            <div class="flex items-center gap-2 p-2 bg-green-50 border rounded">
+                                                <img src="{{ $videoImage }}" alt="Icono Video" class="w-4 h-4 object-cover rounded">
+                                                <flux:text class="text-xs text-green-700">Del gestor</flux:text>
+                                                <flux:button wire:click="clearVideoIcon" variant="ghost" size="xs">×</flux:button>
+                                            </div>
+                                        @endif
+                                        <div class="space-y-1">
+                                            <flux:button wire:click="$set('showIconSelector', 'video')" variant="ghost" size="sm" class="w-full text-xs">
+                                                {{ $videoIcon ? 'Cambiar Zajuna' : 'Icono Zajuna' }}
+                                            </flux:button>
+                                            <flux:button wire:click="openFileManager('video')" variant="outline" size="sm" class="w-full text-xs">
+                                                {{ $videoImage ? 'Cambiar del gestor' : 'Elegir del gestor' }}
+                                            </flux:button>
+                                            <div class="space-y-1">
+                                                <input type="file" wire:model="uploadingVideoIcon" accept="image/*" class="hidden" id="upload-video-edit-{{ $content['id'] }}">
+                                                <flux:button @click="document.getElementById('upload-video-edit-{{ $content['id'] }}').click()" variant="primary" size="sm" class="w-full text-xs">
+                                                    <flux:icon name="upload" class="w-3 h-3 mr-1" />
+                                                    Subir archivo
+                                                </flux:button>
+                                                @if($uploadingVideoIcon)
+                                                    <flux:button wire:click="uploadVideoIcon" variant="primary" size="sm" class="w-full text-xs bg-green-600 hover:bg-green-700">
+                                                        <div wire:loading.remove wire:target="uploadVideoIcon">Confirmar subida</div>
+                                                        <div wire:loading wire:target="uploadVideoIcon">Subiendo...</div>
+                                                    </flux:button>
+                                                @endif
+                                                @error('uploadingVideoIcon') 
+                                                    <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Icono Oferta -->
+                                    <div class="space-y-2">
+                                        <flux:text class="text-xs font-medium">Icono Oferta</flux:text>
+                                        @if($offerIcon)
+                                            <div class="flex items-center gap-2 p-2 bg-blue-50 border rounded">
+                                                <i class="{{ $offerIcon }}" style="font-size: 16px; font-family: 'zajunaicons' !important;"></i>
+                                                <flux:button wire:click="clearOfferIcon" variant="ghost" size="xs">×</flux:button>
+                                            </div>
+                                        @elseif($offerImage)
+                                            <div class="flex items-center gap-2 p-2 bg-green-50 border rounded">
+                                                <img src="{{ $offerImage }}" alt="Icono Oferta" class="w-4 h-4 object-cover rounded">
+                                                <flux:text class="text-xs text-green-700">Del gestor</flux:text>
+                                                <flux:button wire:click="clearOfferIcon" variant="ghost" size="xs">×</flux:button>
+                                            </div>
+                                        @endif
+                                        <div class="space-y-1">
+                                            <flux:button wire:click="$set('showIconSelector', 'offer')" variant="ghost" size="sm" class="w-full text-xs">
+                                                {{ $offerIcon ? 'Cambiar Zajuna' : 'Icono Zajuna' }}
+                                            </flux:button>
+                                            <flux:button wire:click="openFileManager('offer')" variant="outline" size="sm" class="w-full text-xs">
+                                                {{ $offerImage ? 'Cambiar del gestor' : 'Elegir del gestor' }}
+                                            </flux:button>
+                                            <div class="space-y-1">
+                                                <input type="file" wire:model="uploadingOfferIcon" accept="image/*" class="hidden" id="upload-offer-edit-{{ $content['id'] }}">
+                                                <flux:button @click="document.getElementById('upload-offer-edit-{{ $content['id'] }}').click()" variant="primary" size="sm" class="w-full text-xs">
+                                                    <flux:icon name="upload" class="w-3 h-3 mr-1" />
+                                                    Subir archivo
+                                                </flux:button>
+                                                @if($uploadingOfferIcon)
+                                                    <flux:button wire:click="uploadOfferIcon" variant="primary" size="sm" class="w-full text-xs bg-green-600 hover:bg-green-700">
+                                                        <div wire:loading.remove wire:target="uploadOfferIcon">Confirmar subida</div>
+                                                        <div wire:loading wire:target="uploadOfferIcon">Subiendo...</div>
+                                                    </flux:button>
+                                                @endif
+                                                @error('uploadingOfferIcon') 
+                                                    <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="col-span-12 border-t pt-4">
@@ -295,6 +577,146 @@
                                 </div>
                             @endforeach
                         </div>
+                    </div>
+                @endif
+
+
+
+                <!-- Selector de iconos específicos para elementos -->
+                @if($showIconSelector)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <div class="flex justify-between items-center mb-3">
+                            <flux:heading size="sm">
+                                Seleccionar icono para 
+                                @if($showIconSelector === 'pdf') PDF
+                                @elseif($showIconSelector === 'video') Video  
+                                @elseif($showIconSelector === 'offer') Oferta
+                                @endif
+                            </flux:heading>
+                            <flux:button wire:click="$set('showIconSelector', null)" variant="ghost" size="sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </flux:button>
+                        </div>
+                        
+                        <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
+                            Selecciona un icono Zajuna para {{ $showIconSelector === 'pdf' ? 'enlaces PDF' : ($showIconSelector === 'video' ? 'enlaces de video' : 'botones de oferta') }}:
+                        </div>
+                        
+                        <!-- Grid de iconos -->
+                        <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-3 max-h-80 overflow-y-auto">
+                            @foreach($availableZajunaIcons as $iconClass)
+                                <div class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900">
+                                    <div class="flex flex-col items-center gap-2">
+                                        @if($showIconSelector === 'pdf')
+                                            <i wire:click="selectPdfIcon('{{ $iconClass }}'); $set('showIconSelector', null);" 
+                                               class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
+                                               style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @elseif($showIconSelector === 'video')
+                                            <i wire:click="selectVideoIcon('{{ $iconClass }}'); $set('showIconSelector', null);" 
+                                               class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
+                                               style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @elseif($showIconSelector === 'offer')
+                                            <i wire:click="selectOfferIcon('{{ $iconClass }}'); $set('showIconSelector', null);" 
+                                               class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
+                                               style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @endif
+                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                                            {{ str_replace('zicon-', '', $iconClass) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                        
+                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-3">
+                            Haz clic en cualquier icono para seleccionarlo para {{ $showIconSelector === 'pdf' ? 'PDF' : ($showIconSelector === 'video' ? 'Video' : 'Oferta') }}.
+                        </flux:text>
+                    </div>
+                @endif
+                
+                <!-- Modal del gestor de archivos -->
+                @if($showFileManager)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <div class="flex justify-between items-center mb-4">
+                            <flux:heading size="sm">
+                                Gestor de archivos - Seleccionar imagen para 
+                                @if($currentIconType === 'pdf') PDF
+                                @elseif($currentIconType === 'video') Video  
+                                @elseif($currentIconType === 'offer') Oferta
+                                @endif
+                            </flux:heading>
+                            <flux:button wire:click="$set('showFileManager', false)" variant="ghost" size="sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </flux:button>
+                        </div>
+                        
+                        <!-- Navegación de rutas -->
+                        <div class="flex items-center space-x-2 mb-4 text-sm">
+                            <flux:button wire:click="navigateTo('')" variant="ghost" size="sm" class="text-xs">
+                                <flux:icon name="home" class="w-4 h-4" />
+                            </flux:button>
+                            
+                            @if($currentPath)
+                                <span class="text-zinc-400">/</span>
+                                @if($currentPath !== '')
+                                    <flux:button wire:click="navigateUp" variant="ghost" size="sm" class="text-xs">
+                                        <flux:icon name="arrow-left" class="w-4 h-4" />
+                                        Volver
+                                    </flux:button>
+                                    <span class="text-zinc-400">/</span>
+                                @endif
+                                <span class="text-zinc-600 dark:text-zinc-300">{{ basename($currentPath) }}</span>
+                            @endif
+                        </div>
+                        
+                        <!-- Lista de directorios y archivos -->
+                        <div class="max-h-96 overflow-y-auto">
+                            @if(count($directories) > 0 || count($files) > 0)
+                                <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
+                                    <!-- Directorios -->
+                                    @foreach($directories as $directory)
+                                        <div wire:click="navigateTo('{{ $directory['path'] }}')" 
+                                            class="cursor-pointer p-3 rounded-lg border-2 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all duration-200">
+                                            <div class="flex flex-col items-center gap-2">
+                                                <flux:icon name="folder" class="w-8 h-8 text-blue-500" />
+                                                <span class="text-xs text-center text-gray-600 dark:text-gray-400 truncate w-full">
+                                                    {{ $directory['name'] }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                    
+                                    <!-- Archivos de imagen -->
+                                    @foreach($files as $file)
+                                        <div wire:click="selectImageFromManager('{{ $file['url'] }}')" 
+                                            class="cursor-pointer p-2 rounded-lg border-2 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 hover:border-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 transition-all duration-200">
+                                            <div class="flex flex-col items-center gap-2">
+                                                <div class="w-16 h-16 rounded overflow-hidden bg-gray-100 dark:bg-zinc-800">
+                                                    <img src="{{ $file['url'] }}" alt="{{ $file['name'] }}" 
+                                                        class="w-full h-full object-cover">
+                                                </div>
+                                                <span class="text-xs text-center text-gray-600 dark:text-gray-400 truncate w-full">
+                                                    {{ $file['name'] }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="text-center py-8">
+                                    <flux:icon name="folder-open" class="w-12 h-12 text-zinc-400 mx-auto mb-2" />
+                                    <flux:text class="text-zinc-500 dark:text-zinc-400">No hay archivos en esta carpeta</flux:text>
+                                </div>
+                            @endif
+                        </div>
+                        
+                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-3">
+                            Haz clic en una imagen para seleccionarla como icono para {{ $currentIconType === 'pdf' ? 'PDF' : ($currentIconType === 'video' ? 'Video' : 'Oferta') }}.
+                        </flux:text>
                     </div>
                 @endif
                 

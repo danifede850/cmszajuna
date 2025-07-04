@@ -37,15 +37,21 @@
                                     class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
                                         <span class="font-medium">Ver PDF</span>
                                         <div class="flex-shrink-0">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <rect x="2" y="3" width="20" height="18" rx="2" ry="2"></rect>
-                                                <line x1="2" y1="8" x2="22" y2="8"></line>
-                                                <line x1="12" y1="12" x2="18" y2="12"></line>
-                                                <line x1="12" y1="16" x2="18" y2="16"></line>
-                                                <path d="M8 12h.01"></path>
-                                                <path d="M8 16h.01"></path>
-                                            </svg>
+                                            @if(!empty($item['pdfImage']))
+                                                <img src="{{ $item['pdfImage'] }}" alt="Icono PDF" class="w-5 h-5 object-cover rounded">
+                                            @elseif(!empty($item['pdfIcon']))
+                                                <i class="{{ $item['pdfIcon'] }} text-[#04324d]" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                            @else
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect x="2" y="3" width="20" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="2" y1="8" x2="22" y2="8"></line>
+                                                    <line x1="12" y1="12" x2="18" y2="12"></line>
+                                                    <line x1="12" y1="16" x2="18" y2="16"></line>
+                                                    <path d="M8 12h.01"></path>
+                                                    <path d="M8 16h.01"></path>
+                                                </svg>
+                                            @endif
                                         </div>
                                     </a>
                                 </div>
@@ -57,12 +63,18 @@
                                     class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
                                         <span class="font-medium">Ver Video</span>
                                         <div class="flex-shrink-0">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                                <rect x="6" y="17" width="12" height="2"></rect>
-                                                <line x1="12" y1="17" x2="12" y2="19"></line>
-                                            </svg>
+                                            @if(!empty($item['videoImage']))
+                                                <img src="{{ $item['videoImage'] }}" alt="Icono Video" class="w-5 h-5 object-cover rounded">
+                                            @elseif(!empty($item['videoIcon']))
+                                                <i class="{{ $item['videoIcon'] }} text-[#04324d]" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                            @else
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                                    <rect x="6" y="17" width="12" height="2"></rect>
+                                                    <line x1="12" y1="17" x2="12" y2="19"></line>
+                                                </svg>
+                                            @endif
                                         </div>
                                     </a>
                                 </div>
@@ -74,11 +86,17 @@
                                     class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
                                         <span class="font-medium">{{ $item['offerText'] ?? 'Ver oferta' }}</span>
                                         <div class="flex-shrink-0">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                                <circle cx="12" cy="10" r="3"></circle>
-                                            </svg>
+                                            @if(!empty($item['offerImage']))
+                                                <img src="{{ $item['offerImage'] }}" alt="Icono Oferta" class="w-5 h-5 object-cover rounded">
+                                            @elseif(!empty($item['offerIcon']))
+                                                <i class="{{ $item['offerIcon'] }} text-[#39a900]" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                            @else
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                                    <circle cx="12" cy="10" r="3"></circle>
+                                                </svg>
+                                            @endif
                                         </div>
                                     </a>
                                 </div>
@@ -127,15 +145,21 @@
                                 class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
                                     <span class="font-medium">Ver PDF</span>
                                     <div class="flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="2" y="3" width="20" height="18" rx="2" ry="2"></rect>
-                                            <line x1="2" y1="8" x2="22" y2="8"></line>
-                                            <line x1="12" y1="12" x2="18" y2="12"></line>
-                                            <line x1="12" y1="16" x2="18" y2="16"></line>
-                                            <path d="M8 12h.01"></path>
-                                            <path d="M8 16h.01"></path>
-                                        </svg>
+                                        @if(!empty($content['pdfImage']))
+                                            <img src="{{ $content['pdfImage'] }}" alt="Icono PDF" class="w-5 h-5 object-cover rounded">
+                                        @elseif(!empty($content['pdfIcon']))
+                                            <i class="{{ $content['pdfIcon'] }} text-[#04324d]" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @else
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="2" y="3" width="20" height="18" rx="2" ry="2"></rect>
+                                                <line x1="2" y1="8" x2="22" y2="8"></line>
+                                                <line x1="12" y1="12" x2="18" y2="12"></line>
+                                                <line x1="12" y1="16" x2="18" y2="16"></line>
+                                                <path d="M8 12h.01"></path>
+                                                <path d="M8 16h.01"></path>
+                                            </svg>
+                                        @endif
                                     </div>
                                 </a>
                             </div>
@@ -147,12 +171,18 @@
                                 class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
                                     <span class="font-medium">Ver Video</span>
                                     <div class="flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                            <rect x="6" y="17" width="12" height="2"></rect>
-                                            <line x1="12" y1="17" x2="12" y2="19"></line>
-                                        </svg>
+                                        @if(!empty($content['videoImage']))
+                                            <img src="{{ $content['videoImage'] }}" alt="Icono Video" class="w-5 h-5 object-cover rounded">
+                                        @elseif(!empty($content['videoIcon']))
+                                            <i class="{{ $content['videoIcon'] }} text-[#04324d]" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @else
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                                <rect x="6" y="17" width="12" height="2"></rect>
+                                                <line x1="12" y1="17" x2="12" y2="19"></line>
+                                            </svg>
+                                        @endif
                                     </div>
                                 </a>
                             </div>
@@ -164,11 +194,17 @@
                                 class="text-[#04324d] hover:text-[#39a900] flex items-center justify-between">
                                     <span class="font-medium">{{ $content['offerText'] ?? 'Ver oferta' }}</span>
                                     <div class="flex-shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                            <circle cx="12" cy="10" r="3"></circle>
-                                        </svg>
+                                        @if(!empty($content['offerImage']))
+                                            <img src="{{ $content['offerImage'] }}" alt="Icono Oferta" class="w-5 h-5 object-cover rounded">
+                                        @elseif(!empty($content['offerIcon']))
+                                            <i class="{{ $content['offerIcon'] }} text-[#39a900]" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @else
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                                <circle cx="12" cy="10" r="3"></circle>
+                                            </svg>
+                                        @endif
                                     </div>
                                 </a>
                             </div>
