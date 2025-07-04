@@ -1,23 +1,26 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'layers'">
     @if (count($content['items'] ?? []) > 0)
         <div class="flex flex-col gap-4">
-            @foreach ($content['items'] as $item)
+            @foreach ($content['items'] as $index => $item)
                 <div class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100">
                     <div class="flex items-center justify-between">
                         @if(!empty($item['image']))
-                            <img src="{{ $item['image'] }}" alt="{{ $item['alt'] ?? 'Imagen del nivel' }}" class=" object-cover rounded" />
+                            <img src="{{ $item['image'] }}" alt="Imagen del nivel" class=" object-cover rounded" />
                         @else
-                            <div class="w-full h-20 flex items-center justify-center text-white bg-green-700 rounded">Sin imagen</div>
+                            <div class="w-full h-20 flex items-center justify-center text-white bg-green-700 rounded">
+                                <span class="font-semibold">{{ $item['name'] ?? 'Sin nombre' }}</span>
+                            </div>
                         @endif
                     </div>
                     <div class="p-4 text-center">
+                        <h4 class="font-semibold text-gray-900 mb-2">{{ $item['name'] ?? 'Sin nombre' }}</h4>
                         <p class="text-gray-700 text-sm">
                             {{ $item['description'] ?? 'Afianzamiento de herramientas básicas para la comunicación en inglés.' }}
                         </p>
                     </div>
                     <div class="flex">
-                        <a href="{{ !empty($item['pdf_url']) ? $item['pdf_url'] : '#' }}" target="_blank" class="w-1/2" style="background:#04324d; color:white; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['pdf_url']) ? ' opacity-50 pointer-events-none' : '' }}">Ver PDF</a>
-                        <a href="{{ !empty($item['inscripcion_url']) ? $item['inscripcion_url'] : '#' }}" target="_blank" class="w-1/2" style="background:#FFA900; color:#222; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['inscripcion_url']) ? ' opacity-50 pointer-events-none' : '' }}">Inscríbete</a>
+                        <a href="{{ !empty($item['pdf_url']) ? $item['pdf_url'] : '#' }}" target="_blank" class="w-1/2" style="background:{{ $content['pdf_button_color'] ?? '#04324d' }}; color:{{ $content['pdf_text_color'] ?? '#ffffff' }}; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['pdf_url']) ? ' opacity-50 pointer-events-none' : '' }}">Ver PDF</a>
+                        <a href="{{ !empty($item['inscripcion_url']) ? $item['inscripcion_url'] : '#' }}" target="_blank" class="w-1/2" style="background:{{ $content['inscripcion_button_color'] ?? '#FFA900' }}; color:{{ $content['inscripcion_text_color'] ?? '#222222' }}; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['inscripcion_url']) ? ' opacity-50 pointer-events-none' : '' }}">Inscríbete</a>
                     </div>
                 </div>
             @endforeach
@@ -44,7 +47,7 @@
             <div class="space-y-6" wire:key="niveles-edit-{{ $content['id'] }}">
                 <div>
                     <flux:heading size="lg">Editar Niveles</flux:heading>
-                    <flux:text class="mt-2">Gestiona los diferentes niveles.</flux:text>
+                    
                 </div>
 
                 <!-- Añadir nuevo nivel -->
@@ -84,8 +87,8 @@
                         @endif
                         
                         <div class="col-span-12">
-                            <flux:input wire:model="alt" label="Alt (texto alternativo)" placeholder="Descripción de la imagen" />
-                            @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El texto alternativo es obligatorio' }}</span> @enderror
+                            <flux:input wire:model="name" label="Nombre del nivel" placeholder="Ej: Nivel Básico, Nivel Intermedio..." />
+                            @error('name') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El nombre del nivel es obligatorio' }}</span> @enderror
                         </div>
                         
                         <div class="col-span-12">
@@ -122,10 +125,57 @@
                     </div>
                 </div>
 
+                <!-- Configuración de colores de botones -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <flux:heading size="sm">Colores de botones</flux:heading>
+                    <div class="grid grid-cols-2 gap-4 mt-4">
+                        <div class="col-span-2">
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">Personaliza los colores de los botones "Ver PDF" e "Inscríbete"</p>
+                        </div>
+                        
+                        <!-- Botón Ver PDF -->
+                        <div class="col-span-1">
+                            <flux:input wire:model="pdf_button_color" label="Color fondo - Ver PDF" type="color" />
+                        </div>
+                        <div class="col-span-1">
+                            <flux:input wire:model="pdf_text_color" label="Color texto - Ver PDF" type="color" />
+                        </div>
+                        
+                        <!-- Botón Inscríbete -->
+                        <div class="col-span-1">
+                            <flux:input wire:model="inscripcion_button_color" label="Color fondo - Inscríbete" type="color" />
+                        </div>
+                        <div class="col-span-1">
+                            <flux:input wire:model="inscripcion_text_color" label="Color texto - Inscríbete" type="color" />
+                        </div>
+                        
+                        <!-- Vista previa de botones -->
+                        <div class="col-span-2">
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-2">Vista previa:</p>
+                            <div class="flex space-x-2">
+                                <div class="w-1/2 text-center py-2 px-3 rounded text-sm font-bold" 
+                                     style="background-color: {{ $pdf_button_color }}; color: {{ $pdf_text_color }};">
+                                    Ver PDF
+                                </div>
+                                <div class="w-1/2 text-center py-2 px-3 rounded text-sm font-bold" 
+                                     style="background-color: {{ $inscripcion_button_color }}; color: {{ $inscripcion_text_color }};">
+                                    Inscríbete
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-span-2">
+                            <flux:button wire:click="updateButtonColors" variant="primary" size="sm" class="w-full">
+                                Actualizar colores
+                            </flux:button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Edición de nivel -->
                 @if($editingIndex !== null)
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                        <flux:heading size="sm">Editando nivel #{{ $editingIndex + 1 }}</flux:heading>
+                        <flux:heading size="sm">Editando Nivel {{ $editingIndex + 1 }}</flux:heading>
                         
                         @if(isset($content['items'][$editingIndex]['image']) && !empty($content['items'][$editingIndex]['image']))
                             <div class="mt-2 mb-4">
@@ -156,8 +206,8 @@
                             </div>
                             
                             <div class="col-span-12">
-                                <flux:input wire:model="alt" label="Alt (texto alternativo)" />
-                                @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El texto alternativo es obligatorio' }}</span> @enderror
+                                <flux:input wire:model="name" label="Nombre del nivel" placeholder="Ej: Nivel Básico, Nivel Intermedio..." />
+                                @error('name') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El nombre del nivel es obligatorio' }}</span> @enderror
                             </div>
                             
                             <div class="col-span-12">
@@ -188,27 +238,32 @@
                 <!-- Lista de niveles -->
                 @if(count($content['items'] ?? []) > 0)
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                        <flux:heading size="sm">Niveles ({{ count($content['items']) }})</flux:heading>
+                        <flux:heading size="sm">Niveles</flux:heading>
                         
                         <div class="mt-4 space-y-4">
                             @foreach($content['items'] as $index => $item)
                                 <div class="flex items-center border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-700">
+                                    <!-- Número del nivel -->
+                                    <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">
+                                        {{ $index + 1 }}
+                                    </div>
+                                    
                                     <div class="w-16 h-12 flex-shrink-0 bg-gray-100 rounded overflow-hidden">
                                         @if(isset($item['image']) && !empty($item['image']))
-                                            <img src="{{ $item['image'] }}" alt="{{ $item['alt'] }}" class="w-full h-full object-cover">
+                                            <img src="{{ $item['image'] }}" alt="Imagen del nivel" class="w-full h-full object-cover">
                                         @else
                                             <div class="w-full h-full flex items-center justify-center text-gray-400">
-                                                <span>Sin img</span>
+                                                <span class="text-xs">Sin img</span>
                                             </div>
                                         @endif
                                     </div>
                                     
-                                    <div class="ml-4 flex-grow">
-                                        <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $item['alt'] }}</p>
-                                        <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ \Illuminate\Support\Str::limit($item['description'] ?? 'Sin descripción', 60) }}</p>
+                                    <div class="ml-4 flex-grow min-w-0 overflow-hidden">
+                                        <p class="text-sm font-medium text-zinc-900 dark:text-white truncate">{{ $item['name'] ?? 'Sin nombre' }}</p>
+                                        <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ $item['description'] ?? 'Sin descripción' }}</p>
                                     </div>
                                     
-                                    <div class="flex flex-col space-y-1">
+                                    <div class="flex flex-col space-y-1 flex-shrink-0 ml-2">
                                         <button wire:click="moveItemUp({{ $index }})" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 p-1" @if($index === 0) disabled @endif>
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
@@ -222,7 +277,7 @@
                                         </button>
                                     </div>
                                     
-                                    <div class="ml-4 flex space-x-1">
+                                    <div class="flex space-x-1 flex-shrink-0 ml-2">
                                         <button wire:click="editItem({{ $index }})" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />

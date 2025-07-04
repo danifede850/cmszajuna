@@ -264,16 +264,16 @@
                                     @endif
                                 </div>
                                 
-                                <div class="ml-4 flex-grow">
-                                    <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $slide['alt'] ?? 'Sin título' }}</p>
+                                <div class="ml-4 flex-grow min-w-0">
+                                    <p class="text-sm font-medium text-zinc-900 dark:text-white truncate">{{ $slide['alt'] ?? 'Sin título' }}</p>
                                     @if(!empty($slide['redirect']))
-                                        <p class="text-xs text-blue-600 dark:text-blue-400 truncate">{{ $slide['redirect'] }}</p>
+                                        <p class="text-xs text-blue-600 dark:text-blue-400 truncate" title="{{ $slide['redirect'] }}">{{ $slide['redirect'] }}</p>
                                     @else
                                         <p class="text-xs text-zinc-500 dark:text-zinc-400">Sin URL de redirección</p>
                                     @endif
                                 </div>
                                 
-                                <div class="flex flex-col space-y-1">
+                                <div class="flex flex-col space-y-1 flex-shrink-0">
                                     <button wire:click="moveSlideUp({{ $index }})" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 p-1" @if($index === 0) disabled @endif>
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
@@ -287,7 +287,7 @@
                                     </button>
                                 </div>
                                 
-                                <div class="ml-4 flex space-x-1">
+                                <div class="ml-2 flex space-x-1 flex-shrink-0">
                                     <button wire:click="editSlide({{ $index }})" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />

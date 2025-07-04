@@ -14,7 +14,7 @@ class Niveles extends Component
     
     public $content;
     public $image;
-    public $alt;
+    public $name;
     public $description;
     public $colspan;
     public $showFileManager = false;
@@ -27,6 +27,10 @@ class Niveles extends Component
     public $disk = 'public';
     public $pdf_url;
     public $inscripcion_url;
+    public $pdf_button_color;
+    public $pdf_text_color;
+    public $inscripcion_button_color;
+    public $inscripcion_text_color;
     
     public function mount()
     {
@@ -35,6 +39,13 @@ class Niveles extends Component
         }
         
         $this->colspan = $this->content['colspan'] ?? 12;
+        
+        // Valores por defecto para los colores de botones
+        $this->pdf_button_color = $this->content['pdf_button_color'] ?? '#04324d';
+        $this->pdf_text_color = $this->content['pdf_text_color'] ?? '#ffffff';
+        $this->inscripcion_button_color = $this->content['inscripcion_button_color'] ?? '#FFA900';
+        $this->inscripcion_text_color = $this->content['inscripcion_text_color'] ?? '#222222';
+        
         $this->refreshFiles();
     }
     
@@ -123,7 +134,7 @@ class Niveles extends Component
     {
         $this->validate([
             'image' => 'nullable|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
-            'alt' => 'required|string',
+            'name' => 'required|string',
             'description' => 'required|string',
         ]);
         
@@ -138,13 +149,13 @@ class Niveles extends Component
         
         $this->content['items'][] = [
             'image' => $imagePath,
-            'alt' => $this->alt,
+            'name' => $this->name,
             'description' => $this->description,
             'pdf_url' => $this->pdf_url ?? null,
             'inscripcion_url' => $this->inscripcion_url ?? null,
         ];
         
-        $this->reset(['image', 'alt', 'description', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
+        $this->reset(['image', 'name', 'description', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
         $this->hasChanges = true;
     }
     
@@ -152,7 +163,7 @@ class Niveles extends Component
     {
         $this->editingIndex = $index;
         $item = $this->content['items'][$index];
-        $this->alt = $item['alt'] ?? '';
+        $this->name = $item['name'] ?? '';
         $this->description = $item['description'] ?? '';
         $this->pdf_url = $item['pdf_url'] ?? '';
         $this->inscripcion_url = $item['inscripcion_url'] ?? '';
@@ -164,7 +175,7 @@ class Niveles extends Component
         
         $this->validate([
             'image' => 'nullable|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
-            'alt' => 'required|string',
+            'name' => 'required|string',
             'description' => 'required|string',
         ]);
         
@@ -177,12 +188,12 @@ class Niveles extends Component
             $item['image'] = $this->selectedImageFromManager;
         }
         
-        $item['alt'] = $this->alt;
+        $item['name'] = $this->name;
         $item['description'] = $this->description;
         $item['pdf_url'] = $this->pdf_url ?? null;
         $item['inscripcion_url'] = $this->inscripcion_url ?? null;
         
-        $this->reset(['image', 'alt', 'description', 'editingIndex', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
+        $this->reset(['image', 'name', 'description', 'editingIndex', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
         $this->hasChanges = true;
     }
     
@@ -224,11 +235,31 @@ class Niveles extends Component
         $this->hasChanges = true;
     }
     
+    public function updateButtonColors()
+    {
+        $this->validate([
+            'pdf_button_color' => 'required|string',
+            'pdf_text_color' => 'required|string',
+            'inscripcion_button_color' => 'required|string',
+            'inscripcion_text_color' => 'required|string',
+        ]);
+        
+        $this->content['pdf_button_color'] = $this->pdf_button_color;
+        $this->content['pdf_text_color'] = $this->pdf_text_color;
+        $this->content['inscripcion_button_color'] = $this->inscripcion_button_color;
+        $this->content['inscripcion_text_color'] = $this->inscripcion_text_color;
+        $this->hasChanges = true;
+    }
+    
     public function saveChanges()
     {
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'],
             'colspan' => $this->content['colspan'],
+            'pdf_button_color' => $this->content['pdf_button_color'] ?? '#04324d',
+            'pdf_text_color' => $this->content['pdf_text_color'] ?? '#ffffff',
+            'inscripcion_button_color' => $this->content['inscripcion_button_color'] ?? '#FFA900',
+            'inscripcion_text_color' => $this->content['inscripcion_text_color'] ?? '#222222',
         ]);
         
         $this->hasChanges = false;

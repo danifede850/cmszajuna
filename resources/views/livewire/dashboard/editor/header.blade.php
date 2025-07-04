@@ -123,7 +123,7 @@
             </select>
             <div class="mt-2 text-xs">
                 <p class="text-blue-600 dark:text-blue-400">
-                    Las páginas se crean en el <a href="{{ route('dashboard.navbar') }}" class="underline">Gestor de Navegación</a>
+                    Las páginas se crean en el <a class="underline">Gestor de Navegación</a>
                 </p>
                 <p class="mt-1 text-gray-500 dark:text-gray-400">
                     Si no encuentra la página que busca, haga clic en "Actualizar lista" o cree un nuevo enlace en el gestor.
