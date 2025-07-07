@@ -130,6 +130,9 @@
             icon: 'chevron-down',
             colspan: 1,
             generalTitle: 'Catálogo 2024',
+            titleBackgroundColor: '#04324d',
+            iconBackgroundColor: '#04324d',
+            barBackgroundColor: '#39a900',
             desplegables: [],
         },
         {

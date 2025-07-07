@@ -4,7 +4,8 @@
             <!-- Título general -->
             @if($generalTitle)
                 <div class="text-center">
-                    <div class="inline-block bg-[#04324d] text-white px-6 py-3 rounded-full font-medium text-lg shadow-lg">
+                    <div class="inline-block text-white px-6 py-3 rounded-full font-medium text-lg shadow-lg" 
+                         style="background-color: {{ $titleBackgroundColor }};">
                         {{ $generalTitle }}
                     </div>
                 </div>
@@ -16,7 +17,8 @@
                         <!-- Contenedor principal del botón -->
                         <div @click="open = !open" class="relative flex items-center cursor-pointer">
                             <!-- Elemento azul con estilos específicos -->
-                            <div class="relative h-16 bg-[#04324d] rounded-l-[8rem] rounded-r-[3rem] text-start flex items-center pl-4 shadow-lg z-0" style="right: calc(var(--spacing) * -1); width: 95%;">
+                            <div class="relative h-16 rounded-l-[8rem] rounded-r-[3rem] text-start flex items-center pl-4 shadow-lg z-0" 
+                                 style="right: calc(var(--spacing) * -1); width: 95%; background-color: {{ $iconBackgroundColor }};">
                                 @if(!empty($desplegable['zajunaIcon']))
                                     <i class="{{ $desplegable['zajunaIcon'] }} text-white" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                                 @else
@@ -28,7 +30,8 @@
                             </div>
                             
                             <!-- Barra principal verde con estilos específicos -->
-                            <div class="absolute h-12 bg-[#39a900] rounded-xl text-center text-white font-medium flex items-center justify-between px-4 bottom-6 left-14 shadow-lg z-10" style="width: calc(100% - 56px);">
+                            <div class="absolute h-12 rounded-xl text-center text-white font-medium flex items-center justify-between px-4 bottom-6 left-14 shadow-lg z-10" 
+                                 style="width: calc(100% - 56px); background-color: {{ $barBackgroundColor }};">
                                 <span>{{ $desplegable['title'] ?? 'Desplegable' }}</span>
                                 <!-- Indicador de expansión integrado -->
                                 <flux:icon 
@@ -104,10 +107,10 @@
 
                 <!-- Formulario de edición -->
                 <div class="space-y-6">
-                    <!-- Título General -->
+                    <!-- Título General y Colores -->
                     <div class="border rounded-lg p-4 bg-purple-50 dark:bg-purple-900/20 dark:border-purple-700">
-                        <flux:heading size="sm">Título General</flux:heading>
-                        <div class="mt-4">
+                        <flux:heading size="sm">Configuración General</flux:heading>
+                        <div class="mt-4 space-y-4">
                             <flux:input 
                                 wire:model="generalTitle" 
                                 label="Título principal del componente" 
@@ -119,6 +122,54 @@
                             <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                                 Este título aparecerá arriba de todos los desplegables
                             </flux:text>
+                            
+                            <!-- Personalización de colores -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Color del título
+                                    </label>
+                                    <input 
+                                        type="color" 
+                                        wire:model.live="titleBackgroundColor"
+                                        wire:change="updateTitleBackgroundColor"
+                                        class="w-full h-10 rounded border border-gray-300"
+                                    />
+                                    @error('titleBackgroundColor') 
+                                        <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                    @enderror
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Color de fondo
+                                    </label>
+                                    <input 
+                                        type="color" 
+                                        wire:model.live="iconBackgroundColor"
+                                        wire:change="updateIconBackgroundColor"
+                                        class="w-full h-10 rounded border border-gray-300"
+                                    />
+                                    @error('iconBackgroundColor') 
+                                        <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                    @enderror
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Color de la barra
+                                    </label>
+                                    <input 
+                                        type="color" 
+                                        wire:model.live="barBackgroundColor"
+                                        wire:change="updateBarBackgroundColor"
+                                        class="w-full h-10 rounded border border-gray-300"
+                                    />
+                                    @error('barBackgroundColor') 
+                                        <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
                     </div>
 

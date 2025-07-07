@@ -17,6 +17,11 @@ class CampesenaDesplegable extends Component
     // Propiedad para el título general
     public $generalTitle;
     
+    // Propiedades para colores personalizables
+    public $titleBackgroundColor;
+    public $iconBackgroundColor;
+    public $barBackgroundColor;
+    
     // Propiedades para gestionar múltiples desplegables
     public $desplegables = [];
     
@@ -57,6 +62,11 @@ class CampesenaDesplegable extends Component
         
         // Inicializar título general
         $this->generalTitle = $this->content['generalTitle'] ?? 'Catálogo 2024';
+        
+        // Inicializar colores personalizables
+        $this->titleBackgroundColor = $this->content['titleBackgroundColor'] ?? '#04324d';
+        $this->iconBackgroundColor = $this->content['iconBackgroundColor'] ?? '#04324d';
+        $this->barBackgroundColor = $this->content['barBackgroundColor'] ?? '#39a900';
         
         // Migrar datos antiguos a nueva estructura si es necesario
         $this->migrateLegacyData();
@@ -317,14 +327,36 @@ class CampesenaDesplegable extends Component
         $this->editDesplegableZajunaIcon = null;
     }
     
+    // Métodos para actualizar colores
+    public function updateTitleBackgroundColor()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updateIconBackgroundColor()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updateBarBackgroundColor()
+    {
+        $this->hasChanges = true;
+    }
+    
     public function saveChanges()
     {
         $this->validate([
             'generalTitle' => 'required|string|max:255',
+            'titleBackgroundColor' => 'required|string',
+            'iconBackgroundColor' => 'required|string',
+            'barBackgroundColor' => 'required|string',
         ]);
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'generalTitle' => $this->generalTitle,
+            'titleBackgroundColor' => $this->titleBackgroundColor,
+            'iconBackgroundColor' => $this->iconBackgroundColor,
+            'barBackgroundColor' => $this->barBackgroundColor,
             'desplegables' => $this->desplegables,
             'colspan' => $this->colspan
         ]);

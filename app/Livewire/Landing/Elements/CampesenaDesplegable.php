@@ -16,6 +16,11 @@ class CampesenaDesplegable extends Component
         // Inicializar título general
         $this->content['generalTitle'] = $this->content['generalTitle'] ?? 'Catálogo 2024';
         
+        // Inicializar colores personalizables
+        $this->content['titleBackgroundColor'] = $this->content['titleBackgroundColor'] ?? '#04324d';
+        $this->content['iconBackgroundColor'] = $this->content['iconBackgroundColor'] ?? '#04324d';
+        $this->content['barBackgroundColor'] = $this->content['barBackgroundColor'] ?? '#39a900';
+        
         // Migrar datos antiguos si es necesario
         $this->migrateLegacyData();
         
