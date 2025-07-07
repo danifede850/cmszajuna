@@ -53,11 +53,44 @@
         
         <div class="p-4">
             @if($content['description'])
-                <p class="text-center text-lg leading-relaxed">
+                @php
+                    $textSizeClass = match($content['textSize'] ?? 'base') {
+                        'xs' => 'text-xs',
+                        'sm' => 'text-sm',
+                        'base' => 'text-base',
+                        'lg' => 'text-lg',
+                        'xl' => 'text-xl',
+                        '2xl' => 'text-2xl',
+                        '3xl' => 'text-3xl',
+                        default => 'text-lg'
+                    };
+                    
+                    $textAlignClass = match($content['textAlign'] ?? 'center') {
+                        'left' => 'text-left',
+                        'center' => 'text-center',
+                        'right' => 'text-right',
+                        'justify' => 'text-justify',
+                        default => 'text-center'
+                    };
+                    
+                    $textWeightClass = match($content['textWeight'] ?? 'normal') {
+                        'normal' => 'font-normal',
+                        'medium' => 'font-medium',
+                        'semibold' => 'font-semibold',
+                        'bold' => 'font-bold',
+                        default => 'font-normal'
+                    };
+                    
+                    $textStyleClass = ($content['textStyle'] ?? 'normal') === 'italic' ? 'italic' : 'not-italic';
+                    $textColor = $content['textColor'] ?? '#374151';
+                @endphp
+                
+                <p class="leading-relaxed {{ $textSizeClass }} {{ $textAlignClass }} {{ $textWeightClass }} {{ $textStyleClass }}" 
+                   style="color: {{ $textColor }};">
                     {{ $content['description'] }}
                 </p>
             @else
-                <p class="text-zinc-400 dark:text-zinc-500 text-sm italic">
+                <p class="text-zinc-400 dark:text-zinc-500 text-sm italic text-center">
                     Sin descripción
                 </p>
             @endif
@@ -84,6 +117,120 @@
                 </div>
             </div>
 
+            <!-- Configuración de texto -->
+            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                <flux:heading size="sm">Formato de texto</flux:heading>
+                
+                <div class="grid grid-cols-12 gap-4 mt-4">
+                    <!-- Tamaño de texto -->
+                    <div class="col-span-6">
+                        <flux:field>
+                            <flux:label>Tamaño de texto</flux:label>
+                            <flux:select wire:model="textSize">
+                                <option value="xs">Extra pequeño (12px)</option>
+                                <option value="sm">Pequeño (14px)</option>
+                                <option value="base">Normal (16px)</option>
+                                <option value="lg">Grande (18px)</option>
+                                <option value="xl">Muy grande (20px)</option>
+                                <option value="2xl">Extra grande (24px)</option>
+                                <option value="3xl">Súper grande (30px)</option>
+                            </flux:select>
+                        </flux:field>
+                    </div>
+                    
+                    <!-- Alineación de texto -->
+                    <div class="col-span-6">
+                        <flux:field>
+                            <flux:label>Alineación</flux:label>
+                            <flux:select wire:model="textAlign">
+                                <option value="left">Izquierda</option>
+                                <option value="center">Centrado</option>
+                                <option value="right">Derecha</option>
+                                <option value="justify">Justificado</option>
+                            </flux:select>
+                        </flux:field>
+                    </div>
+                    
+                    <!-- Peso del texto -->
+                    <div class="col-span-6">
+                        <flux:field>
+                            <flux:label>Peso del texto</flux:label>
+                            <flux:select wire:model="textWeight">
+                                <option value="normal">Normal</option>
+                                <option value="medium">Medio</option>
+                                <option value="semibold">Semi-negrilla</option>
+                                <option value="bold">Negrilla</option>
+                            </flux:select>
+                        </flux:field>
+                    </div>
+                    
+                    <!-- Estilo del texto -->
+                    <div class="col-span-6">
+                        <flux:field>
+                            <flux:label>Estilo</flux:label>
+                            <flux:select wire:model="textStyle">
+                                <option value="normal">Normal</option>
+                                <option value="italic">Cursiva</option>
+                            </flux:select>
+                        </flux:field>
+                    </div>
+                    
+                    <!-- Color del texto -->
+                    <div class="col-span-12">
+                        <flux:field>
+                            <flux:label>Color del texto</flux:label>
+                            <div class="flex items-center space-x-3">
+                                <flux:input type="color" wire:model="textColor" class="w-16 h-10" />
+                                <flux:input wire:model="textColor" placeholder="#374151" class="flex-grow" />
+                            </div>
+                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">Selecciona un color o introduce un código hexadecimal</flux:text>
+                        </flux:field>
+                    </div>
+                </div>
+                
+                <!-- Vista previa del texto -->
+                <div class="mt-4 p-3 border rounded-lg bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-700">
+                    <flux:text class="text-xs text-gray-500 dark:text-gray-400 mb-2">Vista previa del formato:</flux:text>
+                    <div class="min-h-[40px] flex items-center">
+                        @php
+                            $textSizeClass = match($textSize) {
+                                'xs' => 'text-xs',
+                                'sm' => 'text-sm',
+                                'base' => 'text-base',
+                                'lg' => 'text-lg',
+                                'xl' => 'text-xl',
+                                '2xl' => 'text-2xl',
+                                '3xl' => 'text-3xl',
+                                default => 'text-base'
+                            };
+                            
+                            $textAlignClass = match($textAlign) {
+                                'left' => 'text-left',
+                                'center' => 'text-center',
+                                'right' => 'text-right',
+                                'justify' => 'text-justify',
+                                default => 'text-center'
+                            };
+                            
+                            $textWeightClass = match($textWeight) {
+                                'normal' => 'font-normal',
+                                'medium' => 'font-medium',
+                                'semibold' => 'font-semibold',
+                                'bold' => 'font-bold',
+                                default => 'font-normal'
+                            };
+                            
+                            $textStyleClass = $textStyle === 'italic' ? 'italic' : 'not-italic';
+                        @endphp
+                        
+                        <p class="w-full leading-relaxed {{ $textSizeClass }} {{ $textAlignClass }} {{ $textWeightClass }} {{ $textStyleClass }}" 
+                           style="color: {{ $textColor }};">
+                            {{ $description ?: 'Vista previa del texto del card...' }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Seleccionar imagen -->
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Imagen</flux:heading>
@@ -96,23 +243,13 @@
                     </div>
                     
                     <div class="col-span-12">
-                        <div class="flex items-center my-4">
-                            <div class="flex-grow border-t border-gray-300 dark:border-gray-600"></div>
-                            <span class="px-3 text-gray-500 dark:text-gray-400 text-sm">ó</span>
-                            <div class="flex-grow border-t border-gray-300 dark:border-gray-600"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-span-12">
-                        <div class="flex space-x-2">
+                        <div class="flex space-x-3 mt-4">
                             <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
                                 </svg>
                                 Seleccionar del gestor
                             </flux:button>
-                            
-                            <div class="text-center">ó</div>
                             
                             <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
                         </div>

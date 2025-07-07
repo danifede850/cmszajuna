@@ -61,6 +61,7 @@
                         @php
                             $videoUrl = stripslashes($content['videoUrl']);
                             $embedUrl = $videoUrl;
+                            $isLocalVideo = false;
                             
                             // Convertir URL de YouTube a embed
                             if (strpos($videoUrl, 'youtube.com/watch') !== false) {
@@ -68,30 +69,50 @@
                                 $videoId = explode('&', $videoId)[0];
                                 $embedUrl = "https://www.youtube.com/embed/" . $videoId;
                             }
-                            
                             // Convertir URL de Vimeo a embed
-                            if (strpos($videoUrl, 'vimeo.com') !== false) {
+                            elseif (strpos($videoUrl, 'vimeo.com') !== false) {
                                 $videoId = str_replace(['https://vimeo.com/', 'http://vimeo.com/'], '', $videoUrl);
                                 $embedUrl = "https://player.vimeo.com/video/" . $videoId;
+                            }
+                            // Verificar si es un video local
+                            else {
+                                $extension = strtolower(pathinfo($videoUrl, PATHINFO_EXTENSION));
+                                $videoExtensions = ['mp4', 'webm', 'ogg', 'avi', 'mov', 'mkv'];
+                                if (in_array($extension, $videoExtensions) || strpos($videoUrl, '/storage/') !== false) {
+                                    $isLocalVideo = true;
+                                }
                             }
                         @endphp
                         
                         <div class="relative w-full h-0 pb-[56.25%] rounded-lg overflow-hidden shadow-lg">
-                            <iframe 
-                                src="{{ $embedUrl }}"
-                                class="absolute top-0 left-0 w-full h-full"
-                                frameborder="0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowfullscreen
-                                title="{{ stripslashes($content['videoTitle'] ?? 'Video') }}">
-                            </iframe>
+                            @if($isLocalVideo)
+                                <video 
+                                    class="absolute top-0 left-0 w-full h-full object-cover"
+                                    controls
+                                    preload="metadata"
+                                    title="{{ stripslashes($content['videoTitle'] ?? 'Video') }}">
+                                    <source src="{{ $embedUrl }}" type="video/mp4">
+                                    <source src="{{ $embedUrl }}" type="video/webm">
+                                    <source src="{{ $embedUrl }}" type="video/ogg">
+                                    Tu navegador no soporta el elemento de video.
+                                </video>
+                            @else
+                                <iframe 
+                                    src="{{ $embedUrl }}"
+                                    class="absolute top-0 left-0 w-full h-full"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen
+                                    title="{{ stripslashes($content['videoTitle'] ?? 'Video') }}">
+                                </iframe>
+                            @endif
                         </div>
                     @else
                         <div class="relative w-full h-0 pb-[56.25%] bg-gray-200 rounded-lg overflow-hidden shadow-lg">
                             <div class="absolute inset-0 flex items-center justify-center">
                                 <div class="text-center">
                                     <svg class="w-16 h-16 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 002 2v8a2 2 0 002 2z"></path>
                                     </svg>
                                     <p class="text-gray-500 text-sm">Sin video configurado</p>
                                 </div>
@@ -130,6 +151,7 @@
                         @php
                             $videoUrl = stripslashes($content['videoUrl']);
                             $embedUrl = $videoUrl;
+                            $isLocalVideo = false;
                             
                             // Convertir URL de YouTube a embed
                             if (strpos($videoUrl, 'youtube.com/watch') !== false) {
@@ -137,30 +159,50 @@
                                 $videoId = explode('&', $videoId)[0];
                                 $embedUrl = "https://www.youtube.com/embed/" . $videoId;
                             }
-                            
                             // Convertir URL de Vimeo a embed
-                            if (strpos($videoUrl, 'vimeo.com') !== false) {
+                            elseif (strpos($videoUrl, 'vimeo.com') !== false) {
                                 $videoId = str_replace(['https://vimeo.com/', 'http://vimeo.com/'], '', $videoUrl);
                                 $embedUrl = "https://player.vimeo.com/video/" . $videoId;
+                            }
+                            // Verificar si es un video local
+                            else {
+                                $extension = strtolower(pathinfo($videoUrl, PATHINFO_EXTENSION));
+                                $videoExtensions = ['mp4', 'webm', 'ogg', 'avi', 'mov', 'mkv'];
+                                if (in_array($extension, $videoExtensions) || strpos($videoUrl, '/storage/') !== false) {
+                                    $isLocalVideo = true;
+                                }
                             }
                         @endphp
                         
                         <div class="relative w-full h-0 pb-[56.25%] rounded-lg overflow-hidden shadow-lg">
-                            <iframe 
-                                src="{{ $embedUrl }}"
-                                class="absolute top-0 left-0 w-full h-full"
-                                frameborder="0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowfullscreen
-                                title="{{ stripslashes($content['videoTitle'] ?? 'Video') }}">
-                            </iframe>
+                            @if($isLocalVideo)
+                                <video 
+                                    class="absolute top-0 left-0 w-full h-full object-cover"
+                                    controls
+                                    preload="metadata"
+                                    title="{{ stripslashes($content['videoTitle'] ?? 'Video') }}">
+                                    <source src="{{ $embedUrl }}" type="video/mp4">
+                                    <source src="{{ $embedUrl }}" type="video/webm">
+                                    <source src="{{ $embedUrl }}" type="video/ogg">
+                                    Tu navegador no soporta el elemento de video.
+                                </video>
+                            @else
+                                <iframe 
+                                    src="{{ $embedUrl }}"
+                                    class="absolute top-0 left-0 w-full h-full"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen
+                                    title="{{ stripslashes($content['videoTitle'] ?? 'Video') }}">
+                                </iframe>
+                            @endif
                         </div>
                     @else
                         <div class="relative w-full h-0 pb-[56.25%] bg-gray-200 rounded-lg overflow-hidden shadow-lg">
                             <div class="absolute inset-0 flex items-center justify-center">
                                 <div class="text-center">
                                     <svg class="w-16 h-16 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 002 2v8a2 2 0 002 2z"></path>
                                     </svg>
                                     <p class="text-gray-500 text-sm">Sin video configurado</p>
                                 </div>

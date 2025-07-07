@@ -50,6 +50,10 @@ class VideoSection extends Component
     public $currentPath = '';
     public $disk = 'public';
     
+    // Propiedades para el gestor de archivos de video
+    public $showVideoFileManager = false;
+    public $videoFiles = [];
+    
     public function mount()
     {
         // Valores por defecto
@@ -432,6 +436,106 @@ class VideoSection extends Component
     public function updatedShowFileManager()
     {
         if ($this->showFileManager) {
+            $this->loadFiles();
+        }
+    }
+    
+    // Métodos para el gestor de archivos de video
+    public function loadVideoFiles()
+    {
+        $this->videoFiles = [];
+        $this->directories = [];
+        
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath);
+            $directories = Storage::disk($this->disk)->directories($this->currentPath);
+            
+            // Procesar archivos (sólo videos)
+            foreach ($contents as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                try {
+                    $extension = pathinfo($path, PATHINFO_EXTENSION);
+                    
+                    // Solo procesamos videos
+                    $validExtensions = ['mp4', 'webm', 'ogg', 'avi', 'mov', 'mkv', 'flv', 'wmv'];
+                    if (!in_array(strtolower($extension), $validExtensions)) {
+                        continue;
+                    }
+                    
+                    $fileUrl = '';
+                    // Solo generar URL si el disco es público
+                    if ($this->disk === 'public') {
+                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
+                    }
+                    
+                    $this->videoFiles[] = [
+                        'name' => basename($path),
+                        'path' => $path,
+                        'url' => $fileUrl,
+                        'extension' => strtolower($extension)
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+            
+            // Procesar directorios
+            foreach ($directories as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                $this->directories[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                ];
+            }
+        } catch (\Exception $e) {
+            $this->currentPath = '';
+        }
+    }
+    
+    public function selectVideoFromManager($videoUrl)
+    {
+        $this->videoUrl = $videoUrl;
+        $this->showVideoFileManager = false;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedShowVideoFileManager()
+    {
+        if ($this->showVideoFileManager) {
+            $this->loadVideoFiles();
+        }
+    }
+    
+    // Navegación compartida para ambos gestores
+    public function navigateToDirectoryVideo($directory)
+    {
+        $this->currentPath = $directory;
+        if ($this->showVideoFileManager) {
+            $this->loadVideoFiles();
+        } else {
+            $this->loadFiles();
+        }
+    }
+    
+    public function navigateUpVideo()
+    {
+        if (empty($this->currentPath)) {
+            return;
+        }
+        
+        $parts = explode('/', $this->currentPath);
+        array_pop($parts);
+        $this->currentPath = implode('/', $parts);
+        
+        if ($this->showVideoFileManager) {
+            $this->loadVideoFiles();
+        } else {
             $this->loadFiles();
         }
     }

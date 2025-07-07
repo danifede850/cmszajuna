@@ -21,6 +21,13 @@ class Card extends Component
     public $colspan;
     public $imageHeight = 'auto'; // auto, small, medium, large, full
     public $imageObjectFit = 'contain'; // contain, cover, fill
+    
+    // Propiedades de formato de texto
+    public $textSize = 'base'; // xs, sm, base, lg, xl, 2xl, 3xl
+    public $textAlign = 'center'; // left, center, right, justify
+    public $textWeight = 'normal'; // normal, medium, semibold, bold
+    public $textStyle = 'normal'; // normal, italic
+    public $textColor = '#374151'; // Color por defecto (gray-700)
     public $showFileManager = false;
     public $selectedImageFromManager = null;
     public $hasChanges = false;
@@ -53,6 +60,11 @@ class Card extends Component
         $this->content['icon'] = $this->content['icon'] ?? 'identification';
         $this->content['imageHeight'] = $this->content['imageHeight'] ?? 'auto';
         $this->content['imageObjectFit'] = $this->content['imageObjectFit'] ?? 'contain';
+        $this->content['textSize'] = $this->content['textSize'] ?? 'base';
+        $this->content['textAlign'] = $this->content['textAlign'] ?? 'center';
+        $this->content['textWeight'] = $this->content['textWeight'] ?? 'normal';
+        $this->content['textStyle'] = $this->content['textStyle'] ?? 'normal';
+        $this->content['textColor'] = $this->content['textColor'] ?? '#374151';
         $this->colspan = $this->content['colspan'] ?? 1;
         
         // Cargar valores en las propiedades de edición
@@ -61,6 +73,11 @@ class Card extends Component
         $this->imageUrl = $this->content['imageUrl'];
         $this->imageHeight = $this->content['imageHeight'];
         $this->imageObjectFit = $this->content['imageObjectFit'];
+        $this->textSize = $this->content['textSize'];
+        $this->textAlign = $this->content['textAlign'];
+        $this->textWeight = $this->content['textWeight'];
+        $this->textStyle = $this->content['textStyle'];
+        $this->textColor = $this->content['textColor'];
         
         // Inicializar arrays
         $this->files = [];
@@ -224,7 +241,35 @@ class Card extends Component
         $this->hasChanges = true;
     }
     
-
+    public function updatedTextSize()
+    {
+        $this->content['textSize'] = $this->textSize;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedTextAlign()
+    {
+        $this->content['textAlign'] = $this->textAlign;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedTextWeight()
+    {
+        $this->content['textWeight'] = $this->textWeight;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedTextStyle()
+    {
+        $this->content['textStyle'] = $this->textStyle;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedTextColor()
+    {
+        $this->content['textColor'] = $this->textColor;
+        $this->hasChanges = true;
+    }
     
     public function updateColspan()
     {
@@ -249,6 +294,11 @@ class Card extends Component
         $this->content['imageUrl'] = $this->imageUrl ?? '';
         $this->content['imageHeight'] = $this->imageHeight;
         $this->content['imageObjectFit'] = $this->imageObjectFit;
+        $this->content['textSize'] = $this->textSize;
+        $this->content['textAlign'] = $this->textAlign;
+        $this->content['textWeight'] = $this->textWeight;
+        $this->content['textStyle'] = $this->textStyle;
+        $this->content['textColor'] = $this->textColor;
         $this->content['colspan'] = $this->colspan;
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -257,6 +307,11 @@ class Card extends Component
             'imageUrl' => $this->imageUrl ?? '',
             'imageHeight' => $this->imageHeight,
             'imageObjectFit' => $this->imageObjectFit,
+            'textSize' => $this->textSize,
+            'textAlign' => $this->textAlign,
+            'textWeight' => $this->textWeight,
+            'textStyle' => $this->textStyle,
+            'textColor' => $this->textColor,
             'colspan' => $this->colspan
         ]);
         

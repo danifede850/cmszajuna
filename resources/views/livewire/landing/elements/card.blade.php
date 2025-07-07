@@ -57,7 +57,40 @@
     
     @if(isset($content['description']) && !empty($content['description']))
         <div class="p-6">
-            <div class="text-gray-700 dark:text-gray-300 leading-relaxed text-center">
+            @php
+                $textSizeClass = match($content['textSize'] ?? 'base') {
+                    'xs' => 'text-xs',
+                    'sm' => 'text-sm',
+                    'base' => 'text-base',
+                    'lg' => 'text-lg',
+                    'xl' => 'text-xl',
+                    '2xl' => 'text-2xl',
+                    '3xl' => 'text-3xl',
+                    default => 'text-base'
+                };
+                
+                $textAlignClass = match($content['textAlign'] ?? 'center') {
+                    'left' => 'text-left',
+                    'center' => 'text-center',
+                    'right' => 'text-right',
+                    'justify' => 'text-justify',
+                    default => 'text-center'
+                };
+                
+                $textWeightClass = match($content['textWeight'] ?? 'normal') {
+                    'normal' => 'font-normal',
+                    'medium' => 'font-medium',
+                    'semibold' => 'font-semibold',
+                    'bold' => 'font-bold',
+                    default => 'font-normal'
+                };
+                
+                $textStyleClass = ($content['textStyle'] ?? 'normal') === 'italic' ? 'italic' : 'not-italic';
+                $textColor = $content['textColor'] ?? '#374151';
+            @endphp
+            
+            <div class="leading-relaxed {{ $textSizeClass }} {{ $textAlignClass }} {{ $textWeightClass }} {{ $textStyleClass }}" 
+                 style="color: {{ $textColor }};">
                 {!! nl2br(e($content['description'])) !!}
             </div>
         </div>

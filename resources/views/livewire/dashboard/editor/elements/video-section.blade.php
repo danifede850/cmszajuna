@@ -387,9 +387,9 @@ z-index: 11;
                 
                 <div class="grid grid-cols-12 gap-4 mt-4">
                     <div class="col-span-8">
-                        <flux:input wire:model.live="videoUrl" label="URL del video" placeholder="https://www.youtube.com/watch?v=... o https://vimeo.com/..." />
+                        <flux:input wire:model.live="videoUrl" label="URL del video" placeholder="https://www.youtube.com/watch?v=... o archivo local..." />
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            Soporta URLs de YouTube y Vimeo. Se convertirán automáticamente a formato embed.
+                            Soporta URLs de YouTube, Vimeo o archivos de video locales (.mp4, .webm, .ogg).
                         </flux:text>
                     </div>
                     
@@ -404,17 +404,101 @@ z-index: 11;
                     </div>
                 </div>
 
+                <!-- Botón para abrir gestor de archivos de video -->
+                <div class="mt-4">
+                    <flux:button wire:click="$toggle('showVideoFileManager')" variant="ghost" class="w-full">
+                   
+                        📁 Seleccionar del gestor
+                    </flux:button>
+                </div>
+
                 @if(!empty($videoUrl))
                     <div class="mt-4 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                        <div class="flex items-center">
-                            <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span class="text-green-700 dark:text-green-300 text-sm">Video configurado correctamente</span>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span class="text-green-700 dark:text-green-300 text-sm">Video configurado correctamente</span>
+                            </div>
+                            @if(!str_contains($videoUrl, 'youtube.com') && !str_contains($videoUrl, 'vimeo.com'))
+                                <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">
+                                    Archivo local
+                                </span>
+                            @endif
                         </div>
                     </div>
                 @endif
             </div>
+
+            <!-- Gestor de archivos de video -->
+            @if($showVideoFileManager)
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="flex justify-between items-center mb-3">
+                        <flux:heading size="sm">Seleccionar video existente</flux:heading>
+                        <flux:button wire:click="$toggle('showVideoFileManager')" variant="ghost" size="sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </flux:button>
+                    </div>
+                    
+                    <!-- Navegación de directorios -->
+                    @if(!empty($currentPath))
+                        <div class="mb-3">
+                            <flux:button wire:click="navigateUpVideo" variant="ghost" size="sm">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
+                                </svg>
+                                Volver
+                            </flux:button>
+                            <span class="text-sm text-gray-600 dark:text-gray-400 ml-2">{{ $currentPath }}</span>
+                        </div>
+                    @endif
+                    
+                    <!-- Lista de directorios -->
+                    @if(count($directories) > 0)
+                        <div class="mb-4">
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">Carpetas:</p>
+                            <div class="space-y-1">
+                                @foreach($directories as $directory)
+                                    <button wire:click="navigateToDirectoryVideo('{{ $directory['path'] }}')" 
+                                            class="w-full text-left p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm flex items-center">
+                                        <svg class="w-4 h-4 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-5l-2-2H5a2 2 0 00-2 2z"></path>
+                                        </svg>
+                                        {{ $directory['name'] }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                    
+                    <!-- Lista de videos -->
+                    <div>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Videos:</p>
+                        @if(count($videoFiles) > 0)
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                @foreach($videoFiles as $file)
+                                    <div wire:click="selectVideoFromManager('{{ $file['url'] }}')" 
+                                         class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                        <div class="w-full aspect-square bg-gray-100 dark:bg-zinc-800 mb-1 rounded overflow-hidden flex items-center justify-center">
+                                            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 002 2v8a2 2 0 002 2z"></path>
+                                            </svg>
+                                        </div>
+                                        <p class="text-xs truncate">{{ $file['name'] }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="p-4 bg-white dark:bg-zinc-900 rounded-lg text-center">
+                                <p class="text-zinc-500 dark:text-zinc-400">No hay videos en esta carpeta</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @endif
 
             <!-- Gestión de párrafos -->
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
