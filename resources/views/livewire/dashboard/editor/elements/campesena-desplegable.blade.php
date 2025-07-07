@@ -124,11 +124,9 @@
 
                     <!-- Gestión de desplegables -->
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                        <flux:heading size="sm">Desplegables</flux:heading>
                         
                         <!-- Añadir nuevo desplegable -->
                         <div class="mt-4 space-y-3">
-                            <flux:heading size="xs">Añadir nuevo desplegable</flux:heading>
                             
                             <div class="grid grid-cols-1 gap-3">
                                 <flux:input 

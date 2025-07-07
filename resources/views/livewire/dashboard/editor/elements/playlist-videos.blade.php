@@ -52,7 +52,7 @@
     @endif
 
     <!-- Modal de edición -->
-    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[900px] overflow-y-auto max-h-[90vh]">
+    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[900px] overflow-y-auto max-h-[90vh]" x-on:open="$wire.resetModalState()">
         <div class="space-y-6">
             <div>
                 <flux:heading size="lg">Editar Lista de Reproducción</flux:heading>
@@ -95,88 +95,99 @@
                     />
                 </div>
                 
-                <!-- Estado de Sincronización y Botón -->
-                <div class="mt-4 space-y-3">
-                    @if($currentActiveTab)
-                        <div class="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg">
+                <!-- Gestión de categorías (opcional) -->
+                <div class="mt-4 space-y-4">
+                    @if(count($availableUserTypes) > 0)
+                        <!-- Estado actual de categorías -->
+                        <div class="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
                             <div class="flex items-start gap-2">
-                                <flux:icon name="check-circle" class="w-5 h-5 text-green-600 mt-0.5" />
+                                <flux:icon name="tag" class="w-5 h-5 text-blue-600 mt-0.5" />
                                 <div class="flex-1">
-                                    <p class="text-sm font-medium text-green-800 dark:text-green-200">
-                                        ✅ Sincronizado con Manual de Usuario
+                                    <p class="text-sm font-medium text-blue-800 dark:text-blue-200">
+                                        🏷️ Categorías disponibles ({{ count($availableUserTypes) }})
                                     </p>
-                                    <p class="text-sm text-green-700 dark:text-green-300 mt-1">
-                                        Pestaña activa: <strong>{{ $currentActiveTab }}</strong><br>
-                                        Las categorías se actualizan automáticamente desde las pestañas del manual.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    @elseif(count($availableUserTypes) > 0)
-                        <div class="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg">
-                            <div class="flex items-start gap-2">
-                                <flux:icon name="check-circle" class="w-5 h-5 text-green-600 mt-0.5" />
-                                <div class="flex-1">
-                                    <p class="text-sm font-medium text-green-800 dark:text-green-200">
-                                        ✅ Sincronizado automáticamente ({{ count($availableUserTypes) }} categorías)
-                                    </p>
-                                    <p class="text-sm text-green-700 dark:text-green-300 mt-1">
+                                    <div class="mt-2 flex flex-wrap gap-1">
                                         @foreach($availableUserTypes as $index => $type)
-                                            <span class="inline-block bg-green-100 dark:bg-green-800 text-green-800 dark:text-green-200 px-2 py-0.5 rounded text-xs mr-1 mb-1">{{ $type['label'] }}</span>
+                                            <div class="flex items-center gap-1 bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200 px-2 py-1 rounded text-xs">
+                                                @if($editingCategoryIndex === $index)
+                                                    <flux:input 
+                                                        wire:model="editingCategoryName" 
+                                                        wire:keydown.enter="updateCategory"
+                                                        wire:keydown.escape="cancelEditCategory"
+                                                        class="w-20 h-5 text-xs bg-white dark:bg-blue-900 border-0 rounded px-1"
+                                                        autofocus
+                                                    />
+                                                    <flux:button size="xs" wire:click="updateCategory" variant="ghost" class="p-0 w-4 h-4">
+                                                        <flux:icon name="check" class="w-3 h-3 text-green-600" />
+                                                    </flux:button>
+                                                    <flux:button size="xs" wire:click="cancelEditCategory" variant="ghost" class="p-0 w-4 h-4">
+                                                        <flux:icon name="x" class="w-3 h-3 text-red-600" />
+                                                    </flux:button>
+                                                @else
+                                                    <span>{{ $type['label'] }}</span>
+                                                    <flux:button size="xs" wire:click="editCategory({{ $index }})" variant="ghost" class="p-0 w-4 h-4">
+                                                        <flux:icon name="pencil" class="w-3 h-3" />
+                                                    </flux:button>
+                                                    <flux:button size="xs" wire:click="deleteCategory({{ $index }})" variant="ghost" class="p-0 w-4 h-4">
+                                                        <flux:icon name="trash" class="w-3 h-3 text-red-600" />
+                                                    </flux:button>
+                                                @endif
+                                            </div>
                                         @endforeach
-                                    </p>
-                                    <p class="text-xs text-green-600 dark:text-green-400 mt-2">
-                                        💡 Las categorías se actualizan automáticamente cuando editas las pestañas del Manual de Usuario
-                                    </p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     @else
-                        <div class="p-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 rounded-lg">
+                        <!-- Componente listo para usar sin categorías -->
+                        <div class="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg">
                             <div class="flex items-start gap-2">
-                                <flux:icon name="exclamation-triangle" class="w-5 h-5 text-orange-600 mt-0.5" />
+                                <flux:icon name="check-circle" class="w-5 h-5 text-green-600 mt-0.5" />
                                 <div class="flex-1">
-                                    <p class="text-sm font-medium text-orange-800 dark:text-orange-200">
-                                        ⚠️ Sin categorías configuradas
+                                    <p class="text-sm font-medium text-green-800 dark:text-green-200">
+                                        ✅ Componente listo para usar
                                     </p>
-                                    <p class="text-sm text-orange-700 dark:text-orange-300 mt-1">
-                                        Para que funcione correctamente, primero debes:<br>
-                                        <strong>1.</strong> Agregar un Manual de Usuario a esta página<br>
-                                        <strong>2.</strong> Hacer clic en "Sincronizar" para obtener las pestañas<br>
-                                        <strong>3.</strong> Las pestañas del manual aparecerán como categorías aquí
+                                    <p class="text-sm text-green-700 dark:text-green-300 mt-1">
+                                        Puedes agregar videos directamente sin necesidad de crear categorías.
+                                        Las categorías son opcionales y se pueden agregar más tarde si las necesitas.
                                     </p>
                                 </div>
                             </div>
                         </div>
                     @endif
                     
-                    <!-- Botones de Sincronización Manual (solo si no hay categorías) -->
-                    @if(count($availableUserTypes) == 0)
-                        <div class="flex justify-between items-center gap-2">
-                            <div class="flex gap-2">
-                                <flux:button wire:click="syncWithManual" variant="outline" size="sm" icon="arrow-path">
-                                    Obtener pestañas del Manual
-                                </flux:button>
-                                <flux:button wire:click="addVisibleTabs" variant="filled" size="sm" icon="plus">
-                                    Agregar "instructor" (test)
-                                </flux:button>
-                            </div>
-                            
-                            <span class="text-xs text-gray-500">
-                                Solo si la sincronización automática falla
-                            </span>
+                    <!-- Agregar nueva categoría (opcional) -->
+                    <div class="p-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <div class="flex items-center gap-2 mb-2">
+                            <flux:icon name="plus" class="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                            <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Agregar categoría (opcional)
+                            </p>
                         </div>
-                    @else
-                        <!-- Información de estado -->
-                        <div class="flex justify-between items-center">
-                            <span class="text-xs text-gray-500">
-                                🔄 Sincronización automática activa
-                            </span>
-                            <span class="text-xs text-gray-500">
-                                {{ count($availableUserTypes) }} categorías disponibles
-                            </span>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                            Las categorías son opcionales. Si no necesitas organizar videos por tipo de usuario, puedes omitir este paso.
+                        </p>
+                        <div class="flex gap-2">
+                            <flux:input 
+                                wire:model="newCategoryName" 
+                                placeholder="Nombre de la categoría..."
+                                wire:keydown.enter="addCategory"
+                                class="flex-1"
+                            />
+                            <flux:button wire:click="addCategory" variant="primary" size="sm">
+                                Agregar
+                            </flux:button>
                         </div>
-                    @endif
+                        @error('newCategoryName') 
+                            <span class="text-red-500 dark:text-red-400 text-xs mt-1">{{ $message }}</span> 
+                        @enderror
+                    </div>
+                    
+                    <!-- Información sobre compatibilidad con Manuales Usuario -->
+                    <div class="p-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded text-xs text-blue-700 dark:text-blue-300">
+                        <p class="font-medium">ℹ️ Compatibilidad:</p>
+                        <p>Si tienes un componente "Manuales Usuario" en la página, sus pestañas aparecerán automáticamente como categorías adicionales.</p>
+                    </div>
                 </div>
             </div>
 
@@ -187,55 +198,74 @@
                     
                     <div class="mt-4 space-y-3 max-h-64 overflow-y-auto">
                         @foreach ($content['videos'] as $index => $video)
-                            <div class="flex items-center justify-between p-3 bg-white dark:bg-zinc-700 rounded-lg border">
-                                <div class="flex items-center gap-3 flex-1">
-                                    <!-- Miniatura -->
-                                    <div class="w-16 h-12 bg-gray-200 rounded overflow-hidden flex-shrink-0">
-                                        @php
-                                            $thumbnail = $this->getThumbnail($video['url'] ?? '');
-                                        @endphp
+                            <div class="bg-white dark:bg-zinc-700 rounded-lg border overflow-hidden">
+                                <!-- Header con título y badge -->
+                                <div class="flex items-start justify-between p-3 border-b border-gray-100 dark:border-zinc-600">
+                                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                                        <!-- Miniatura -->
+                                        <div class="w-16 h-12 bg-gray-200 rounded overflow-hidden flex-shrink-0">
+                                            @php
+                                                $thumbnail = $this->getThumbnail($video['url'] ?? '');
+                                            @endphp
+                                            
+                                            @if($thumbnail)
+                                                <img src="{{ $thumbnail }}" alt="{{ $video['title'] }}" class="w-full h-full object-cover">
+                                            @else
+                                                <div class="w-full h-full bg-gray-300 flex items-center justify-center">
+                                                    <flux:icon name="play" class="w-4 h-4 text-gray-500" />
+                                                </div>
+                                            @endif
+                                        </div>
                                         
-                                        @if($thumbnail)
-                                            <img src="{{ $thumbnail }}" alt="{{ $video['title'] }}" class="w-full h-full object-cover">
-                                        @else
-                                            <div class="w-full h-full bg-gray-300 flex items-center justify-center">
-                                                <flux:icon name="play" class="w-4 h-4 text-gray-500" />
-                                            </div>
-                                        @endif
+                                        <!-- Título y categoría -->
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="font-medium text-zinc-800 dark:text-zinc-200 truncate">{{ $video['title'] ?? 'Sin título' }}</h4>
+                                            @if(!empty($video['userType']))
+                                                <span class="inline-block mt-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200">
+                                                    {{ $video['userType'] }}
+                                                </span>
+                                            @else
+                                                <span class="inline-block mt-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+                                                    Sin categoría
+                                                </span>
+                                            @endif
+                                        </div>
                                     </div>
                                     
-                                    <!-- Información del video -->
-                                    <div class="flex-1 min-w-0">
-                                        <h4 class="font-medium text-zinc-800 dark:text-zinc-200 truncate">{{ $video['title'] }}</h4>
-                                        <p class="text-sm text-zinc-600 dark:text-zinc-400 truncate">{{ $video['description'] ?? 'Sin descripción' }}</p>
-                                        <span class="inline-block mt-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
-                                            {{ $video['userType'] ?? 'Sin categoría' }}
-                                        </span>
+                                    <!-- Acciones en el header -->
+                                    <div class="flex gap-1 flex-shrink-0 ml-2">
+                                        <!-- Mover arriba -->
+                                        @if($index > 0)
+                                            <flux:button size="sm" icon="chevron-up" variant="ghost" wire:click="moveVideoUp({{ $index }})">
+                                            </flux:button>
+                                        @endif
+                                        
+                                        <!-- Mover abajo -->
+                                        @if($index < count($content['videos']) - 1)
+                                            <flux:button size="sm" icon="chevron-down" variant="ghost" wire:click="moveVideoDown({{ $index }})">
+                                            </flux:button>
+                                        @endif
+                                        
+                                        <!-- Editar -->
+                                        <flux:button size="sm" icon="pencil" variant="ghost" wire:click="editVideo({{ $index }})">
+                                        </flux:button>
+                                        
+                                        <!-- Eliminar -->
+                                        <flux:button size="sm" icon="trash" variant="ghost" class="text-red-600 hover:text-red-800" wire:click="removeVideo({{ $index }})">
+                                        </flux:button>
                                     </div>
                                 </div>
                                 
-                                <!-- Acciones -->
-                                <div class="flex gap-1 flex-shrink-0">
-                                    <!-- Mover arriba -->
-                                    @if($index > 0)
-                                        <flux:button size="sm" icon="chevron-up" variant="ghost" wire:click="moveVideoUp({{ $index }})">
-                                        </flux:button>
-                                    @endif
-                                    
-                                    <!-- Mover abajo -->
-                                    @if($index < count($content['videos']) - 1)
-                                        <flux:button size="sm" icon="chevron-down" variant="ghost" wire:click="moveVideoDown({{ $index }})">
-                                        </flux:button>
-                                    @endif
-                                    
-                                    <!-- Editar -->
-                                    <flux:button size="sm" icon="pencil" variant="ghost" wire:click="editVideo({{ $index }})">
-                                    </flux:button>
-                                    
-                                    <!-- Eliminar -->
-                                    <flux:button size="sm" icon="trash" variant="ghost" class="text-red-600 hover:text-red-800" wire:click="removeVideo({{ $index }})">
-                                    </flux:button>
-                                </div>
+                                <!-- Descripción en su propia sección -->
+                                @if(!empty($video['description']))
+                                    <div class="p-3">
+                                        <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed break-words">{{ $video['description'] }}</p>
+                                    </div>
+                                @else
+                                    <div class="p-3">
+                                        <p class="text-sm text-zinc-500 dark:text-zinc-500 italic">Sin descripción</p>
+                                    </div>
+                                @endif
                             </div>
                         @endforeach
                     </div>
@@ -243,61 +273,77 @@
             @endif
 
             <!-- Formulario para agregar/editar video -->
-            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700 overflow-hidden">
                 <flux:heading size="sm">
                     {{ $editingIndex !== null ? 'Editar Video' : 'Agregar Nuevo Video' }}
                 </flux:heading>
                 
-                <div class="mt-4 space-y-4">
-                    <flux:input 
-                        wire:model="title" 
-                        label="Título del video" 
-                        placeholder="Ej: Conozca el CMS de Zajuna"
-                        required 
-                    />
-                    @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                <div class="mt-4 space-y-4 w-full">
+                    <div class="w-full">
+                        <flux:input 
+                            wire:model="title" 
+                            label="Título del video" 
+                            placeholder="Ej: Conozca el CMS de Zajuna"
+                            required 
+                            class="w-full"
+                        />
+                        @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                    </div>
                     
-                    <flux:input 
-                        wire:model="url" 
-                        label="URL del video (YouTube)" 
-                        placeholder="https://www.youtube.com/watch?v=..."
-                        required 
-                    />
-                    @error('url') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                    <div class="w-full">
+                        <flux:input 
+                            wire:model="url" 
+                            label="URL del video (YouTube)" 
+                            placeholder="https://www.youtube.com/watch?v=..."
+                            required 
+                            class="w-full"
+                        />
+                        @error('url') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                    </div>
                     
-                    <div>
+                    <div class="w-full">
                         <flux:field>
                             <flux:label>Descripción del video</flux:label>
                             <flux:textarea 
                                 wire:model="description" 
                                 placeholder="Descripción breve del contenido del video..."
                                 rows="3"
+                                class="w-full resize-none"
                             />
                         </flux:field>
                         @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
                     
-                    <flux:field>
-                        <flux:label>Categoría (Pestaña del Manual)</flux:label>
-                        <flux:select wire:model="userType" required>
-                            @if(count($availableUserTypes) > 0)
-                                <option value="">Seleccionar categoría</option>
-                                @foreach($availableUserTypes as $type)
-                                    <option value="{{ $type['value'] }}">{{ $type['label'] }}</option>
-                                @endforeach
-                            @else
-                                <option value="">⚠️ Primero sincroniza con Manual de Usuario</option>
-                            @endif
-                        </flux:select>
-                        <flux:text class="text-xs text-gray-500">
-                            @if(count($availableUserTypes) > 0)
-                                Esta categoría debe coincidir con una pestaña del Manual de Usuario para que se sincronicen automáticamente.
-                            @else
-                                Primero debes sincronizar con el Manual de Usuario para obtener las categorías disponibles.
-                            @endif
-                        </flux:text>
-                    </flux:field>
-                    @error('userType') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                    <!-- Categoría (opcional) -->
+                    @if(count($availableUserTypes) > 0)
+                        <div class="w-full">
+                            <flux:field>
+                                <flux:label>Categoría (opcional)</flux:label>
+                                <flux:select wire:model="userType" class="w-full">
+                                    <option value="">Sin categoría</option>
+                                    @foreach($availableUserTypes as $type)
+                                        <option value="{{ $type['value'] }}">{{ $type['label'] }}</option>
+                                    @endforeach
+                                </flux:select>
+                                <flux:text class="text-xs text-gray-500 break-words">
+                                    Las categorías te permiten organizar videos por tipo de usuario. Es opcional.
+                                </flux:text>
+                            </flux:field>
+                            @error('userType') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                        </div>
+                    @else
+                        <!-- Sin categorías disponibles -->
+                        <div class="w-full">
+                            <div class="p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded">
+                                <p class="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                                    📂 Video sin categoría
+                                </p>
+                                <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                                    Este video no tendrá categoría asignada. Puedes crear categorías más tarde si las necesitas.
+                                </p>
+                            </div>
+                        </div>
+                    @endif
                     
                     <!-- Vista previa de la URL -->
                     @if($url && $this->getThumbnail($url))

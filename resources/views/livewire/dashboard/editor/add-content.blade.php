@@ -129,9 +129,8 @@
             type: 'campesena-desplegable',
             icon: 'chevron-down',
             colspan: 1,
-            title: 'Ambiental',
-            selectedIcon: 'academic-cap',
-            description: 'Contenido del desplegable',
+            generalTitle: 'Catálogo 2024',
+            desplegables: [],
         },
         {
             type: 'info-card',

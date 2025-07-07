@@ -98,19 +98,8 @@ class CampesenaDesplegable extends Component
     
     private function migrateLegacyData()
     {
-        // Si existe la estructura antigua (title, selectedIcon, elements), migrar a nueva estructura
-        if (isset($this->content['title']) && !isset($this->content['desplegables'])) {
-            $this->content['desplegables'] = [[
-                'id' => uniqid(),
-                'title' => $this->content['title'] ?? 'Ambiental',
-                'icon' => $this->content['selectedIcon'] ?? 'academic-cap',
-                'elements' => $this->content['elements'] ?? []
-            ]];
-            
-            // Limpiar propiedades antiguas
-            unset($this->content['title'], $this->content['selectedIcon'], $this->content['elements'], $this->content['description']);
-            $this->hasChanges = true;
-        }
+        // Migración deshabilitada - el componente siempre debe iniciarse limpio
+        // Si necesitas migrar datos manualmente, hazlo desde el panel de administración
     }
     
     // Métodos para gestionar desplegables

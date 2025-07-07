@@ -25,6 +25,11 @@ class PlaylistVideos extends Component
     // Propiedades para opciones de tipo de usuario
     public $availableUserTypes = [];
     public $currentActiveTab = null;
+    
+    // Propiedades para gestión independiente de categorías
+    public $newCategoryName = '';
+    public $editingCategoryIndex = null;
+    public $editingCategoryName = '';
 
     public function mount()
     {
@@ -40,13 +45,22 @@ class PlaylistVideos extends Component
         // Inicializar tipos de usuario disponibles desde el contenido si existen
         $this->availableUserTypes = $this->content['availableUserTypes'] ?? [];
         
-        // NO usar valores por defecto - el componente debe estar vacío hasta sincronizar
-        // Solo usar si ya estaban guardados en el contenido
+        // El componente funciona sin categorías por defecto
+        // Solo crear categorías si no existen Y si hay videos que las necesiten
         
         // Establecer el primer tipo como predeterminado si hay tipos disponibles
         if (empty($this->userType) && !empty($this->availableUserTypes)) {
             $this->userType = $this->availableUserTypes[0]['value'];
         }
+        
+        // Si no hay categorías, el userType puede ser vacío (videos sin categoría)
+        if (empty($this->availableUserTypes)) {
+            $this->userType = '';
+        }
+        
+        // Asegurar que no esté en modo edición al inicializar
+        $this->editingIndex = null;
+        $this->reset(['title', 'url', 'description']);
         
         // Solicitar las pestañas del manual si hay uno en la página
         $this->dispatch('request-manual-tabs');
@@ -273,7 +287,7 @@ class PlaylistVideos extends Component
             'title' => 'required|string|max:255',
             'url' => 'required|url',
             'description' => 'nullable|string|max:500',
-            'userType' => 'required|string'
+            'userType' => 'nullable|string'
         ]);
         
         $this->content['videos'][] = [
@@ -281,7 +295,7 @@ class PlaylistVideos extends Component
             'title' => $this->title,
             'url' => $this->url,
             'description' => $this->description,
-            'userType' => $this->userType,
+            'userType' => $this->userType ?? '',
             'created_at' => now()->toISOString()
         ];
         
@@ -309,7 +323,7 @@ class PlaylistVideos extends Component
             'title' => 'required|string|max:255',
             'url' => 'required|url',
             'description' => 'nullable|string|max:500',
-            'userType' => 'required|string'
+            'userType' => 'nullable|string'
         ]);
         
         $video = &$this->content['videos'][$this->editingIndex];
@@ -358,6 +372,13 @@ class PlaylistVideos extends Component
         $this->editingIndex = null;
         $this->reset(['title', 'url', 'description']);
         // Mantener el tipo seleccionado
+    }
+    
+    public function resetModalState()
+    {
+        // Método para limpiar el estado cuando se abre el modal
+        $this->editingIndex = null;
+        $this->reset(['title', 'url', 'description']);
     }
     
     public function updateColspan()
@@ -552,6 +573,128 @@ class PlaylistVideos extends Component
             'position' => 'top-right',
             'duration' => 3000,
         ]);
+    }
+    
+    // Métodos para gestión independiente de categorías
+    public function addCategory()
+    {
+        $this->validate([
+            'newCategoryName' => 'required|string|max:50'
+        ], [
+            'newCategoryName.required' => 'El nombre de la categoría es obligatorio',
+            'newCategoryName.max' => 'El nombre no puede tener más de 50 caracteres'
+        ]);
+        
+        // Verificar si ya existe una categoría con este nombre
+        $existingLabels = array_column($this->availableUserTypes, 'label');
+        if (in_array($this->newCategoryName, $existingLabels)) {
+            $this->addError('newCategoryName', 'Esta categoría ya existe');
+            return;
+        }
+        
+        $newCategory = [
+            'index' => count($this->availableUserTypes),
+            'label' => $this->newCategoryName,
+            'value' => strtolower(str_replace(' ', '_', $this->newCategoryName))
+        ];
+        
+        $this->availableUserTypes[] = $newCategory;
+        $this->content['availableUserTypes'] = $this->availableUserTypes;
+        
+        $this->newCategoryName = '';
+        $this->hasChanges = true;
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Categoría "' . $newCategory['label'] . '" agregada correctamente',
+            'heading' => 'Categoría agregada',
+            'variant' => 'success',
+            'position' => 'top-right',
+            'duration' => 3000,
+        ]);
+    }
+    
+    public function editCategory($index)
+    {
+        $this->editingCategoryIndex = $index;
+        $this->editingCategoryName = $this->availableUserTypes[$index]['label'];
+    }
+    
+    public function updateCategory()
+    {
+        if ($this->editingCategoryIndex === null) return;
+        
+        $this->validate([
+            'editingCategoryName' => 'required|string|max:50'
+        ], [
+            'editingCategoryName.required' => 'El nombre de la categoría es obligatorio',
+            'editingCategoryName.max' => 'El nombre no puede tener más de 50 caracteres'
+        ]);
+        
+        $oldLabel = $this->availableUserTypes[$this->editingCategoryIndex]['label'];
+        $oldValue = $this->availableUserTypes[$this->editingCategoryIndex]['value'];
+        $newValue = strtolower(str_replace(' ', '_', $this->editingCategoryName));
+        
+        $this->availableUserTypes[$this->editingCategoryIndex]['label'] = $this->editingCategoryName;
+        $this->availableUserTypes[$this->editingCategoryIndex]['value'] = $newValue;
+        
+        // Actualizar todos los videos que tengan la categoría antigua
+        foreach ($this->content['videos'] as &$video) {
+            if (($video['userType'] ?? '') === $oldValue) {
+                $video['userType'] = $newValue;
+            }
+        }
+        
+        $this->content['availableUserTypes'] = $this->availableUserTypes;
+        $this->editingCategoryIndex = null;
+        $this->editingCategoryName = '';
+        $this->hasChanges = true;
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Categoría actualizada de "' . $oldLabel . '" a "' . $this->editingCategoryName . '"',
+            'heading' => 'Categoría actualizada',
+            'variant' => 'success',
+            'position' => 'top-right',
+            'duration' => 3000,
+        ]);
+    }
+    
+    public function deleteCategory($index)
+    {
+        
+        $categoryToDelete = $this->availableUserTypes[$index];
+        $deletedValue = $categoryToDelete['value'];
+        
+        // Mover videos de la categoría eliminada a "sin categoría"
+        foreach ($this->content['videos'] as &$video) {
+            if (($video['userType'] ?? '') === $deletedValue) {
+                $video['userType'] = '';
+            }
+        }
+        
+        // Eliminar la categoría
+        array_splice($this->availableUserTypes, $index, 1);
+        
+        // Reindexar
+        foreach ($this->availableUserTypes as $i => &$category) {
+            $category['index'] = $i;
+        }
+        
+        $this->content['availableUserTypes'] = $this->availableUserTypes;
+        $this->hasChanges = true;
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Categoría "' . $categoryToDelete['label'] . '" eliminada. Videos movidos a "sin categoría".',
+            'heading' => 'Categoría eliminada',
+            'variant' => 'info',
+            'position' => 'top-right',
+            'duration' => 4000,
+        ]);
+    }
+    
+    public function cancelEditCategory()
+    {
+        $this->editingCategoryIndex = null;
+        $this->editingCategoryName = '';
     }
 
     public function render()
