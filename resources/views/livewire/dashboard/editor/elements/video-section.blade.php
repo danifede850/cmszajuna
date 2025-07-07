@@ -33,13 +33,23 @@ z-index: 11;
                     <!-- Botón informativo -->
 
                     <!-- Párrafos de contenido -->
-                    <div class="space-y-3 font-bold">
+                    <div class="space-y-3" 
+                         style="font-family: {{ $fontFamily === 'system' ? 'system-ui, -apple-system, sans-serif' : $fontFamily }}; 
+                                font-size: {{ $textSize }}px; 
+                                color: {{ $textColor }}; 
+                                text-align: {{ $textAlign }}; 
+                                line-height: {{ $lineHeight }}; 
+                                font-weight: {{ $fontWeight }};">
                         @foreach($paragraphs as $paragraph)
-                            <p class="text-gray-700 text-sm leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $paragraph) !!}</p>
+                            <p class="leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $paragraph) !!}</p>
                         @endforeach
                         
                         @if(!empty($additionalText))
-                            <p class="text-gray-600 text-xs leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $additionalText) !!}</p>
+                            <p class="leading-relaxed" 
+                               style="font-size: {{ $additionalTextSize }}px; 
+                                      color: {{ $additionalTextColor }};">
+                                {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $additionalText) !!}
+                            </p>
                         @endif
                     </div>
                 </div>
@@ -164,13 +174,23 @@ z-index: 11;
                     </div>
 
                     <!-- Párrafos de contenido -->
-                    <div class="space-y-3">
+                    <div class="space-y-3" 
+                         style="font-family: {{ $fontFamily === 'system' ? 'system-ui, -apple-system, sans-serif' : $fontFamily }}; 
+                                font-size: {{ $textSize }}px; 
+                                color: {{ $textColor }}; 
+                                text-align: {{ $textAlign }}; 
+                                line-height: {{ $lineHeight }}; 
+                                font-weight: {{ $fontWeight }};">
                         @foreach($paragraphs as $paragraph)
-                            <p class="text-gray-700 text-sm leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $paragraph) !!}</p>
+                            <p class="leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $paragraph) !!}</p>
                         @endforeach
                         
                         @if(!empty($additionalText))
-                            <p class="text-gray-600 text-xs leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $additionalText) !!}</p>
+                            <p class="leading-relaxed" 
+                               style="font-size: {{ $additionalTextSize }}px; 
+                                      color: {{ $additionalTextColor }};">
+                                {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $additionalText) !!}
+                            </p>
                         @endif
                     </div>
                 </div>
@@ -210,85 +230,156 @@ z-index: 11;
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Botón informativo</flux:heading>
                 
-                <div class="grid grid-cols-12 gap-4 mt-4">
-                    <div class="col-span-8">
+                <div class="space-y-4 mt-4">
+                    <div>
                         <flux:input wire:model.live="buttonText" label="Texto del botón" placeholder="Ej: Información importante" />
                     </div>
                     
-                    <div class="col-span-4">
-                        <!-- Vista previa del icono seleccionado -->
-                        @if($selectedZajunaIcon)
-                            <div class="mb-3">
-                                <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
-                                    <i class="{{ $selectedZajunaIcon }} text-gray-700 dark:text-gray-300" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                    <div class="flex-1">
-                                        <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $selectedZajunaIcon }}</p>
-                                        <p class="text-xs text-zinc-500 dark:text-zinc-400">Icono Zajuna</p>
-                                    </div>
-                                    <flux:button wire:click="clearZajunaIcon" variant="ghost" size="xs" class="text-red-500">
+                    <!-- Vista previa del icono seleccionado -->
+                    @if($selectedZajunaIcon)
+                        <div class="p-3 bg-white dark:bg-zinc-900 border rounded-lg">
+                            <div class="flex items-center gap-3">
+                                <div class="flex-shrink-0">
+                                    <i class="{{ $selectedZajunaIcon }} text-gray-700 dark:text-gray-300" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-zinc-900 dark:text-white truncate">{{ $selectedZajunaIcon }}</p>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Icono Zajuna</p>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <flux:button wire:click="clearZajunaIcon" variant="ghost" size="xs" class="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
                                         <flux:icon name="trash" class="w-4 h-4" />
                                     </flux:button>
                                 </div>
                             </div>
-                        @elseif(!empty($buttonIcon))
-                            <div class="mb-3">
-                                <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
-                                    <img src="{{ $buttonIcon }}" alt="Icono actual" class="w-8 h-8 object-contain">
-                                    <div class="flex-1">
-                                        <p class="text-sm font-medium text-zinc-900 dark:text-white">Imagen personalizada</p>
-                                        <p class="text-xs text-zinc-500 dark:text-zinc-400">Archivo subido</p>
-                                    </div>
-                                    <flux:button wire:click="removeIcon" variant="ghost" size="xs" class="text-red-500">
+                        </div>
+                    @elseif(!empty($buttonIcon))
+                        <div class="p-3 bg-white dark:bg-zinc-900 border rounded-lg">
+                            <div class="flex items-center gap-3">
+                                <div class="flex-shrink-0">
+                                    <img src="{{ $buttonIcon }}" alt="Icono actual" class="w-10 h-10 object-contain rounded border">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-zinc-900 dark:text-white">Imagen personalizada</p>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Archivo subido</p>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <flux:button wire:click="removeIcon" variant="ghost" size="xs" class="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
                                         <flux:icon name="trash" class="w-4 h-4" />
                                     </flux:button>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                    
+                    <div class="space-y-3">
+                        <!-- Selector de iconos Zajuna -->
+                        <flux:button wire:click="$toggle('showZajunaIcons')" variant="primary" class="w-full justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                            </svg>
+                            Iconos Zajuna ({{ count($availableZajunaIcons) }} disponibles)
+                        </flux:button>
+                        
+                        <!-- Separador con "o" -->
+                        <div class="relative">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-zinc-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400">o</span>
+                            </div>
+                        </div>
+                        
+                        <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                            </svg>
+                            Seleccionar del gestor
+                        </flux:button>
+                        
+                        <!-- Separador con "o" -->
+                        <div class="relative">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-zinc-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400">o</span>
+                            </div>
+                        </div>
+                        
+                        <flux:input type="file" wire:model="iconFile" label="Subir imagen" accept="image/*" class="w-full" />
+                    </div>
+                    @error('iconFile') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <!-- Gestor de archivos (cuando está activado) -->
+            @if($showFileManager)
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="flex justify-between items-center mb-3">
+                        <flux:heading size="sm">Seleccionar imagen existente</flux:heading>
+                        <flux:button wire:click="$toggle('showFileManager')" variant="ghost" size="sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </flux:button>
+                    </div>
+                    
+                    <!-- Navegación de directorios -->
+                    <div class="mb-3">
+                        <div class="flex items-center text-sm text-zinc-500 dark:text-zinc-400 mb-2">
+                            <span>Ruta: /{{ $currentPath ?: 'raíz' }}</span>
+                        </div>
+                        
+                        @if(!empty($currentPath))
+                            <flux:button wire:click="navigateUp" variant="ghost" size="sm" class="mb-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18" />
+                                </svg>
+                                Volver arriba
+                            </flux:button>
+                        @endif
+                        
+                        @if(count($directories) > 0)
+                            <div class="mb-3">
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Carpetas:</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    @foreach($directories as $directory)
+                                        <div wire:click="navigateToDirectory('{{ $directory['path'] }}')" 
+                                             class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-5l-2-2H5a2 2 0 00-2 2z" />
+                                            </svg>
+                                            <p class="text-xs truncate">{{ $directory['name'] }}</p>
+                                        </div>
+                                    @endforeach
                                 </div>
                             </div>
                         @endif
                     </div>
                     
-                    <div class="col-span-12">
-                        <div class="space-y-3">
-                            <!-- Selector de iconos Zajuna -->
-                            <flux:button wire:click="$toggle('showZajunaIcons')" variant="primary" class="w-full justify-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                                </svg>
-                                Iconos Zajuna ({{ count($availableZajunaIcons) }} disponibles)
-                            </flux:button>
-                            
-                            <!-- Separador con "o" -->
-                            <div class="relative">
-                                <div class="absolute inset-0 flex items-center">
-                                    <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
-                                </div>
-                                <div class="relative flex justify-center text-sm">
-                                    <span class="px-2 bg-zinc-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400">o</span>
-                                </div>
+                    <!-- Lista de imágenes -->
+                    <div>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Imágenes:</p>
+                        @if(count($files) > 0)
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                @foreach($files as $file)
+                                    <div wire:click="selectImageFromManager('{{ $file['url'] }}')" 
+                                         class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                        <img src="{{ $file['url'] }}" alt="{{ $file['name'] }}" class="w-full aspect-square object-cover mb-1 rounded">
+                                        <p class="text-xs truncate">{{ $file['name'] }}</p>
+                                    </div>
+                                @endforeach
                             </div>
-                            
-                            <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full justify-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-                                </svg>
-                                Seleccionar del gestor
-                            </flux:button>
-                            
-                            <!-- Separador con "o" -->
-                            <div class="relative">
-                                <div class="absolute inset-0 flex items-center">
-                                    <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
-                                </div>
-                                <div class="relative flex justify-center text-sm">
-                                    <span class="px-2 bg-zinc-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400">o</span>
-                                </div>
+                        @else
+                            <div class="p-4 bg-white dark:bg-zinc-900 rounded-lg text-center">
+                                <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en esta carpeta</p>
                             </div>
-                            
-                            <flux:input type="file" wire:model="iconFile" label="Subir imagen" accept="image/*" class="w-full" />
-                        </div>
-                        @error('iconFile') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                        @endif
                     </div>
                 </div>
-            </div>
+            @endif
 
             <!-- Configuración del video -->
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
@@ -361,7 +452,7 @@ z-index: 11;
                         @foreach($paragraphs as $index => $paragraph)
                             <div class="flex items-start gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
                                 <div class="flex-1">
-                                    <p class="text-sm text-gray-700 dark:text-gray-300">{{ \Illuminate\Support\Str::limit($paragraph, 120) }}</p>
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">{{ $paragraph }}</p>
                                 </div>
                                 
                                 <div class="flex gap-1">
@@ -385,6 +476,117 @@ z-index: 11;
                         @endforeach
                     </div>
                 @endif
+            </div>
+
+            <!-- Configuración de estilo de texto -->
+            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                <flux:heading size="sm">Estilo del texto</flux:heading>
+                
+                <div class="mt-4 space-y-4">
+                    <!-- Configuración de párrafos principales -->
+                    <div class="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <flux:heading size="xs" class="text-blue-700 dark:text-blue-300 mb-3">📝 Párrafos principales</flux:heading>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div>
+                                <flux:input wire:model.live="textSize" label="Tamaño (px)" type="number" min="10" max="48" />
+                            </div>
+                            <div>
+                                <flux:field>
+                                    <flux:label>Color del texto</flux:label>
+                                    <flux:input wire:model.live="textColor" type="color" />
+                                </flux:field>
+                            </div>
+                            <div>
+                                <flux:field>
+                                    <flux:label>Tipo de letra</flux:label>
+                                    <flux:select wire:model.live="fontFamily">
+                                        <option value="system">Sistema</option>
+                                        <option value="serif">Serif</option>
+                                        <option value="sans-serif">Sans Serif</option>
+                                        <option value="monospace">Monospace</option>
+                                        <option value="cursive">Cursiva</option>
+                                        <option value="fantasy">Fantasía</option>
+                                    </flux:select>
+                                </flux:field>
+                            </div>
+                            <div>
+                                <flux:field>
+                                    <flux:label>Alineación</flux:label>
+                                    <flux:select wire:model.live="textAlign">
+                                        <option value="left">Izquierda</option>
+                                        <option value="center">Centro</option>
+                                        <option value="right">Derecha</option>
+                                        <option value="justify">Justificado</option>
+                                    </flux:select>
+                                </flux:field>
+                            </div>
+                            <div>
+                                <flux:field>
+                                    <flux:label>Peso de letra</flux:label>
+                                    <flux:select wire:model.live="fontWeight">
+                                        <option value="300">Ligera</option>
+                                        <option value="normal">Normal</option>
+                                        <option value="500">Media</option>
+                                        <option value="600">Semi-negrita</option>
+                                        <option value="bold">Negrita</option>
+                                        <option value="800">Extra negrita</option>
+                                    </flux:select>
+                                </flux:field>
+                            </div>
+                            <div>
+                                <flux:field>
+                                    <flux:label>Altura de línea</flux:label>
+                                    <flux:select wire:model.live="lineHeight">
+                                        <option value="1">Compacto (1.0)</option>
+                                        <option value="1.25">Estrecho (1.25)</option>
+                                        <option value="1.5">Normal (1.5)</option>
+                                        <option value="1.75">Cómodo (1.75)</option>
+                                        <option value="2">Espacioso (2.0)</option>
+                                    </flux:select>
+                                </flux:field>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Configuración del texto adicional -->
+                    <div class="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                        <flux:heading size="xs" class="text-green-700 dark:text-green-300 mb-3">➕ Texto adicional</flux:heading>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <flux:input wire:model.live="additionalTextSize" label="Tamaño (px)" type="number" min="8" max="32" />
+                            </div>
+                            <div>
+                                <flux:field>
+                                    <flux:label>Color del texto</flux:label>
+                                    <flux:input wire:model.live="additionalTextColor" type="color" />
+                                </flux:field>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Vista previa del estilo -->
+                    <div class="p-4 bg-white dark:bg-zinc-900 border rounded-lg">
+                        <flux:heading size="xs" class="mb-3">👁️ Vista previa del estilo</flux:heading>
+                        
+                        <div style="font-family: {{ $fontFamily === 'system' ? 'system-ui, -apple-system, sans-serif' : $fontFamily }}; 
+                                    font-size: {{ $textSize }}px; 
+                                    color: {{ $textColor }}; 
+                                    text-align: {{ $textAlign }}; 
+                                    line-height: {{ $lineHeight }}; 
+                                    font-weight: {{ $fontWeight }};">
+                            <p class="mb-2">Este es un ejemplo de cómo se verán los párrafos principales con la configuración actual.</p>
+                        </div>
+                        
+                        <div style="font-family: {{ $fontFamily === 'system' ? 'system-ui, -apple-system, sans-serif' : $fontFamily }}; 
+                                    font-size: {{ $additionalTextSize }}px; 
+                                    color: {{ $additionalTextColor }}; 
+                                    text-align: {{ $textAlign }};">
+                            <p class="mt-3">Y este es un ejemplo del texto adicional.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Texto adicional -->
@@ -447,82 +649,9 @@ z-index: 11;
                 </div>
             @endif
 
-            <!-- Gestor de archivos (cuando está activado) -->
-            @if($showFileManager)
-                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                    <div class="flex justify-between items-center mb-3">
-                        <flux:heading size="sm">Seleccionar imagen existente</flux:heading>
-                        <flux:button wire:click="$toggle('showFileManager')" variant="ghost" size="sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </flux:button>
-                    </div>
-                    
-                    <!-- Navegación de directorios -->
-                    <div class="mb-3">
-                        <div class="flex items-center text-sm text-zinc-500 dark:text-zinc-400 mb-2">
-                            <span>Ruta: /{{ $currentPath ?: 'raíz' }}</span>
-                        </div>
-                        
-                        @if(!empty($currentPath))
-                            <flux:button wire:click="navigateUp" variant="ghost" size="sm" class="mb-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18" />
-                                </svg>
-                                Volver arriba
-                            </flux:button>
-                        @endif
-                        
-                        @if(count($directories) > 0)
-                            <div class="mb-3">
-                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Carpetas:</p>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                    @foreach($directories as $directory)
-                                        <div wire:click="navigateToDirectory('{{ $directory['path'] }}')" 
-                                             class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 flex items-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-5l-2-2H5a2 2 0 00-2 2z" />
-                                            </svg>
-                                            <p class="text-xs truncate">{{ $directory['name'] }}</p>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-                    
-                    <!-- Lista de imágenes -->
-                    <div>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Imágenes:</p>
-                        @if(count($files) > 0)
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                @foreach($files as $file)
-                                    <div wire:click="selectImageFromManager('{{ $file['url'] }}')" 
-                                         class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
-                                        <img src="{{ $file['url'] }}" alt="{{ $file['name'] }}" class="w-full aspect-square object-cover mb-1 rounded">
-                                        <p class="text-xs truncate">{{ $file['name'] }}</p>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="p-4 bg-white dark:bg-zinc-900 rounded-lg text-center">
-                                <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en esta carpeta</p>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            @endif
 
             <!-- Acciones del footer -->
-            <div class="flex justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                <flux:button wire:click="resetToDefaults" variant="ghost" size="sm">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                    Restaurar valores por defecto
-                </flux:button>
-                
+            <div class="flex justify-end pt-4 border-t border-gray-200 dark:border-gray-700">
                 <div class="flex items-center gap-3">
                     @if($hasChanges)
                         <span class="text-sm text-amber-600 dark:text-amber-400">

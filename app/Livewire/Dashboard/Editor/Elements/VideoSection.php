@@ -28,6 +28,16 @@ class VideoSection extends Component
     public $buttonIcon;
     public $iconFile;
     
+    // Propiedades para estilo de texto
+    public $textColor;
+    public $textSize;
+    public $fontFamily;
+    public $textAlign;
+    public $lineHeight;
+    public $fontWeight;
+    public $additionalTextColor;
+    public $additionalTextSize;
+    
     // Propiedades para iconos Zajuna
     public $selectedZajunaIcon = null;
     public $showZajunaIcons = false;
@@ -57,6 +67,16 @@ class VideoSection extends Component
         $this->additionalText = $this->content['additionalText'] ?? '';
         $this->colspan = $this->content['colspan'] ?? 1;
         $this->selectedZajunaIcon = $this->content['selectedZajunaIcon'] ?? null;
+        
+        // Inicializar propiedades de estilo de texto
+        $this->textColor = $this->content['textColor'] ?? '#374151';
+        $this->textSize = $this->content['textSize'] ?? '16';
+        $this->fontFamily = $this->content['fontFamily'] ?? 'system';
+        $this->textAlign = $this->content['textAlign'] ?? 'left';
+        $this->lineHeight = $this->content['lineHeight'] ?? '1.5';
+        $this->fontWeight = $this->content['fontWeight'] ?? 'normal';
+        $this->additionalTextColor = $this->content['additionalTextColor'] ?? '#6b7280';
+        $this->additionalTextSize = $this->content['additionalTextSize'] ?? '14';
         
         // Lista de iconos Zajuna disponibles
         $this->availableZajunaIcons = [
@@ -133,6 +153,46 @@ class VideoSection extends Component
         $this->hasChanges = true;
     }
     
+    public function updatedTextColor()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updatedTextSize()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updatedFontFamily()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updatedTextAlign()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updatedLineHeight()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updatedFontWeight()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updatedAdditionalTextColor()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updatedAdditionalTextSize()
+    {
+        $this->hasChanges = true;
+    }
+    
     public function updateColspan()
     {
         if ($this->colspan < 1) $this->colspan = 1;
@@ -198,7 +258,37 @@ class VideoSection extends Component
         ];
         $this->additionalText = '';
         $this->colspan = 1;
+        
+        // Resetear estilos de texto a valores por defecto
+        $this->textColor = '#374151';
+        $this->textSize = '16';
+        $this->fontFamily = 'system';
+        $this->textAlign = 'left';
+        $this->lineHeight = '1.5';
+        $this->fontWeight = 'normal';
+        $this->additionalTextColor = '#6b7280';
+        $this->additionalTextSize = '14';
+        
         $this->hasChanges = true;
+    }
+    
+    public function cleanAndReset()
+    {
+        // Limpiar todos los datos y resetear a valores seguros
+        $this->resetToDefaults();
+        
+        // Limpiar cualquier dato corrupto adicional
+        $this->showFileManager = false;
+        $this->showZajunaIcons = false;
+        $this->iconFile = null;
+        
+        // Guardar inmediatamente para sobrescribir datos corruptos
+        $this->saveChanges();
+        
+        $this->dispatch('toast', 
+            type: 'success', 
+            message: 'Componente limpiado y reseteado correctamente'
+        );
     }
     
     public function saveChanges()
@@ -214,7 +304,15 @@ class VideoSection extends Component
             'additionalText' => $this->additionalText,
             'colspan' => $this->colspan,
             'buttonIcon' => $this->buttonIcon,
-            'selectedZajunaIcon' => $this->selectedZajunaIcon
+            'selectedZajunaIcon' => $this->selectedZajunaIcon,
+            'textColor' => $this->textColor,
+            'textSize' => $this->textSize,
+            'fontFamily' => $this->fontFamily,
+            'textAlign' => $this->textAlign,
+            'lineHeight' => $this->lineHeight,
+            'fontWeight' => $this->fontWeight,
+            'additionalTextColor' => $this->additionalTextColor,
+            'additionalTextSize' => $this->additionalTextSize
         ]);
         
         $this->hasChanges = false;

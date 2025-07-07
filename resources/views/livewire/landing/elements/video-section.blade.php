@@ -1,25 +1,33 @@
 <div class="col-span-{{ $content['colspan'] ?? 1 }}">
     <!-- Vista previa del VideoSection con el mismo estilo que el editor -->
-    <div class="border border-black rounded-lg shadow-lg p-6 relative">
+    <div class="border border-black rounded-lg shadow-lg p-6 relative" style="overflow: visible;">
         @if($content['videoPosition'] === 'right')
             <!-- Layout: Texto izquierda, Video derecha -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
                     <!-- Párrafos de contenido -->
-                    <div class="space-y-3 font-bold text-1xl p-5">
+                    <div class="space-y-3" 
+                         style="font-family: {{ ($content['fontFamily'] ?? 'system') === 'system' ? 'system-ui, -apple-system, sans-serif' : ($content['fontFamily'] ?? 'sans-serif') }}; 
+                                font-size: {{ $content['textSize'] ?? 16 }}px; 
+                                color: {{ $content['textColor'] ?? '#374151' }}; 
+                                text-align: {{ $content['textAlign'] ?? 'left' }}; 
+                                line-height: {{ $content['lineHeight'] ?? '1.5' }}; 
+                                font-weight: {{ $content['fontWeight'] ?? 'normal' }};">
                         @if(isset($content['paragraphs']) && is_array($content['paragraphs']))
                             @foreach($content['paragraphs'] as $paragraph)
-                                <p class="text-gray-700  leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($paragraph)) !!}</p>
+                                <p class="leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($paragraph)) !!}</p>
                             @endforeach
                         @else
-                            <p class="text-gray-700  leading-relaxed">
+                            <p class="leading-relaxed">
                                 {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($content['description'] ?? 'Contenido descriptivo del video.')) !!}
                             </p>
                         @endif
 
                         @if(isset($content['additionalText']) && !empty($content['additionalText']))
-                            <p class="text-gray-600  leading-relaxed">
+                            <p class="leading-relaxed" 
+                               style="font-size: {{ intval($content['additionalTextSize'] ?? 14) }}px; 
+                                      color: {{ e($content['additionalTextColor'] ?? '#6b7280') }};">
                                 {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($content['additionalText'])) !!}
                             </p>
                         @endif
@@ -29,14 +37,9 @@
                 <!-- Video embebido o placeholder -->
                 <div class="relative">
                     <!-- Botón "¿Qué es esto?" posicionado sobre el video -->
-                    <div class="flex items-center" style="position: absolute; top: -10%; left: -10%;">
+                    <div class="flex items-center" style="position: absolute; top: -10%; left: -10%; z-index: 20;">
                         <!-- Círculo verde con icono -->
-                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="
-    position: relative;
-    left: 10px;
-    /* width: 3rem; */
-    z-index: 11;
-">
+                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="position: relative; left: 10px; z-index: 11;">
                             @if(!empty($content['selectedZajunaIcon']))
                                 <i class="{{ $content['selectedZajunaIcon'] }} text-white" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                             @elseif(!empty($content['buttonIcon']))
@@ -103,14 +106,9 @@
                 <!-- Video embebido o placeholder -->
                 <div class="relative">
                     <!-- Botón "¿Qué es esto?" posicionado sobre el video -->
-                    <div class="flex items-center" style="position: absolute; top: -12%; left: -10%;">
+                    <div class="flex items-center" style="position: absolute; top: -10%; left: -10%; z-index: 20;">
                         <!-- Círculo verde con icono -->
-                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="
-    position: relative;
-    left: 10px;
-    /* width: 3rem; */
-    z-index: 11;
-">
+                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="position: relative; left: 10px; z-index: 11;">
                             @if(!empty($content['selectedZajunaIcon']))
                                 <i class="{{ $content['selectedZajunaIcon'] }} text-white" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                             @elseif(!empty($content['buttonIcon']))
@@ -174,19 +172,27 @@
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
                     <!-- Párrafos de contenido -->
-                    <div class="space-y-3">
+                    <div class="space-y-3" 
+                         style="font-family: {{ ($content['fontFamily'] ?? 'system') === 'system' ? 'system-ui, -apple-system, sans-serif' : (($content['fontFamily'] ?? 'sans-serif') === 'serif' ? 'serif' : (($content['fontFamily'] ?? 'sans-serif') === 'monospace' ? 'monospace' : (($content['fontFamily'] ?? 'sans-serif') === 'cursive' ? 'cursive' : (($content['fontFamily'] ?? 'sans-serif') === 'fantasy' ? 'fantasy' : 'sans-serif')))) }}; 
+                                font-size: {{ intval($content['textSize'] ?? 16) }}px; 
+                                color: {{ e($content['textColor'] ?? '#374151') }}; 
+                                text-align: {{ e($content['textAlign'] ?? 'left') }}; 
+                                line-height: {{ e($content['lineHeight'] ?? '1.5') }}; 
+                                font-weight: {{ e($content['fontWeight'] ?? 'normal') }};">
                         @if(isset($content['paragraphs']) && is_array($content['paragraphs']))
                             @foreach($content['paragraphs'] as $paragraph)
-                                <p class="text-gray-700 text-sm leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($paragraph)) !!}</p>
+                                <p class="leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($paragraph)) !!}</p>
                             @endforeach
                         @else
-                            <p class="text-gray-700 text-sm leading-relaxed">
+                            <p class="leading-relaxed">
                                 {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($content['description'] ?? 'Contenido descriptivo del video.')) !!}
                             </p>
                         @endif
 
                         @if(isset($content['additionalText']) && !empty($content['additionalText']))
-                            <p class="text-gray-600 text-xs leading-relaxed">
+                            <p class="leading-relaxed" 
+                               style="font-size: {{ intval($content['additionalTextSize'] ?? 14) }}px; 
+                                      color: {{ e($content['additionalTextColor'] ?? '#6b7280') }};">
                                 {!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', stripslashes($content['additionalText'])) !!}
                             </p>
                         @endif

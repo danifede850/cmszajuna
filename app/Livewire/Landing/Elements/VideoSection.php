@@ -22,7 +22,16 @@ class VideoSection extends Component
             ],
             'videoUrl' => '',
             'videoTitle' => 'Video Informativo',
-            'videoPosition' => 'right' // left or right
+            'videoPosition' => 'right', // left or right
+            // Valores por defecto para estilo de texto
+            'textColor' => '#374151',
+            'textSize' => '16',
+            'fontFamily' => 'system',
+            'textAlign' => 'left',
+            'lineHeight' => '1.5',
+            'fontWeight' => 'normal',
+            'additionalTextColor' => '#6b7280',
+            'additionalTextSize' => '14'
         ], $content);
         
         // Sanitizar el contenido para evitar errores SQL
@@ -34,7 +43,11 @@ class VideoSection extends Component
         if (is_array($content)) {
             foreach ($content as $key => $value) {
                 if (is_string($value)) {
-                    $content[$key] = addslashes($value);
+                    // Solo sanitizar ciertos campos, no todos los strings
+                    if (in_array($key, ['buttonText', 'videoTitle', 'additionalText'])) {
+                        $content[$key] = addslashes($value);
+                    }
+                    // No sanitizar los párrafos ni los valores de estilo
                 } elseif (is_array($value)) {
                     $content[$key] = $this->sanitizeContent($value);
                 }
