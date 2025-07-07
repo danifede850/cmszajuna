@@ -6,7 +6,15 @@
                 <h1 class="text-3xl font-bold text-zinc-900 dark:text-white">Historial de Actividades</h1>
                 <p class="text-zinc-500 dark:text-zinc-400 mt-1">Registro de cambios en el contenido del sitio</p>
             </div>
-            <div>
+            <div class="flex items-center space-x-2">
+                <flux:button 
+                    variant="ghost" 
+                    icon="arrow-left" 
+                    href="{{ route('dashboard.admin') }}" 
+                    wire:navigate
+                    class="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
+                    Volver al Panel
+                </flux:button>
                 <flux:button variant="ghost" icon="arrow-path" wire:click="$refresh" class="relative">
                     Actualizar
                 </flux:button>

@@ -1,3 +1,3 @@
-<x-app-layout>
+<x-layouts.app>
     <livewire:dashboard.activity-history />
-</x-app-layout> 
+</x-layouts.app> 

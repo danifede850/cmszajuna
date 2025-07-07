@@ -40,9 +40,9 @@ Route::middleware(['auth'])->group(function () {
     })->name('dashboard.navbar');
     
     // Gestor de Archivos
-    Route::get('/dashboard/file-manager', function () {
-        return view('dashboard.file-manager');
-    })->name('dashboard.file-manager');
+    Route::get('/dashboard/file-manager/{path?}', function ($path = '') {
+        return view('dashboard.file-manager', ['path' => $path]);
+    })->where('path', '.*')->name('dashboard.file-manager');
     
     // Panel de Administración
     Route::get('/dashboard/admin', function () {
