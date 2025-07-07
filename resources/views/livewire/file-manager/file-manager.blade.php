@@ -177,14 +177,17 @@
         <!-- Barra de navegación y búsqueda -->
         <div class="p-2 border-b border-gray-200 dark:border-zinc-700 flex justify-between items-center">
             <div class="flex items-center space-x-1">
-                <!-- Botón de regresar -->
-                <button 
-                    type="button"
-                    wire:click="goToParentDirectory"
-                    class="px-2 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
-                >
-                    <i class="fas fa-arrow-left"></i>
-                </button>
+                <!-- Botón de regresar (solo visible si no estamos en el directorio raíz) -->
+                @if($currentPath)
+                    <button 
+                        type="button"
+                        wire:click="goToParentDirectory"
+                        class="px-2 py-1 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                        title="Volver al directorio anterior"
+                    >
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                @endif
                 
                 <!-- Ruta actual -->
                 <div class="text-xs text-gray-600 dark:text-zinc-300">

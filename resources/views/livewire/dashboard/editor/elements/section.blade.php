@@ -11,6 +11,7 @@
             </div>
         @endfor
     @endif
+    
     <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-96">
         <div class="space-y-6" x-data="{
             columns: {{ $content['columns'] }},

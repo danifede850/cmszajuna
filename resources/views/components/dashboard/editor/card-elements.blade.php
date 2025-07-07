@@ -92,6 +92,7 @@
     },
 
 }" @edit-element.window="editElement($event.detail.id, $event.detail.object)">
+    <div>
         <div
             class="col-span-full flex justify-between overflow-y-auto items-center p-3 bg-zinc-50 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700">
             <div class="flex items-center gap-2">
@@ -147,26 +148,27 @@
                 @endif
             </div>
         </div>
-    {{ $slot }}
-    
-    <!-- Modal de eliminación posicionado fuera del área de botones -->
-    <flux:modal name="delete-element-{{ $content['id'] }}" class="min-w-[22rem]">
-        <div class="space-y-6">
-            <div>
-                <flux:heading size="lg">¿Estás seguro de querer eliminar este elemento?</flux:heading>
-                <flux:text class="mt-2">
-                    <p>Esta acción no se puede revertir.</p>
-                </flux:text>
+        {{ $slot }}
+        
+        <!-- Modal de eliminación posicionado fuera del área de botones -->
+        <flux:modal name="delete-element-{{ $content['id'] }}" class="min-w-[22rem]">
+            <div class="space-y-6">
+                <div>
+                    <flux:heading size="lg">¿Estás seguro de querer eliminar este elemento?</flux:heading>
+                    <flux:text class="mt-2">
+                        <p>Esta acción no se puede revertir.</p>
+                    </flux:text>
+                </div>
+                <div class="flex gap-2">
+                    <flux:spacer />
+                    <flux:modal.close>
+                        <flux:button variant="ghost">Cancelar</flux:button>
+                    </flux:modal.close>
+                    <flux:button type="submit" variant="danger" x-on:click="removeElement({{ $content['id'] }})">
+                        Eliminar elemento
+                    </flux:button>
+                </div>
             </div>
-            <div class="flex gap-2">
-                <flux:spacer />
-                <flux:modal.close>
-                    <flux:button variant="ghost">Cancelar</flux:button>
-                </flux:modal.close>
-                <flux:button type="submit" variant="danger" x-on:click="removeElement({{ $content['id'] }})">
-                    Eliminar elemento
-                </flux:button>
-            </div>
-        </div>
-    </flux:modal>
+        </flux:modal>
+    </div>
 </div>

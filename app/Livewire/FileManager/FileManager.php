@@ -214,6 +214,12 @@ class FileManager extends Component
     public function goToParentDirectory()
     {
         if (empty($this->currentPath)) {
+            return; // Ya estamos en el directorio raíz
+        }
+        
+        // Si no contiene '/', estamos en un subdirectorio directo del raíz
+        if (!str_contains($this->currentPath, '/')) {
+            $this->navigateTo(''); // Ir al directorio raíz
             return;
         }
         
