@@ -1,5 +1,5 @@
 @props(['content', 'icon'])
-<div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit @if(isset($content['columns'])) grid grid-cols-{{ $content['columns'] }} @else grid grid-cols-1 @endif"
+<div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit col-span-{{ $content['colspan'] ?? 1 }} @if(isset($content['columns'])) grid grid-cols-{{ $content['columns'] }} @else grid grid-cols-1 @endif"
     x-data="{
     content: @entangle('content').live,
 
@@ -92,7 +92,7 @@
     },
 
 }" @edit-element.window="editElement($event.detail.id, $event.detail.object)">
-    <div>
+    <div class="contents">
         <div
             class="col-span-full flex justify-between overflow-y-auto items-center p-3 bg-zinc-50 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700">
             <div class="flex items-center gap-2">
