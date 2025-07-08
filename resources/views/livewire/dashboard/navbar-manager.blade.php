@@ -122,7 +122,7 @@
             <div class="bg-white dark:bg-zinc-800 rounded-lg shadow overflow-hidden">
                 <div class="p-4 border-b border-gray-200 dark:border-zinc-700">
                     <div class="flex justify-between items-center">
-                        <flux:heading size="lg">Elementos actuales</flux:heading>
+                        <flux:heading size="lg">Elementos del Menú</flux:heading>
                         <div class="flex items-center space-x-4 text-xs">
                             <div class="flex items-center">
                                 <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
@@ -405,7 +405,7 @@
                                 <flux:modal name="delete-item-{{ $item['id'] }}" class="max-w-md">
                                     <div class="p-6 space-y-4">
                                         <flux:heading size="lg">Confirmar eliminación</flux:heading>
-                                        <p class="text-gray-600 dark:text-zinc-300">¿Estás seguro de que deseas eliminar el elemento "{{ $item['name'] }}"?</p>
+                                        <p class="text-gray-600 dark:text-zinc-300">¿Estás seguro de que deseas eliminar del Elemento Menú la Página "{{ $item['name'] }}"?</p>
                                         
                                         <div class="flex justify-end space-x-2">
                                             <flux:modal.close>
@@ -710,7 +710,7 @@
                                                 <p class="text-gray-600 dark:text-zinc-300">
                                                     ¿Estás seguro de que deseas eliminar la página "{{ $page['name'] }}"?
                                                     <br><br>
-                                                    <strong>Esta acción no se puede deshacer.</strong> También se eliminarán todos los enlaces de navegación asociados a esta página.
+                                                    <strong>Esta acción no se puede deshacer.</strong> También se eliminarán automáticamente todos los enlaces del menú de navegación que apunten a esta página.
                                                 </p>
                                                 
                                                 <div class="flex justify-end space-x-2">

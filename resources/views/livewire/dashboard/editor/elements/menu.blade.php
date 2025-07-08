@@ -50,9 +50,19 @@
         x-data="{
             closeModal(name) {
                 $flux.modal(name).close();
+            },
+            lastPagesUpdate: localStorage.getItem('pages-last-updated') || '0',
+            
+            checkForPageUpdates() {
+                const currentUpdate = localStorage.getItem('pages-last-updated') || '0';
+                if (currentUpdate !== this.lastPagesUpdate) {
+                    this.lastPagesUpdate = currentUpdate;
+                    $wire.call('refreshPages', true);
+                }
             }
         }"
         @close-modal.window="closeModal($event.detail.name)"
+        x-init="setInterval(() => checkForPageUpdates(), 2000)"
     >
         <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] overflow-y-auto max-h-[90vh]">
             <div class="space-y-6" wire:key="menu-edit-{{ $content['id'] }}">
@@ -222,11 +232,11 @@
                             @else
                                 <div class="flex justify-between items-center mb-1">
                                     <label for="page-selector" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Seleccionar página</label>
-                                    <button wire:click="refreshPages" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center">
+                                    <button wire:click="refreshPagesManual" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                         </svg>
-                                        Actualizar
+                                        Sync. Navegación
                                     </button>
                                 </div>
                                 <select wire:model="selectedPageId" id="page-selector" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600">
@@ -366,11 +376,11 @@
                                 @else
                                     <div class="flex justify-between items-center mb-1">
                                         <label for="edit-page-selector" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Seleccionar página</label>
-                                        <button wire:click="refreshPages" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center">
+                                        <button wire:click="refreshPagesManual" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                             </svg>
-                                            Actualizar
+                                            Sync. Navegación
                                         </button>
                                     </div>
                                     <select wire:model="selectedPageId" id="edit-page-selector" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600">

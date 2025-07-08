@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ZajunaLoginController;
+use App\Http\Controllers\VideoStreamController;
+use App\Http\Controllers\LocalFileController;
 use Livewire\Livewire;
 // Controladores comentados temporalmente (no existen)
 // use App\Http\Controllers\Auth\LoginController;
@@ -68,6 +70,35 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/test-icons', function () {
         return view('test-icons');
     })->name('test.icons');
+    
+    // Página de prueba para streaming de video
+    Route::get('/test-video-streaming', function () {
+        return view('test-video-streaming');
+    })->name('test.video.streaming');
+    
+    // Página de prueba para almacenamiento local
+    Route::get('/test-local-storage', function () {
+        return view('test-local-storage');
+    })->name('test.local.storage');
+    
+    // Streaming de video
+    Route::get('/video/stream/{disk}/{path}', [VideoStreamController::class, 'stream'])
+        ->where('path', '.*')
+        ->name('video.stream');
+    
+    // Acceso a archivos locales (privados)
+    Route::prefix('local-files')->name('local-file.')->group(function () {
+        Route::get('/download/{filename}', [LocalFileController::class, 'download'])
+            ->where('filename', '.*')
+            ->name('download');
+        Route::get('/serve/{filename}', [LocalFileController::class, 'serve'])
+            ->where('filename', '.*')
+            ->name('serve');
+        Route::get('/list', [LocalFileController::class, 'list'])->name('list');
+        Route::get('/info/{filename}', [LocalFileController::class, 'info'])
+            ->where('filename', '.*')
+            ->name('info');
+    });
 });
 
 

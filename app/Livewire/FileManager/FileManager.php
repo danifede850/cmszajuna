@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
 use ZipArchive;
+use App\Helpers\VideoHelper;
 
 class FileManager extends Component
 {
@@ -83,7 +84,7 @@ class FileManager extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = $this->getFileUrl($path);
+                        $fileUrl = VideoHelper::optimizedUrl($path, $this->disk);
                     }
                     
                     $this->files[] = [
@@ -156,6 +157,19 @@ class FileManager extends Component
         $this->disk = $disk;
         $this->currentPath = '';
         $this->refreshFiles();
+        
+        // Enviar notificación sobre el cambio de disco
+        if ($disk === 'local') {
+            $this->dispatch('disk-changed', [
+                'message' => 'Cambiado a almacenamiento local (privado). Los archivos no tendrán URL pública.',
+                'type' => 'warning'
+            ]);
+        } else {
+            $this->dispatch('disk-changed', [
+                'message' => 'Cambiado a almacenamiento público. Los archivos tienen URL pública.',
+                'type' => 'success'
+            ]);
+        }
     }
 
     public function sortItems()

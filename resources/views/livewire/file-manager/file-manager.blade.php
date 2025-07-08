@@ -4,13 +4,35 @@
         showUploadModal: false,
         showCreateDirModal: false,
         showPreviewModal: false,
+        showVideoModal: false,
+        showStorageHelp: false,
         previewFile: null,
+        videoFile: null,
         confirmDelete: false,
         isDragging: false,
         
         openPreview(file) {
-            this.previewFile = file;
-            this.showPreviewModal = true;
+            // Si es un video, abrir el modal de video específico
+            if (this.isVideo(file.extension)) {
+                this.openVideoModal(file);
+            } else {
+                this.previewFile = file;
+                this.showPreviewModal = true;
+            }
+        },
+        
+        openVideoModal(file) {
+            this.videoFile = file;
+            this.showVideoModal = true;
+            // Prevenir scroll del body cuando el modal está abierto
+            document.body.style.overflow = 'hidden';
+        },
+        
+        closeVideoModal() {
+            this.showVideoModal = false;
+            this.videoFile = null;
+            // Restaurar scroll del body
+            document.body.style.overflow = '';
         },
         
         isImage(extension) {
@@ -18,7 +40,7 @@
         },
         
         isVideo(extension) {
-            return ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv'].includes(extension.toLowerCase());
+            return ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv', 'flv', 'm4v', 'mkv'].includes(extension.toLowerCase());
         },
         
         isAudio(extension) {
@@ -67,6 +89,11 @@
         closePreviewAndReset() {
             this.showPreviewModal = false;
             this.previewFile = null;
+        },
+        
+        // Métodos para el modal de video
+        closeVideoAndReset() {
+            this.closeVideoModal();
         }
     }"
     @dragover.prevent="isDragging = true"
@@ -78,6 +105,14 @@
     @file-extracted.window="$wire.refreshFiles()"
     @files-moved.window="closePreviewAndReset(); $wire.refreshFiles()"
     @close-upload-modal.window="showUploadModal = false"
+    @disk-changed.window="
+        const detail = $event.detail;
+        if (detail.type === 'warning') {
+            $dispatch('toast', {message: detail.message, type: 'warning'});
+        } else {
+            $dispatch('toast', {message: detail.message, type: 'success'});
+        }
+    "
 >
     <div class="flex flex-col h-full">
         <!-- Barra superior con controles -->
@@ -91,12 +126,41 @@
                     @endif
                 </h1>
                 
-                <!-- Selector de disco -->
-                <div class="ml-3">
-                    <select wire:model.live="disk" class="text-sm rounded border-gray-300 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
-                        <option value="public">Público</option>
-                        <option value="local">Local</option>
-                    </select>
+                <!-- Selector de disco mejorado -->
+                <div class="ml-4 flex items-center space-x-3">
+                    <div class="flex items-center space-x-2">
+                        <label class="text-sm font-medium text-gray-700 dark:text-zinc-300">
+                            Almacenamiento:
+                        </label>
+                        <select 
+                            wire:model.live="disk" 
+                            class="text-sm rounded border-gray-300 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                        >
+                            <option value="public">📁 Público (Acceso web)</option>
+                            <option value="local">🔒 Local (Privado)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Indicador visual del tipo de disco -->
+                    <div class="flex items-center space-x-2">
+                        @if($disk === 'public')
+                            <div class="flex items-center px-2 py-1 bg-green-100 dark:bg-green-900/30 rounded text-xs">
+                                <i class="fas fa-globe text-green-600 dark:text-green-400 mr-1"></i>
+                                <span class="text-green-700 dark:text-green-300 font-medium">Público</span>
+                            </div>
+                            <div class="text-xs text-gray-500 dark:text-zinc-400">
+                                Los archivos tienen URL pública
+                            </div>
+                        @else
+                            <div class="flex items-center px-2 py-1 bg-orange-100 dark:bg-orange-900/30 rounded text-xs">
+                                <i class="fas fa-lock text-orange-600 dark:text-orange-400 mr-1"></i>
+                                <span class="text-orange-700 dark:text-orange-300 font-medium">Privado</span>
+                            </div>
+                            <div class="text-xs text-gray-500 dark:text-zinc-400">
+                                Solo acceso interno del servidor
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
             
@@ -170,11 +234,124 @@
                     >
                         <i class="fas fa-trash mr-1"></i> Eliminar
                     </button>
+                    
+                    <!-- Botón de ayuda -->
+                    <button 
+                        type="button"
+                        @click="showStorageHelp = !showStorageHelp"
+                        class="px-2 py-1 text-sm bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
+                        title="Información sobre tipos de almacenamiento"
+                    >
+                        <i class="fas fa-question-circle"></i>
+                    </button>
                 @endif
             </div>
         </div>
         
-        <!-- Barra de navegación y búsqueda -->
+        <!-- Aviso informativo para disco local -->
+        @if($disk === 'local')
+            <div class="mx-2 mt-2 p-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg">
+                <div class="flex items-start space-x-2">
+                    <i class="fas fa-info-circle text-orange-500 dark:text-orange-400 mt-0.5"></i>
+                    <div>
+                        <h4 class="text-sm font-medium text-orange-800 dark:text-orange-200">
+                            Almacenamiento Local (Privado)
+                        </h4>
+                        <p class="text-xs text-orange-700 dark:text-orange-300 mt-1">
+                            Los archivos en almacenamiento local no tienen URL pública. Las funciones de previsualización, reproducción de videos y descarga directa no estarán disponibles desde el navegador web.
+                        </p>
+                        <div class="flex items-center space-x-4 mt-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <i class="fas fa-check text-green-600 dark:text-green-400"></i>
+                                <span class="text-orange-700 dark:text-orange-300">Máxima seguridad</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <i class="fas fa-times text-red-600 dark:text-red-400"></i>
+                                <span class="text-orange-700 dark:text-orange-300">Sin acceso web directo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                 @endif
+         
+         <!-- Panel de ayuda sobre almacenamiento -->
+         <div x-show="showStorageHelp" x-cloak class="mx-2 mt-2 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+             <div class="flex items-start justify-between">
+                 <div class="flex-1">
+                     <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-3">
+                         <i class="fas fa-info-circle mr-2"></i>Tipos de Almacenamiento
+                     </h4>
+                     
+                     <div class="grid md:grid-cols-2 gap-4 text-xs">
+                         <!-- Almacenamiento Público -->
+                         <div class="bg-white dark:bg-blue-950/30 rounded p-3 border border-green-200 dark:border-green-800">
+                             <div class="flex items-center mb-2">
+                                 <i class="fas fa-globe text-green-600 dark:text-green-400 mr-2"></i>
+                                 <span class="font-medium text-green-800 dark:text-green-200">Almacenamiento Público</span>
+                             </div>
+                             <ul class="space-y-1 text-green-700 dark:text-green-300">
+                                 <li><i class="fas fa-check text-green-600 dark:text-green-400 mr-1"></i> Archivos accesibles vía URL web</li>
+                                 <li><i class="fas fa-check text-green-600 dark:text-green-400 mr-1"></i> Previsualización de imágenes</li>
+                                 <li><i class="fas fa-check text-green-600 dark:text-green-400 mr-1"></i> Reproducción de videos</li>
+                                 <li><i class="fas fa-check text-green-600 dark:text-green-400 mr-1"></i> Descarga directa desde navegador</li>
+                                 <li><i class="fas fa-check text-green-600 dark:text-green-400 mr-1"></i> Ideal para contenido web</li>
+                             </ul>
+                             <div class="mt-2 p-2 bg-green-50 dark:bg-green-900/20 rounded">
+                                 <span class="font-medium text-green-800 dark:text-green-200">Ruta:</span>
+                                 <code class="text-green-700 dark:text-green-300 text-xs">storage/app/public/</code>
+                             </div>
+                         </div>
+                         
+                         <!-- Almacenamiento Local -->
+                         <div class="bg-white dark:bg-blue-950/30 rounded p-3 border border-orange-200 dark:border-orange-800">
+                             <div class="flex items-center mb-2">
+                                 <i class="fas fa-lock text-orange-600 dark:text-orange-400 mr-2"></i>
+                                 <span class="font-medium text-orange-800 dark:text-orange-200">Almacenamiento Local</span>
+                             </div>
+                             <ul class="space-y-1 text-orange-700 dark:text-orange-300">
+                                 <li><i class="fas fa-shield-alt text-orange-600 dark:text-orange-400 mr-1"></i> Máxima seguridad y privacidad</li>
+                                 <li><i class="fas fa-server text-orange-600 dark:text-orange-400 mr-1"></i> Solo acceso desde servidor</li>
+                                 <li><i class="fas fa-times text-red-500 mr-1"></i> Sin previsualización web</li>
+                                 <li><i class="fas fa-times text-red-500 mr-1"></i> Sin reproducción directa</li>
+                                 <li><i class="fas fa-check text-orange-600 dark:text-orange-400 mr-1"></i> Ideal para documentos confidenciales</li>
+                             </ul>
+                             <div class="mt-2 p-2 bg-orange-50 dark:bg-orange-900/20 rounded">
+                                 <span class="font-medium text-orange-800 dark:text-orange-200">Ruta:</span>
+                                 <code class="text-orange-700 dark:text-orange-300 text-xs">storage/app/private/</code>
+                             </div>
+                         </div>
+                     </div>
+                     
+                     <div class="mt-3 p-2 bg-blue-100 dark:bg-blue-900/30 rounded">
+                         <span class="font-medium text-blue-800 dark:text-blue-200">💡 Consejo:</span>
+                         <span class="text-blue-700 dark:text-blue-300 text-xs">
+                             Usa almacenamiento público para imágenes y videos que necesitas mostrar en tu sitio web. 
+                             Usa almacenamiento local para documentos confidenciales o archivos que requieren control de acceso.
+                         </span>
+                     </div>
+                     
+                     <div class="mt-2 p-2 bg-green-100 dark:bg-green-900/30 rounded">
+                         <span class="font-medium text-green-800 dark:text-green-200">🎓 Aprende más:</span>
+                         <a href="{{ route('test.local.storage') }}" 
+                            target="_blank"
+                            class="text-green-700 dark:text-green-300 text-xs hover:underline ml-1">
+                             Ver demostración completa del almacenamiento local →
+                         </a>
+                     </div>
+                 </div>
+                 
+                 <button 
+                     type="button"
+                     @click="showStorageHelp = false"
+                     class="ml-2 text-blue-500 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-200"
+                 >
+                     <i class="fas fa-times"></i>
+                 </button>
+             </div>
+         </div>
+         
+         <!-- Barra de navegación y búsqueda -->
         <div class="p-2 border-b border-gray-200 dark:border-zinc-700 flex justify-between items-center">
             <div class="flex items-center space-x-1">
                 <!-- Botón de regresar (solo visible si no estamos en el directorio raíz) -->
@@ -282,16 +459,29 @@
                                 <div class="relative">
                                     <!-- Mostrar miniatura para imágenes -->
                                     @if(in_array(strtolower($file['extension']), ['jpg', 'jpeg', 'png', 'gif', 'webp']))
-                                        <img 
-                                            src="{{ $file['url'] }}" 
-                                            alt="{{ $file['name'] }}" 
-                                            class="w-10 h-10 object-cover"
-                                            @if($fileManagerMode === 'selector')
-                                                @click="$wire.selectFileForEditor('{{ $file['path'] }}')"
-                                            @else
-                                                @click="openPreview($wire.files[{{ $loop->index }}])"
-                                            @endif
-                                        >
+                                        @if($file['url'] && $disk === 'public')
+                                            <img 
+                                                src="{{ $file['url'] }}" 
+                                                alt="{{ $file['name'] }}" 
+                                                class="w-10 h-10 object-cover rounded"
+                                                @if($fileManagerMode === 'selector')
+                                                    @click="$wire.selectFileForEditor('{{ $file['path'] }}')"
+                                                @else
+                                                    @click="openPreview($wire.files[{{ $loop->index }}])"
+                                                @endif
+                                            >
+                                        @else
+                                            <!-- Icono de imagen cuando no hay URL pública -->
+                                            <div class="w-10 h-10 bg-gray-100 dark:bg-zinc-700 rounded flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-zinc-600"
+                                                @if($fileManagerMode === 'selector')
+                                                    @click="$wire.selectFileForEditor('{{ $file['path'] }}')"
+                                                @else
+                                                    @click="openPreview($wire.files[{{ $loop->index }}])"
+                                                @endif
+                                            >
+                                                <i class="fas fa-image text-gray-400 dark:text-zinc-400"></i>
+                                            </div>
+                                        @endif
                                         
                                         <!-- Botón de selección en modo selector -->
                                         @if($fileManagerMode === 'selector')
@@ -346,6 +536,29 @@
                                     {{ $file['name'] }}
                                 </div>
                                 <div class="text-[10px] text-gray-500 dark:text-zinc-400">{{ $file['size'] }}</div>
+                                @if($disk === 'local')
+                                    <!-- Botones para archivos locales -->
+                                    <div class="mt-1 flex space-x-1">
+                                        <a 
+                                            href="{{ route('local-file.download', ['filename' => urlencode($file['path'])]) }}"
+                                            target="_blank"
+                                            class="px-1 py-0.5 text-[8px] bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                                            title="Descargar archivo"
+                                        >
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                        @if(in_array(strtolower($file['extension']), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf']))
+                                            <a 
+                                                href="{{ route('local-file.serve', ['filename' => urlencode($file['path'])]) }}"
+                                                target="_blank"
+                                                class="px-1 py-0.5 text-[8px] bg-green-500 text-white rounded hover:bg-green-600 transition-colors"
+                                                title="Ver archivo"
+                                            >
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        @endif
+                                    </div>
+                                @endif
                             </div>
                         @endforeach
                     </div>
@@ -390,6 +603,9 @@
                                         <i class="fas fa-sort-{{ $sortDirection === 'asc' ? 'up' : 'down' }} ml-1"></i>
                                     @endif
                                 </th>
+                                <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 dark:text-zinc-300 uppercase tracking-wider">
+                                    Acceso
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-zinc-800 divide-y divide-gray-200 dark:divide-zinc-700">
@@ -415,6 +631,7 @@
                                             </span>
                                         </div>
                                     </td>
+                                    <td class="px-2 py-1"><span class="text-gray-400 dark:text-zinc-500">—</span></td>
                                     <td class="px-2 py-1"><span class="text-gray-400 dark:text-zinc-500">—</span></td>
                                     <td class="px-2 py-1"><span class="text-gray-400 dark:text-zinc-500">—</span></td>
                                 </tr>
@@ -447,6 +664,40 @@
                                     </td>
                                     <td class="px-2 py-1">{{ $file['size'] }}</td>
                                     <td class="px-2 py-1">{{ date('d/m/Y H:i', $file['last_modified']) }}</td>
+                                    <td class="px-2 py-1">
+                                        @if($disk === 'public')
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200">
+                                                <i class="fas fa-globe mr-1"></i> Público
+                                            </span>
+                                        @else
+                                            <div class="flex items-center space-x-2">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200">
+                                                    <i class="fas fa-lock mr-1"></i> Privado
+                                                </span>
+                                                <!-- Acciones para archivos locales -->
+                                                <div class="flex space-x-1">
+                                                    <a 
+                                                        href="{{ route('local-file.download', ['filename' => urlencode($file['path'])]) }}"
+                                                        target="_blank"
+                                                        class="px-1 py-0.5 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                                                        title="Descargar"
+                                                    >
+                                                        <i class="fas fa-download"></i>
+                                                    </a>
+                                                    @if(in_array(strtolower($file['extension']), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf']))
+                                                        <a 
+                                                            href="{{ route('local-file.serve', ['filename' => urlencode($file['path'])]) }}"
+                                                            target="_blank"
+                                                            class="px-1 py-0.5 text-xs bg-green-500 text-white rounded hover:bg-green-600 transition-colors"
+                                                            title="Ver"
+                                                        >
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -843,6 +1094,91 @@
                 >
                     Mover
                 </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Video -->
+    <div 
+        x-show="showVideoModal" 
+        x-cloak
+        class="fixed inset-0 z-50 overflow-y-auto"
+        @keydown.escape.window="closeVideoModal()"
+        style="display: none;">
+        
+        <!-- Overlay -->
+        <div class="fixed inset-0 bg-black bg-opacity-75 transition-opacity"
+             @click="closeVideoModal()"></div>
+        
+        <!-- Modal -->
+        <div class="flex min-h-screen items-center justify-center p-4">
+            <div class="relative w-full max-w-4xl transform overflow-hidden rounded-lg bg-white dark:bg-zinc-800 shadow-xl transition-all"
+                 @click.stop>
+                 
+                <!-- Header -->
+                <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-zinc-700">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-zinc-100 truncate" x-text="videoFile?.name || 'Video'">
+                        </h3>
+                        <p class="text-sm text-gray-500 dark:text-zinc-400" x-text="'Tamaño: ' + (videoFile?.size || '')">
+                        </p>
+                    </div>
+                    
+                    <button @click="closeVideoModal()" 
+                            class="ml-4 text-gray-400 hover:text-gray-600 dark:hover:text-zinc-300 transition-colors">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Video Content -->
+                <div class="p-6">
+                    <template x-if="videoFile">
+                        <div class="relative w-full h-0 pb-[56.25%] bg-black rounded-lg overflow-hidden">
+                            <video 
+                                class="absolute top-0 left-0 w-full h-full"
+                                controls
+                                preload="metadata"
+                                controlsList="nodownload"
+                                disablePictureInPicture
+                                oncontextmenu="return false;"
+                                style="object-fit: contain;"
+                                :key="videoFile.path">
+                                <source :src="videoFile.url" :type="'video/' + videoFile.extension">
+                                Tu navegador no soporta la reproducción de videos.
+                            </video>
+                        </div>
+                    </template>
+                </div>
+                
+                <!-- Footer -->
+                <div class="bg-gray-50 dark:bg-zinc-700 px-6 py-3 flex justify-between items-center">
+                    <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-zinc-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Usa los controles del reproductor para navegar por el video</span>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <template x-if="videoFile">
+                            <a :href="videoFile.url" 
+                               download
+                               class="inline-flex items-center px-3 py-1.5 border border-gray-300 dark:border-zinc-600 text-sm font-medium rounded-md text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-700 transition-colors">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Descargar
+                            </a>
+                        </template>
+                        
+                        <button @click="closeVideoModal()"
+                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition-colors">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

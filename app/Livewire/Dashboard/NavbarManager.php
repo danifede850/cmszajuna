@@ -484,6 +484,12 @@ class NavbarManager extends Component
         $this->loadPages();
         $this->loadNavbarItems();
         
+        // Emitir evento global para que otros componentes actualicen sus listas de páginas
+        $this->dispatch('pages-updated');
+        
+        // Marcar que las páginas han sido actualizadas para sincronizar con el editor
+        $this->js('localStorage.setItem("pages-last-updated", Date.now())');
+        
         session()->flash('message', 'Página creada correctamente. Puedes añadirla al menú de navegación si lo deseas.');
     }
     
@@ -542,6 +548,12 @@ class NavbarManager extends Component
         $this->loadPages();
         $this->loadNavbarItems();
         
+        // Emitir evento global para que otros componentes actualicen sus listas de páginas
+        $this->dispatch('pages-updated');
+        
+        // Marcar que las páginas han sido actualizadas para sincronizar con el editor
+        $this->js('localStorage.setItem("pages-last-updated", Date.now())');
+        
         session()->flash('message', 'Página actualizada correctamente.');
     }
     
@@ -567,8 +579,8 @@ class NavbarManager extends Component
             }
         }
         
-        // Eliminar enlaces de navegación relacionados
-        NavbarLink::where('page_id', $page->id)->delete();
+        // Los enlaces de navegación relacionados se eliminarán automáticamente 
+        // por la restricción de clave foránea CASCADE
         
         // Eliminar la página
         $page->delete();
@@ -589,6 +601,12 @@ class NavbarManager extends Component
         
         $this->loadPages();
         $this->loadNavbarItems();
+        
+        // Emitir evento global para que otros componentes actualicen sus listas de páginas
+        $this->dispatch('pages-updated');
+        
+        // Marcar que las páginas han sido actualizadas para sincronizar con el editor
+        $this->js('localStorage.setItem("pages-last-updated", Date.now())');
         
         session()->flash('message', 'Página eliminada correctamente.');
     }
@@ -627,6 +645,9 @@ class NavbarManager extends Component
         $this->loadPages();
         $this->loadNavbarItems();
         
+        // Emitir evento global para que otros componentes actualicen sus listas de páginas
+        $this->dispatch('pages-updated');
+        
         session()->flash('message', "'{$page->name}' establecida como página principal.");
     }
     
@@ -656,6 +677,9 @@ class NavbarManager extends Component
         ]);
         
         $this->loadPages();
+        
+        // Emitir evento global para que otros componentes actualicen sus listas de páginas
+        $this->dispatch('pages-updated');
         
         session()->flash('message', 'Página duplicada correctamente.');
     }
@@ -688,6 +712,9 @@ class NavbarManager extends Component
         ]);
         
         $this->loadNavbarItems();
+        
+        // Emitir evento global para que otros componentes actualicen sus listas de páginas
+        $this->dispatch('pages-updated');
         
         session()->flash('message', "Página '{$page->name}' añadida al menú en estado borrador. Actívala para que aparezca publicada.");
     }

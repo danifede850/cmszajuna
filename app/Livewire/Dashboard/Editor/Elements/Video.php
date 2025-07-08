@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Helpers\FileUpload;
+use App\Helpers\VideoHelper;
 
 class Video extends Component
 {
@@ -156,8 +157,8 @@ class Video extends Component
                         continue;
                     }
                     
-                    // Usar Storage::url() para generar la URL correcta
-                    $fileUrl = Storage::disk($this->disk)->url($path);
+                    // Usar VideoHelper para generar URL optimizada
+                    $fileUrl = VideoHelper::optimizedUrl($path, $this->disk);
                     
                     $this->files[] = [
                         'name' => basename($path),

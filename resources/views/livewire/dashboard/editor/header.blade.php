@@ -1,5 +1,7 @@
 <div x-data="{
     editorData: null,
+    lastPagesUpdate: localStorage.getItem('pages-last-updated') || '0',
+    
     loadEditorData() {
         this.editorData = JSON.parse(localStorage.getItem('editor-page') || '[]');
         $wire.set('view', this.editorData);
@@ -9,8 +11,16 @@
         if (savedPageId && !$wire.get('pageId')) {
             $wire.set('pageId', savedPageId);
         }
+    },
+    
+    checkForPageUpdates() {
+        const currentUpdate = localStorage.getItem('pages-last-updated') || '0';
+        if (currentUpdate !== this.lastPagesUpdate) {
+            this.lastPagesUpdate = currentUpdate;
+            $wire.call('refreshPagesListSilent');
+        }
     }
-}" x-init="loadEditorData()">
+}" x-init="loadEditorData(); setInterval(() => checkForPageUpdates(), 2000)">
     <div class="flex justify-between items-center">
         <div>
             <flux:heading size="xl">Editor de páginas</flux:heading>
@@ -20,7 +30,7 @@
             
             @if($pageId)
                 @php
-                    $selectedPage = $pages->find($pageId);
+                    $selectedPage = $pages->firstWhere('id', $pageId);
                 @endphp
                 @if($selectedPage)
                     <div class="mt-3 flex items-center gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
@@ -29,13 +39,13 @@
                         </svg>
                         <div>
                             <p class="text-sm font-medium text-blue-900 dark:text-blue-100">
-                                Editando: <span class="font-semibold">{{ $selectedPage->name }}</span>
+                                Editando: <span class="font-semibold">{{ $selectedPage['name'] }}</span>
                             </p>
                             <p class="text-xs text-blue-700 dark:text-blue-300">
-                                @if($selectedPage->is_homepage)
+                                @if($selectedPage['is_homepage'])
                                     Página principal (/)
                                 @else
-                                    URL: /{{ $selectedPage->slug }}
+                                    URL: /{{ $selectedPage['slug'] }}
                                 @endif
                             </p>
                         </div>
@@ -60,9 +70,9 @@
         <div class="flex gap-2">
             @php
                 if ($pageId) {
-                    $page = $pages->find($pageId);
+                    $page = $pages->firstWhere('id', $pageId);
                     if ($page) {
-                        $previewUrl = $page->is_homepage ? route('homepage') : route('page.show', ['pageSlug' => $page->slug]);
+                        $previewUrl = $page['is_homepage'] ? route('homepage') : route('page.show', ['pageSlug' => $page['slug']]);
                     } else {
                         $previewUrl = route('homepage');
                     }
@@ -73,20 +83,31 @@
             <a href="{{ $previewUrl }}" target="_blank">
                 <flux:button variant="ghost" icon="eye">Vista previa</flux:button>
             </a>
-            <select 
-                x-ref="pageSelector"
-                wire:model.live="pageId" 
-                @focus="window._lastPageId = $event.target.value"
-                @change="$wire.loadPage($event.target.value)"
-                class="block w-48 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600"
-            >
-                <option value="">Seleccionar página</option>
-                @forelse($pages as $page)
-                    <option value="{{ $page->id }}">{{ $page->name }}</option>
-                @empty
-                    <option value="" disabled>No hay páginas disponibles</option>
-                @endforelse
-            </select>
+            <div class="flex items-center gap-2">
+                <select 
+                    x-ref="pageSelector"
+                    wire:model.live="pageId" 
+                    @focus="window._lastPageId = $event.target.value"
+                    @change="$wire.loadPage($event.target.value)"
+                    class="block w-48 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md dark:bg-zinc-800 dark:border-zinc-600"
+                >
+                    <option value="">Seleccionar página</option>
+                    @forelse($pages as $page)
+                        <option value="{{ $page['id'] }}">{{ $page['name'] }}</option>
+                    @empty
+                        <option value="" disabled>No hay páginas disponibles</option>
+                    @endforelse
+                </select>
+                <flux:button 
+                    wire:click="refreshPagesList" 
+                    variant="ghost" 
+                    size="sm"
+                    icon="arrow-path"
+                    title="Sincronizar con el Gestor de Navegación"
+                >
+                    Sincronizar
+                </flux:button>
+            </div>
             <flux:modal.trigger name="save-page-modal">
                 <flux:button variant="primary" @click="loadEditorData()" wire:click="$refresh">Guardar</flux:button>
             </flux:modal.trigger>
@@ -106,7 +127,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
-                    Actualizar lista
+                    Sincronizar elementos
                 </button>
             </div>
             <select 
@@ -116,20 +137,20 @@
             >
                 <option value="">Seleccione una página</option>
                 @forelse($pages as $page)
-                    <option value="{{ $page->id }}">{{ $page->name }}</option>
+                    <option value="{{ $page['id'] }}">{{ $page['name'] }}</option>
                 @empty
                     <option value="" disabled>No hay páginas disponibles</option>
                 @endforelse
             </select>
             <div class="mt-2 text-xs">
                 <p class="text-blue-600 dark:text-blue-400">
-                    Las páginas se crean en el <a class="underline">Gestor de Navegación</a>
+                    💡 Solo se muestran páginas activas en el <a class="underline font-medium">Gestor de Navegación</a>
                 </p>
                 <p class="mt-1 text-gray-500 dark:text-gray-400">
-                    Si no encuentra la página que busca, haga clic en "Actualizar lista" o cree un nuevo enlace en el gestor.
+                    🔄 Si no ve elementos recientes o eliminó algunos, haga clic en <strong>"Sincronizar elementos"</strong>
                 </p>
                 <p class="mt-1 text-gray-500 dark:text-gray-400">
-                    <strong>Importante:</strong> Las páginas creadas se verán en <code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded">/{tu-slug}</code>
+                    🌐 Las páginas editadas se verán en <code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded">/{tu-slug}</code>
                 </p>
             </div>
         </div>

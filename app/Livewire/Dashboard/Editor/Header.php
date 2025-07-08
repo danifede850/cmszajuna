@@ -4,6 +4,7 @@ namespace App\Livewire\Dashboard\Editor;
 
 use Livewire\Component;
 use App\Models\Page;
+use App\Models\NavbarLink;
 use App\Models\PageActivity;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
@@ -15,9 +16,36 @@ class Header extends Component
     public $pages;
     public $view = [];
 
+    protected $listeners = ['pages-updated' => 'refreshPagesList'];
+
     public function mount()
     {
-        $this->pages = Page::orderBy('order')->get();
+        $this->loadPagesFromNavbar();
+    }
+    
+    public function loadPagesFromNavbar()
+    {
+        // Cargar solo las páginas que están en el menú de navegación
+        $this->pages = NavbarLink::with('page')
+            ->orderBy('order')
+            ->get()
+            ->filter(function($link) {
+                return $link->page_id && $link->page; // Solo enlaces que tienen página asociada
+            })
+            ->map(function($link) {
+                return [
+                    'id' => $link->page->id,
+                    'name' => $link->name, // Usar el nombre del enlace, no de la página
+                    'slug' => $link->page->slug,
+                    'is_homepage' => $link->page->is_homepage,
+                    'url' => $link->url,
+                    'active' => $link->active
+                ];
+            })
+            ->toArray();
+            
+        // Convertir a Collection para mantener compatibilidad
+        $this->pages = collect($this->pages);
     }
 
     public function loadPage($pageId)
@@ -275,19 +303,26 @@ class Header extends Component
         };
     }
 
-    public function refreshPagesList()
+    public function refreshPagesList($silent = false)
     {
-        $this->pages = Page::orderBy('order')->get();
+        $this->loadPagesFromNavbar();
         
-        $this->dispatch('showToastMessage', [
-            'text' => 'Lista de páginas actualizada (' . $this->pages->count() . ' páginas)',
-            'heading' => 'Actualizado',
-            'variant' => 'info',
-            'position' => 'top-right',
-            'duration' => 3000,
-        ]);
+        if (!$silent) {
+            $this->dispatch('showToastMessage', [
+                'text' => 'Lista sincronizada con el gestor de navegación (' . $this->pages->count() . ' elementos disponibles)',
+                'heading' => 'Elementos sincronizados',
+                'variant' => 'success',
+                'position' => 'top-right',
+                'duration' => 3000,
+            ]);
+        }
         
-        Log::info('Páginas actualizadas: ' . $this->pages->count() . ' encontradas');
+        Log::info('Elementos del menú cargados: ' . $this->pages->count() . ' encontrados');
+    }
+    
+    public function refreshPagesListSilent()
+    {
+        $this->refreshPagesList(true);
     }
 
     public function render()

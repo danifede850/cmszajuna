@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Helpers\FileUpload;
+use App\Helpers\VideoHelper;
 
 class Youtube extends Component
 {
@@ -82,7 +83,7 @@ class Youtube extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
+                        $fileUrl = VideoHelper::optimizedUrl($path, $this->disk);
                     }
                     
                     $this->files[] = [

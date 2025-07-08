@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\Page;
+use App\Models\NavbarLink;
 use App\Helpers\FileUpload;
 
 class Menu extends Component
@@ -38,6 +39,8 @@ class Menu extends Component
     public $availablePages = [];
     public $selectedPageId = null;
     public $redirectType = 'url'; // 'url' o 'page'
+    
+    protected $listeners = ['pages-updated' => 'refreshPages'];
     
     public function mount()
     {
@@ -89,16 +92,20 @@ class Menu extends Component
     
     public function loadAvailablePages()
     {
-        $this->availablePages = Page::orderBy('order')
-            ->orderBy('name')
-            ->get(['id', 'name', 'slug', 'is_homepage'])
-            ->map(function ($page) {
+        // Cargar solo las páginas que están en el menú de navegación
+        $this->availablePages = NavbarLink::with('page')
+            ->orderBy('order')
+            ->get()
+            ->filter(function($link) {
+                return $link->page_id && $link->page; // Solo enlaces que tienen página asociada
+            })
+            ->map(function($link) {
                 return [
-                    'id' => $page->id,
-                    'name' => $page->name,
-                    'slug' => $page->slug,
-                    'is_homepage' => $page->is_homepage,
-                    'url' => $page->is_homepage ? '/' : '/' . $page->slug,
+                    'id' => $link->page->id,
+                    'name' => $link->name, // Usar el nombre del enlace, no de la página
+                    'slug' => $link->page->slug,
+                    'is_homepage' => $link->page->is_homepage,
+                    'url' => $link->page->is_homepage ? '/' : '/' . $link->page->slug,
                 ];
             })
             ->toArray();
@@ -210,10 +217,16 @@ class Menu extends Component
         }
     }
     
-    public function refreshPages()
+    public function refreshPages($silent = false)
     {
         $this->loadAvailablePages();
-        session()->flash('message', 'Lista de páginas actualizada (' . count($this->availablePages) . ' páginas disponibles)');
+        // No mostrar mensaje cuando se actualiza automáticamente por evento
+    }
+    
+    public function refreshPagesManual()
+    {
+        $this->loadAvailablePages();
+        session()->flash('message', 'Lista sincronizada con el gestor de navegación (' . count($this->availablePages) . ' elementos disponibles)');
     }
     
     public function addItem()

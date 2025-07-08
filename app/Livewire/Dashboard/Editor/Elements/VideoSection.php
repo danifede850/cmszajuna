@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use App\Helpers\FileUpload;
+use App\Helpers\VideoHelper;
 
 class VideoSection extends Component
 {
@@ -468,7 +469,7 @@ class VideoSection extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
+                        $fileUrl = VideoHelper::optimizedUrl($path, $this->disk);
                     }
                     
                     $this->videoFiles[] = [
