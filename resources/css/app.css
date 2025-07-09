@@ -220,3 +220,17 @@ select:focus[data-flux-control] {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
+/* Debug temporal para colspan */
+.col-span-3 {
+    grid-column: span 3 / span 3 !important;
+}
+
+.col-span-2 {
+    grid-column: span 2 / span 2 !important;
+}
+
+.col-span-1 {
+    grid-column: span 1 / span 1 !important;
+}
+

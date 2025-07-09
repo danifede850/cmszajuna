@@ -2,7 +2,7 @@
     @if (count($content['items'] ?? []) > 0)
         <div class="space-y-4">
             @foreach ($content['items'] as $item)
-                <div class="rounded-lg overflow-hidden border border-red-900">
+                <div class="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
                     <div class="bg-[#04324d] p-4">
                         <h3 class="text-xl font-semibold text-white text-center">{{ $item['title'] }}</h3>
                     </div>
