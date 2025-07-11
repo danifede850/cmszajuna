@@ -10,14 +10,34 @@
                     <div class="flex-shrink-0">
                         <div class="w-12 h-12 rounded-full font-bold text-lg shadow-md"
                              style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; position: relative; right: 40px; display: flex; justify-content: center; align-items: center;">
-                            {{ $item['number'] ?? '1' }}
+                            @if(!empty($item['number']))
+                                {{ $item['number'] }}
+                            @elseif(!empty($item['selectedZajunaIcon']))
+                                <i class="{{ $item['selectedZajunaIcon'] }}" 
+                                   style="font-size: 24px; color: {{ $item['textColor'] ?? '#ffffff' }}; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                            @else
+                                1
+                            @endif
                         </div>
                     </div>
                     
-                    <!-- Contenido de texto -->
+                    <!-- Contenido de texto con formato aplicado -->
                     <div class="flex-1 min-w-0">
-                        <p class="text-gray-700 text-sm leading-relaxed">
-                            <span class="font-bold" style="color: #04324d;">{{ $item['title'] ?? 'Material de apoyo' }}:</span>
+                        <p class="mb-1"
+                           style="font-size: {{ ($item['titleSize'] ?? 'lg') === 'xs' ? '0.75rem' : (($item['titleSize'] ?? 'lg') === 'sm' ? '0.875rem' : (($item['titleSize'] ?? 'lg') === 'base' ? '1rem' : (($item['titleSize'] ?? 'lg') === 'lg' ? '1.125rem' : (($item['titleSize'] ?? 'lg') === 'xl' ? '1.25rem' : (($item['titleSize'] ?? 'lg') === '2xl' ? '1.5rem' : '1.875rem'))))) }}; 
+                                  font-weight: {{ ($item['titleWeight'] ?? 'bold') === 'normal' ? '400' : (($item['titleWeight'] ?? 'bold') === 'medium' ? '500' : (($item['titleWeight'] ?? 'bold') === 'semibold' ? '600' : (($item['titleWeight'] ?? 'bold') === 'bold' ? '700' : '800'))) }}; 
+                                  text-align: {{ $item['titleAlign'] ?? 'left' }}; 
+                                  font-style: {{ $item['titleStyle'] ?? 'normal' }}; 
+                                  color: {{ $item['titleColor'] ?? '#04324d' }}; 
+                                  text-decoration: {{ $item['titleDecoration'] ?? 'none' }};">
+                            <span>{{ $item['title'] ?? 'Material de apoyo' }}:</span>
+                        </p>
+                        <p style="font-size: {{ ($item['descriptionSize'] ?? 'sm') === 'xs' ? '0.75rem' : (($item['descriptionSize'] ?? 'sm') === 'sm' ? '0.875rem' : (($item['descriptionSize'] ?? 'sm') === 'base' ? '1rem' : (($item['descriptionSize'] ?? 'sm') === 'lg' ? '1.125rem' : '1.25rem'))) }}; 
+                                  font-weight: {{ ($item['descriptionWeight'] ?? 'normal') === 'normal' ? '400' : (($item['descriptionWeight'] ?? 'normal') === 'medium' ? '500' : (($item['descriptionWeight'] ?? 'normal') === 'semibold' ? '600' : '700')) }}; 
+                                  text-align: {{ $item['descriptionAlign'] ?? 'left' }}; 
+                                  font-style: {{ $item['descriptionStyle'] ?? 'normal' }}; 
+                                  color: {{ $item['descriptionColor'] ?? '#374151' }}; 
+                                  line-height: {{ ($item['descriptionLineHeight'] ?? 'relaxed') === 'tight' ? '1.25' : (($item['descriptionLineHeight'] ?? 'relaxed') === 'snug' ? '1.375' : (($item['descriptionLineHeight'] ?? 'relaxed') === 'normal' ? '1.5' : (($item['descriptionLineHeight'] ?? 'relaxed') === 'relaxed' ? '1.625' : '1.75'))) }};">
                             {{ $item['description'] ?? 'son las cartillas digitales e impresas en las que se encuentra el contenido técnico para fortalecer las competencias de cada programa de formación.' }}
                         </p>
                     </div>
@@ -44,12 +64,72 @@
                 <flux:heading size="sm">Añadir nuevo elemento</flux:heading>
                 
                 <div class="grid grid-cols-12 gap-4 mt-4">
-                    <div class="col-span-3">
+                    <!-- Selector: Número o Icono -->
+                    <div class="col-span-12">
+                        <flux:field>
+                            <flux:label>Contenido del círculo</flux:label>
+                            <div class="flex gap-4 mt-2">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" :checked="!$wire.selectedZajunaIcon" 
+                                           @click="$wire.set('selectedZajunaIcon', null)" 
+                                           name="circle-type" class="mr-2 text-blue-600">
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">📊 Usar número</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" :checked="$wire.selectedZajunaIcon" 
+                                           @click="if(!$wire.selectedZajunaIcon) { $wire.set('showZajunaIcons', true) }"
+                                           name="circle-type" class="mr-2 text-blue-600">
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">🎨 Usar icono</span>
+                                </label>
+                            </div>
+                        </flux:field>
+                    </div>
+                    
+                    <!-- Campo de número (solo se muestra si se selecciona número) -->
+                    <div class="col-span-3" x-show="!$wire.selectedZajunaIcon" x-transition>
                         <flux:input wire:model="number" label="Número" placeholder="1" maxlength="3" />
                         @error('number') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
                     
-                    <div class="col-span-9">
+                    <!-- Selector de iconos Zajuna (solo se muestra si se selecciona icono y ya hay uno) -->
+                    <div class="col-span-12" x-show="$wire.selectedZajunaIcon" x-transition>
+                        <div class="border rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-700">
+                            <flux:heading size="sm" class="text-blue-800 dark:text-blue-200">🎨 Icono seleccionado</flux:heading>
+                            
+                            <!-- Vista previa del icono seleccionado -->
+                            @if($selectedZajunaIcon)
+                                <div class="flex items-center gap-3 mt-3">
+                                    <div class="flex-shrink-0">
+                                        <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                                            <i class="{{ $selectedZajunaIcon }} text-white" 
+                                               style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-blue-800 dark:text-blue-200">{{ $selectedZajunaIcon }}</p>
+                                        <p class="text-xs text-blue-600 dark:text-blue-300">Icono Zajuna</p>
+                                    </div>
+                                    <flux:button wire:click="clearZajunaIcon" variant="ghost" size="xs" class="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
+                                        <flux:icon name="x" class="w-4 h-4" />
+                                    </flux:button>
+                                </div>
+                            @endif
+                            
+                            <!-- Botón para cambiar icono -->
+                            <div class="mt-3">
+                                <flux:button wire:click="$toggle('showZajunaIcons')" variant="outline" size="sm" class="w-full justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                    </svg>
+                                    {{ $selectedZajunaIcon ? 'Cambiar icono' : 'Seleccionar icono' }}
+                                </flux:button>
+                            </div>
+                        </div>
+                    </div>
+                    
+
+                    
+                    <div class="col-span-12">
                         <flux:input wire:model="title" label="Título" placeholder="Material de apoyo" />
                         @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
@@ -57,6 +137,237 @@
                     <div class="col-span-12">
                         <flux:textarea wire:model="description" label="Descripción" placeholder="Descripción del elemento..." rows="3" />
                         @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                    </div>
+
+                        <!-- Opciones de formato de texto (colapsable) -->
+                        <div class="col-span-12" x-data="{ showTextFormat: false }">
+                            <button @click="showTextFormat = !showTextFormat" 
+                                    type="button"
+                                    class="flex items-center justify-between w-full p-3 text-sm font-medium text-left text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-zinc-700 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-600 transition-colors">
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                                    </svg>
+                                    Opciones de formato de texto
+                                </span>
+                                <svg class="w-4 h-4 transition-transform" :class="showTextFormat ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+
+                            <div x-show="showTextFormat" x-transition class="mt-4 space-y-4 border rounded-lg p-4 bg-white dark:bg-zinc-800">
+                                <!-- Formato del título -->
+                                <div class="border-b pb-4">
+                                    <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">📝 Formato del título</h4>
+                                    
+                                    <div class="grid grid-cols-6 gap-3">
+                                        <!-- Tamaño del título -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Tamaño</flux:label>
+                                                <flux:select wire:model.live="titleSize">
+                                                    <option value="xs">Extra pequeño</option>
+                                                    <option value="sm">Pequeño</option>
+                                                    <option value="base">Normal</option>
+                                                    <option value="lg">Grande</option>
+                                                    <option value="xl">Extra grande</option>
+                                                    <option value="2xl">2X grande</option>
+                                                    <option value="3xl">3X grande</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Peso del título -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Peso</flux:label>
+                                                <flux:select wire:model.live="titleWeight">
+                                                    <option value="normal">Normal</option>
+                                                    <option value="medium">Medio</option>
+                                                    <option value="semibold">Semi-negrita</option>
+                                                    <option value="bold">Negrita</option>
+                                                    <option value="extrabold">Extra-negrita</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Alineación del título -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Alineación</flux:label>
+                                                <flux:select wire:model.live="titleAlign">
+                                                    <option value="left">Izquierda</option>
+                                                    <option value="center">Centro</option>
+                                                    <option value="right">Derecha</option>
+                                                    <option value="justify">Justificado</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Estilo del título -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Estilo</flux:label>
+                                                <flux:select wire:model.live="titleStyle">
+                                                    <option value="normal">Normal</option>
+                                                    <option value="italic">Cursiva</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Decoración del título -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Decoración</flux:label>
+                                                <flux:select wire:model.live="titleDecoration">
+                                                    <option value="none">Ninguna</option>
+                                                    <option value="underline">Subrayado</option>
+                                                    <option value="overline">Línea superior</option>
+                                                    <option value="line-through">Tachado</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Color del título -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Color del título</flux:label>
+                                                <div class="flex gap-2 items-center">
+                                                    <input type="color" wire:model.live="titleColor" class="w-10 h-8 border rounded cursor-pointer">
+                                                    <flux:input wire:model.live="titleColor" placeholder="#04324d" class="flex-1 text-xs" />
+                                                </div>
+                                            </flux:field>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Formato de la descripción -->
+                                <div>
+                                    <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">📄 Formato de la descripción</h4>
+                                    
+                                    <div class="grid grid-cols-6 gap-3">
+                                        <!-- Tamaño de la descripción -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Tamaño</flux:label>
+                                                <flux:select wire:model.live="descriptionSize">
+                                                    <option value="xs">Extra pequeño</option>
+                                                    <option value="sm">Pequeño</option>
+                                                    <option value="base">Normal</option>
+                                                    <option value="lg">Grande</option>
+                                                    <option value="xl">Extra grande</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Peso de la descripción -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Peso</flux:label>
+                                                <flux:select wire:model.live="descriptionWeight">
+                                                    <option value="normal">Normal</option>
+                                                    <option value="medium">Medio</option>
+                                                    <option value="semibold">Semi-negrita</option>
+                                                    <option value="bold">Negrita</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Alineación de la descripción -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Alineación</flux:label>
+                                                <flux:select wire:model.live="descriptionAlign">
+                                                    <option value="left">Izquierda</option>
+                                                    <option value="center">Centro</option>
+                                                    <option value="right">Derecha</option>
+                                                    <option value="justify">Justificado</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Estilo de la descripción -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Estilo</flux:label>
+                                                <flux:select wire:model.live="descriptionStyle">
+                                                    <option value="normal">Normal</option>
+                                                    <option value="italic">Cursiva</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Altura de línea de la descripción -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Altura de línea</flux:label>
+                                                <flux:select wire:model.live="descriptionLineHeight">
+                                                    <option value="tight">Compacta</option>
+                                                    <option value="snug">Ajustada</option>
+                                                    <option value="normal">Normal</option>
+                                                    <option value="relaxed">Relajada</option>
+                                                    <option value="loose">Espaciada</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Color de la descripción -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Color de la descripción</flux:label>
+                                                <div class="flex gap-2 items-center">
+                                                    <input type="color" wire:model.live="descriptionColor" class="w-10 h-8 border rounded cursor-pointer">
+                                                    <flux:input wire:model.live="descriptionColor" placeholder="#374151" class="flex-1 text-xs" />
+                                                </div>
+                                            </flux:field>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Vista previa del formato -->
+                                <div class="border-t pt-4">
+                                    <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">👁️ Vista previa del formato</h4>
+                                    <div class="border rounded-lg p-4 bg-gray-50 dark:bg-zinc-700">
+                                        <div class="flex items-start gap-4">
+                                            <!-- Círculo con número o icono -->
+                                            <div class="flex-shrink-0">
+                                                <div class="w-8 h-8 rounded-full font-bold text-sm"
+                                                     style="background-color: {{ $bgColor }}; color: {{ $textColor }}; display: flex; justify-content: center; align-items: center;">
+                                                    @if(!empty($number))
+                                                        {{ $number }}
+                                                    @elseif($selectedZajunaIcon)
+                                                        <i class="{{ $selectedZajunaIcon }}" 
+                                                           style="font-size: 16px; color: {{ $textColor }}; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                                    @else
+                                                        1
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Contenido de texto con formato aplicado -->
+                                            <div class="flex-1 min-w-0">
+                                                <p class="mb-1"
+                                                   style="font-size: {{ $titleSize === 'xs' ? '0.75rem' : ($titleSize === 'sm' ? '0.875rem' : ($titleSize === 'base' ? '1rem' : ($titleSize === 'lg' ? '1.125rem' : ($titleSize === 'xl' ? '1.25rem' : ($titleSize === '2xl' ? '1.5rem' : '1.875rem'))))) }}; 
+                                                          font-weight: {{ $titleWeight === 'normal' ? '400' : ($titleWeight === 'medium' ? '500' : ($titleWeight === 'semibold' ? '600' : ($titleWeight === 'bold' ? '700' : '800'))) }}; 
+                                                          text-align: {{ $titleAlign }}; 
+                                                          font-style: {{ $titleStyle }}; 
+                                                          color: {{ $titleColor }}; 
+                                                          text-decoration: {{ $titleDecoration }};">
+                                                    <span>{{ $title ?: 'Material de apoyo' }}:</span>
+                                                </p>
+                                                <p style="font-size: {{ $descriptionSize === 'xs' ? '0.75rem' : ($descriptionSize === 'sm' ? '0.875rem' : ($descriptionSize === 'base' ? '1rem' : ($descriptionSize === 'lg' ? '1.125rem' : '1.25rem'))) }}; 
+                                                          font-weight: {{ $descriptionWeight === 'normal' ? '400' : ($descriptionWeight === 'medium' ? '500' : ($descriptionWeight === 'semibold' ? '600' : '700')) }}; 
+                                                          text-align: {{ $descriptionAlign }}; 
+                                                          font-style: {{ $descriptionStyle }}; 
+                                                          color: {{ $descriptionColor }}; 
+                                                          line-height: {{ $descriptionLineHeight === 'tight' ? '1.25' : ($descriptionLineHeight === 'snug' ? '1.375' : ($descriptionLineHeight === 'normal' ? '1.5' : ($descriptionLineHeight === 'relaxed' ? '1.625' : '1.75'))) }};">
+                                                    {{ $description ?: 'son las cartillas digitales e impresas en las que se encuentra el contenido técnico para fortalecer las competencias de cada programa de formación.' }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                     </div>
 
                     <!-- Configuración de colores -->
@@ -117,6 +428,8 @@
                 </div>
             </div>
 
+
+
             <!-- Configuración del layout -->
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Configuración del layout</flux:heading>
@@ -142,7 +455,14 @@
                                 <div class="w-10 h-10 flex-shrink-0">
                                     <div class="w-full h-full rounded-full font-bold text-sm"
                                          style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; display: flex; justify-content: center; align-items: center;">
-                                        {{ $item['number'] ?? '1' }}
+                                        @if(!empty($item['number']))
+                                            {{ $item['number'] }}
+                                        @elseif(!empty($item['selectedZajunaIcon']))
+                                            <i class="{{ $item['selectedZajunaIcon'] }}" 
+                                               style="font-size: 14px; color: {{ $item['textColor'] ?? '#ffffff' }}; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        @else
+                                            1
+                                        @endif
                                     </div>
                                 </div>
                                 
@@ -198,6 +518,44 @@
                     </div>
                 @endif
             </div>
+            
+            <!-- Selector de iconos Zajuna -->
+            @if($showZajunaIcons)
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="flex justify-between items-center mb-3">
+                        <flux:heading size="sm">Seleccionar icono Zajuna ({{ count($availableZajunaIcons) }} disponibles)</flux:heading>
+                        <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" size="sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </flux:button>
+                    </div>
+                    
+                    <div class="max-h-80 overflow-y-auto">
+                        <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-3">
+                            @foreach($availableZajunaIcons as $iconClass)
+                                <div wire:click="selectZajunaIcon('{{ $iconClass }}')" 
+                                     class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20
+                                            @if($selectedZajunaIcon === $iconClass) border-blue-500 bg-blue-100 dark:bg-blue-900/40 @else border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 @endif">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 
+                                                   @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 @endif" 
+                                           style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 
+                                                     @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 font-medium @endif">
+                                            {{ str_replace('zicon-', '', $iconClass) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                        Estos iconos se cargan desde la fuente personalizada de Zajuna. Haz clic en cualquier icono para seleccionarlo.
+                    </div>
+                </div>
+            @endif
         </div>
     </flux:modal>
 </x-dashboard.editor.card-elements> 

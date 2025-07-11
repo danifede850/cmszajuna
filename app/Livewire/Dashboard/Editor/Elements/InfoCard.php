@@ -19,6 +19,57 @@ class InfoCard extends Component
     public $editingIndex = null;
     public $hasChanges = false;
     
+    // Propiedades para iconos Zajuna
+    public $selectedZajunaIcon = '';
+    public $showZajunaIcons = false;
+    
+    // Propiedades para formato de texto
+    public $titleSize = 'lg';
+    public $titleWeight = 'bold';
+    public $titleAlign = 'left';
+    public $titleStyle = 'normal';
+    public $titleDecoration = 'none';
+    public $titleColor = '#04324d';
+    public $descriptionSize = 'base';
+    public $descriptionWeight = 'normal';
+    public $descriptionAlign = 'left';
+    public $descriptionStyle = 'normal';
+    public $descriptionDecoration = 'none';
+    public $descriptionColor = '#374151';
+    public $descriptionLineHeight = 'relaxed';
+    
+    // Lista completa de iconos disponibles en la fuente zajuna
+    public $availableZajunaIcons = [
+        'zicon-247', 'zicon-a', 'zicon-a-', 'zicon-add', 'zicon-administration-server',
+        'zicon-alert', 'zicon-api', 'zicon-assitent', 'zicon-calendar', 'zicon-calendar-check',
+        'zicon-camp', 'zicon-campesena', 'zicon-cancel', 'zicon-certificated', 'zicon-change',
+        'zicon-change-image', 'zicon-clock', 'zicon-closed-eyes', 'zicon-color', 'zicon-computer',
+        'zicon-conference', 'zicon-contrast', 'zicon-conversation', 'zicon-conversation-1', 'zicon-cv',
+        'zicon-dashboard', 'zicon-data-analyze', 'zicon-dislexia', 'zicon-document', 'zicon-down',
+        'zicon-download', 'zicon-download-1', 'zicon-edit', 'zicon-edit-text', 'zicon-educate',
+        'zicon-email', 'zicon-employment-sector', 'zicon-evidence', 'zicon-evidence-a', 'zicon-excelent',
+        'zicon-facebook', 'zicon-facetime', 'zicon-farmer', 'zicon-feedback', 'zicon-feel',
+        'zicon-feel1', 'zicon-field', 'zicon-folder', 'zicon-graduate', 'zicon-hans',
+        'zicon-help', 'zicon-help-world', 'zicon-home', 'zicon-id', 'zicon-instagram',
+        'zicon-instruction', 'zicon-instructors', 'zicon-integration', 'zicon-investigation', 'zicon-investigation-1',
+        'zicon-key', 'zicon-lawer', 'zicon-left', 'zicon-level', 'zicon-library',
+        'zicon-listen', 'zicon-loading', 'zicon-location', 'zicon-locker', 'zicon-logout',
+        'zicon-logout-a', 'zicon-logo-zajuna', 'zicon-math', 'zicon-meet', 'zicon-menu',
+        'zicon-message', 'zicon-metadata', 'zicon-name', 'zicon-navegation', 'zicon-notebook',
+        'zicon-notification', 'zicon-notification-c', 'zicon-numbers', 'zicon-open-eye', 'zicon-open-eye-2',
+        'zicon-paper', 'zicon-pdf-download', 'zicon-person', 'zicon-point-refer', 'zicon-pqr',
+        'zicon-preview-picture', 'zicon-process', 'zicon-profile', 'zicon-prosecution', 'zicon-red',
+        'zicon-relation', 'zicon-relation-1', 'zicon-relation-2', 'zicon-resotore', 'zicon-review',
+        'zicon-review-time', 'zicon-right', 'zicon-search', 'zicon-security', 'zicon-seeds',
+        'zicon-send-mensagge', 'zicon-server', 'zicon-server-1', 'zicon-settings', 'zicon-settings-1',
+        'zicon-settings-2', 'zicon-settings-doc', 'zicon-settings-folder', 'zicon-settings-red', 'zicon-settings-world',
+        'zicon-social-media', 'zicon-sofia-plus', 'zicon-star', 'zicon-support', 'zicon-support-1',
+        'zicon-team', 'zicon-teamwork', 'zicon-test', 'zicon-time', 'zicon-time-line',
+        'zicon-touch', 'zicon-training', 'zicon-up', 'zicon-upgrade', 'zicon-upload',
+        'zicon-user-review', 'zicon-user-sena', 'zicon-verficated', 'zicon-verificate', 'zicon-verified',
+        'zicon-video', 'zicon-voice', 'zicon-voice-assistant', 'zicon-win', 'zicon-x', 'zicon-youtube'
+    ];
+    
     public function mount()
     {
         if (!isset($this->content['items']) || !is_array($this->content['items'])) {
@@ -42,27 +93,52 @@ class InfoCard extends Component
         
         $this->content['icon'] = $this->content['icon'] ?? 'information-circle';
         $this->colspan = $this->content['colspan'] ?? 1;
+        
+        // Inicializar icono seleccionado de zajuna si es aplicable
+        $this->selectedZajunaIcon = $this->content['selectedZajunaIcon'] ?? '';
+    }
+    
+    public function selectZajunaIcon($iconName)
+    {
+        $this->selectedZajunaIcon = $iconName;
+        $this->showZajunaIcons = false;
+        $this->hasChanges = true;
+    }
+    
+    public function clearZajunaIcon()
+    {
+        $this->selectedZajunaIcon = '';
+        $this->hasChanges = true;
     }
     
     public function addItem()
     {
-        $this->validate([
-            'number' => 'required|string|max:3',
+        $rules = [
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'bgColor' => 'required|string',
             'textColor' => 'required|string',
             'backgroundColor' => 'required|string',
-        ]);
+        ];
+        
+        // El número es requerido solo si no hay icono seleccionado
+        if (empty($this->selectedZajunaIcon)) {
+            $rules['number'] = 'required|string|max:3';
+        } else {
+            $rules['number'] = 'nullable|string|max:3';
+        }
+        
+        $this->validate($rules);
         
         $this->content['items'][] = [
             'id' => uniqid(),
-            'number' => $this->number,
+            'number' => $this->selectedZajunaIcon ? '' : $this->number, // Solo guardar número si no hay icono
             'title' => $this->title,
             'description' => $this->description,
             'bgColor' => $this->bgColor,
             'textColor' => $this->textColor,
             'backgroundColor' => $this->backgroundColor,
+            'selectedZajunaIcon' => $this->selectedZajunaIcon, // Agregar icono seleccionado
         ];
         
         $this->reset(['number', 'title', 'description', 'bgColor', 'textColor', 'backgroundColor']);
@@ -80,28 +156,38 @@ class InfoCard extends Component
         $this->bgColor = $item['bgColor'] ?? '#22c55e';
         $this->textColor = $item['textColor'] ?? '#ffffff';
         $this->backgroundColor = $item['backgroundColor'] ?? '#f3f4f6';
+        $this->selectedZajunaIcon = $item['selectedZajunaIcon'] ?? ''; // Cargar icono seleccionado
     }
     
     public function updateItem()
     {
         if ($this->editingIndex === null) return;
         
-        $this->validate([
-            'number' => 'required|string|max:3',
+        $rules = [
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'bgColor' => 'required|string',
             'textColor' => 'required|string',
             'backgroundColor' => 'required|string',
-        ]);
+        ];
+        
+        // El número es requerido solo si no hay icono seleccionado
+        if (empty($this->selectedZajunaIcon)) {
+            $rules['number'] = 'required|string|max:3';
+        } else {
+            $rules['number'] = 'nullable|string|max:3';
+        }
+        
+        $this->validate($rules);
         
         $item = &$this->content['items'][$this->editingIndex];
-        $item['number'] = $this->number;
+        $item['number'] = $this->selectedZajunaIcon ? '' : $this->number; // Solo guardar número si no hay icono
         $item['title'] = $this->title;
         $item['description'] = $this->description;
         $item['bgColor'] = $this->bgColor;
         $item['textColor'] = $this->textColor;
         $item['backgroundColor'] = $this->backgroundColor;
+        $item['selectedZajunaIcon'] = $this->selectedZajunaIcon; // Guardar icono seleccionado
         
         $this->reset(['number', 'title', 'description', 'bgColor', 'textColor', 'backgroundColor', 'editingIndex']);
         $this->resetToDefaults();
@@ -153,13 +239,15 @@ class InfoCard extends Component
         $this->bgColor = '#22c55e';
         $this->textColor = '#ffffff';
         $this->backgroundColor = '#f3f4f6';
+        $this->selectedZajunaIcon = ''; // Limpiar icono seleccionado
     }
     
     public function saveChanges()
     {
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'], 
-            'colspan' => $this->colspan
+            'colspan' => $this->colspan,
+            'selectedZajunaIcon' => $this->selectedZajunaIcon
         ]);
         
         $this->hasChanges = false;

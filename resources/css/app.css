@@ -221,16 +221,21 @@ select:focus[data-flux-control] {
     overflow: hidden;
 }
 
-/* Debug temporal para colspan */
-.col-span-3 {
-    grid-column: span 3 / span 3 !important;
+/* Reglas básicas de colspan */
+.col-span-1 {
+    grid-column: span 1 / span 1 !important;
 }
 
 .col-span-2 {
     grid-column: span 2 / span 2 !important;
 }
 
-.col-span-1 {
-    grid-column: span 1 / span 1 !important;
+.col-span-3 {
+    grid-column: span 3 / span 3 !important;
+}
+
+/* Prevenir desbordamiento en contenedores grid */
+.grid[class*="grid-cols-"] {
+    overflow: hidden;
 }
 

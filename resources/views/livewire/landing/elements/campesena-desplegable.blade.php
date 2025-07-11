@@ -14,12 +14,12 @@
         @if(isset($content['desplegables']) && count($content['desplegables']) > 0)
             <div class="space-y-8">
                 @foreach($content['desplegables'] as $desplegable)
-                    <div class="relative" x-data="{ open: false }">
+                    <div class="relative overflow-hidden" x-data="{ open: false }">
                         <!-- Contenedor principal del botón -->
                         <div @click="open = !open" class="relative flex items-center cursor-pointer">
                             <!-- Elemento azul con estilos específicos -->
-                            <div class="relative h-16 rounded-l-[8rem] rounded-r-[3rem] text-start flex items-center pl-4 shadow-lg z-0" 
-                                 style="right: calc(var(--spacing) * -1); width: 95%; background-color: {{ $content['iconBackgroundColor'] ?? '#04324d' }};">
+                            <div class="relative h-16 rounded-l-[8rem] rounded-r-[3rem] text-start flex items-center pl-4 shadow-lg z-0 max-w-full" 
+                                 style="width: min(95%, calc(100% - 2rem)); background-color: {{ $content['iconBackgroundColor'] ?? '#04324d' }};">
                                 @if(!empty($desplegable['zajunaIcon']))
                                     <i class="{{ $desplegable['zajunaIcon'] }} text-white" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                                 @else
@@ -31,8 +31,8 @@
                             </div>
                             
                             <!-- Barra principal verde con estilos específicos -->
-                            <div class="absolute h-12 rounded-xl text-center text-white font-medium flex items-center justify-between px-4 bottom-6 left-14 shadow-lg z-10" 
-                                 style="width: calc(100% - 56px); background-color: {{ $content['barBackgroundColor'] ?? '#39a900' }};">
+                            <div class="absolute h-12 rounded-xl text-center text-white font-medium flex items-center justify-between px-4 bottom-6 shadow-lg z-10" 
+                                 style="left: min(3.5rem, 10%); width: min(calc(100% - 4rem), calc(100% - 56px)); max-width: calc(100% - 4rem); background-color: {{ $content['barBackgroundColor'] ?? '#39a900' }};">
                                 <span>{{ $desplegable['title'] ?? 'Desplegable' }}</span>
                                 <!-- Indicador de expansión integrado -->
                                 <flux:icon 

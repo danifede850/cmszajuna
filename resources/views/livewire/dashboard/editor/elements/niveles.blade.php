@@ -13,7 +13,7 @@
                         @endif
                     </div>
                     <div class="p-4 text-center">
-                        <h4 class="font-semibold text-gray-900 mb-2">{{ $item['name'] ?? 'Sin nombre' }}</h4>
+                        
                         <p class="text-gray-700 text-sm">
                             {{ $item['description'] ?? 'Afianzamiento de herramientas básicas para la comunicación en inglés.' }}
                         </p>
