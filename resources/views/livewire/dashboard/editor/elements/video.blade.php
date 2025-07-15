@@ -120,12 +120,12 @@
                                                 @endif
                                                 
                                                 <!-- Información del video -->
-                                                <div class="flex-1">
+                                                <div class="flex-1 flex flex-col min-w-0">
                                                     <h4 class="font-medium text-gray-900 dark:text-zinc-100">
                                                         {{ $video['title'] ?? 'Sin título' }}
                                                     </h4>
-                                                    <p class="text-sm text-gray-500 dark:text-zinc-400">
-                                                        {{ !empty($video['src']) ? basename($video['src']) : 'Sin archivo' }}
+                                                    <p class="text-sm text-gray-500 dark:text-zinc-400 whitespace-normal break-all">
+                                                        {{ !empty($video['src']) ? pathinfo($video['src'], PATHINFO_FILENAME) . '.' . pathinfo($video['src'], PATHINFO_EXTENSION) : 'Sin archivo' }}
                                                     </p>
                                                     @if(!empty($video['width']) || !empty($video['height']))
                                                         <p class="text-xs text-gray-400 dark:text-zinc-500">
@@ -243,24 +243,26 @@
 
                             <!-- Video seleccionado del gestor -->
                             @if($selectedVideoFromManager)
-                                <div class="border rounded-lg p-3 bg-green-50 dark:bg-green-900/20 dark:border-green-700">
-                                    <p class="text-xs text-green-700 dark:text-green-300 mb-2">Video seleccionado del gestor:</p>
-                                    <div class="flex items-center space-x-3">
-                                        <video class="w-16 h-10 object-cover rounded border" controls muted preload="metadata">
-                                            <source src="{{ $selectedVideoFromManager }}" type="video/mp4">
-                                        </video>
-                                        <div class="flex-1">
-                                            <p class="text-sm text-green-700 dark:text-green-300 truncate">
-                                                {{ basename($selectedVideoFromManager) }}
+                                <div class="border rounded-lg p-3 bg-green-50 dark:bg-green-900/20 dark:border-green-700 flex items-center space-x-3">
+                                    <video class="w-16 h-10 object-cover rounded border flex-shrink-0" controls muted preload="metadata">
+                                        <source src="{{ $selectedVideoFromManager }}" type="video/mp4">
+                                    </video>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-xs text-green-700 dark:text-green-300 font-semibold mb-1 whitespace-normal break-all">
+                                            Video seleccionado:
+                                        </p>
+                                        <div class="max-w-xs overflow-x-auto">
+                                            <p class="text-sm text-green-700 dark:text-green-300 whitespace-normal break-all">
+                                                {{ pathinfo($selectedVideoFromManager, PATHINFO_FILENAME) }}.{{ pathinfo($selectedVideoFromManager, PATHINFO_EXTENSION) }}
                                             </p>
                                         </div>
-                                        <button wire:click="$set('selectedVideoFromManager', null)" 
-                                                class="text-red-500 hover:text-red-700">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                            </svg>
-                                        </button>
                                     </div>
+                                    <button wire:click="$set('selectedVideoFromManager', null)" 
+                                            class="text-red-500 hover:text-red-700 flex-shrink-0 ml-2">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    </button>
                                 </div>
                             @endif
                         </div>

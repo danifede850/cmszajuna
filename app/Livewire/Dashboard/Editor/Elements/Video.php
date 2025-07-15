@@ -244,6 +244,7 @@ class Video extends Component
             }
 
             $this->videoUrl = $url;
+            $this->selectedVideoFromManager = $url;
             $this->content['src'] = $url;
             $this->showFileManager = false;
             $this->hasChanges = true;
@@ -330,6 +331,10 @@ class Video extends Component
             }
         } elseif ($this->selectedVideoFromManager) {
             $videoUrl = $this->selectedVideoFromManager;
+        } else {
+            // Si no hay archivo ni selección del gestor, mostrar error y no agregar
+            $this->addError('newVideoFile', 'Debes subir un archivo de video o seleccionar uno del gestor.');
+            return;
         }
 
         // Agregar el nuevo video
@@ -408,6 +413,10 @@ class Video extends Component
             }
         } elseif ($this->selectedVideoFromManager) {
             $video['src'] = $this->selectedVideoFromManager;
+        } else if (empty($video['src'])) {
+            // Si no hay archivo, ni selección del gestor, ni src previo, mostrar error y no actualizar
+            $this->addError('editVideoFile', 'Debes subir un archivo de video o seleccionar uno del gestor.');
+            return;
         }
 
         // Actualizar propiedades del video
