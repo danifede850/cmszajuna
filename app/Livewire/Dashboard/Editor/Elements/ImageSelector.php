@@ -62,7 +62,7 @@ class ImageSelector extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
+                        $fileUrl = Storage::disk($this->disk)->url($path);
                     }
                     
                     $this->files[] = [
@@ -129,7 +129,7 @@ class ImageSelector extends Component
             
             $this->content['images'][] = [
                 'id' => uniqid(),
-                'src' => request()->getSchemeAndHttpHost() . '/storage/' . $storedPath,
+                'src' => Storage::disk('public')->url($storedPath),
                 'alt' => $this->imageAlt ?? '',
                 'link' => $this->imageLink ?? '',
             ];
@@ -168,7 +168,7 @@ class ImageSelector extends Component
         
         if ($this->image) {
             $storedPath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
-            $item['src'] = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
+            $item['src'] = Storage::disk('public')->url($storedPath);
         } elseif ($this->selectedImageFromManager) {
             $item['src'] = $this->selectedImageFromManager;
         }

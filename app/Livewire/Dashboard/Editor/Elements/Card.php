@@ -121,7 +121,7 @@ class Card extends Component
                         $fileUrl = '';
                         // Solo generar URL si el disco es público
                         if ($this->disk === 'public') {
-                            $fileUrl = request()->getSchemeAndHttpHost() . '/storage/' . $path;
+                            $fileUrl = Storage::disk($this->disk)->url($path);
                         }
                         
                         $this->files[] = [
