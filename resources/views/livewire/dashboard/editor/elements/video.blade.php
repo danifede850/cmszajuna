@@ -203,69 +203,67 @@
                         </div>
 
                         <!-- Archivo de video -->
-                        <div class="space-y-3">
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Archivo de video
-                            </label>
-                            
-                            <!-- Subir archivo -->
-                            <div>
+                        @if($editingVideoIndex !== null)
+                            <div class="mb-2">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Actualizar archivo de video</label>
                                 <flux:input 
                                     type="file" 
-                                    wire:model="{{ $editingVideoIndex !== null ? 'editVideoFile' : 'newVideoFile' }}" 
+                                    wire:model="editVideoFile" 
+                                    wire:key="video-file-edit-{{ $editingVideoIndex }}"
                                     accept="video/*"
                                 />
-                                @error($editingVideoIndex !== null ? 'editVideoFile' : 'newVideoFile') 
-                                    <span class="text-red-500 dark:text-red-400 text-xs block mt-1">{{ $message }}</span> 
+                                @error('editVideoFile')
+                                    <span class="text-red-500 dark:text-red-400 text-xs block mt-1">{{ $message }}</span>
                                 @enderror
-                                <div wire:loading wire:target="{{ $editingVideoIndex !== null ? 'editVideoFile' : 'newVideoFile' }}" class="text-sm text-blue-500 mt-1">
+                                <div wire:loading wire:target="editVideoFile" class="text-sm text-blue-500 mt-1">
                                     Subiendo video...
                                 </div>
                             </div>
+                        @endif
 
-                            <!-- O usar gestor de archivos -->
-                            <div class="text-center">
-                                <span class="text-sm text-gray-500">- o -</span>
-                            </div>
-
-                            <div>
-                                <flux:button 
-                                    wire:click="$toggle('showFileManager')" 
-                                    variant="ghost" 
-                                    class="w-full"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                                    </svg>
-                                    Seleccionar del gestor de archivos
-                                </flux:button>
-                            </div>
-
-                            <!-- Video seleccionado del gestor -->
-                            @if($selectedVideoFromManager)
-                                <div class="border rounded-lg p-3 bg-green-50 dark:bg-green-900/20 dark:border-green-700 flex items-center space-x-3">
-                                    <video class="w-16 h-10 object-cover rounded border flex-shrink-0" controls muted preload="metadata">
-                                        <source src="{{ $selectedVideoFromManager }}" type="video/mp4">
-                                    </video>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs text-green-700 dark:text-green-300 font-semibold mb-1 whitespace-normal break-all">
-                                            Video seleccionado:
-                                        </p>
-                                        <div class="max-w-xs overflow-x-auto">
-                                            <p class="text-sm text-green-700 dark:text-green-300 whitespace-normal break-all">
-                                                {{ pathinfo($selectedVideoFromManager, PATHINFO_FILENAME) }}.{{ pathinfo($selectedVideoFromManager, PATHINFO_EXTENSION) }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <button wire:click="$set('selectedVideoFromManager', null)" 
-                                            class="text-red-500 hover:text-red-700 flex-shrink-0 ml-2">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                        </svg>
-                                    </button>
-                                </div>
-                            @endif
+                        <!-- O usar gestor de archivos -->
+                        <div class="text-center">
+                            <span class="text-sm text-gray-500">- o -</span>
                         </div>
+
+                        <div>
+                            <flux:button 
+                                wire:click="$toggle('showFileManager')" 
+                                variant="ghost" 
+                                class="w-full"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                </svg>
+                                Seleccionar del gestor de archivos
+                            </flux:button>
+                        </div>
+
+                        <!-- Video seleccionado del gestor -->
+                        @if($selectedVideoFromManager)
+                            <div class="border rounded-lg p-3 bg-green-50 dark:bg-green-900/20 dark:border-green-700 flex items-center space-x-3">
+                                <video class="w-16 h-10 object-cover rounded border flex-shrink-0" controls muted preload="metadata">
+                                    <source src="{{ $selectedVideoFromManager }}" type="video/mp4">
+                                </video>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs text-green-700 dark:text-green-300 font-semibold mb-1 whitespace-normal break-all">
+                                        Video seleccionado:
+                                    </p>
+                                    <div class="max-w-xs overflow-x-auto">
+                                        <p class="text-sm text-green-700 dark:text-green-300 whitespace-normal break-all">
+                                            {{ pathinfo($selectedVideoFromManager, PATHINFO_FILENAME) }}.{{ pathinfo($selectedVideoFromManager, PATHINFO_EXTENSION) }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <button wire:click="$set('selectedVideoFromManager', null)" 
+                                        class="text-red-500 hover:text-red-700 flex-shrink-0 ml-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path> 
+                                    </svg>
+                                </button>
+                            </div>
+                        @endif
+                    </div>
 
                         <!-- Configuraciones del video (colapsadas en un accordion) -->
                         <div x-data="{ showAdvanced: false }" class="border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-600">

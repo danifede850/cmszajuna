@@ -431,6 +431,7 @@ class Video extends Component
         $video['titlePosition'] = $this->titlePosition;
 
         $this->cancelEditVideo();
+        $this->editVideoFile = null;
         $this->hasChanges = true;
         
         session()->flash('video-success', 'Video actualizado correctamente');
