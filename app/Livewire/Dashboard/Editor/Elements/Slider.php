@@ -129,7 +129,7 @@ class Slider extends Component
         
         if ($this->image) {
             $storedPath = FileUpload::storeWithOriginalName($this->image, 'slider', 'public');
-            $imagePath = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
+            $imagePath = Storage::url($storedPath);
         } elseif ($this->selectedImageFromManager) {
             $imagePath = $this->selectedImageFromManager;
         }
@@ -172,7 +172,7 @@ class Slider extends Component
         
         if ($this->image) {
             $storedPath = FileUpload::storeWithOriginalName($this->image, 'slider', 'public');
-            $slide['image'] = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
+            $slide['image'] = Storage::url($storedPath);
         } elseif ($this->selectedImageFromManager) {
             $slide['image'] = $this->selectedImageFromManager;
         }

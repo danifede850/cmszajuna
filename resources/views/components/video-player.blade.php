@@ -28,7 +28,7 @@
                 // Si es un video local, extraer la ruta del archivo del storage
                 if (strpos($cleanVideoUrl, '/storage/') !== false) {
                     $filePath = str_replace(request()->getSchemeAndHttpHost() . '/storage/', '', $cleanVideoUrl);
-                    $embedUrl = \App\Helpers\VideoHelper::optimizedUrl($filePath, 'public');
+                    $embedUrl = Storage::url($filePath);
                 } else {
                     $embedUrl = $cleanVideoUrl; // Mantener la URL original si no es del storage
                 }

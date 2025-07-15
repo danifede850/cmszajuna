@@ -167,7 +167,7 @@ class IconText extends Component
             ]);
 
             $imagePath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
-            $this->content['image'] = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
+            $this->content['image'] = Storage::url($imagePath);
             $this->hasChanges = true;
         } elseif (is_string($this->image)) {
             // Es una URL o string

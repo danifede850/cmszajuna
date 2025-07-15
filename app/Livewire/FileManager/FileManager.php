@@ -84,7 +84,7 @@ class FileManager extends Component
                     $fileUrl = '';
                     // Solo generar URL si el disco es público
                     if ($this->disk === 'public') {
-                        $fileUrl = VideoHelper::optimizedUrl($path, $this->disk);
+                        $fileUrl = Storage::url($path);
                     }
                     
                     $this->files[] = [
@@ -144,7 +144,7 @@ class FileManager extends Component
     protected function getFileUrl($path)
     {
         if ($this->disk === 'public') {
-            return request()->getSchemeAndHttpHost() . '/storage/' . $path;
+            return Storage::url($path);
         }
         
         // Para otros discos, simplemente devolvemos una cadena vacía

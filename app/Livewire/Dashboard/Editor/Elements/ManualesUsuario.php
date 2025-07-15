@@ -78,7 +78,7 @@ class ManualesUsuario extends Component
             $this->files = collect(\Storage::disk($this->disk)->files($this->currentPath))
                 ->map(function ($file) {
                     // Generar URL dinámica que funciona en cualquier servidor
-                    $url = request()->getSchemeAndHttpHost() . '/storage/' . $file;
+                    $url = Storage::url($file);
                     return [
                         'name' => basename($file),
                         'path' => $file,
@@ -122,14 +122,14 @@ class ManualesUsuario extends Component
 
         if ($this->image) {
             $imagePath = FileUpload::storeWithOriginalName($this->image, 'manuales/images', 'public');
-            $imageUrl = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
+            $imageUrl = Storage::url($imagePath);
         } elseif ($this->selectedImageFromManager) {
             $imageUrl = $this->selectedImageFromManager;
         }
 
         if ($this->pdfFile) {
             $pdfPath = FileUpload::storeWithOriginalName($this->pdfFile, 'manuales/pdfs', 'public');
-            $pdfUrl = request()->getSchemeAndHttpHost() . '/storage/' . $pdfPath;
+            $pdfUrl = Storage::url($pdfPath);
         } elseif ($this->selectedPdfFromManager) {
             $pdfUrl = $this->selectedPdfFromManager;
         }
@@ -171,14 +171,14 @@ class ManualesUsuario extends Component
 
         if ($this->image) {
             $imagePath = FileUpload::storeWithOriginalName($this->image, 'manuales/images', 'public');
-            $tab['img'] = request()->getSchemeAndHttpHost() . '/storage/' . $imagePath;
+            $tab['img'] = Storage::url($imagePath);
         } elseif ($this->selectedImageFromManager) {
             $tab['img'] = $this->selectedImageFromManager;
         }
 
         if ($this->pdfFile) {
             $pdfPath = FileUpload::storeWithOriginalName($this->pdfFile, 'manuales/pdfs', 'public');
-            $tab['pdf'] = request()->getSchemeAndHttpHost() . '/storage/' . $pdfPath;
+            $tab['pdf'] = Storage::url($pdfPath);
         } elseif ($this->selectedPdfFromManager) {
             $tab['pdf'] = $this->selectedPdfFromManager;
         }

@@ -157,7 +157,7 @@ class Youtube extends Component
 
         if ($this->localVideoFile) {
             $path = FileUpload::storeWithOriginalName($this->localVideoFile, 'videos', 'public');
-            $this->src = request()->getSchemeAndHttpHost() . '/storage/' . $path;
+            $this->src = Storage::url($path);
             $this->videoType = 'local';
             $this->hasChanges = true;
         }
