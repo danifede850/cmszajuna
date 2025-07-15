@@ -219,6 +219,22 @@
                                     Subiendo video...
                                 </div>
                             </div>
+                        @else
+                            <div class="mb-2">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Archivo de video</label>
+                                <flux:input 
+                                    type="file" 
+                                    wire:model="newVideoFile" 
+                                    wire:key="video-file-new"
+                                    accept="video/*"
+                                />
+                                @error('newVideoFile')
+                                    <span class="text-red-500 dark:text-red-400 text-xs block mt-1">{{ $message }}</span>
+                                @enderror
+                                <div wire:loading wire:target="newVideoFile" class="text-sm text-blue-500 mt-1">
+                                    Subiendo video...
+                                </div>
+                            </div>
                         @endif
 
                         <!-- O usar gestor de archivos -->
