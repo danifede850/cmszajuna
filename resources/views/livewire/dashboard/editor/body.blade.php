@@ -8,7 +8,7 @@
             @endif
         @endforeach
     </div>
-    <div class="flex justify-center col-span-12 mt-4">
+    <div class="boton-fijo-inferior">
         <livewire:dashboard.editor.add-content />
     </div>
 </div>

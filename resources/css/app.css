@@ -239,3 +239,17 @@ select:focus[data-flux-control] {
     overflow: hidden;
 }
 
+.boton-fijo-inferior {
+    position: fixed;
+    bottom: 24px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 1000;
+    pointer-events: none;
+}
+.boton-fijo-inferior > * {
+    pointer-events: auto;
+}
+
