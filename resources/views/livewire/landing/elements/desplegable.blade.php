@@ -3,9 +3,33 @@
     <div class="space-y-3">
         @foreach($content['items'] as $item)
         <div x-data="{ open: false }" class="w-full">
-            <!-- Botón desplegable con fondo verde -->
-            <div class="bg-[#39a900] text-white rounded-lg cursor-pointer px-4 py-3 flex justify-between items-center mb-2"
-                @click="open = !open">
+            <!-- Botón desplegable -->
+            <div class="bg-white text-[#04324d] border border-[#39a900] rounded-lg cursor-pointer px-4 py-3 flex justify-between items-center mb-2 transition-all duration-300"
+                style="
+                    background-color: white;
+                    color: #04324d;
+                    border-color: #39a900;
+                "
+                :style="open ? `
+                    background-color: {{ $content['hoverBackgroundColor'] ?? '#39a900' }};
+                    color: {{ $content['hoverTextColor'] ?? '#ffffff' }};
+                    border-color: {{ $content['hoverBorderColor'] ?? '#39a900' }};
+                ` : ''"
+                @click="open = !open"
+                @mouseenter="
+                    if (!open) {
+                        $el.style.backgroundColor = '{{ $content['hoverBackgroundColor'] ?? '#39a900' }}';
+                        $el.style.color = '{{ $content['hoverTextColor'] ?? '#ffffff' }}';
+                        $el.style.borderColor = '{{ $content['hoverBorderColor'] ?? '#39a900' }}';
+                    }
+                "
+                @mouseleave="
+                    if (!open) {
+                        $el.style.backgroundColor = 'white';
+                        $el.style.color = '#04324d';
+                        $el.style.borderColor = '#39a900';
+                    }
+                ">
                 <h3 class="font-medium">{{ $item['title'] ?? 'Título del desplegable' }}</h3>
                 <div class="flex items-center justify-center w-6 h-6 rounded-full bg-white" :class="{'rotate-180': open}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -111,9 +135,33 @@
 @else
     <!-- Compatibilidad con el formato anterior -->
     <div x-data="{ open: false }" class="w-full">
-        <!-- Botón desplegable con fondo verde -->
-        <div class="bg-[#39a900] text-white rounded-lg cursor-pointer px-4 py-3 flex justify-between items-center mb-2"
-            @click="open = !open">
+        <!-- Botón desplegable -->
+        <div class="bg-white text-[#04324d] border border-[#39a900] rounded-lg cursor-pointer px-4 py-3 flex justify-between items-center mb-2 transition-all duration-300"
+            style="
+                background-color: white;
+                color: #04324d;
+                border-color: #39a900;
+            "
+            :style="open ? `
+                background-color: {{ $content['hoverBackgroundColor'] ?? '#39a900' }};
+                color: {{ $content['hoverTextColor'] ?? '#ffffff' }};
+                border-color: {{ $content['hoverBorderColor'] ?? '#39a900' }};
+            ` : ''"
+            @click="open = !open"
+            @mouseenter="
+                if (!open) {
+                    $el.style.backgroundColor = '{{ $content['hoverBackgroundColor'] ?? '#39a900' }}';
+                    $el.style.color = '{{ $content['hoverTextColor'] ?? '#ffffff' }}';
+                    $el.style.borderColor = '{{ $content['hoverBorderColor'] ?? '#39a900' }}';
+                }
+            "
+            @mouseleave="
+                if (!open) {
+                    $el.style.backgroundColor = 'white';
+                    $el.style.color = '#04324d';
+                    $el.style.borderColor = '#39a900';
+                }
+            ">
             <h3 class="font-medium">{{ $content['title'] ?? 'Título del desplegable' }}</h3>
             <div class="flex items-center justify-center w-6 h-6 rounded-full bg-white" :class="{'rotate-180': open}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"

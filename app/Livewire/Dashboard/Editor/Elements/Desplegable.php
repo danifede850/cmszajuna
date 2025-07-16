@@ -24,6 +24,11 @@ class Desplegable extends Component
     public $editingIndex = null;
     public $hasChanges = false;
     
+    // Propiedades para personalización del hover
+    public $hoverBackgroundColor = '#39a900';
+    public $hoverTextColor = '#ffffff';
+    public $hoverBorderColor = '#39a900';
+    
     // Iconos personalizados para cada elemento
     public $pdfIcon = '';
     public $videoIcon = '';
@@ -101,6 +106,11 @@ class Desplegable extends Component
         
         $this->content['icon'] = $this->content['icon'] ?? 'chevron-down';
         $this->colspan = $this->content['colspan'] ?? 1;
+        
+        // Inicializar propiedades de hover si no existen
+        $this->hoverBackgroundColor = $this->content['hoverBackgroundColor'] ?? '#39a900';
+        $this->hoverTextColor = $this->content['hoverTextColor'] ?? '#ffffff';
+        $this->hoverBorderColor = $this->content['hoverBorderColor'] ?? '#39a900';
     }
     
     public function addItem()
@@ -405,13 +415,45 @@ class Desplegable extends Component
         $this->hasChanges = true;
     }
     
+    // Métodos para personalización del hover
+    public function updateHoverSettings()
+    {
+        $this->validate([
+            'hoverBackgroundColor' => 'required|string|regex:/^#[0-9A-Fa-f]{6}$/',
+            'hoverTextColor' => 'required|string|regex:/^#[0-9A-Fa-f]{6}$/',
+            'hoverBorderColor' => 'required|string|regex:/^#[0-9A-Fa-f]{6}$/',
+        ]);
+        
+        $this->content['hoverBackgroundColor'] = $this->hoverBackgroundColor;
+        $this->content['hoverTextColor'] = $this->hoverTextColor;
+        $this->content['hoverBorderColor'] = $this->hoverBorderColor;
+        
+        $this->hasChanges = true;
+    }
+    
+    public function resetHoverSettings()
+    {
+        $this->hoverBackgroundColor = '#39a900';
+        $this->hoverTextColor = '#ffffff';
+        $this->hoverBorderColor = '#39a900';
+        
+        $this->content['hoverBackgroundColor'] = $this->hoverBackgroundColor;
+        $this->content['hoverTextColor'] = $this->hoverTextColor;
+        $this->content['hoverBorderColor'] = $this->hoverBorderColor;
+        
+        $this->hasChanges = true;
+    }
+    
     public function saveChanges()
     {
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'], 
             'colspan' => $this->colspan,
             'icon' => $this->content['icon'],
-            'type' => $this->content['type'] ?? 'desplegable'
+            'type' => $this->content['type'] ?? 'desplegable',
+            'hoverBackgroundColor' => $this->hoverBackgroundColor,
+            'hoverTextColor' => $this->hoverTextColor,
+            'hoverBorderColor' => $this->hoverBorderColor,
         ]);
         
         $this->hasChanges = false;

@@ -4,8 +4,31 @@
             @foreach ($content['items'] as $item)
                 <div class="p-4" x-data="{ open: false }">
                     <div class="flex items-center justify-between cursor-pointer p-3 rounded-xl border transition-all duration-300"
-                        :class="open ? 'bg-[#39a900] text-white' : 'bg-white text-[#04324d] border-[#39a900] hover:bg-[#39a900] hover:text-white'"
-                        @click="open = !open">
+                        style="
+                            background-color: white;
+                            color: #04324d;
+                            border-color: #39a900;
+                        "
+                        :style="open ? `
+                            background-color: {{ $content['hoverBackgroundColor'] ?? '#39a900' }};
+                            color: {{ $content['hoverTextColor'] ?? '#ffffff' }};
+                            border-color: {{ $content['hoverBorderColor'] ?? '#39a900' }};
+                        ` : ''"
+                        @click="open = !open"
+                        @mouseenter="
+                            if (!open) {
+                                $el.style.backgroundColor = '{{ $content['hoverBackgroundColor'] ?? '#39a900' }}';
+                                $el.style.color = '{{ $content['hoverTextColor'] ?? '#ffffff' }}';
+                                $el.style.borderColor = '{{ $content['hoverBorderColor'] ?? '#39a900' }}';
+                            }
+                        "
+                        @mouseleave="
+                            if (!open) {
+                                $el.style.backgroundColor = 'white';
+                                $el.style.color = '#04324d';
+                                $el.style.borderColor = '#39a900';
+                            }
+                        ">
                         <h3 class="font-medium">{{ $item['title'] ?? 'Título del desplegable' }}</h3>
                         <div class="flex items-center justify-center w-6 h-6 rounded-full bg-white border border-[#39a900]"
                             :class="{'bg-white': open, 'text-[#39a900]': open, 'rotate-180': open}">
@@ -282,6 +305,89 @@
                                             @error('uploadingOfferIcon') 
                                                 <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                                             @enderror
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Personalización del hover -->
+                        <div class="col-span-12 border-t pt-4">
+                            <flux:heading size="xs">Colores del Hover</flux:heading>
+                            <flux:text class="text-xs text-gray-500 mt-1">Personaliza los colores del hover de los botones desplegables</flux:text>
+                            
+                            <div class="grid grid-cols-12 gap-4 mt-4">
+                                <!-- Colores -->
+                                <div class="col-span-4">
+                                    <flux:field>
+                                        <flux:label>Color de fondo (hover)</flux:label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" wire:model.live="hoverBackgroundColor" class="w-8 h-8 rounded border cursor-pointer">
+                                            <flux:input wire:model="hoverBackgroundColor" placeholder="#39a900" class="flex-1" />
+                                        </div>
+                                        @error('hoverBackgroundColor') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                    </flux:field>
+                                </div>
+
+                                <div class="col-span-4">
+                                    <flux:field>
+                                        <flux:label>Color de texto (hover)</flux:label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" wire:model.live="hoverTextColor" class="w-8 h-8 rounded border cursor-pointer">
+                                            <flux:input wire:model="hoverTextColor" placeholder="#ffffff" class="flex-1" />
+                                        </div>
+                                        @error('hoverTextColor') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                    </flux:field>
+                                </div>
+
+                                <div class="col-span-4">
+                                    <flux:field>
+                                        <flux:label>Color de borde (hover)</flux:label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" wire:model.live="hoverBorderColor" class="w-8 h-8 rounded border cursor-pointer">
+                                            <flux:input wire:model="hoverBorderColor" placeholder="#39a900" class="flex-1" />
+                                        </div>
+                                        @error('hoverBorderColor') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                    </flux:field>
+                                </div>
+
+                                <!-- Botones de acción -->
+                                <div class="col-span-6 flex items-end gap-2">
+                                    <flux:button wire:click="updateHoverSettings" variant="primary" size="sm" class="flex-1">
+                                        <div wire:loading.remove wire:target="updateHoverSettings">Aplicar cambios</div>
+                                        <div wire:loading wire:target="updateHoverSettings">Aplicando...</div>
+                                    </flux:button>
+                                    <flux:button wire:click="resetHoverSettings" variant="outline" size="sm">
+                                        Reset
+                                    </flux:button>
+                                </div>
+
+                                <!-- Vista previa del hover -->
+                                <div class="col-span-12">
+                                    <flux:heading size="xs">Vista previa</flux:heading>
+                                    <div class="mt-2 p-4 bg-gray-50 rounded-lg">
+                                        <div class="flex items-center justify-between cursor-pointer p-3 rounded-xl border transition-all duration-300"
+                                             style="
+                                                background-color: white;
+                                                color: #04324d;
+                                                border-color: #39a900;
+                                             "
+                                             x-data="{ previewHover: false }"
+                                             @mouseenter="previewHover = true"
+                                             @mouseleave="previewHover = false"
+                                             :style="previewHover ? `
+                                                background-color: {{ $hoverBackgroundColor }};
+                                                color: {{ $hoverTextColor }};
+                                                border-color: {{ $hoverBorderColor }};
+                                             ` : ''">
+                                            <h3 class="font-medium">Vista previa del hover</h3>
+                                            <div class="flex items-center justify-center w-6 h-6 rounded-full bg-white border border-current">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                    class="transition-transform duration-300">
+                                                    <polyline points="18 15 12 9 6 15"></polyline>
+                                                </svg>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
