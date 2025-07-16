@@ -142,7 +142,7 @@ class Niveles extends Component
         
         if ($this->image) {
             $imagePath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
-            $imagePath = asset('storage/' . $imagePath);
+            $imagePath = Storage::url($imagePath);
         } elseif ($this->selectedImageFromManager) {
             $imagePath = $this->selectedImageFromManager;
         }
@@ -183,7 +183,7 @@ class Niveles extends Component
         
         if ($this->image) {
             $imagePath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
-            $item['image'] = asset('storage/' . $imagePath);
+            $item['image'] = Storage::url($imagePath);
         } elseif ($this->selectedImageFromManager) {
             $item['image'] = $this->selectedImageFromManager;
         }

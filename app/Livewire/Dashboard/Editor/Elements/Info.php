@@ -202,7 +202,7 @@ class Info extends Component
         $imageUrl = '';
         if ($this->newElementImage) {
             $imagePath = FileUpload::storeWithOriginalName($this->newElementImage, 'images', 'public');
-            $imageUrl = asset('storage/' . $imagePath);
+            $imageUrl = Storage::url($imagePath);
         } elseif ($this->selectedImageFromManager) {
             $imageUrl = $this->selectedImageFromManager;
         }
@@ -247,7 +247,7 @@ class Info extends Component
         
         if ($this->editElementImage) {
             $imagePath = FileUpload::storeWithOriginalName($this->editElementImage, 'images', 'public');
-            $element['imageUrl'] = asset('storage/' . $imagePath);
+            $element['imageUrl'] = Storage::url($imagePath);
         } elseif ($this->selectedImageFromManager) {
             $element['imageUrl'] = $this->selectedImageFromManager;
         }

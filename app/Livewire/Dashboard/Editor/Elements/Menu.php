@@ -245,7 +245,7 @@ class Menu extends Component
             $zajunaIcon = $this->selectedZajunaIcon;
         } elseif ($this->icon) {
             $storedPath = FileUpload::storeWithOriginalName($this->icon, 'menu', 'public');
-            $iconPath = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
+            $iconPath = Storage::url($storedPath);
         } elseif ($this->selectedImageFromManager) {
             $iconPath = $this->selectedImageFromManager;
         }
@@ -313,7 +313,7 @@ class Menu extends Component
             $item['icon'] = null; // Limpiar imagen cuando se usa Zajuna
         } elseif ($this->icon) {
             $storedPath = FileUpload::storeWithOriginalName($this->icon, 'menu', 'public');
-            $item['icon'] = request()->getSchemeAndHttpHost() . '/storage/' . $storedPath;
+            $item['icon'] = Storage::url($storedPath);
             $item['zajunaIcon'] = null; // Limpiar icono Zajuna cuando se usa imagen
         } elseif ($this->selectedImageFromManager) {
             $item['icon'] = $this->selectedImageFromManager;
