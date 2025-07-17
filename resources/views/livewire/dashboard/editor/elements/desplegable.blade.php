@@ -14,21 +14,7 @@
                             color: {{ $content['hoverTextColor'] ?? '#ffffff' }};
                             border-color: {{ $content['hoverBorderColor'] ?? '#39a900' }};
                         ` : ''"
-                        @click="open = !open"
-                        @mouseenter="
-                            if (!open) {
-                                $el.style.backgroundColor = '{{ $content['hoverBackgroundColor'] ?? '#39a900' }}';
-                                $el.style.color = '{{ $content['hoverTextColor'] ?? '#ffffff' }}';
-                                $el.style.borderColor = '{{ $content['hoverBorderColor'] ?? '#39a900' }}';
-                            }
-                        "
-                        @mouseleave="
-                            if (!open) {
-                                $el.style.backgroundColor = 'white';
-                                $el.style.color = '#04324d';
-                                $el.style.borderColor = '#39a900';
-                            }
-                        ">
+                        @click="open = !open">
                         <h3 class="font-medium">{{ $item['title'] ?? 'Título del desplegable' }}</h3>
                         <div class="flex items-center justify-center w-6 h-6 rounded-full bg-white border border-[#39a900]"
                             :class="{'bg-white': open, 'text-[#39a900]': open, 'rotate-180': open}">
