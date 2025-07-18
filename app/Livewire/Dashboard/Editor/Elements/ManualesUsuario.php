@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard\Editor\Elements;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Helpers\FileUpload;
+use Illuminate\Support\Facades\Storage;
 
 class ManualesUsuario extends Component
 {
@@ -75,7 +76,7 @@ class ManualesUsuario extends Component
     public function refreshFiles()
     {
         try {
-            $this->files = collect(\Storage::disk($this->disk)->files($this->currentPath))
+            $this->files = collect(Storage::disk($this->disk)->files($this->currentPath))
                 ->map(function ($file) {
                     // Generar URL dinámica que funciona en cualquier servidor
                     $url = Storage::url($file);
@@ -84,11 +85,11 @@ class ManualesUsuario extends Component
                         'path' => $file,
                         'url' => $url,
                         'type' => pathinfo($file, PATHINFO_EXTENSION),
-                        'size' => \Storage::disk($this->disk)->size($file),
+                        'size' => Storage::disk($this->disk)->size($file),
                     ];
                 })->toArray();
 
-            $this->directories = collect(\Storage::disk($this->disk)->directories($this->currentPath))
+            $this->directories = collect(Storage::disk($this->disk)->directories($this->currentPath))
                 ->map(function ($dir) {
                     return [
                         'name' => basename($dir),
