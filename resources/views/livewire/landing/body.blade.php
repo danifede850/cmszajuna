@@ -1,4 +1,4 @@
-<div class="flex flex-col gap-3 my-3">
+<div class="flex flex-col gap-3 my-3 p-4">
     {{-- Verificar si $pageContent es un array y no está vacío --}}
     @if (!empty($pageContent) && is_array($pageContent))
         @foreach ($pageContent as $index => $content)
