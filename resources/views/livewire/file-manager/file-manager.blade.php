@@ -464,6 +464,8 @@
                                                 src="{{ $file['url'] }}" 
                                                 alt="{{ $file['name'] }}" 
                                                 class="w-10 h-10 object-cover rounded"
+                                                loading="lazy"
+                                                style="will-change: transform;"
                                                 @if($fileManagerMode === 'selector')
                                                     @click="$wire.selectFileForEditor('{{ $file['path'] }}')"
                                                 @else
