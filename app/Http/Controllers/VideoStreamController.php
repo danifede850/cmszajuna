@@ -38,7 +38,7 @@ class VideoStreamController extends Controller
         $headers = [
             'Content-Type' => $mimeType,
             'Accept-Ranges' => 'bytes',
-            'Cache-Control' => 'public, max-age=3600',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
             'Content-Disposition' => 'inline; filename="' . basename($filePath) . '"',
         ];
 
