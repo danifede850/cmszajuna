@@ -157,7 +157,7 @@ class Youtube extends Component
 
         if ($this->localVideoFile) {
             $path = FileUpload::storeWithOriginalName($this->localVideoFile, 'videos', 'public');
-            $this->src = Storage::url($path);
+            $this->src = $path; // Guardar solo el path relativo
             $this->videoType = 'local';
             $this->hasChanges = true;
         }
@@ -239,7 +239,11 @@ class Youtube extends Component
             $finalSrc = $this->src;
         }
         
+        // Determinar el tipo correcto para guardar
+        $type = $this->videoType === 'local' ? 'video' : 'youtube';
+        
         $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'type' => $type,
             'src' => $finalSrc,
             'title' => $this->title,
             'colspan' => $this->colspan,

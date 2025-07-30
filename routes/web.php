@@ -81,11 +81,6 @@ Route::middleware(['auth'])->group(function () {
         return view('test-local-storage');
     })->name('test.local.storage');
     
-    // Streaming de video
-    Route::get('/video/stream/{disk}/{path}', [VideoStreamController::class, 'stream'])
-        ->where('path', '.*')
-        ->name('video.stream');
-    
     // Acceso a archivos locales (privados)
     Route::prefix('local-files')->name('local-file.')->group(function () {
         Route::get('/download/{filename}', [LocalFileController::class, 'download'])
@@ -101,6 +96,11 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
+// Streaming de video (ruta pública)
+Route::get('/video/stream/{disk}/{path}', [VideoStreamController::class, 'stream'])
+    ->where('path', '.*')
+    ->name('video.stream');
+
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
@@ -108,6 +108,7 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+    Volt::route('settings/users', 'settings.users')->name('settings.users');
 });
 
 // Configuraciones personalizadas de Livewire comentadas temporalmente

@@ -112,6 +112,12 @@ new class extends Component {
             </div>
         </form>
 
+        @can('admin')
+            <div class="mt-6">
+                <a href="{{ route('settings.users') }}" class="text-blue-600 hover:underline">Ir a la gestión de usuarios</a>
+            </div>
+        @endcan
+
         <livewire:settings.delete-user-form />
     </x-settings.layout>
 </section>
