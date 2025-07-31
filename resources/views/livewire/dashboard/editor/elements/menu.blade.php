@@ -17,7 +17,7 @@
                 <div class="flex items-center gap-2">
                     <a href="{{ $item['redirect'] ?? '#' }}" class="menu-hover flex items-center gap-2 w-full {{ !empty($item['redirect']) ? '' : 'pointer-events-none' }}">
                         <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
-                             style="background-color: #34a900;">
+                             style="background-color: {{ $content['circleColor'] ?? '#34a900' }};">
                             @if(!empty($item['zajunaIcon']))
                                 <i class="{{ $item['zajunaIcon'] }} text-white" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                             @elseif(!empty($item['icon']))
@@ -25,7 +25,7 @@
                                     class="menu-icon size-10 object-cover rounded-full">
                             @else
                                 <!-- Círculo vacío cuando no hay icono -->
-                                <div class="w-6 h-6 bg-white/20 rounded-full"></div>
+                                <div class="w-6 h-6  rounded-full"></div>
                             @endif
                         </div>
                         <p class="menu-text w-full text-white py-2 pl-6 pr-1  -translate-x-3 z-0 font-bold"
@@ -80,12 +80,12 @@
                             <!-- Color actual seleccionado -->
                             <div class="flex items-center gap-2 border rounded-lg p-2">
                                 <div class="w-12 h-12 rounded-full translate-x-3 z-10" 
-                                     style="background-color: {{ $hoverColor }};">
+                                     style="background-color: {{ $circleColor }};">
                                 </div>
-                                                            <div class="w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold" 
-                                 style="background-color: {{ $barColor }};">
-                                Color seleccionado
-                            </div>
+                                <div class="w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold" 
+                                     style="background-color: {{ $barColor }};">
+                                    Color seleccionado
+                                </div>
                             </div>
                             
                             <!-- Elemento con hover (con icono) -->
@@ -93,8 +93,8 @@
                                 <div class="flex items-center gap-2">
                                     <a href="#" class="menu-hover flex items-center gap-2 w-full">
                                         <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
-                                             style="background-color: #34a900;">
-                                            <div class="w-6 h-6 bg-gray-300 rounded-full"></div>
+                                             style="background-color: {{ $circleColor }};">
+                                            <div class="w-6 h-6 rounded-full"></div>
                                         </div>
                                         <p class="menu-text w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold"
                                            style="background-color: {{ $barColor }};">
@@ -109,8 +109,8 @@
                                 <div class="flex items-center gap-2">
                                     <a href="#" class="menu-hover flex items-center gap-2 w-full">
                                         <div class="relative flex items-center justify-center w-12 h-12 rounded-full translate-x-3 z-10"
-                                             style="background-color: #34a900;">
-                                            <div class="w-6 h-6 bg-white/20 rounded-full"></div>
+                                             style="background-color: {{ $circleColor }};">
+                                            <div class="w-6 h-6  rounded-full"></div>
                                         </div>
                                         <p class="menu-text w-full text-white py-2 pl-6 pr-1 rounded-lg -translate-x-3 z-0 font-bold"
                                            style="background-color: {{ $barColor }};">
@@ -305,6 +305,17 @@
                                 Los cambios se aplican automáticamente
                             </div>
                         </div>
+                        
+                        <div class="col-span-4">
+                            <label for="circle-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Color del círculo</label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="circle-color" wire:model.live="circleColor" wire:change="updateCircleColor" class="h-10 w-full rounded border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 shadow-sm cursor-pointer" />
+                                <div class="text-xs text-zinc-600 dark:text-zinc-400 font-mono">{{ $circleColor }}</div>
+                            </div>
+                            <div class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                Los cambios se aplican automáticamente
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -429,8 +440,8 @@
                                         @elseif(!empty($item['icon']))
                                             <img src="{{ $item['icon'] }}" alt="{{ $item['title'] }}" class="w-full h-full object-cover rounded-full">
                                         @else
-                                            <div class="w-14 h-14 rounded-full flex items-center justify-center" style="background-color: #34a900;">
-                                                <div class="w-6 h-6 bg-white/20 rounded-full"></div>
+                                            <div class="w-14 h-14 rounded-full flex items-center justify-center" style="background-color: {{ $circleColor }};">
+                                                <div class="w-6 h-6  rounded-full"></div>
                                             </div>
                                         @endif
                                     </div>

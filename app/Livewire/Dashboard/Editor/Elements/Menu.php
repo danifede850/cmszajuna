@@ -21,6 +21,7 @@ class Menu extends Component
     public $colspan;
     public $hoverColor;
     public $barColor;
+    public $circleColor;
     public $editingIndex = null;
     public $hasChanges = false;
     public $showFileManager = false;
@@ -51,6 +52,7 @@ class Menu extends Component
         $this->colspan = $this->content['colspan'] ?? 1;
         $this->hoverColor = $this->content['hoverColor'] ?? '#39a900';
         $this->barColor = $this->content['barColor'] ?? '#04324d';
+        $this->circleColor = $this->content['circleColor'] ?? '#34a900';
         
         // Cargar páginas disponibles del sistema
         $this->loadAvailablePages();
@@ -281,7 +283,8 @@ class Menu extends Component
             'items' => $this->content['items'],
             'colspan' => $this->colspan,
             'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
         ]);
     }
     
@@ -344,7 +347,8 @@ class Menu extends Component
             'items' => $this->content['items'],
             'colspan' => $this->colspan,
             'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
         ]);
     }
     
@@ -358,7 +362,8 @@ class Menu extends Component
             'items' => $this->content['items'],
             'colspan' => $this->colspan,
             'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
         ]);
     }
     
@@ -377,7 +382,8 @@ class Menu extends Component
             'items' => $this->content['items'],
             'colspan' => $this->colspan,
             'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
         ]);
     }
     
@@ -396,7 +402,8 @@ class Menu extends Component
             'items' => $this->content['items'],
             'colspan' => $this->colspan,
             'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
         ]);
     }
     
@@ -410,7 +417,8 @@ class Menu extends Component
             'items' => $this->content['items'],
             'colspan' => $this->colspan,
             'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
         ]);
     }
     
@@ -424,7 +432,8 @@ class Menu extends Component
             'items' => $this->content['items'],
             'colspan' => $this->colspan,
             'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
         ]);
     }
     
@@ -438,7 +447,23 @@ class Menu extends Component
             'items' => $this->content['items'],
             'colspan' => $this->colspan,
             'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
+        ]);
+    }
+    
+    public function updateCircleColor()
+    {
+        $this->content['circleColor'] = $this->circleColor;
+        $this->hasChanges = true;
+        
+        // Emitir evento para actualizar la vista previa inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'],
+            'colspan' => $this->colspan,
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
         ]);
     }
     
@@ -449,7 +474,8 @@ class Menu extends Component
             'items' => $this->content['items'], 
             'colspan' => $this->colspan,
             'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor
         ]);
         
         // Reiniciar estado de cambios
