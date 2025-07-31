@@ -76,10 +76,6 @@ Route::middleware(['auth'])->group(function () {
         return view('test-video-streaming');
     })->name('test.video.streaming');
     
-    // Página de prueba para almacenamiento local
-    Route::get('/test-local-storage', function () {
-        return view('test-local-storage');
-    })->name('test.local.storage');
     
     // Acceso a archivos locales (privados)
     Route::prefix('local-files')->name('local-file.')->group(function () {

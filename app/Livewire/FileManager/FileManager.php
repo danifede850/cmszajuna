@@ -25,7 +25,7 @@ class FileManager extends Component
     public $sortBy = 'name';
     public $sortDirection = 'asc';
     public $searchTerm = '';
-    public $disk = 'public';
+    public $disk = 'public'; // Solo almacenamiento público
     public $moveToPath = '';
     public $movingFiles = false;
     public $directoryTree = [];
@@ -81,11 +81,8 @@ class FileManager extends Component
                         $mimeType = 'application/octet-stream';
                     }
                     
-                    $fileUrl = '';
-                    // Solo generar URL si el disco es público
-                    if ($this->disk === 'public') {
-                        $fileUrl = Storage::url($path);
-                    }
+                    // Generar URL del archivo
+                    $fileUrl = Storage::url($path);
                     
                     $this->files[] = [
                         'name' => basename($path),
@@ -143,34 +140,10 @@ class FileManager extends Component
 
     protected function getFileUrl($path)
     {
-        if ($this->disk === 'public') {
-            return Storage::url($path);
-        }
-        
-        // Para otros discos, simplemente devolvemos una cadena vacía
-        // ya que no todos los drivers soportan generación de URLs
-        return '';
+        return Storage::url($path);
     }
 
-    public function changeDisk($disk)
-    {
-        $this->disk = $disk;
-        $this->currentPath = '';
-        $this->refreshFiles();
-        
-        // Enviar notificación sobre el cambio de disco
-        if ($disk === 'local') {
-            $this->dispatch('disk-changed', [
-                'message' => 'Cambiado a almacenamiento local (privado). Los archivos no tendrán URL pública.',
-                'type' => 'warning'
-            ]);
-        } else {
-            $this->dispatch('disk-changed', [
-                'message' => 'Cambiado a almacenamiento público. Los archivos tienen URL pública.',
-                'type' => 'success'
-            ]);
-        }
-    }
+
 
     public function sortItems()
     {
