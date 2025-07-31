@@ -288,6 +288,12 @@ class PlaylistVideos extends Component
             'url' => 'required|url',
             'description' => 'nullable|string|max:500',
             'userType' => 'nullable|string'
+        ], [
+            'title.required' => 'El título es obligatorio',
+            'title.max' => 'El título no puede tener más de 255 caracteres',
+            'url.required' => 'La URL es obligatoria',
+            'url.url' => 'La URL debe ser válida',
+            'description.max' => 'La descripción no puede tener más de 500 caracteres'
         ]);
         
         $this->content['videos'][] = [
@@ -326,6 +332,12 @@ class PlaylistVideos extends Component
             'url' => 'required|url',
             'description' => 'nullable|string|max:500',
             'userType' => 'nullable|string'
+        ], [
+            'title.required' => 'El título es obligatorio',
+            'title.max' => 'El título no puede tener más de 255 caracteres',
+            'url.required' => 'La URL es obligatoria',
+            'url.url' => 'La URL debe ser válida',
+            'description.max' => 'La descripción no puede tener más de 500 caracteres'
         ]);
         
         $video = &$this->content['videos'][$this->editingIndex];
