@@ -278,96 +278,125 @@
         <flux:button icon="plus" :size="$size" :variant="$variant">{{ !$size ? "Añadir contenido" : "" }}</flux:button>
     </flux:modal.trigger>
     <flux:modal name="add-content-{{ $contentId }}" class="md:w-1/2">
-        <div class="space-y-6">
-            <div class="flex items-center gap-2">
+        <div class="space-y-6" x-data="{ 
+            showHelpModal: false, 
+            currentHelp: { 
+                title: 'Ayuda del Sistema', 
+                content: 'Información de ayuda contextual.' 
+            },
+            showHelp(title, content) {
+                this.currentHelp = { title, content };
+                this.showHelpModal = true;
+            }
+        }">
+            <!-- Header con botón de ayuda -->
+            <div class="flex items-center justify-between">
                 <div>
                     <flux:heading size="lg">Añadir contenido</flux:heading>
                     <flux:text class="mt-2">Selecciona el tipo de contenido que deseas añadir.</flux:text>
                 </div>
-                <x-help.tooltip 
-                    content="{{ config('help.add_content.modal_title') }}" 
-                    position="right"
-                    size="sm"
-                />
+                <button 
+                    @click="showHelp('Centro de Ayuda', 'Este modal te permite añadir diferentes tipos de contenido a tu página. Puedes elegir entre secciones para organizar el diseño y elementos específicos como imágenes, videos, menús y más.')"
+                    class="p-2 text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-lg transition-colors"
+                    title="Mostrar ayuda"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </button>
             </div>
-            <div class="space-x-4 grid grid-cols-2 gap-4">
+            <!-- Pestañas -->
+            <div class="grid grid-cols-2 gap-4">
                 <div class="relative">
                     <flux:button class="w-full" variant="ghost" @click="changeTab('section')">
                         Sección
                     </flux:button>
-                    <div class="absolute -top-2 -right-2">
-                        <x-help.tooltip 
-                            content="{{ config('help.add_content.section_tab') }}" 
-                            position="top"
-                            size="micro"
-                        />
-                    </div>
+                    <button 
+                        @click="showHelp('Secciones', '{{ config('help.add_content.section_tab') }}')"
+                        class="absolute top-2 right-2 w-5 h-5 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+                        title="Ayuda sobre secciones"
+                    >
+                        ?
+                    </button>
                 </div>
                 <div class="relative">
                     <flux:button class="w-full" variant="ghost" @click="changeTab('elements')">
                         Elementos
                     </flux:button>
-                    <div class="absolute -top-2 -right-2">
-                        <x-help.tooltip 
-                            content="{{ config('help.add_content.elements_tab') }}" 
-                            position="top"
-                            size="micro"
-                        />
-                    </div>
+                    <button 
+                        @click="showHelp('Elementos', '{{ config('help.add_content.elements_tab') }}')"
+                        class="absolute top-2 right-2 w-5 h-5 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+                        title="Ayuda sobre elementos"
+                    >
+                        ?
+                    </button>
                 </div>
             </div>
             <flux:separator />
             <div class="space-y-4" x-show="activeTab === 'section'">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center justify-between">
                     <div>
                         <flux:heading size="lg">Sección</flux:heading>
                         <flux:text class="mt-2">Selecciona el tipo de sección que deseas añadir.</flux:text>
                     </div>
-                    <x-help.tooltip 
-                        content="{{ config('help.add_content.section_description') }}" 
-                        position="right"
-                        size="xs"
-                    />
+                    <button 
+                        @click="showHelp('Ayuda de Secciones', '{{ config('help.add_content.section_description') }}')"
+                        class="p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-lg transition-colors"
+                        title="Ayuda sobre secciones"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </button>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <!-- Una columna -->
                     <div class="relative">
-                        <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addSection(1, parentId)">
+                        <div 
+                            class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                            x-on:click="addSection(1, parentId)"
+                        >
                             <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center mb-2">
                                 <div class="w-3/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
                             </div>
                             <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Una columna</p>
                         </div>
-                        <div class="absolute top-2 right-2">
-                            <x-help.tooltip 
-                                content="{{ config('help.add_content.one_column') }}" 
-                                position="left"
-                                size="micro"
-                            />
-                        </div>
+                        <button 
+                            @click="showHelp('Una Columna', '{{ config('help.add_content.one_column') }}')"
+                            class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                            title="Ayuda sobre una columna"
+                        >
+                            ?
+                        </button>
                     </div>
                     
                     <!-- Dos columnas -->
                     <div class="relative">
-                        <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addSection(2, parentId)">
+                        <div 
+                            class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                            x-on:click="addSection(2, parentId)"
+                        >
                             <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center gap-2 mb-2">
                                 <div class="w-1/2 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
                                 <div class="w-1/2 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
                             </div>
                             <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Dos columnas</p>
                         </div>
-                        <div class="absolute top-2 right-2">
-                            <x-help.tooltip 
-                                content="{{ config('help.add_content.two_columns') }}" 
-                                position="left"
-                                size="micro"
-                            />
-                        </div>
+                        <button 
+                            @click="showHelp('Dos Columnas', '{{ config('help.add_content.two_columns') }}')"
+                            class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                            title="Ayuda sobre dos columnas"
+                        >
+                            ?
+                        </button>
                     </div>
                     
                     <!-- Tres columnas -->
                     <div class="relative">
-                        <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addSection(3, parentId)">
+                        <div 
+                            class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                            x-on:click="addSection(3, parentId)"
+                        >
                             <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center gap-1 mb-2">
                                 <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
                                 <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
@@ -375,18 +404,21 @@
                             </div>
                             <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Tres columnas</p>
                         </div>
-                        <div class="absolute top-2 right-2">
-                            <x-help.tooltip 
-                                content="{{ config('help.add_content.three_columns') }}" 
-                                position="left"
-                                size="micro"
-                            />
-                        </div>
+                        <button 
+                            @click="showHelp('Tres Columnas', '{{ config('help.add_content.three_columns') }}')"
+                            class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                            title="Ayuda sobre tres columnas"
+                        >
+                            ?
+                        </button>
                     </div>
                     
                     <!-- Cuatro columnas -->
                     <div class="relative">
-                        <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addSection(4, parentId)">
+                        <div 
+                            class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                            x-on:click="addSection(4, parentId)"
+                        >
                             <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center gap-1 mb-2">
                                 <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
                                 <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
@@ -395,32 +427,39 @@
                             </div>
                             <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Cuatro columnas</p>
                         </div>
-                        <div class="absolute top-2 right-2">
-                            <x-help.tooltip 
-                                content="{{ config('help.add_content.four_columns') }}" 
-                                position="left"
-                                size="micro"
-                            />
-                        </div>
+                        <button 
+                            @click="showHelp('Cuatro Columnas', '{{ config('help.add_content.four_columns') }}')"
+                            class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                            title="Ayuda sobre cuatro columnas"
+                        >
+                            ?
+                        </button>
                     </div>
                 </div>
             </div>
             <div class="space-y-4" x-show="activeTab === 'elements'">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center justify-between">
                     <div>
                         <flux:heading size="lg">Elementos</flux:heading>
                         <flux:text class="mt-2">Selecciona el tipo de elemento que deseas añadir.</flux:text>
                     </div>
-                    <x-help.tooltip 
-                        content="{{ config('help.add_content.elements_description') }}" 
-                        position="right"
-                        size="xs"
-                    />
+                    <button 
+                        @click="showHelp('Ayuda de Elementos', '{{ config('help.add_content.elements_description') }}')"
+                        class="p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-lg transition-colors"
+                        title="Ayuda sobre elementos"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </button>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <template x-for="element in elements.filter(el => el.type !== 'section')" :key="element.type">
                         <div class="relative">
-                            <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" x-on:click="addElement(element.type, parentId)">
+                            <div 
+                                class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                                x-on:click="addElement(element.type, parentId)"
+                            >
                                 <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center mb-2">
                                     <div class="w-3/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 flex items-center justify-center">
                                         <span class="text-zinc-500 dark:text-zinc-400 capitalize" x-text="element.type"></span>
@@ -428,41 +467,70 @@
                                 </div>
                                 <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200 capitalize" x-text="element.type === 'campesena-radial' ? 'CampeSENA Radial' : element.type"></p>
                             </div>
-                            <!-- Tooltip específico para cada elemento -->
-                            <div class="absolute top-2 right-2" x-show="helpTexts[element.type]">
-                                <div 
-                                    x-data="{ showTooltip: false }"
-                                    @mouseenter="showTooltip = true" 
-                                    @mouseleave="showTooltip = false"
-                                    class="relative"
-                                >
-                                    <button 
-                                        type="button"
-                                        class="text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors duration-200"
-                                        aria-label="Mostrar ayuda"
-                                    >
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                    </button>
-                                    
-                                    <!-- Tooltip personalizado -->
-                                    <div 
-                                        x-show="showTooltip"
-                                        x-transition:enter="transition ease-out duration-200"
-                                        x-transition:enter-start="opacity-0 transform scale-95"
-                                        x-transition:enter-end="opacity-100 transform scale-100"
-                                        x-transition:leave="transition ease-in duration-150"
-                                        x-transition:leave-start="opacity-100 transform scale-100"
-                                        x-transition:leave-end="opacity-0 transform scale-95"
-                                        class="absolute z-50 px-3 py-2 text-xs font-medium text-white bg-gray-900 rounded-lg shadow-sm tooltip dark:bg-gray-700 whitespace-nowrap"
-                                        style="right: 0; bottom: calc(100% + 8px); max-width: 200px; white-space: normal;"
-                                        x-text="helpTexts[element.type]"
-                                    ></div>
+                            <button 
+                                @click="showHelp(element.type.charAt(0).toUpperCase() + element.type.slice(1), helpTexts[element.type] || 'Elemento de contenido personalizable para tu página.')"
+                                class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                                title="Ayuda sobre este elemento"
+                            >
+                                ?
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            
+            <!-- Modal de Ayuda -->
+            <div x-show="showHelpModal" x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                <div class="bg-white dark:bg-zinc-800 rounded-lg shadow-xl max-w-md w-full mx-4 max-h-96 overflow-y-auto">
+                    <!-- Header del modal -->
+                    <div class="flex items-center justify-between p-4 border-b border-zinc-200 dark:border-zinc-700">
+                        <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100" x-text="currentHelp.title"></h3>
+                        <button 
+                            @click="showHelpModal = false"
+                            class="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded transition-colors"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Contenido del modal -->
+                    <div class="p-4">
+                        <div class="flex items-start gap-3 mb-4">
+                            <div class="flex-shrink-0 w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                                <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed" x-text="currentHelp.content"></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Tip adicional -->
+                        <div class="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
+                            <div class="flex items-start gap-2">
+                                <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                </svg>
+                                <div>
+                                    <p class="text-xs font-medium text-amber-800 dark:text-amber-200">Consejo</p>
+                                    <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">Haz clic en los botones "?" para obtener ayuda específica sobre cada elemento.</p>
                                 </div>
                             </div>
                         </div>
-                    </template>
+                    </div>
+                    
+                    <!-- Footer del modal -->
+                    <div class="px-4 py-3 bg-zinc-50 dark:bg-zinc-700 rounded-b-lg">
+                        <button 
+                            @click="showHelpModal = false"
+                            class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
+                        >
+                            Entendido
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
