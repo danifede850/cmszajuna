@@ -31,6 +31,8 @@ class Niveles extends Component
     public $pdf_text_color;
     public $inscripcion_button_color;
     public $inscripcion_text_color;
+    public $nombre_background_color;
+    public $nombre_text_color;
     
     public function mount()
     {
@@ -45,6 +47,10 @@ class Niveles extends Component
         $this->pdf_text_color = $this->content['pdf_text_color'] ?? '#ffffff';
         $this->inscripcion_button_color = $this->content['inscripcion_button_color'] ?? '#FFA900';
         $this->inscripcion_text_color = $this->content['inscripcion_text_color'] ?? '#222222';
+        
+        // Valores por defecto para los colores del nombre del nivel sin imagen
+        $this->nombre_background_color = $this->content['nombre_background_color'] ?? '#15803d';
+        $this->nombre_text_color = $this->content['nombre_text_color'] ?? '#ffffff';
         
         $this->refreshFiles();
     }
@@ -251,6 +257,18 @@ class Niveles extends Component
         $this->hasChanges = true;
     }
     
+    public function updateNombreColors()
+    {
+        $this->validate([
+            'nombre_background_color' => 'required|string',
+            'nombre_text_color' => 'required|string',
+        ]);
+        
+        $this->content['nombre_background_color'] = $this->nombre_background_color;
+        $this->content['nombre_text_color'] = $this->nombre_text_color;
+        $this->hasChanges = true;
+    }
+    
     public function saveChanges()
     {
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -260,6 +278,8 @@ class Niveles extends Component
             'pdf_text_color' => $this->content['pdf_text_color'] ?? '#ffffff',
             'inscripcion_button_color' => $this->content['inscripcion_button_color'] ?? '#FFA900',
             'inscripcion_text_color' => $this->content['inscripcion_text_color'] ?? '#222222',
+            'nombre_background_color' => $this->content['nombre_background_color'] ?? '#15803d',
+            'nombre_text_color' => $this->content['nombre_text_color'] ?? '#ffffff',
         ]);
         
         $this->hasChanges = false;

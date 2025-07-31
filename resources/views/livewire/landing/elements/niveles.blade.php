@@ -7,7 +7,7 @@
                 @if(!empty($item['image']))
                     <img src="{{ $item['image'] }}" alt="Imagen del nivel" class=" object-cover rounded" />
                 @else
-                    <div class="w-full h-20 flex items-center justify-center text-white bg-green-700 rounded">
+                    <div class="w-full h-20 flex items-center justify-center rounded" style="background-color: {{ $content['nombre_background_color'] ?? '#15803d' }}; color: {{ $content['nombre_text_color'] ?? '#ffffff' }};">
                         <span class="font-semibold">{{ $item['name'] ?? 'Sin nombre' }}</span>
                     </div>
                 @endif
@@ -32,7 +32,7 @@
             @if(!empty($content['image']))
                 <img src="{{ $content['image'] }}" alt="Imagen del nivel" class="w-full h-20 object-cover rounded" />
             @else
-                <div class="w-full h-20 flex items-center justify-center text-white bg-green-700 rounded">
+                <div class="w-full h-20 flex items-center justify-center rounded" style="background-color: {{ $content['nombre_background_color'] ?? '#15803d' }}; color: {{ $content['nombre_text_color'] ?? '#ffffff' }};">
                     <span class="font-semibold">{{ $content['name'] ?? 'Sin nombre' }}</span>
                 </div>
             @endif

@@ -7,7 +7,7 @@
                         @if(!empty($item['image']))
                             <img src="{{ $item['image'] }}" alt="Imagen del nivel" class=" object-cover rounded" />
                         @else
-                            <div class="w-full h-20 flex items-center justify-center text-white bg-green-700 rounded">
+                            <div class="w-full h-20 flex items-center justify-center rounded" style="background-color: {{ $content['nombre_background_color'] ?? '#15803d' }}; color: {{ $content['nombre_text_color'] ?? '#ffffff' }};">
                                 <span class="font-semibold">{{ $item['name'] ?? 'Sin nombre' }}</span>
                             </div>
                         @endif
@@ -167,6 +167,39 @@
                         <div class="col-span-2">
                             <flux:button wire:click="updateButtonColors" variant="primary" size="sm" class="w-full">
                                 Actualizar colores
+                            </flux:button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuración de colores del nombre del nivel (sin imagen) -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <flux:heading size="sm">Colores del nombre del nivel</flux:heading>
+                    <div class="grid grid-cols-2 gap-4 mt-4">
+                        <div class="col-span-2">
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">Personaliza los colores cuando no hay imagen del nivel</p>
+                        </div>
+                        
+                        <!-- Color de fondo del nombre -->
+                        <div class="col-span-1">
+                            <flux:input wire:model="nombre_background_color" label="Color de fondo" type="color" />
+                        </div>
+                        <div class="col-span-1">
+                            <flux:input wire:model="nombre_text_color" label="Color del texto" type="color" />
+                        </div>
+                        
+                        <!-- Vista previa del nombre -->
+                        <div class="col-span-2">
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-2">Vista previa:</p>
+                            <div class="w-full h-20 flex items-center justify-center rounded" 
+                                 style="background-color: {{ $nombre_background_color }}; color: {{ $nombre_text_color }};">
+                                <span class="font-semibold">Ejemplo Nivel</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-span-2">
+                            <flux:button wire:click="updateNombreColors" variant="primary" size="sm" class="w-full">
+                                Actualizar colores del nombre
                             </flux:button>
                         </div>
                     </div>
