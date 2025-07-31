@@ -67,11 +67,16 @@
                                 controlsList="nodownload" 
                                 preload="metadata"
                                 @if($style) style="{{ $style }}" @endif
+                                @if(!empty($video['altText'])) aria-label="{{ e($video['altText']) }}" @endif
+                                @if(!empty($video['title'])) title="{{ e($video['title']) }}" @endif
                             >
                                 <source src="{{ $video['src'] }}" type="video/mp4">
                                 <source src="{{ $video['src'] }}" type="video/webm">
                                 <source src="{{ $video['src'] }}" type="video/ogg">
                                 Tu navegador no soporta el elemento de video.
+                                @if(!empty($video['altText']))
+                                    <p>{{ e($video['altText']) }}</p>
+                                @endif
                             </video>
                         </div>
                         

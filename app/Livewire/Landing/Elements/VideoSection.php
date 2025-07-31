@@ -22,6 +22,7 @@ class VideoSection extends Component
             ],
             'videoUrl' => '',
             'videoTitle' => 'Video Informativo',
+            'videoAltText' => '',
             'videoPosition' => 'right', // left or right
             // Valores por defecto para estilo de texto
             'textColor' => '#374151',
@@ -44,7 +45,7 @@ class VideoSection extends Component
             foreach ($content as $key => $value) {
                 if (is_string($value)) {
                     // Solo sanitizar ciertos campos, no todos los strings
-                    if (in_array($key, ['buttonText', 'videoTitle', 'additionalText'])) {
+                    if (in_array($key, ['buttonText', 'videoTitle', 'videoAltText', 'additionalText'])) {
                         $content[$key] = addslashes($value);
                     }
                     // No sanitizar los párrafos ni los valores de estilo

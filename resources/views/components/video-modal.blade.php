@@ -3,6 +3,7 @@
     'videoUrl' => '',
     'videoTitle' => 'Video',
     'videoSize' => '',
+    'altText' => '',
     'maxWidth' => '4xl'
 ])
 
@@ -54,9 +55,14 @@
                             controlsList="nodownload"
                             disablePictureInPicture
                             oncontextmenu="return false;"
-                            style="object-fit: contain;">
+                            style="object-fit: contain;"
+                            title="{{ $videoTitle }}"
+                            @if(!empty($altText)) aria-label="{{ e($altText) }}" @endif>
                             <source src="{{ $videoUrl }}" type="{{ \App\Helpers\VideoHelper::getMimeType($videoUrl) }}">
                             Tu navegador no soporta la reproducción de videos.
+                            @if(!empty($altText))
+                                <p>{{ e($altText) }}</p>
+                            @endif
                         </video>
                     </div>
                 @else

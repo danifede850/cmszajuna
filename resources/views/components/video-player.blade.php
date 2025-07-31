@@ -1,6 +1,7 @@
 @props([
     'videoUrl' => '',
     'videoTitle' => 'Video',
+    'altText' => '',
     'class' => 'relative w-full h-0 pb-[56.25%] rounded-lg overflow-hidden shadow-lg'
 ])
 
@@ -42,9 +43,13 @@
                 class="absolute top-0 left-0 w-full h-full object-cover"
                 controls
                 preload="metadata"
-                title="{{ $videoTitle }}">
+                title="{{ $videoTitle }}"
+                @if(!empty($altText)) aria-label="{{ e($altText) }}" @endif>
                 <source src="{{ $embedUrl }}" type="{{ \App\Helpers\VideoHelper::getMimeType($cleanVideoUrl) }}">
                 Tu navegador no soporta el elemento de video.
+                @if(!empty($altText))
+                    <p>{{ e($altText) }}</p>
+                @endif
             </video>
         @else
             <iframe 
@@ -53,7 +58,8 @@
                 frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen
-                title="{{ $videoTitle }}">
+                title="{{ $videoTitle }}"
+                @if(!empty($altText)) aria-label="{{ e($altText) }}" @endif>
             </iframe>
         @endif
     </div>

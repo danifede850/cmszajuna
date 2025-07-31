@@ -44,11 +44,16 @@
                                     controlsList="nodownload" 
                                     preload="metadata"
                                     @if($previewStyle) style="{{ $previewStyle }}" @endif
+                                    @if(!empty($video['altText'])) aria-label="{{ e($video['altText']) }}" @endif
+                                    @if(!empty($video['title'])) title="{{ e($video['title']) }}" @endif
                                 >
                                     <source src="{{ $video['src'] }}" type="video/mp4">
                                     <source src="{{ $video['src'] }}" type="video/webm">
                                     <source src="{{ $video['src'] }}" type="video/ogg">
                                     Tu navegador no soporta el elemento de video.
+                                    @if(!empty($video['altText']))
+                                        <p>{{ e($video['altText']) }}</p>
+                                    @endif
                                 </video>
                             </div>
                             
@@ -127,6 +132,21 @@
                                                     <p class="text-sm text-gray-500 dark:text-zinc-400 whitespace-normal break-all">
                                                         {{ !empty($video['src']) ? pathinfo($video['src'], PATHINFO_FILENAME) . '.' . pathinfo($video['src'], PATHINFO_EXTENSION) : 'Sin archivo' }}
                                                     </p>
+                                                    @if(!empty($video['altText']))
+                                                        <p class="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                                                            <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                            </svg>
+                                                            Con texto alternativo
+                                                        </p>
+                                                    @else
+                                                        <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                                            <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                                                            </svg>
+                                                            Sin texto alternativo
+                                                        </p>
+                                                    @endif
                                                     @if(!empty($video['width']) || !empty($video['height']))
                                                         <p class="text-xs text-gray-400 dark:text-zinc-500">
                                                             Tamaño: {{ $video['width'] ?? 'auto' }}{{ $video['widthUnit'] ?? '' }} × {{ $video['height'] ?? 'auto' }}{{ $video['heightUnit'] ?? '' }}
@@ -198,6 +218,27 @@
                                 required
                             />
                             @error($editingVideoIndex !== null ? 'editVideoTitle' : 'newVideoTitle') 
+                                <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                            @enderror
+                        </div>
+
+                        <!-- Texto alternativo para accesibilidad -->
+                        <div>
+                            <flux:textarea 
+                                wire:model="{{ $editingVideoIndex !== null ? 'editVideoAltText' : 'newVideoAltText' }}" 
+                                label="Texto alternativo (accesibilidad)" 
+                                placeholder="Describe brevemente el contenido del video para usuarios con discapacidad visual..."
+                                rows="3"
+                            />
+                            <div class="mt-1">
+                                <p class="text-xs text-gray-500 dark:text-zinc-400">
+                                    <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    Mejora la accesibilidad describiendo qué se muestra en el video. Máximo 500 caracteres.
+                                </p>
+                            </div>
+                            @error($editingVideoIndex !== null ? 'editVideoAltText' : 'newVideoAltText') 
                                 <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                             @enderror
                         </div>

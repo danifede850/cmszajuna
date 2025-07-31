@@ -60,6 +60,7 @@
                     <x-video-player 
                         :videoUrl="$content['videoUrl'] ?? ''" 
                         :videoTitle="stripslashes($content['videoTitle'] ?? 'Video')" 
+                        :altText="stripslashes($content['videoAltText'] ?? '')"
                     />
                 </div>
             </div>
@@ -92,6 +93,7 @@
                     <x-video-player 
                         :videoUrl="$content['videoUrl'] ?? ''" 
                         :videoTitle="stripslashes($content['videoTitle'] ?? 'Video')" 
+                        :altText="stripslashes($content['videoAltText'] ?? '')"
                     />
                 </div>
 

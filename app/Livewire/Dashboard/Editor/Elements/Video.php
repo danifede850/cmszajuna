@@ -41,15 +41,21 @@ class Video extends Component
     public $showTitle;
     public $titlePosition;
     
+    // Propiedades para texto alternativo/accesibilidad
+    public $altText;
+    public $ariaLabel;
+    
     // Nuevas propiedades para múltiples videos
     public $videos = [];
     public $editingVideoIndex = null;
     public $newVideoTitle = '';
     public $newVideoFile;
     public $newVideoUrl = '';
+    public $newVideoAltText = '';
     public $editVideoTitle = '';
     public $editVideoFile;
     public $editVideoUrl = '';
+    public $editVideoAltText = '';
     
     public $disk = 'public';
     
@@ -64,6 +70,7 @@ class Video extends Component
                         'id' => uniqid('video_'),
                         'src' => $this->content['src'],
                         'title' => $this->content['title'] ?? '',
+                        'altText' => $this->content['altText'] ?? '',
                         'width' => $this->content['width'] ?? '',
                         'widthUnit' => $this->content['widthUnit'] ?? 'px',
                         'height' => $this->content['height'] ?? '',
@@ -76,6 +83,15 @@ class Video extends Component
                 ];
             } else {
                 $this->content['videos'] = [];
+            }
+        }
+
+        // Migración: asegurar que todos los videos existentes tengan el campo altText
+        if (isset($this->content['videos']) && is_array($this->content['videos'])) {
+            foreach ($this->content['videos'] as &$video) {
+                if (!isset($video['altText'])) {
+                    $video['altText'] = '';
+                }
             }
         }
 
@@ -96,6 +112,10 @@ class Video extends Component
         $this->backgroundColor = '#000000';
         $this->showTitle = true;
         $this->titlePosition = 'top';
+        
+        // Inicializar propiedades de accesibilidad (valores por defecto para nuevos videos)
+        $this->altText = '';
+        $this->ariaLabel = '';
         
         $this->refreshFiles();
     }
@@ -300,9 +320,11 @@ class Video extends Component
     {
         $this->validate([
             'newVideoTitle' => 'required|string|max:255',
+            'newVideoAltText' => 'nullable|string|max:500',
             'newVideoFile' => 'nullable|file|mimes:mp4,webm,ogg,avi,mov,wmv,flv,m4v|max:102400',
         ], [
             'newVideoTitle.required' => 'El título del video es requerido.',
+            'newVideoAltText.max' => 'El texto alternativo no debe exceder los 500 caracteres.',
             'newVideoFile.mimes' => 'Formato no válido. Usa: MP4, WebM, OGG, AVI, MOV, WMV, FLV, M4V.',
             'newVideoFile.max' => 'El video no debe pesar más de 100MB.',
         ]);
@@ -342,6 +364,7 @@ class Video extends Component
             'id' => uniqid('video_'),
             'src' => $videoUrl,
             'title' => $this->newVideoTitle,
+            'altText' => $this->newVideoAltText ?? '',
             'width' => $this->width,
             'widthUnit' => $this->widthUnit,
             'height' => $this->height,
@@ -353,7 +376,7 @@ class Video extends Component
         ];
 
         // Limpiar formulario
-        $this->reset(['newVideoTitle', 'newVideoFile', 'newVideoUrl', 'selectedVideoFromManager']);
+        $this->reset(['newVideoTitle', 'newVideoAltText', 'newVideoFile', 'newVideoUrl', 'selectedVideoFromManager']);
         $this->hasChanges = true;
         
         session()->flash('video-success', 'Video agregado correctamente');
@@ -365,6 +388,7 @@ class Video extends Component
         $video = $this->content['videos'][$index];
         
         $this->editVideoTitle = $video['title'] ?? '';
+        $this->editVideoAltText = $video['altText'] ?? '';
         $this->editVideoUrl = $video['src'] ?? '';
         $this->width = $video['width'] ?? '';
         $this->widthUnit = $video['widthUnit'] ?? 'px';
@@ -382,9 +406,11 @@ class Video extends Component
 
         $this->validate([
             'editVideoTitle' => 'required|string|max:255',
+            'editVideoAltText' => 'nullable|string|max:500',
             'editVideoFile' => 'nullable|file|mimes:mp4,webm,ogg,avi,mov,wmv,flv,m4v|max:102400',
         ], [
             'editVideoTitle.required' => 'El título del video es requerido.',
+            'editVideoAltText.max' => 'El texto alternativo no debe exceder los 500 caracteres.',
             'editVideoFile.mimes' => 'Formato no válido. Usa: MP4, WebM, OGG, AVI, MOV, WMV, FLV, M4V.',
             'editVideoFile.max' => 'El video no debe pesar más de 100MB.',
         ]);
@@ -421,6 +447,7 @@ class Video extends Component
 
         // Actualizar propiedades del video
         $video['title'] = $this->editVideoTitle;
+        $video['altText'] = $this->editVideoAltText ?? '';
         $video['width'] = $this->width;
         $video['widthUnit'] = $this->widthUnit;
         $video['height'] = $this->height;
@@ -439,7 +466,7 @@ class Video extends Component
 
     public function cancelEditVideo()
     {
-        $this->reset(['editingVideoIndex', 'editVideoTitle', 'editVideoFile', 'editVideoUrl', 'selectedVideoFromManager']);
+        $this->reset(['editingVideoIndex', 'editVideoTitle', 'editVideoAltText', 'editVideoFile', 'editVideoUrl', 'selectedVideoFromManager']);
     }
 
     public function removeVideo($index)
