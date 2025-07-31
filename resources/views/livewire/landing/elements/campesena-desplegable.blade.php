@@ -1,4 +1,4 @@
-<x-landing.elements :content="$content">
+<x-landing.elements :content="$content" :noColspan="true">
     <!-- Desplegables Campesena -->
     <div class="space-y-6">
         <!-- Título general -->

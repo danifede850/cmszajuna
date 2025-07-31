@@ -1,4 +1,4 @@
-<x-landing.elements :content="$content">
+<x-landing.elements :content="$content" :noColspan="true">
 @if(isset($content['items']) && count($content['items']) > 0)
     <div class="space-y-3">
         @foreach($content['items'] as $item)
