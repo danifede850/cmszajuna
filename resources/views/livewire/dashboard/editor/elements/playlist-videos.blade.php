@@ -72,17 +72,20 @@
                     />
                     
                     <flux:field>
-                        <flux:label>Categoría por defecto</flux:label>
+                        <flux:label>Categoría por defecto (opcional)</flux:label>
                         <flux:select wire:model.live="defaultUserType" wire:change="updateDefaultUserType">
                             @if(count($availableUserTypes) > 0)
-                                <option value="">Seleccionar categoría</option>
+                                <option value="">Sin categoría por defecto</option>
                                 @foreach($availableUserTypes as $type)
                                     <option value="{{ $type['value'] }}">{{ $type['label'] }}</option>
                                 @endforeach
                             @else
-                                <option value="">Primero sincroniza con Manual de Usuario</option>
+                                <option value="">Sin categoría (las categorías son opcionales)</option>
                             @endif
                         </flux:select>
+                        <flux:text class="text-xs text-gray-500">
+                            Las categorías son completamente opcionales. Los videos pueden funcionar sin ninguna categoría.
+                        </flux:text>
                     </flux:field>
                     
                     <flux:input 
@@ -326,7 +329,7 @@
                                     @endforeach
                                 </flux:select>
                                 <flux:text class="text-xs text-gray-500 break-words">
-                                    Las categorías te permiten organizar videos por tipo de usuario. Es opcional.
+                                    Las categorías te permiten organizar videos por tipo de usuario. Son completamente opcionales.
                                 </flux:text>
                             </flux:field>
                             @error('userType') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror

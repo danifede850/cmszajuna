@@ -53,9 +53,9 @@ class PlaylistVideos extends Component
             $this->userType = $this->availableUserTypes[0]['value'];
         }
         
-        // Si no hay categorías, el userType puede ser vacío (videos sin categoría)
+        // Las categorías son opcionales - videos pueden no tener categoría
         if (empty($this->availableUserTypes)) {
-            $this->userType = '';
+            $this->userType = ''; // Sin categoría por defecto
         }
         
         // Asegurar que no esté en modo edición al inicializar
@@ -295,12 +295,13 @@ class PlaylistVideos extends Component
             'title' => $this->title,
             'url' => $this->url,
             'description' => $this->description,
-            'userType' => $this->userType ?? '',
+            'userType' => $this->userType ?? '', // Permite categoría vacía
             'created_at' => now()->toISOString()
         ];
         
         $this->reset(['title', 'url', 'description']);
         // Mantener el tipo seleccionado para facilitar la adición de más videos del mismo tipo
+        // No resetear userType para mantener la selección, incluso si está vacío
         $this->hasChanges = true;
     }
     
@@ -312,7 +313,8 @@ class PlaylistVideos extends Component
         $this->title = $video['title'] ?? '';
         $this->url = $video['url'] ?? '';
         $this->description = $video['description'] ?? '';
-        $this->userType = $video['userType'] ?? ($this->availableUserTypes[0]['value'] ?? '');
+        // Mantener la categoría actual del video, o vacío si no tiene o no hay categorías disponibles
+        $this->userType = $video['userType'] ?? '';
     }
     
     public function updateVideo()
@@ -330,7 +332,7 @@ class PlaylistVideos extends Component
         $video['title'] = $this->title;
         $video['url'] = $this->url;
         $video['description'] = $this->description;
-        $video['userType'] = $this->userType;
+        $video['userType'] = $this->userType ?? ''; // Permite categoría vacía
         $video['updated_at'] = now()->toISOString();
         
         $this->cancelEdit();
