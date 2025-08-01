@@ -14,9 +14,9 @@
         @if(isset($content['desplegables']) && count($content['desplegables']) > 0)
             <div class="space-y-8">
                 @foreach($content['desplegables'] as $desplegable)
-                    <div class="relative overflow-hidden" x-data="{ open: false }">
+                    <div class="relative overflow-hidden p-[10px]" x-data="{ open: false }">
                         <!-- Contenedor principal del botón -->
-                        <div @click="open = !open" class="relative flex items-center cursor-pointer">
+                        <div @click="open = !open" class="relative flex items-center cursor-pointer ">
                             <!-- Elemento azul con estilos específicos -->
                             <div class="relative h-16 rounded-l-[8rem] rounded-r-[3rem] text-start flex items-center pl-4 shadow-lg z-0 max-w-full" 
                                  style="width: min(95%, calc(100% - 2rem)); background-color: {{ $content['iconBackgroundColor'] ?? '#04324d' }};">

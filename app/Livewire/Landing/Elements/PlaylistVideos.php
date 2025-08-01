@@ -30,6 +30,14 @@ class PlaylistVideos extends Component
             $this->content['title'] = 'Lista de Reproducción';
         }
         
+        // Inicializar categorías disponibles desde el contenido
+        $this->availableUserTypes = $this->content['availableUserTypes'] ?? [];
+        
+        // Detectar categorías automáticamente si no hay configuradas
+        if (empty($this->availableUserTypes)) {
+            $this->availableUserTypes = $this->detectCategoriesFromVideos();
+        }
+        
         // NO asignar currentUserType por defecto - dejar que muestre todos los videos
         $this->currentUserType = $this->content['userType'] ?? null;
         
@@ -179,6 +187,67 @@ class PlaylistVideos extends Component
             return "https://img.youtube.com/vi/{$youtubeId}/maxresdefault.jpg";
         }
         return null;
+    }
+
+    /**
+     * Detectar categorías automáticamente desde los videos existentes
+     */
+    private function detectCategoriesFromVideos()
+    {
+        $videos = $this->content['videos'] ?? [];
+        $categories = [];
+        $categoryIndex = 0;
+        
+        foreach ($videos as $video) {
+            $userType = $video['userType'] ?? '';
+            if (!empty($userType) && !in_array($userType, array_column($categories, 'value'))) {
+                $categories[] = [
+                    'index' => $categoryIndex++,
+                    'label' => ucfirst($userType),
+                    'value' => $userType
+                ];
+            }
+        }
+        
+        return $categories;
+    }
+    
+    /**
+     * Cambiar filtro de categoría desde el frontend
+     */
+    public function selectCategory($categoryValue)
+    {
+        $this->currentUserType = $categoryValue === 'all' ? null : $categoryValue;
+        $this->currentPage = 1;
+        $this->searchTerm = ''; // Limpiar búsqueda al cambiar categoría
+        $this->filterVideos();
+    }
+    
+    /**
+     * Obtener estadísticas de videos por categoría
+     */
+    public function getCategoryStats()
+    {
+        $videos = $this->content['videos'] ?? [];
+        $stats = ['all' => count($videos)];
+        
+        foreach ($this->availableUserTypes as $category) {
+            $count = count(array_filter($videos, function($video) use ($category) {
+                return ($video['userType'] ?? '') === $category['value'];
+            }));
+            $stats[$category['value']] = $count;
+        }
+        
+        // Contar videos sin categoría
+        $uncategorized = count(array_filter($videos, function($video) {
+            return empty($video['userType']);
+        }));
+        
+        if ($uncategorized > 0) {
+            $stats['uncategorized'] = $uncategorized;
+        }
+        
+        return $stats;
     }
 
     public function render()
