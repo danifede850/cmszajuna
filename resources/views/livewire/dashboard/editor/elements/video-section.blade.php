@@ -3,34 +3,29 @@
     <div class="border border-black rounded-lg shadow-lg p-6 relative" style="overflow: visible;">
         @if($videoPosition === 'right')
             <!-- Layout: Texto izquierda, Video derecha -->
-            <div class="flex items-center" style="position: absolute; top: 5px; left: 5px; z-index: 20;">
-                <!-- Círculo verde con icono -->
-                <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="
-position: relative;
-left: 10px;
-/* width: 3rem; */
-z-index: 11;
-">
-                    @if(!empty($selectedZajunaIcon))
-                        <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                    @elseif(!empty($buttonIcon))
-                        <img src="{{ $buttonIcon }}" alt="Icono" class="w-5 h-5 object-contain">
-                    @else
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    @endif
-                </div>
-                <!-- Texto del botón -->
-                <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
-                     style="background-color: #04324d; color: white;">
-                    {{ $buttonText }}
-                </div>
-            </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
-                    <!-- Botón informativo -->
+                    <!-- Botón informativo posicionado en el centro -->
+                    <div class="flex items-center" style="position: absolute; top: -17px; left: 45%; z-index: 20;">
+                        <!-- Círculo verde con icono -->
+                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center">
+                            @if(!empty($selectedZajunaIcon))
+                                <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                            @elseif(!empty($buttonIcon))
+                                <img src="{{ $buttonIcon }}" alt="Icono" class="w-5 h-5 object-contain">
+                            @else
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            @endif
+                        </div>
+                        <!-- Texto del botón -->
+                        <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl ml-0"
+                             style="background-color: #04324d; color: white;">
+                            {{ $buttonText }}
+                        </div>
+                    </div>
 
                     <!-- Párrafos de contenido -->
                     <div class="space-y-3" 
@@ -147,15 +142,10 @@ z-index: 11;
 
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
-                    <!-- Botón informativo -->
-                    <div class="flex items-center" style="position: absolute; top: 5px; left: 5px; z-index: 20;">
+                    <!-- Botón informativo posicionado en el centro -->
+                    <div class="flex items-center" style="position: absolute; top: -17px; left: 45%; z-index: 20;">
                         <!-- Círculo verde con icono -->
-                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center" style="
-position: relative;
-left: 10px;
-/* width: 3rem; */
-z-index: 11;
-">
+                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center">
                             @if(!empty($selectedZajunaIcon))
                                 <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                             @elseif(!empty($buttonIcon))
@@ -167,7 +157,7 @@ z-index: 11;
                             @endif
                         </div>
                         <!-- Texto del botón -->
-                        <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl"
+                        <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl ml-0"
                              style="background-color: #04324d; color: white;">
                             {{ $buttonText }}
                         </div>
