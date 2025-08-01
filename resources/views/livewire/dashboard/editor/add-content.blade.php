@@ -173,10 +173,12 @@
         {
             type: 'icon-text',
             icon: 'image',
-            colspan: 6,
+            colspan: 1,
             description: 'Descripción del componente...',
             image: '',
             textColor: '#374151',
+            zajunaIcon: '',
+            useZajunaIcon: false,
         },
 
     ],

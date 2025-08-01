@@ -16,14 +16,16 @@ class IconText extends Component
         }
         
         // Valores por defecto
-        $this->content['title'] = $this->content['title'] ?? '';
         $this->content['description'] = $this->content['description'] ?? '';
         $this->content['image'] = $this->content['image'] ?? '';
         $this->content['textColor'] = $this->content['textColor'] ?? '#374151';
+        $this->content['colspan'] = $this->content['colspan'] ?? 1;
+        $this->content['zajunaIcon'] = $this->content['zajunaIcon'] ?? '';
+        $this->content['useZajunaIcon'] = $this->content['useZajunaIcon'] ?? false;
     }
 
     public function render()
     {
         return view('livewire.landing.elements.icon-text');
     }
-} 
+}

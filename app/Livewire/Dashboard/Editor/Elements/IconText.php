@@ -19,13 +19,52 @@ class IconText extends Component
     public $image;
     public $textColor;
     public $colspan;
+    public $hasChanges = false;
+    
+    // Propiedades para gestor de archivos
     public $showFileManager = false;
     public $selectedImageFromManager = null;
-    public $hasChanges = false;
     public $files = [];
     public $directories = [];
     public $currentPath = '';
     public $disk = 'public';
+    
+    // Propiedades para iconos Zajuna
+    public $selectedZajunaIcon = '';
+    public $showZajunaIcons = false;
+    public $useZajunaIcon = false;
+    
+    // Lista completa de iconos disponibles en la fuente zajuna
+    public $availableZajunaIcons = [
+        'zicon-247', 'zicon-a', 'zicon-a-', 'zicon-add', 'zicon-administration-server',
+        'zicon-alert', 'zicon-api', 'zicon-assitent', 'zicon-calendar', 'zicon-calendar-check',
+        'zicon-camp', 'zicon-campesena', 'zicon-cancel', 'zicon-certificated', 'zicon-change',
+        'zicon-change-image', 'zicon-clock', 'zicon-closed-eyes', 'zicon-color', 'zicon-computer',
+        'zicon-conference', 'zicon-contrast', 'zicon-conversation', 'zicon-conversation-1', 'zicon-cv',
+        'zicon-dashboard', 'zicon-data-analyze', 'zicon-dislexia', 'zicon-document', 'zicon-down',
+        'zicon-download', 'zicon-download-1', 'zicon-edit', 'zicon-edit-text', 'zicon-educate',
+        'zicon-email', 'zicon-employment-sector', 'zicon-evidence', 'zicon-evidence-a', 'zicon-excelent',
+        'zicon-facebook', 'zicon-facetime', 'zicon-farmer', 'zicon-feedback', 'zicon-feel',
+        'zicon-feel1', 'zicon-field', 'zicon-folder', 'zicon-graduate', 'zicon-hans',
+        'zicon-help', 'zicon-help-world', 'zicon-home', 'zicon-id', 'zicon-instagram',
+        'zicon-instruction', 'zicon-instructors', 'zicon-integration', 'zicon-investigation', 'zicon-investigation-1',
+        'zicon-key', 'zicon-lawer', 'zicon-left', 'zicon-level', 'zicon-library',
+        'zicon-listen', 'zicon-loading', 'zicon-location', 'zicon-locker', 'zicon-logout',
+        'zicon-logout-a', 'zicon-logo-zajuna', 'zicon-math', 'zicon-meet', 'zicon-menu',
+        'zicon-message', 'zicon-metadata', 'zicon-name', 'zicon-navegation', 'zicon-notebook',
+        'zicon-notification', 'zicon-notification-c', 'zicon-numbers', 'zicon-open-eye', 'zicon-open-eye-2',
+        'zicon-paper', 'zicon-pdf-download', 'zicon-person', 'zicon-point-refer', 'zicon-pqr',
+        'zicon-preview-picture', 'zicon-process', 'zicon-profile', 'zicon-prosecution', 'zicon-red',
+        'zicon-relation', 'zicon-relation-1', 'zicon-relation-2', 'zicon-resotore', 'zicon-review',
+        'zicon-review-time', 'zicon-right', 'zicon-search', 'zicon-security', 'zicon-seeds',
+        'zicon-send-mensagge', 'zicon-server', 'zicon-server-1', 'zicon-settings', 'zicon-settings-1',
+        'zicon-settings-2', 'zicon-settings-doc', 'zicon-settings-folder', 'zicon-settings-red', 'zicon-settings-world',
+        'zicon-social-media', 'zicon-sofia-plus', 'zicon-star', 'zicon-support', 'zicon-support-1',
+        'zicon-team', 'zicon-teamwork', 'zicon-test', 'zicon-time', 'zicon-time-line',
+        'zicon-touch', 'zicon-training', 'zicon-up', 'zicon-upgrade', 'zicon-upload',
+        'zicon-user-review', 'zicon-user-sena', 'zicon-verficated', 'zicon-verificate', 'zicon-verified',
+        'zicon-video', 'zicon-voice', 'zicon-voice-assistant', 'zicon-win', 'zicon-x', 'zicon-youtube'
+    ];
 
     public function mount()
     {
@@ -48,30 +87,76 @@ class IconText extends Component
         $this->content['description'] = $this->content['description'] ?? '';
         $this->content['image'] = $this->content['image'] ?? '';
         $this->content['textColor'] = $this->content['textColor'] ?? '#374151';
-        $this->colspan = $this->content['colspan'] ?? 3;
+        $this->content['colspan'] = $this->content['colspan'] ?? 1;
+        $this->content['zajunaIcon'] = $this->content['zajunaIcon'] ?? '';
+        $this->content['useZajunaIcon'] = $this->content['useZajunaIcon'] ?? false;
         
         // Cargar valores en las propiedades de edición
         $this->description = $this->content['description'];
         $this->image = $this->content['image'];
         $this->textColor = $this->content['textColor'];
-        
-        // Inicializar arrays
-        $this->files = [];
-        $this->directories = [];
+        $this->colspan = $this->content['colspan'];
+        $this->selectedZajunaIcon = $this->content['zajunaIcon'];
+        $this->useZajunaIcon = $this->content['useZajunaIcon'];
         
         // Inicializar gestor de archivos
-        try {
-            $this->refreshFiles();
-        } catch (\Exception $e) {
-            // Si hay error, mantener arrays vacíos
-            $this->files = [];
-            $this->directories = [];
-        }
+        $this->refreshFiles();
     }
     
     public function updatedDescription()
     {
         $this->content['description'] = $this->description;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedTextColor()
+    {
+        $this->content['textColor'] = $this->textColor;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedColspan()
+    {
+        $this->content['colspan'] = $this->colspan;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedUseZajunaIcon()
+    {
+        $this->content['useZajunaIcon'] = $this->useZajunaIcon;
+        $this->hasChanges = true;
+        
+        // Si cambia a usar iconos, limpiar la imagen
+        if ($this->useZajunaIcon) {
+            $this->content['image'] = '';
+            $this->image = '';
+        } else {
+            // Si cambia a usar imágenes, limpiar el icono
+            $this->content['zajunaIcon'] = '';
+            $this->selectedZajunaIcon = '';
+        }
+    }
+
+    public function updatedImage()
+    {
+        if ($this->image && is_object($this->image)) {
+            // Es un archivo subido
+            $this->validate([
+                'image' => 'required|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
+            ]);
+
+            $imagePath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
+            $this->content['image'] = Storage::url($imagePath);
+            $this->hasChanges = true;
+        }
+    }
+    
+    public function updateColspan()
+    {
+        if ($this->colspan < 1) $this->colspan = 1;
+        if ($this->colspan > 12) $this->colspan = 12;
+        
+        $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
     }
     
@@ -155,42 +240,27 @@ class IconText extends Component
         $this->selectedImageFromManager = $url;
         $this->showFileManager = false;
         $this->content['image'] = $url;
+        $this->image = $url;
+        $this->hasChanges = true;
+    }
+    
+    public function selectZajunaIcon($icon)
+    {
+        $this->selectedZajunaIcon = $icon;
+        $this->content['zajunaIcon'] = $icon;
+        $this->content['useZajunaIcon'] = true;
+        $this->useZajunaIcon = true;
+        $this->hasChanges = true;
+        $this->showZajunaIcons = false;
+    }
+    
+    public function toggleIconMode()
+    {
+        $this->useZajunaIcon = !$this->useZajunaIcon;
+        $this->content['useZajunaIcon'] = $this->useZajunaIcon;
         $this->hasChanges = true;
     }
 
-    public function updatedImage()
-    {
-        if ($this->image && is_object($this->image)) {
-            // Es un archivo subido
-            $this->validate([
-                'image' => 'required|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
-            ]);
-
-            $imagePath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
-            $this->content['image'] = Storage::url($imagePath);
-            $this->hasChanges = true;
-        } elseif (is_string($this->image)) {
-            // Es una URL o string
-            $this->content['image'] = $this->image;
-            $this->hasChanges = true;
-        }
-    }
-    
-    public function updatedTextColor()
-    {
-        $this->content['textColor'] = $this->textColor;
-        $this->hasChanges = true;
-    }
-    
-    public function updateColspan()
-    {
-        if ($this->colspan < 1) $this->colspan = 1;
-        if ($this->colspan > 12) $this->colspan = 12;
-        
-        $this->content['colspan'] = $this->colspan;
-        $this->hasChanges = true;
-    }
-    
     public function saveChanges()
     {
         $this->validate([
@@ -202,12 +272,16 @@ class IconText extends Component
         $this->content['description'] = $this->description;
         $this->content['textColor'] = $this->textColor;
         $this->content['colspan'] = $this->colspan;
+        $this->content['zajunaIcon'] = $this->selectedZajunaIcon;
+        $this->content['useZajunaIcon'] = $this->useZajunaIcon;
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'description' => $this->description,
-            'image' => $this->content['image'], // Usar la imagen del contenido
+            'image' => $this->content['image'],
             'textColor' => $this->textColor,
-            'colspan' => $this->colspan
+            'colspan' => $this->colspan,
+            'zajunaIcon' => $this->selectedZajunaIcon,
+            'useZajunaIcon' => $this->useZajunaIcon
         ]);
         
         $this->hasChanges = false;
@@ -217,4 +291,4 @@ class IconText extends Component
     {
         return view('livewire.dashboard.editor.elements.icon-text');
     }
-} 
+}

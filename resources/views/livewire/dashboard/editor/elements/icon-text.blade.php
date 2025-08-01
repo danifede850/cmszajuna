@@ -2,16 +2,21 @@
     <!-- Vista previa del componente -->
     <div class="p-6 bg-white dark:bg-zinc-800">
         <div class="flex items-center space-x-4">
-            <!-- Imagen a la izquierda -->
+            <!-- Imagen/Icono a la izquierda -->
             <div class="flex-shrink-0">
-                @if($content['image'])
+                @if($content['useZajunaIcon'] && $content['zajunaIcon'])
+                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                        <i class="{{ $content['zajunaIcon'] }} text-2xl text-blue-600 dark:text-blue-400" 
+                           style="font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal;"></i>
+                    </div>
+                @elseif($content['image'])
                     <img src="{{ $content['image'] }}" 
                          alt="Imagen" 
-                         class="w-20 h-20 object-cover rounded-lg">
+                         class="w-16 h-16 object-cover rounded-lg">
                 @else
-                    <div class="w-20 h-20 bg-gray-200 dark:bg-zinc-700 rounded-lg flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2z" />
+                    <div class="w-16 h-16 bg-gray-200 dark:bg-zinc-700 rounded-lg flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 00-2-2H6a2 2 0 00-2-2z" />
                         </svg>
                     </div>
                 @endif
@@ -19,7 +24,6 @@
             
             <!-- Contenido a la derecha -->
             <div class="flex-1 min-w-0">
-                <!-- Descripción -->
                 @if($content['description'])
                     <p class="text-sm leading-relaxed" style="color: {{ $content['textColor'] ?? '#374151' }}">
                         {{ $content['description'] }}
@@ -34,60 +38,115 @@
     </div>
 
     <!-- Modal de edición -->
-    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] overflow-y-auto max-h-[90vh]">
-        <div class="space-y-6" wire:key="icon-text-edit-{{ $content['id'] }}">
+    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] max-h-[90vh] overflow-y-auto">
+        <div class="space-y-6">
             <div>
                 <flux:heading size="lg">Editar Imagen con Texto</flux:heading>
                 <flux:text class="mt-2">Configura la imagen y contenido del componente.</flux:text>
             </div>
             
-            <!-- Contenido -->
-            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                <flux:heading size="sm">Contenido</flux:heading>
-                
-                <div class="grid grid-cols-12 gap-4 mt-4">
-                    <div class="col-span-12">
-                        <flux:textarea wire:model.live="description" label="Descripción" placeholder="Descripción del componente..." rows="3" />
-                        @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
-                    </div>
-                </div>
+            <!-- Descripción -->
+            <div class="space-y-4">
+                <flux:textarea 
+                    wire:model.live="description" 
+                    label="Descripción" 
+                    placeholder="Descripción del componente..." 
+                    rows="3" />
+                @error('description') 
+                    <span class="text-red-500 text-xs">{{ $message }}</span> 
+                @enderror
             </div>
 
-            <!-- Configuración de la imagen -->
-            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                <flux:heading size="sm">Seleccionar imagen</flux:heading>
-                
-                <div class="grid grid-cols-12 gap-4 mt-4">
-                    <div class="col-span-12">
-                        <div class="flex space-x-2">
-                            <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-                                </svg>
-                                Seleccionar del gestor
-                            </flux:button>
-                            
-                            <div class="text-center">ó</div>
-                            
-                            <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
-                        </div>
-                        @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 5MB)' }}</span> @enderror
-                        <div wire:loading wire:target="image" class="text-sm text-blue-500 mt-1">
-                            Subiendo imagen...
-                        </div>
+            <!-- Selector de tipo: Imagen o Icono -->
+            <div class="space-y-4">
+                <flux:field>
+                    <flux:label>Tipo de elemento visual</flux:label>
+                    <div class="flex space-x-4">
+                        <label class="flex items-center">
+                            <input type="radio" wire:model.live="useZajunaIcon" value="false" class="mr-2">
+                            <span class="text-sm">Imagen</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" wire:model.live="useZajunaIcon" value="true" class="mr-2">
+                            <span class="text-sm">Icono Zajuna</span>
+                        </label>
+                    </div>
+                </flux:field>
+            </div>
+
+            @if(!$useZajunaIcon)
+                <!-- Imagen -->
+                <div class="space-y-4">
+                    <div class="flex space-x-2">
+                        <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                            </svg>
+                            Seleccionar del gestor
+                        </flux:button>
+                        
+                        <div class="text-center">ó</div>
+                        
+                        <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
+                    </div>
+                    @error('image') 
+                        <span class="text-red-500 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 5MB)' }}</span> 
+                    @enderror
+                    
+                    <div wire:loading wire:target="image" class="text-sm text-blue-500">
+                        Subiendo imagen...
                     </div>
                     
                     @if($content['image'])
-                        <div class="col-span-12">
-                            <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Imagen actual:</p>
-                                <div class="flex items-center">
-                                    <img src="{{ $content['image'] }}" alt="Vista previa" class="h-16 w-auto object-contain mr-2">
-                                </div>
-                            </div>
+                        <div class="border rounded-lg p-2 bg-gray-50 dark:bg-zinc-900">
+                            <p class="text-xs text-gray-500 mb-1">Imagen actual:</p>
+                            <img src="{{ $content['image'] }}" alt="Vista previa" class="h-16 w-auto object-contain">
                         </div>
                     @endif
                 </div>
+            @else
+                <!-- Iconos Zajuna -->
+                <div class="space-y-4">
+                    <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" class="w-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                        </svg>
+                        {{ $selectedZajunaIcon ? 'Cambiar icono' : 'Seleccionar icono Zajuna' }}
+                    </flux:button>
+                    
+                    @if($selectedZajunaIcon)
+                        <div class="border rounded-lg p-4 bg-gray-50 dark:bg-zinc-900 text-center">
+                            <p class="text-xs text-gray-500 mb-2">Icono seleccionado:</p>
+                            <i class="{{ $selectedZajunaIcon }} text-3xl text-blue-600 dark:text-blue-400 mb-2" 
+                               style="font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal;"></i>
+                            <p class="text-xs text-gray-600">{{ str_replace(['zicon-', '-'], ['', ' '], $selectedZajunaIcon) }}</p>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            <!-- Color del texto -->
+            <div class="space-y-4">
+                <flux:field>
+                    <flux:label>Color del texto</flux:label>
+                    <div class="flex items-center space-x-2">
+                        <input type="color" wire:model.live="textColor" class="w-full h-10 rounded border">
+                        <flux:input wire:model.live="textColor" placeholder="#374151" class="w-24" />
+                    </div>
+                </flux:field>
+            </div>
+
+            <!-- Ancho -->
+            <div class="space-y-4">
+                <flux:input 
+                    wire:model.live="colspan" 
+                    label="Ancho (1-12)" 
+                    type="number" 
+                    min="1" 
+                    max="12" />
+                <flux:text class="text-xs text-gray-500">
+                    Define cuántas columnas ocupa el componente (1 = estrecho, 12 = ancho completo)
+                </flux:text>
             </div>
 
             <!-- Gestor de archivos -->
@@ -166,71 +225,71 @@
                 </div>
             @endif
 
-            <!-- Configuración de colores -->
-            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                <flux:heading size="sm">Colores</flux:heading>
-                
-                <div class="grid grid-cols-12 gap-4 mt-4">
-                    <div class="col-span-6">
-                        <flux:field>
-                            <flux:label>Color del texto</flux:label>
-                            <div class="flex items-center space-x-2">
-                                <input type="color" wire:model.live="textColor" class="w-full h-10 rounded border border-gray-300">
-                                <flux:input wire:model.live="textColor" placeholder="#374151" class="w-24" />
-                            </div>
-                        </flux:field>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Configuración del layout -->
-            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                <flux:heading size="sm">Layout</flux:heading>
-                
-                <div class="grid grid-cols-12 gap-4 mt-4">
-                    <div class="col-span-6">
-                        <flux:input wire:model.live="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
-                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            Define cuántas columnas ocupa el componente
-                        </flux:text>
-                    </div>
-                    
-                    <div class="col-span-6">
-                        <flux:button wire:click="updateColspan" variant="ghost" size="sm" class="mt-6">
-                            Actualizar ancho
+            <!-- Selector de iconos Zajuna -->
+            @if($showZajunaIcons)
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="flex justify-between items-center mb-3">
+                        <flux:heading size="sm">Seleccionar icono Zajuna</flux:heading>
+                        <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" size="sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
                         </flux:button>
                     </div>
+                    
+                    <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
+                        Selecciona uno de los {{ count($availableZajunaIcons) }} iconos personalizados de Zajuna:
+                    </div>
+                    
+                    <!-- Grid de iconos -->
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <div class="max-h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-gray-100 dark:scrollbar-track-gray-800">
+                            <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3 p-3">
+                            @foreach($availableZajunaIcons as $icon)
+                                <button 
+                                    wire:click="selectZajunaIcon('{{ $icon }}')" 
+                                    type="button"
+                                    class="flex flex-col items-center p-3 rounded-lg border-2 transition-all duration-200 cursor-pointer min-h-[80px] @if($selectedZajunaIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/30 shadow-md @else border-gray-200 dark:border-gray-700 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-sm @endif"
+                                    title="{{ $icon }}"
+                                >
+                                    <i class="{{ $icon }} @if($selectedZajunaIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif mb-2" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                    <span class="text-xs text-center leading-tight @if($selectedZajunaIcon === $icon) text-blue-800 dark:text-blue-200 font-medium @else text-gray-600 dark:text-gray-400 @endif">
+                                        {{ str_replace(['zicon-', '-'], ['', ' '], $icon) }}
+                                    </span>
+                                </button>
+                            @endforeach
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            @endif
 
-            <!-- Vista previa en vivo -->
-            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                <flux:heading size="sm">Vista previa</flux:heading>
-                
-                <div class="mt-4 p-4 bg-white dark:bg-zinc-900 rounded-lg">
-                    <div class="flex items-start space-x-3">
-                        <!-- Imagen -->
-                        <div class="flex-shrink-0">
-                            @if($image)
-                                <img src="{{ $image }}" 
-                                     alt="Imagen" 
-                                     class="w-16 h-16 object-cover rounded-lg">
-                            @else
-                                <div class="w-16 h-16 bg-gray-200 dark:bg-zinc-700 rounded-lg flex items-center justify-center">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2z" />
-                                    </svg>
-                                </div>
-                            @endif
-                        </div>
-                        
-                        <!-- Contenido -->
-                        <div class="flex-1 min-w-0">
-                            <!-- Descripción -->
-                            <p class="text-xs" style="color: {{ $textColor }}">
-                                {{ $description ?: 'Descripción del componente...' }}
-                            </p>
-                        </div>
+            <!-- Vista previa -->
+            <div class="border rounded-lg p-4 bg-gray-50 dark:bg-zinc-900">
+                <flux:heading size="sm" class="mb-3">Vista previa</flux:heading>
+                <div class="flex items-center space-x-3">
+                    <div class="flex-shrink-0">
+                        @if($useZajunaIcon && $selectedZajunaIcon)
+                            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                                <i class="{{ $selectedZajunaIcon }} text-xl text-blue-600 dark:text-blue-400" 
+                                   style="font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal;"></i>
+                            </div>
+                        @elseif($image)
+                            <img src="{{ is_string($image) ? $image : $content['image'] }}" 
+                                 alt="Imagen" 
+                                 class="w-12 h-12 object-cover rounded-lg">
+                        @else
+                            <div class="w-12 h-12 bg-gray-200 dark:bg-zinc-700 rounded-lg flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 00-2-2H6a2 2 0 00-2-2z" />
+                                </svg>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-xs" style="color: {{ $textColor }}">
+                            {{ $description ?: 'Descripción del componente...' }}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -239,7 +298,7 @@
             <div class="flex justify-between items-center">
                 <div>
                     @if($hasChanges)
-                        <span class="text-amber-500 dark:text-amber-400 text-sm flex items-center">
+                        <span class="text-amber-500 text-sm flex items-center">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
@@ -248,11 +307,16 @@
                     @endif
                 </div>
                 <div class="flex space-x-3">
-                    <flux:button @click="$flux.modal('edit-element-{{ $content['id'] }}').close()" variant="ghost">
+                    <flux:button 
+                        @click="$flux.modal('edit-element-{{ $content['id'] }}').close()" 
+                        variant="ghost">
                         Cancelar
                     </flux:button>
                     
-                    <flux:button wire:click="saveChanges" variant="primary" @class(['opacity-50 cursor-not-allowed' => !$hasChanges])>
+                    <flux:button 
+                        wire:click="saveChanges" 
+                        variant="primary" 
+                        @class(['opacity-50 cursor-not-allowed' => !$hasChanges])>
                         <div wire:loading.remove wire:target="saveChanges">Guardar cambios</div>
                         <div wire:loading wire:target="saveChanges">Guardando...</div>
                     </flux:button>
@@ -260,4 +324,4 @@
             </div>
         </div>
     </flux:modal>
-</x-dashboard.editor.card-elements> 
+</x-dashboard.editor.card-elements>
