@@ -221,8 +221,18 @@
                 <flux:heading size="sm">Botón informativo</flux:heading>
                 
                 <div class="space-y-4 mt-4">
-                    <div>
-                        <flux:input wire:model.live="buttonText" label="Texto del botón" placeholder="Ej: Información importante" />
+                    <div x-data="{ maxLength: 50 }">
+                        <flux:input 
+                            wire:model.live="buttonText" 
+                            label="Texto del botón" 
+                            placeholder="Ej: Información importante" 
+                            maxlength="50"
+                            x-on:input="$wire.buttonText = $event.target.value" />
+                        <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            <span>Máximo 50 caracteres</span>
+                            <span x-text="($wire.buttonText?.length || 0) + '/' + maxLength" 
+                                  :class="($wire.buttonText?.length || 0) > maxLength ? 'text-red-500' : 'text-green-600'"></span>
+                        </div>
                     </div>
                     
                     <!-- Vista previa del icono seleccionado -->
@@ -555,7 +565,20 @@
                 <!-- Añadir nuevo párrafo -->
                 <div class="mt-4">
                     <div class="flex gap-2">
-                        <flux:textarea wire:model="newParagraph" placeholder="Escribe un nuevo párrafo..." rows="3" class="flex-1" />
+                        <div class="flex-1" x-data="{ maxLength: 500 }">
+                            <flux:textarea 
+                                wire:model="newParagraph" 
+                                placeholder="Escribe un nuevo párrafo..." 
+                                rows="3" 
+                                class="w-full"
+                                maxlength="500"
+                                x-on:input="$wire.newParagraph = $event.target.value" />
+                            <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                <span>Máximo 500 caracteres</span>
+                                <span x-text="($wire.newParagraph?.length || 0) + '/' + maxLength" 
+                                      :class="($wire.newParagraph?.length || 0) > maxLength ? 'text-red-500' : ''"></span>
+                            </div>
+                        </div>
                         <flux:button wire:click="addParagraph" variant="primary" class="self-end">
                             Añadir
                         </flux:button>
@@ -709,12 +732,22 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Texto adicional (opcional)</flux:heading>
                 
-                <div class="mt-4">
-                    <flux:textarea wire:model.live="additionalText" label="Texto adicional" placeholder="Texto secundario opcional..." rows="2" />
-                    <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-bold">
-                        Este texto aparecerá en letra más pequeña debajo de los párrafos principales. 
-                        También puedes usar **texto** para negrita.
-                    </flux:text>
+                <div class="mt-4" x-data="{ maxLength: 300 }">
+                    <flux:textarea 
+                        wire:model.live="additionalText" 
+                        label="Texto adicional" 
+                        placeholder="Texto secundario opcional..." 
+                        rows="2" 
+                        maxlength="300"
+                        x-on:input="$wire.additionalText = $event.target.value" />
+                    <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        <span class="font-bold">
+                            Este texto aparecerá en letra más pequeña debajo de los párrafos principales. 
+                            También puedes usar **texto** para negrita. Máximo 300 caracteres.
+                        </span>
+                        <span x-text="($wire.additionalText?.length || 0) + '/' + maxLength" 
+                              :class="($wire.additionalText?.length || 0) > maxLength ? 'text-red-500' : 'text-blue-600'"></span>
+                    </div>
                 </div>
             </div>
 
