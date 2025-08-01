@@ -287,8 +287,9 @@
                                 type="button"
                                 class="w-8 h-8 flex items-center justify-center rounded-lg border @if($selectedZajunaIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/20 @else border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 @endif"
                                 title="{{ $icon }}"
+                                style="pointer-events: auto;"
                             >
-                                <i class="{{ $icon }} @if($selectedZajunaIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" style="font-size: 16px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                <i class="{{ $icon }} @if($selectedZajunaIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" style="font-size: 16px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
                             </button>
                         @endforeach
                     </div>

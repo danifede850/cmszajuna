@@ -699,22 +699,19 @@
                         <!-- Grid de iconos -->
                         <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-3 max-h-80 overflow-y-auto">
                             @foreach($availableZajunaIcons as $iconClass)
-                                <div class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900">
-                                    <div class="flex flex-col items-center gap-2">
-                                        @if($showIconSelector === 'pdf')
-                                            <i wire:click="selectPdfIcon('{{ $iconClass }}'); $set('showIconSelector', null);" 
-                                               class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
-                                               style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                        @elseif($showIconSelector === 'video')
-                                            <i wire:click="selectVideoIcon('{{ $iconClass }}'); $set('showIconSelector', null);" 
-                                               class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
-                                               style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                        @elseif($showIconSelector === 'offer')
-                                            <i wire:click="selectOfferIcon('{{ $iconClass }}'); $set('showIconSelector', null);" 
-                                               class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
-                                               style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                        @endif
-                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                                <div class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900" 
+                                     @if($showIconSelector === 'pdf')
+                                         wire:click="selectPdfIcon('{{ $iconClass }}'); $set('showIconSelector', null);"
+                                     @elseif($showIconSelector === 'video')
+                                         wire:click="selectVideoIcon('{{ $iconClass }}'); $set('showIconSelector', null);"
+                                     @elseif($showIconSelector === 'offer')
+                                         wire:click="selectOfferIcon('{{ $iconClass }}'); $set('showIconSelector', null);"
+                                     @endif
+                                     style="pointer-events: auto;">
+                                    <div class="flex flex-col items-center gap-2" style="pointer-events: none;">
+                                        <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
+                                           style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
+                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" style="pointer-events: none;">
                                             {{ str_replace('zicon-', '', $iconClass) }}
                                         </span>
                                     </div>

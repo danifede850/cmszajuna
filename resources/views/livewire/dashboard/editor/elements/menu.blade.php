@@ -516,11 +516,13 @@
                                 @foreach($availableZajunaIcons as $iconClass)
                                     <div wire:click="selectZajunaIcon('{{ $iconClass }}')" 
                                          class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20
-                                                @if($selectedZajunaIcon === $iconClass) border-blue-500 bg-blue-100 dark:bg-blue-900/40 @else border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 @endif">
-                                        <div class="flex flex-col items-center gap-2">
-                                            <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                                @if($selectedZajunaIcon === $iconClass) border-blue-500 bg-blue-100 dark:bg-blue-900/40 @else border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 @endif"
+                                         style="pointer-events: auto;">
+                                        <div class="flex flex-col items-center gap-2" style="pointer-events: none;">
+                                            <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
                                             <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 
-                                                         @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 font-medium @endif">
+                                                         @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 font-medium @endif"
+                                                  style="pointer-events: none;">
                                                 {{ str_replace('zicon-', '', $iconClass) }}
                                             </span>
                                         </div>

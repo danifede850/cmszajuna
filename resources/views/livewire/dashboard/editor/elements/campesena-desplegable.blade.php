@@ -538,21 +538,21 @@
                             <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
                                 @foreach($availableZajunaIcons as $iconClass)
                                     @if($editingDesplegableIndex !== null)
-                                        <div wire:click="selectZajunaIconForEdit('{{ $iconClass }}')" class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 min-h-[80px]">
-                                            <div class="flex flex-col items-center gap-2 h-full justify-center">
+                                        <div wire:click="selectZajunaIconForEdit('{{ $iconClass }}')" class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 min-h-[80px]" style="pointer-events: auto;">
+                                            <div class="flex flex-col items-center gap-2 h-full justify-center" style="pointer-events: none;">
                                                 <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 flex-shrink-0" 
-                                                   style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                                <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 w-full px-1 leading-tight break-words">
+                                                   style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
+                                                <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 w-full px-1 leading-tight break-words" style="pointer-events: none;">
                                                     {{ str_replace('zicon-', '', $iconClass) }}
                                                 </span>
                                             </div>
                                         </div>
                                     @else
-                                        <div wire:click="selectZajunaIconForNew('{{ $iconClass }}')" class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 min-h-[80px]">
-                                            <div class="flex flex-col items-center gap-2 h-full justify-center">
+                                        <div wire:click="selectZajunaIconForNew('{{ $iconClass }}')" class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 min-h-[80px]" style="pointer-events: auto;">
+                                            <div class="flex flex-col items-center gap-2 h-full justify-center" style="pointer-events: none;">
                                                 <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 flex-shrink-0" 
-                                                   style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                                <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 w-full px-1 leading-tight break-words">
+                                                   style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
+                                                <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 w-full px-1 leading-tight break-words" style="pointer-events: none;">
                                                     {{ str_replace('zicon-', '', $iconClass) }}
                                                 </span>
                                             </div>
