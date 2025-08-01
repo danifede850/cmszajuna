@@ -117,7 +117,7 @@ class CampesenaDesplegable extends Component
     {
         $this->validate([
             'newDesplegableTitle' => 'required|string|max:255',
-            'newDesplegableZajunaIcon' => 'required|string',
+            'newDesplegableZajunaIcon' => 'nullable|string',
         ]);
         
         $this->desplegables[] = [
@@ -145,7 +145,7 @@ class CampesenaDesplegable extends Component
         
         $this->validate([
             'editDesplegableTitle' => 'required|string|max:255',
-            'editDesplegableZajunaIcon' => 'required|string',
+            'editDesplegableZajunaIcon' => 'nullable|string',
         ]);
         
         $this->desplegables[$this->editingDesplegableIndex]['title'] = $this->editDesplegableTitle;

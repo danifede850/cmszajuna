@@ -21,11 +21,6 @@
                                  style="width: min(95%, calc(100% - 2rem)); background-color: {{ $iconBackgroundColor }};">
                                 @if(!empty($desplegable['zajunaIcon']))
                                     <i class="{{ $desplegable['zajunaIcon'] }} text-white" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                @else
-                                    <!-- Icono por defecto si no hay Zajuna -->
-                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m0 0l7-7m0 0l7 7"/>
-                                    </svg>
                                 @endif
                             </div>
                             
@@ -212,6 +207,9 @@
                                     </svg>
                                     Seleccionar icono ({{ count($availableZajunaIcons) }} disponibles)
                                 </flux:button>
+                                <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    El ícono es opcional. Si no se selecciona, no se mostrará ningún ícono.
+                                </flux:text>
                                 
                                 <flux:button wire:click="addDesplegable" variant="primary" class="w-full">
                                     <div wire:loading.remove wire:target="addDesplegable">Añadir desplegable</div>
@@ -231,11 +229,6 @@
                                             <div class="flex items-center gap-2 mb-2">
                                                 @if(!empty($desplegable['zajunaIcon']))
                                                     <i class="{{ $desplegable['zajunaIcon'] }} text-gray-600" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                                @else
-                                                    <!-- Icono por defecto si no hay Zajuna -->
-                                                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m0 0l7-7m0 0l7 7"/>
-                                                    </svg>
                                                 @endif
                                                 <p class="font-medium text-sm text-zinc-900 dark:text-white">
                                                     {{ $desplegable['title'] }}
@@ -329,6 +322,9 @@
                                     </svg>
                                     Seleccionar icono ({{ count($availableZajunaIcons) }} disponibles)
                                 </flux:button>
+                                <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    El ícono es opcional. Si no se selecciona, no se mostrará ningún ícono.
+                                </flux:text>
                                 
                                 <div class="flex space-x-2">
                                     <flux:button wire:click="updateDesplegable" variant="primary">
