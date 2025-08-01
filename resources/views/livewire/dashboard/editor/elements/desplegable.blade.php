@@ -27,13 +27,7 @@
                     </div>
 
                     <!-- Banner SNIES visible solo cuando está abierto y es tecnólogo -->
-                    <div x-show="open">
-                        @if(!empty($item['tipoFormacion']) && $item['tipoFormacion'] === 'tecnólogo')
-                            <div class="mt-2 p-1 bg-[#f0f9eb] border border-[#39a900] rounded-xl">
-                                <p class="text-[#39a900] font-medium text-center">Código SNIES: {{ $item['sniesCode'] ?? '110731' }}</p>
-                            </div>
-                        @endif
-                    </div>
+                   
 
                     <div x-show="open" x-transition style="display: none;" class="bg-white 
                     border border-[#39a900] rounded-lg mt-3 p-6">
@@ -151,7 +145,7 @@
                         @if($tipoFormacion === 'tecnólogo')
                             <div class="col-span-12">
                                 <flux:field>
-                                    <flux:label>Código SNIES</flux:label>
+                    
                                     <flux:input label="Código SNIES" placeholder="Ej: 110731" wire:model="sniesCode" />
                                 </flux:field>
                             </div>
