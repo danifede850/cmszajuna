@@ -13,7 +13,12 @@
                                 @foreach($item['elements'] as $element)
                                     <div class="flex items-center gap-4">
                             <div class="flex-shrink-0">
-                                            @if(isset($element['imageUrl']) && !empty($element['imageUrl']))
+                                            @if(isset($element['zajunaIcon']) && !empty($element['zajunaIcon']))
+                                                <!-- Icono Zajuna -->
+                                                <div class="w-16 h-16 rounded-full bg-[#39a900] text-white flex items-center justify-center">
+                                                    <i class="{{ $element['zajunaIcon'] }}" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                                </div>
+                                            @elseif(isset($element['imageUrl']) && !empty($element['imageUrl']))
                                                 <div class="w-16 h-16 rounded-full overflow-hidden bg-[#39a900] p-1">
                                                     <img src="{{ $element['imageUrl'] }}" alt="Imagen" class="w-full h-full object-cover rounded-full">
                                                 </div>
@@ -153,9 +158,15 @@
                                         @error('newElementImage') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </div>
                                 
-                                    <div class="col-span-6 flex items-end">
+                                    <div class="col-span-3 flex items-end">
                                         <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full">
                                             Gestor de archivos
+                                        </flux:button>
+                                    </div>
+                                    
+                                    <div class="col-span-3 flex items-end">
+                                        <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" class="w-full">
+                                            Iconos Zajuna
                                         </flux:button>
                                     </div>
                                     
@@ -166,6 +177,25 @@
                                                 <div class="flex items-center justify-between">
                                                     <img src="{{ $selectedImageFromManager }}" alt="Imagen seleccionada" class="h-16 w-auto object-contain">
                                                     <flux:button wire:click="$set('selectedImageFromManager', '')" variant="ghost" size="xs" class="text-red-500">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                        </svg>
+                                                    </flux:button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endif
+                                    
+                                    @if($selectedZajunaIcon && $editingElementIndex === null)
+                                        <div class="col-span-12">
+                                            <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Icono Zajuna seleccionado:</p>
+                                                <div class="flex items-center justify-between">
+                                                    <div class="flex items-center gap-3">
+                                                        <i class="{{ $selectedZajunaIcon }} text-gray-700 dark:text-gray-300" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                                        <span class="text-sm text-gray-700 dark:text-gray-300">{{ $selectedZajunaIcon }}</span>
+                                                    </div>
+                                                    <flux:button wire:click="clearZajunaIcon" variant="ghost" size="xs" class="text-red-500">
                                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                         </svg>
@@ -191,9 +221,13 @@
                                     
                                     @foreach($item['elements'] as $elementIndex => $element)
                                         <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 rounded border">
-                                            <!-- Imagen -->
+                                            <!-- Imagen o Icono -->
                                             <div class="w-12 h-12 flex-shrink-0">
-                                                @if(isset($element['imageUrl']) && !empty($element['imageUrl']))
+                                                @if(isset($element['zajunaIcon']) && !empty($element['zajunaIcon']))
+                                                    <div class="w-full h-full rounded-full bg-[#39a900] flex items-center justify-center">
+                                                        <i class="{{ $element['zajunaIcon'] }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                                    </div>
+                                                @elseif(isset($element['imageUrl']) && !empty($element['imageUrl']))
                                                     <img src="{{ $element['imageUrl'] }}" alt="Imagen" class="w-full h-full object-cover rounded-full">
                                                 @else
                                                     <div class="w-full h-full rounded-full bg-[#39a900] flex items-center justify-center text-white text-xs font-bold">
@@ -267,11 +301,36 @@
                                 @error('editElementImage') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
 
-                            <div class="col-span-6 flex items-end">
+                            <div class="col-span-3 flex items-end">
                                 <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="w-full">
                                     Gestor de archivos
                                 </flux:button>
                             </div>
+                            
+                            <div class="col-span-3 flex items-end">
+                                <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" class="w-full">
+                                    Iconos Zajuna
+                                </flux:button>
+                            </div>
+                            
+                            @if($editingSelectedZajunaIcon)
+                                <div class="col-span-12">
+                                    <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Icono Zajuna seleccionado:</p>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-3">
+                                                <i class="{{ $editingSelectedZajunaIcon }} text-gray-700 dark:text-gray-300" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                                <span class="text-sm text-gray-700 dark:text-gray-300">{{ $editingSelectedZajunaIcon }}</span>
+                                            </div>
+                                            <flux:button wire:click="clearZajunaIcon" variant="ghost" size="xs" class="text-red-500">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </flux:button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
                             
                             <div class="col-span-12 flex space-x-2">
                                 <flux:button wire:click="updateElement" variant="primary">
@@ -398,6 +457,61 @@
                                     <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en esta carpeta</p>
                                 </div>
                             @endif
+                        </div>
+                    </div>
+                @endif
+                
+                <!-- Selector de iconos Zajuna -->
+                @if($showZajunaIcons)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <div class="flex justify-between items-center mb-3">
+                            <flux:heading size="sm">Seleccionar icono Zajuna</flux:heading>
+                            <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" size="sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </flux:button>
+                        </div>
+                        
+                        <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
+                            Selecciona uno de los {{ count($availableZajunaIcons) }} iconos personalizados de Zajuna:
+                        </div>
+                        
+                        <!-- Grid de iconos -->
+                        <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <div class="max-h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-gray-100 dark:scrollbar-track-gray-800" style="overflow-y: auto !important;">
+                                <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3 p-3">
+                                @foreach($availableZajunaIcons as $icon)
+                                    <button 
+                                        wire:click="selectZajunaIcon('{{ $icon }}')" 
+                                        type="button"
+                                        class="flex flex-col items-center p-3 rounded-lg border-2 transition-all duration-200 cursor-pointer min-h-[80px] 
+                                               @if(($editingElementIndex !== null && $editingSelectedZajunaIcon === $icon) || ($editingElementIndex === null && $selectedZajunaIcon === $icon)) 
+                                                   border-blue-500 bg-blue-50 dark:bg-blue-900/30 shadow-md 
+                                               @else 
+                                                   border-gray-200 dark:border-gray-700 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-sm 
+                                               @endif"
+                                        title="{{ $icon }}"
+                                    >
+                                        <i class="{{ $icon }} 
+                                                  @if(($editingElementIndex !== null && $editingSelectedZajunaIcon === $icon) || ($editingElementIndex === null && $selectedZajunaIcon === $icon)) 
+                                                      text-blue-600 dark:text-blue-400 
+                                                  @else 
+                                                      text-gray-600 dark:text-gray-400 
+                                                  @endif mb-2" 
+                                           style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        <span class="text-xs text-center leading-tight 
+                                                    @if(($editingElementIndex !== null && $editingSelectedZajunaIcon === $icon) || ($editingElementIndex === null && $selectedZajunaIcon === $icon)) 
+                                                        text-blue-800 dark:text-blue-200 font-medium 
+                                                    @else 
+                                                        text-gray-600 dark:text-gray-400 
+                                                    @endif">
+                                            {{ str_replace(['zicon-', '-'], ['', ' '], $icon) }}
+                                        </span>
+                                    </button>
+                                @endforeach
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @endif

@@ -13,7 +13,12 @@
                         @foreach($item['elements'] as $element)
                             <div class="flex items-center gap-4">
                                 <div class="flex-shrink-0">
-                                    @if(isset($element['imageUrl']) && !empty($element['imageUrl']))
+                                    @if(isset($element['zajunaIcon']) && !empty($element['zajunaIcon']))
+                                        <!-- Icono Zajuna -->
+                                        <div class="w-16 h-16 rounded-full bg-[#39a900] text-white flex items-center justify-center">
+                                            <i class="{{ $element['zajunaIcon'] }}" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        </div>
+                                    @elseif(isset($element['imageUrl']) && !empty($element['imageUrl']))
                                         <div class="w-16 h-16 rounded-full overflow-hidden bg-[#39a900] p-1">
                                             <img src="{{ $element['imageUrl'] }}" alt="{{ $element['text'] ?? 'Imagen informativa' }}" class="w-full h-full object-cover rounded-full">
                                         </div>
@@ -72,7 +77,12 @@
                         <!-- Compatibilidad con formato anterior -->
                         <div class="flex items-center gap-4">
                     <div class="flex-shrink-0">
-                            @if(isset($item['imageUrl']) && !empty($item['imageUrl']))
+                            @if(isset($item['zajunaIcon']) && !empty($item['zajunaIcon']))
+                                <!-- Icono Zajuna -->
+                                <div class="w-16 h-16 rounded-full bg-[#39a900] text-white flex items-center justify-center">
+                                    <i class="{{ $item['zajunaIcon'] }}" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                </div>
+                            @elseif(isset($item['imageUrl']) && !empty($item['imageUrl']))
                                     <div class="w-16 h-16 rounded-full overflow-hidden bg-[#39a900] p-1">
                                 <img src="{{ $item['imageUrl'] }}" alt="{{ $item['title'] ?? 'Imagen informativa' }}" class="w-full h-full object-cover rounded-full">
                                     </div>
@@ -141,7 +151,12 @@
         <div class="bg-white p-5">
             <div class="flex items-center gap-4">
                 <div class="flex-shrink-0">
-                        @if(isset($content['imageUrl']) && !empty($content['imageUrl']))
+                        @if(isset($content['zajunaIcon']) && !empty($content['zajunaIcon']))
+                        <!-- Icono Zajuna -->
+                        <div class="w-16 h-16 rounded-full bg-[#39a900] text-white flex items-center justify-center">
+                            <i class="{{ $content['zajunaIcon'] }}" style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                        </div>
+                        @elseif(isset($content['imageUrl']) && !empty($content['imageUrl']))
                         <div class="w-16 h-16 rounded-full overflow-hidden bg-[#39a900] p-1">
                             <img src="{{ $content['imageUrl'] }}" alt="{{ $content['title'] ?? 'Imagen informativa' }}" class="w-full h-full object-cover rounded-full">
                         </div>

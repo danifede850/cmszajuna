@@ -38,6 +38,43 @@ class Info extends Component
     public $editElementText = '';
     public $editElementImage;
     
+    // Propiedades para iconos Zajuna
+    public $selectedZajunaIcon = '';
+    public $showZajunaIcons = false;
+    public $editingSelectedZajunaIcon = '';
+    
+    // Lista completa de iconos disponibles en la fuente zajuna
+    public $availableZajunaIcons = [
+        'zicon-247', 'zicon-a', 'zicon-a-', 'zicon-add', 'zicon-administration-server',
+        'zicon-alert', 'zicon-api', 'zicon-assitent', 'zicon-calendar', 'zicon-calendar-check',
+        'zicon-camp', 'zicon-campesena', 'zicon-cancel', 'zicon-certificated', 'zicon-change',
+        'zicon-change-image', 'zicon-clock', 'zicon-closed-eyes', 'zicon-color', 'zicon-computer',
+        'zicon-conference', 'zicon-contrast', 'zicon-conversation', 'zicon-conversation-1', 'zicon-cv',
+        'zicon-dashboard', 'zicon-data-analyze', 'zicon-dislexia', 'zicon-document', 'zicon-down',
+        'zicon-download', 'zicon-download-1', 'zicon-edit', 'zicon-edit-text', 'zicon-educate',
+        'zicon-email', 'zicon-employment-sector', 'zicon-evidence', 'zicon-evidence-a', 'zicon-excelent',
+        'zicon-facebook', 'zicon-facetime', 'zicon-farmer', 'zicon-feedback', 'zicon-feel',
+        'zicon-feel1', 'zicon-field', 'zicon-folder', 'zicon-graduate', 'zicon-hans',
+        'zicon-help', 'zicon-help-world', 'zicon-home', 'zicon-id', 'zicon-instagram',
+        'zicon-instruction', 'zicon-instructors', 'zicon-integration', 'zicon-investigation', 'zicon-investigation-1',
+        'zicon-key', 'zicon-lawer', 'zicon-left', 'zicon-level', 'zicon-library',
+        'zicon-listen', 'zicon-loading', 'zicon-location', 'zicon-locker', 'zicon-logout',
+        'zicon-logout-a', 'zicon-logo-zajuna', 'zicon-math', 'zicon-meet', 'zicon-menu',
+        'zicon-message', 'zicon-metadata', 'zicon-name', 'zicon-navegation', 'zicon-notebook',
+        'zicon-notification', 'zicon-notification-c', 'zicon-numbers', 'zicon-open-eye', 'zicon-open-eye-2',
+        'zicon-paper', 'zicon-pdf-download', 'zicon-person', 'zicon-point-refer', 'zicon-pqr',
+        'zicon-preview-picture', 'zicon-process', 'zicon-profile', 'zicon-prosecution', 'zicon-red',
+        'zicon-relation', 'zicon-relation-1', 'zicon-relation-2', 'zicon-resotore', 'zicon-review',
+        'zicon-review-time', 'zicon-right', 'zicon-search', 'zicon-security', 'zicon-seeds',
+        'zicon-send-mensagge', 'zicon-server', 'zicon-server-1', 'zicon-settings', 'zicon-settings-1',
+        'zicon-settings-2', 'zicon-settings-doc', 'zicon-settings-folder', 'zicon-settings-red', 'zicon-settings-world',
+        'zicon-social-media', 'zicon-sofia-plus', 'zicon-star', 'zicon-support', 'zicon-support-1',
+        'zicon-team', 'zicon-teamwork', 'zicon-test', 'zicon-time', 'zicon-time-line',
+        'zicon-touch', 'zicon-training', 'zicon-up', 'zicon-upgrade', 'zicon-upload',
+        'zicon-user-review', 'zicon-user-sena', 'zicon-verficated', 'zicon-verificate', 'zicon-verified',
+        'zicon-video', 'zicon-voice', 'zicon-voice-assistant', 'zicon-win', 'zicon-x', 'zicon-youtube'
+    ];
+    
     public function mount()
     {
         if (!isset($this->content['items']) || !is_array($this->content['items'])) {
@@ -52,6 +89,7 @@ class Info extends Component
                                 'id' => uniqid(),
                                 'text' => $this->content['description'] ?? 'Es el programa de formación de inglés virtual que ofrece el SENA, una alternativa en línea cuyo, objetivo principal es llegar a todas las regiones del país y fortalecer las habilidades lingüísticas y comunicativas en inglés de los colombianos.',
                         'imageUrl' => $this->content['imageUrl'] ?? '',
+                                'zajunaIcon' => $this->content['zajunaIcon'] ?? '',
                             ]
                         ]
                     ]
@@ -70,11 +108,12 @@ class Info extends Component
                     
                     // Elemento principal
                     if (isset($item['description'])) {
-                        $elements[] = [
-                            'id' => uniqid(),
-                            'text' => $item['description'],
-                            'imageUrl' => $item['imageUrl'] ?? '',
-                        ];
+                        $elements[] =                             [
+                                'id' => uniqid(),
+                                'text' => $item['description'],
+                                'imageUrl' => $item['imageUrl'] ?? '',
+                                'zajunaIcon' => $item['zajunaIcon'] ?? '',
+                            ];
                     }
                     
                     // Elementos adicionales
@@ -84,6 +123,7 @@ class Info extends Component
                                 'id' => uniqid(),
                                 'text' => ($imgIndex === 0 && !empty($item['additionalText'])) ? $item['additionalText'] : 'Información adicional.',
                                 'imageUrl' => $additionalImage,
+                                'zajunaIcon' => '',
                             ];
                         }
                     } elseif (!empty($item['additionalText'])) {
@@ -91,6 +131,7 @@ class Info extends Component
                             'id' => uniqid(),
                             'text' => $item['additionalText'],
                             'imageUrl' => '',
+                            'zajunaIcon' => '',
                         ];
                     }
                     
@@ -200,11 +241,15 @@ class Info extends Component
         ]);
         
         $imageUrl = '';
+        $zajunaIcon = '';
+        
         if ($this->newElementImage) {
             $imagePath = FileUpload::storeWithOriginalName($this->newElementImage, 'images', 'public');
             $imageUrl = Storage::url($imagePath);
         } elseif ($this->selectedImageFromManager) {
             $imageUrl = $this->selectedImageFromManager;
+        } elseif ($this->selectedZajunaIcon) {
+            $zajunaIcon = $this->selectedZajunaIcon;
         }
         
         // Si no se proporciona itemIndex, usar el que está siendo editado actualmente
@@ -215,10 +260,11 @@ class Info extends Component
                 'id' => uniqid(),
                 'text' => $this->newElementText,
                 'imageUrl' => $imageUrl,
+                'zajunaIcon' => $zajunaIcon,
             ];
         }
         
-        $this->reset(['newElementText', 'newElementImage', 'selectedImageFromManager']);
+        $this->reset(['newElementText', 'newElementImage', 'selectedImageFromManager', 'selectedZajunaIcon']);
         $this->hasChanges = true;
     }
     
@@ -232,6 +278,7 @@ class Info extends Component
         $element = $this->content['items'][$itemIndex]['elements'][$elementIndex];
         $this->editElementText = $element['text'];
         $this->selectedImageFromManager = $element['imageUrl'] ?? '';
+        $this->editingSelectedZajunaIcon = $element['zajunaIcon'] ?? '';
     }
     
     public function updateElement()
@@ -243,13 +290,18 @@ class Info extends Component
             'editElementImage' => 'nullable|image|max:2048',
         ]);
         
-        $element = &$this->content['items'][$this->editingIndex]['elements'][$this->editingElementIndex];
+                                $element = &$this->content['items'][$this->editingIndex]['elements'][$this->editingElementIndex];
         
         if ($this->editElementImage) {
             $imagePath = FileUpload::storeWithOriginalName($this->editElementImage, 'images', 'public');
             $element['imageUrl'] = Storage::url($imagePath);
+            $element['zajunaIcon'] = ''; // Limpiar icono si se subió imagen
         } elseif ($this->selectedImageFromManager) {
             $element['imageUrl'] = $this->selectedImageFromManager;
+            $element['zajunaIcon'] = ''; // Limpiar icono si se seleccionó imagen
+        } elseif ($this->editingSelectedZajunaIcon) {
+            $element['zajunaIcon'] = $this->editingSelectedZajunaIcon;
+            $element['imageUrl'] = ''; // Limpiar imagen si se seleccionó icono
         }
         
         $element['text'] = $this->editElementText;
@@ -376,9 +428,32 @@ class Info extends Component
         $this->hasChanges = false;
     }
     
+    public function selectZajunaIcon($iconName)
+    {
+        if ($this->editingElementIndex !== null) {
+            // Estamos editando un elemento existente
+            $this->editingSelectedZajunaIcon = $iconName;
+        } else {
+            // Estamos agregando un nuevo elemento
+            $this->selectedZajunaIcon = $iconName;
+        }
+        $this->showZajunaIcons = false;
+        $this->hasChanges = true;
+    }
+    
+    public function clearZajunaIcon()
+    {
+        if ($this->editingElementIndex !== null) {
+            $this->editingSelectedZajunaIcon = '';
+        } else {
+            $this->selectedZajunaIcon = '';
+        }
+        $this->hasChanges = true;
+    }
+    
     public function resetElementForm()
     {
-        $this->reset(['newElementText', 'newElementImage', 'selectedImageFromManager', 'editElementText', 'editElementImage', 'editingElementIndex']);
+        $this->reset(['newElementText', 'newElementImage', 'selectedImageFromManager', 'editElementText', 'editElementImage', 'editingElementIndex', 'selectedZajunaIcon', 'editingSelectedZajunaIcon']);
     }
     
     public function render()
