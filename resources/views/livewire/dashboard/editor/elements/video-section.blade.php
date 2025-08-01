@@ -381,6 +381,44 @@ z-index: 11;
                 </div>
             @endif
 
+             <!-- Selector de iconos Zajuna -->
+             @if($showZajunaIcons)
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <div class="flex justify-between items-center mb-3">
+                        <flux:heading size="sm">Seleccionar icono Zajuna ({{ count($availableZajunaIcons) }} disponibles)</flux:heading>
+                        <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" size="sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </flux:button>
+                    </div>
+                    
+                    <div class="max-h-80 overflow-y-auto">
+                        <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-3">
+                            @foreach($availableZajunaIcons as $iconClass)
+                                <div wire:click="selectZajunaIcon('{{ $iconClass }}')" 
+                                     class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20
+                                            @if($selectedZajunaIcon === $iconClass) border-blue-500 bg-blue-100 dark:bg-blue-900/40 @else border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 @endif">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 
+                                                   @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 @endif" 
+                                           style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 
+                                                     @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 font-medium @endif">
+                                            {{ str_replace('zicon-', '', $iconClass) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                        💡 Haz clic en cualquier icono para seleccionarlo.
+                    </div>
+                </div>
+            @endif
+
             <!-- Configuración del video -->
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Video</flux:heading>
@@ -695,43 +733,7 @@ z-index: 11;
                 </div>
             </div>
 
-            <!-- Selector de iconos Zajuna -->
-            @if($showZajunaIcons)
-                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                    <div class="flex justify-between items-center mb-3">
-                        <flux:heading size="sm">Seleccionar icono Zajuna ({{ count($availableZajunaIcons) }} disponibles)</flux:heading>
-                        <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" size="sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </flux:button>
-                    </div>
-                    
-                    <div class="max-h-80 overflow-y-auto">
-                        <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-3">
-                            @foreach($availableZajunaIcons as $iconClass)
-                                <div wire:click="selectZajunaIcon('{{ $iconClass }}')" 
-                                     class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20
-                                            @if($selectedZajunaIcon === $iconClass) border-blue-500 bg-blue-100 dark:bg-blue-900/40 @else border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 @endif">
-                                    <div class="flex flex-col items-center gap-2">
-                                        <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 
-                                                   @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 @endif" 
-                                           style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 
-                                                     @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 font-medium @endif">
-                                            {{ str_replace('zicon-', '', $iconClass) }}
-                                        </span>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                    
-                    <div class="mt-3 text-xs text-gray-500 dark:text-gray-400">
-                        💡 Haz clic en cualquier icono para seleccionarlo.
-                    </div>
-                </div>
-            @endif
+           
 
 
             <!-- Acciones del footer -->
