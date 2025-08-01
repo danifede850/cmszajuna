@@ -21,8 +21,8 @@
     </x-dashboard.editor.card-elements>
 
     <!-- Modal de edición -->
-    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[1000px] overflow-y-auto max-h-[90vh]">
-        <div class="space-y-6" wire:key="separator-edit-{{ $content['id'] }}">
+    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[1000px] max-h-[90vh]">
+        <div class="space-y-6 overflow-y-auto max-h-[80vh] p-1" wire:key="separator-edit-{{ $content['id'] }}">
             <div class="flex items-center justify-between">
             <div>
                 <flux:heading size="lg">Editar Separador</flux:heading>
@@ -280,18 +280,31 @@
                     </div>
                     
                     <!-- Grid de iconos -->
-                    <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-2 max-h-64 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg p-2">
-                        @foreach($availableZajunaIcons as $icon)
-                            <button 
-                                wire:click="selectZajunaIcon('{{ $icon }}')" 
-                                type="button"
-                                class="w-8 h-8 flex items-center justify-center rounded-lg border @if($selectedZajunaIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/20 @else border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 @endif"
-                                title="{{ $icon }}"
-                                style="pointer-events: auto;"
-                            >
-                                <i class="{{ $icon }} @if($selectedZajunaIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" style="font-size: 16px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
-                            </button>
-                        @endforeach
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
+                        <div class="max-h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-gray-100 dark:scrollbar-track-gray-800" style="overflow-y: auto !important;">
+                            <div class="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-3 p-3">
+                            @foreach($availableZajunaIcons as $icon)
+                                <button 
+                                    wire:click="selectZajunaIcon('{{ $icon }}')" 
+                                    type="button"
+                                    class="w-12 h-12 flex items-center justify-center rounded-lg border-2 transition-all duration-200 cursor-pointer @if($selectedZajunaIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/30 shadow-md @else border-gray-200 dark:border-gray-700 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-sm @endif"
+                                    title="{{ $icon }}"
+                                >
+                                    <i class="{{ $icon }} @if($selectedZajunaIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" style="font-size: 18px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                </button>
+                            @endforeach
+                            </div>
+                        </div>
+                        
+                        <!-- Indicador de scroll -->
+                        <div class="text-center p-2 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700">
+                            <span class="flex items-center justify-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7l4-4m0 0l4 4m0-4v18"></path>
+                                </svg>
+                                Desliza para ver más iconos
+                            </span>
+                        </div>
                     </div>
                     
                     @if($selectedZajunaIcon)
