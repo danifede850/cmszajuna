@@ -282,15 +282,18 @@
                     <!-- Grid de iconos -->
                     <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
                         <div class="max-h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-gray-100 dark:scrollbar-track-gray-800" style="overflow-y: auto !important;">
-                            <div class="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-3 p-3">
+                            <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3 p-3">
                             @foreach($availableZajunaIcons as $icon)
                                 <button 
                                     wire:click="selectZajunaIcon('{{ $icon }}')" 
                                     type="button"
-                                    class="w-12 h-12 flex items-center justify-center rounded-lg border-2 transition-all duration-200 cursor-pointer @if($selectedZajunaIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/30 shadow-md @else border-gray-200 dark:border-gray-700 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-sm @endif"
+                                    class="flex flex-col items-center p-3 rounded-lg border-2 transition-all duration-200 cursor-pointer min-h-[80px] @if($selectedZajunaIcon === $icon) border-blue-500 bg-blue-50 dark:bg-blue-900/30 shadow-md @else border-gray-200 dark:border-gray-700 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-sm @endif"
                                     title="{{ $icon }}"
                                 >
-                                    <i class="{{ $icon }} @if($selectedZajunaIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif" style="font-size: 18px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                    <i class="{{ $icon }} @if($selectedZajunaIcon === $icon) text-blue-600 dark:text-blue-400 @else text-gray-600 dark:text-gray-400 @endif mb-2" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                    <span class="text-xs text-center leading-tight @if($selectedZajunaIcon === $icon) text-blue-800 dark:text-blue-200 font-medium @else text-gray-600 dark:text-gray-400 @endif">
+                                        {{ str_replace(['zicon-', '-'], ['', ' '], $icon) }}
+                                    </span>
                                 </button>
                             @endforeach
                             </div>
@@ -308,12 +311,21 @@
                     </div>
                     
                     @if($selectedZajunaIcon)
-                        <div class="mt-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                            <div class="flex items-center gap-2">
-                                <i class="{{ $selectedZajunaIcon }} text-blue-600 dark:text-blue-400" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                <span class="text-sm font-medium text-blue-800 dark:text-blue-200">{{ $selectedZajunaIcon }}</span>
-                                <flux:button wire:click="clearZajunaIcon" variant="ghost" size="xs" class="ml-auto text-red-500">
-                                    Limpiar
+                        <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #39a900;">
+                                    <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-blue-800 dark:text-blue-200">
+                                        {{ ucwords(str_replace(['zicon-', '-'], ['', ' '], $selectedZajunaIcon)) }}
+                                    </p>
+                                    <p class="text-xs text-blue-600 dark:text-blue-400">{{ $selectedZajunaIcon }}</p>
+                                </div>
+                                <flux:button wire:click="clearZajunaIcon" variant="ghost" size="xs" class="text-red-500 hover:text-red-700">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
                                 </flux:button>
                             </div>
                         </div>
