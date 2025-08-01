@@ -3,13 +3,13 @@
     @if (count($content['items'] ?? []) > 0)
         <div class="space-y-4 p-4">
             @foreach ($content['items'] as $item)
-                <div class="flex items-start gap-4 p-4 rounded-lg shadow-sm border border-gray-200" 
-                     style="background-color: {{ $item['backgroundColor'] ?? '#f3f4f6' }};">
+                <div class="flex items-start gap-4 p-4 rounded-lg shadow-sm border border-gray-200 relative" 
+                     style="background-color: {{ $item['backgroundColor'] ?? '#f3f4f6' }}; padding-left: 2rem;">
                     
                     <!-- Círculo con número -->
-                    <div class="flex-shrink-0">
-                        <div class="w-12 h-12 rounded-full font-bold text-lg shadow-md"
-                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; position: relative; right: 40px; display: flex; justify-content: center; align-items: center;">
+                    <div class="flex-shrink-0 absolute left-[-10px] top-4">
+                        <div class="w-12 h-12 rounded-full font-bold text-lg shadow-lg flex items-center justify-center border-4"
+                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10;">
                             @if(!empty($item['number']))
                                 {{ $item['number'] }}
                             @elseif(!empty($item['selectedZajunaIcon']))
@@ -79,7 +79,7 @@
                                     <input type="radio" :checked="$wire.selectedZajunaIcon" 
                                            @click="if(!$wire.selectedZajunaIcon) { $wire.set('showZajunaIcons', true) }"
                                            name="circle-type" class="mr-2 text-blue-600">
-                                    <span class="text-sm text-gray-700 dark:text-gray-300">🎨 Usar icono</span>
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">🎨 Usar ícono</span>
                                 </label>
                             </div>
                         </flux:field>
@@ -91,12 +91,12 @@
                         @error('number') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
                     
-                    <!-- Selector de iconos Zajuna (solo se muestra si se selecciona icono y ya hay uno) -->
+                    <!-- Selector de íconos Zajuna (solo se muestra si se selecciona ícono y ya hay uno) -->
                     <div class="col-span-12" x-show="$wire.selectedZajunaIcon" x-transition>
                         <div class="border rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-700">
-                            <flux:heading size="sm" class="text-blue-800 dark:text-blue-200">🎨 Icono seleccionado</flux:heading>
+                            <flux:heading size="sm" class="text-blue-800 dark:text-blue-200">🎨 Ícono seleccionado</flux:heading>
                             
-                            <!-- Vista previa del icono seleccionado -->
+                            <!-- Vista previa del ícono seleccionado -->
                             @if($selectedZajunaIcon)
                                 <div class="flex items-center gap-3 mt-3">
                                     <div class="flex-shrink-0">
@@ -107,7 +107,7 @@
                                     </div>
                                     <div class="flex-1">
                                         <p class="text-sm font-medium text-blue-800 dark:text-blue-200">{{ $selectedZajunaIcon }}</p>
-                                        <p class="text-xs text-blue-600 dark:text-blue-300">Icono Zajuna</p>
+                                        <p class="text-xs text-blue-600 dark:text-blue-300">Ícono Zajuna</p>
                                     </div>
                                     <flux:button wire:click="clearZajunaIcon" variant="ghost" size="xs" class="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
                                         <flux:icon name="x" class="w-4 h-4" />
@@ -115,13 +115,13 @@
                                 </div>
                             @endif
                             
-                            <!-- Botón para cambiar icono -->
+                            <!-- Botón para cambiar ícono -->
                             <div class="mt-3">
                                 <flux:button wire:click="$toggle('showZajunaIcons')" variant="outline" size="sm" class="w-full justify-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                     </svg>
-                                    {{ $selectedZajunaIcon ? 'Cambiar icono' : 'Seleccionar icono' }}
+                                    {{ $selectedZajunaIcon ? 'Cambiar ícono' : 'Seleccionar ícono' }}
                                 </flux:button>
                             </div>
                         </div>
@@ -241,6 +241,37 @@
                                     </div>
                                 </div>
 
+                                <!-- Hipervínculo del título -->
+                                <div class="border-b pb-4">
+                                    <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">🔗 Hipervínculo del título</h4>
+                                    
+                                    <div class="grid grid-cols-6 gap-3">
+                                        <!-- URL del título -->
+                                        <div class="col-span-4">
+                                            <flux:field>
+                                                <flux:label>URL (opcional)</flux:label>
+                                                <flux:input wire:model.live="titleLink" 
+                                                           placeholder="https://ejemplo.com o /ruta/interna" 
+                                                           class="text-sm" />
+                                                @error('titleLink') 
+                                                    <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                                @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Target del título -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Abrir en</flux:label>
+                                                <flux:select wire:model.live="titleLinkTarget">
+                                                    <option value="_self">Misma ventana</option>
+                                                    <option value="_blank">Nueva ventana</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <!-- Formato de la descripción -->
                                 <div>
                                     <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">📄 Formato de la descripción</h4>
@@ -324,12 +355,43 @@
                                     </div>
                                 </div>
 
+                                <!-- Hipervínculo de la descripción -->
+                                <div class="border-b pb-4">
+                                    <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">🔗 Hipervínculo de la descripción</h4>
+                                    
+                                    <div class="grid grid-cols-6 gap-3">
+                                        <!-- URL de la descripción -->
+                                        <div class="col-span-4">
+                                            <flux:field>
+                                                <flux:label>URL (opcional)</flux:label>
+                                                <flux:input wire:model.live="descriptionLink" 
+                                                           placeholder="https://ejemplo.com o /ruta/interna" 
+                                                           class="text-sm" />
+                                                @error('descriptionLink') 
+                                                    <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
+                                                @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Target de la descripción -->
+                                        <div class="col-span-2">
+                                            <flux:field>
+                                                <flux:label>Abrir en</flux:label>
+                                                <flux:select wire:model.live="descriptionLinkTarget">
+                                                    <option value="_self">Misma ventana</option>
+                                                    <option value="_blank">Nueva ventana</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <!-- Vista previa del formato -->
                                 <div class="border-t pt-4">
                                     <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">👁️ Vista previa del formato</h4>
                                     <div class="border rounded-lg p-4 bg-gray-50 dark:bg-zinc-700">
                                         <div class="flex items-start gap-4">
-                                            <!-- Círculo con número o icono -->
+                                            <!-- Círculo con número o ícono -->
                                             <div class="flex-shrink-0">
                                                 <div class="w-8 h-8 rounded-full font-bold text-sm"
                                                      style="background-color: {{ $bgColor }}; color: {{ $textColor }}; display: flex; justify-content: center; align-items: center;">
@@ -353,7 +415,18 @@
                                                           font-style: {{ $titleStyle }}; 
                                                           color: {{ $titleColor }}; 
                                                           text-decoration: {{ $titleDecoration }};">
-                                                    <span>{{ $title ?: 'Material de apoyo' }}:</span>
+                                                    @if($titleLink)
+                                                        <a href="{{ $titleLink }}" target="{{ $titleLinkTarget }}" 
+                                                           class="hover:opacity-75 transition-all duration-200 hover:underline flex items-center gap-1 cursor-pointer"
+                                                           style="color: {{ $titleColor }};">
+                                                            <span>{{ $title ?: 'Material de apoyo' }}:</span>
+                                                            <svg class="w-3 h-3 text-blue-500 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                                            </svg>
+                                                        </a>
+                                                    @else
+                                                        <span>{{ $title ?: 'Material de apoyo' }}:</span>
+                                                    @endif
                                                 </p>
                                                 <p style="font-size: {{ $descriptionSize === 'xs' ? '0.75rem' : ($descriptionSize === 'sm' ? '0.875rem' : ($descriptionSize === 'base' ? '1rem' : ($descriptionSize === 'lg' ? '1.125rem' : '1.25rem'))) }}; 
                                                           font-weight: {{ $descriptionWeight === 'normal' ? '400' : ($descriptionWeight === 'medium' ? '500' : ($descriptionWeight === 'semibold' ? '600' : '700')) }}; 
@@ -361,7 +434,18 @@
                                                           font-style: {{ $descriptionStyle }}; 
                                                           color: {{ $descriptionColor }}; 
                                                           line-height: {{ $descriptionLineHeight === 'tight' ? '1.25' : ($descriptionLineHeight === 'snug' ? '1.375' : ($descriptionLineHeight === 'normal' ? '1.5' : ($descriptionLineHeight === 'relaxed' ? '1.625' : '1.75'))) }};">
-                                                    {{ $description ?: 'son las cartillas digitales e impresas en las que se encuentra el contenido técnico para fortalecer las competencias de cada programa de formación.' }}
+                                                    @if($descriptionLink)
+                                                        <a href="{{ $descriptionLink }}" target="{{ $descriptionLinkTarget }}" 
+                                                           class="hover:opacity-75 transition-all duration-200 hover:underline flex items-start gap-1 cursor-pointer"
+                                                           style="color: {{ $descriptionColor }};">
+                                                            <span>{{ $description ?: 'son las cartillas digitales e impresas en las que se encuentra el contenido técnico para fortalecer las competencias de cada programa de formación.' }}</span>
+                                                            <svg class="w-3 h-3 flex-shrink-0 mt-0.5 text-blue-500 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                                            </svg>
+                                                        </a>
+                                                    @else
+                                                        {{ $description ?: 'son las cartillas digitales e impresas en las que se encuentra el contenido técnico para fortalecer las competencias de cada programa de formación.' }}
+                                                    @endif
                                                 </p>
                                             </div>
                                         </div>
@@ -371,34 +455,56 @@
                     </div>
 
                     <!-- Configuración de colores -->
-                    <div class="col-span-4">
-                        <flux:field>
-                            <flux:label>Color del círculo</flux:label>
-                            <div class="flex gap-2 items-center">
-                                <input type="color" wire:model="bgColor" class="w-12 h-10 border rounded cursor-pointer">
-                                <flux:input wire:model="bgColor" placeholder="#22c55e" class="flex-1" />
+                    <div class="col-span-12">
+                        <div class="border rounded-lg p-4 bg-gray-50 dark:bg-zinc-700">
+                            <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">🎨 Configuración de colores</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                                <!-- Color del círculo -->
+                                <div class="flex flex-col items-center text-center space-y-3">
+                                    <flux:label class="text-sm font-medium text-gray-700 dark:text-gray-300 min-h-[20px] flex items-center">
+                                        Color del círculo
+                                    </flux:label>
+                                    <div class="w-full max-w-[140px]">
+                                        <div class="flex flex-col items-center space-y-2">
+                                            <input type="color" wire:model="bgColor" 
+                                                   class="w-12 h-12 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer shadow-sm hover:shadow-md transition-shadow">
+                                            <flux:input wire:model="bgColor" placeholder="#22c55e" 
+                                                       class="w-full text-xs text-center font-mono" />
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Color del texto -->
+                                <div class="flex flex-col items-center text-center space-y-3">
+                                    <flux:label class="text-sm font-medium text-gray-700 dark:text-gray-300 min-h-[20px] flex items-center">
+                                        Color del texto
+                                    </flux:label>
+                                    <div class="w-full max-w-[140px]">
+                                        <div class="flex flex-col items-center space-y-2">
+                                            <input type="color" wire:model="textColor" 
+                                                   class="w-12 h-12 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer shadow-sm hover:shadow-md transition-shadow">
+                                            <flux:input wire:model="textColor" placeholder="#ffffff" 
+                                                       class="w-full text-xs text-center font-mono" />
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Color de fondo -->
+                                <div class="flex flex-col items-center text-center space-y-3">
+                                    <flux:label class="text-sm font-medium text-gray-700 dark:text-gray-300 min-h-[20px] flex items-center">
+                                        Color de fondo
+                                    </flux:label>
+                                    <div class="w-full max-w-[140px]">
+                                        <div class="flex flex-col items-center space-y-2">
+                                            <input type="color" wire:model="backgroundColor" 
+                                                   class="w-12 h-12 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer shadow-sm hover:shadow-md transition-shadow">
+                                            <flux:input wire:model="backgroundColor" placeholder="#f3f4f6" 
+                                                       class="w-full text-xs text-center font-mono" />
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                        </flux:field>
-                    </div>
-                    
-                    <div class="col-span-4">
-                        <flux:field>
-                            <flux:label>Color del texto del número</flux:label>
-                            <div class="flex gap-2 items-center">
-                                <input type="color" wire:model="textColor" class="w-12 h-10 border rounded cursor-pointer">
-                                <flux:input wire:model="textColor" placeholder="#ffffff" class="flex-1" />
-                            </div>
-                        </flux:field>
-                    </div>
-                    
-                    <div class="col-span-4">
-                        <flux:field>
-                            <flux:label>Color de fondo del card</flux:label>
-                            <div class="flex gap-2 items-center">
-                                <input type="color" wire:model="backgroundColor" class="w-12 h-10 border rounded cursor-pointer">
-                                <flux:input wire:model="backgroundColor" placeholder="#f3f4f6" class="flex-1" />
-                            </div>
-                        </flux:field>
+                        </div>
                     </div>
 
                     <div class="col-span-12">
@@ -449,48 +555,59 @@
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Elementos InfoCard ({{ count($content['items']) }})</flux:heading>
                     
-                    <div class="mt-4 space-y-4">
+                    <div class="mt-4 space-y-3">
                         @foreach($content['items'] as $index => $item)
-                            <div class="flex items-center border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-700">
-                                <div class="w-10 h-10 flex-shrink-0">
-                                    <div class="w-full h-full rounded-full font-bold text-sm"
-                                         style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; display: flex; justify-content: center; align-items: center;">
-                                        @if(!empty($item['number']))
-                                            {{ $item['number'] }}
-                                        @elseif(!empty($item['selectedZajunaIcon']))
-                                            <i class="{{ $item['selectedZajunaIcon'] }}" 
-                                               style="font-size: 14px; color: {{ $item['textColor'] ?? '#ffffff' }}; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
-                                        @else
-                                            1
-                                        @endif
+                            <div class="border rounded-lg p-4 bg-white dark:bg-zinc-900 dark:border-zinc-700 shadow-sm">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                                    <!-- Círculo con número/ícono -->
+                                    <div class="flex-shrink-0 self-start sm:self-center">
+                                        <div class="w-12 h-12 rounded-full font-bold text-sm shadow-md"
+                                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; display: flex; justify-content: center; align-items: center;">
+                                            @if(!empty($item['number']))
+                                                {{ $item['number'] }}
+                                            @elseif(!empty($item['selectedZajunaIcon']))
+                                                <i class="{{ $item['selectedZajunaIcon'] }}" 
+                                                   style="font-size: 16px; color: {{ $item['textColor'] ?? '#ffffff' }}; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                            @else
+                                                1
+                                            @endif
+                                        </div>
                                     </div>
-                                </div>
-                                
-                                <div class="ml-4 flex-grow">
-                                    <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $item['title'] }}</p>
-                                    <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ \Illuminate\Support\Str::limit($item['description'] ?? 'Sin descripción', 60) }}</p>
-                                </div>
-                                
-                                <div class="flex gap-1 ml-4">
-                                    @if($index > 0)
-                                        <flux:button wire:click="moveItemUp({{ $index }})" variant="ghost" size="xs" title="Mover arriba">
-                                            <flux:icon name="chevron-up" class="w-3 h-3" />
-                                        </flux:button>
-                                    @endif
                                     
-                                    @if($index < count($content['items']) - 1)
-                                        <flux:button wire:click="moveItemDown({{ $index }})" variant="ghost" size="xs" title="Mover abajo">
-                                            <flux:icon name="chevron-down" class="w-3 h-3" />
-                                        </flux:button>
-                                    @endif
+                                    <!-- Contenido del texto -->
+                                    <div class="flex-grow min-w-0">
+                                        <h4 class="text-sm font-semibold text-zinc-900 dark:text-white mb-1 break-words">
+                                            {{ $item['title'] ?? 'Sin título' }}
+                                        </h4>
+                                        <p class="text-xs text-zinc-500 dark:text-zinc-400 break-words leading-relaxed">
+                                            {{ \Illuminate\Support\Str::limit($item['description'] ?? 'Sin descripción', 80) }}
+                                        </p>
+                                    </div>
                                     
-                                    <flux:button wire:click="editItem({{ $index }})" variant="ghost" size="xs" title="Editar">
-                                        <flux:icon name="pencil" class="w-3 h-3" />
-                                    </flux:button>
-                                    
-                                    <flux:button wire:click="removeItem({{ $index }})" variant="ghost" size="xs" title="Eliminar">
-                                        <flux:icon name="trash" class="w-3 h-3 text-red-500" />
-                                    </flux:button>
+                                    <!-- Botones de acción -->
+                                    <div class="flex-shrink-0">
+                                        <div class="flex flex-row sm:flex-col lg:flex-row gap-1">
+                                            @if($index > 0)
+                                                <flux:button wire:click="moveItemUp({{ $index }})" variant="ghost" size="xs" title="Mover arriba">
+                                                    <flux:icon name="chevron-up" class="w-3 h-3" />
+                                                </flux:button>
+                                            @endif
+                                            
+                                            @if($index < count($content['items']) - 1)
+                                                <flux:button wire:click="moveItemDown({{ $index }})" variant="ghost" size="xs" title="Mover abajo">
+                                                    <flux:icon name="chevron-down" class="w-3 h-3" />
+                                                </flux:button>
+                                            @endif
+                                            
+                                            <flux:button wire:click="editItem({{ $index }})" variant="ghost" size="xs" title="Editar">
+                                                <flux:icon name="pencil" class="w-3 h-3" />
+                                            </flux:button>
+                                            
+                                            <flux:button wire:click="removeItem({{ $index }})" variant="ghost" size="xs" title="Eliminar">
+                                                <flux:icon name="trash" class="w-3 h-3 text-red-500" />
+                                            </flux:button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
@@ -519,11 +636,11 @@
                 @endif
             </div>
             
-            <!-- Selector de iconos Zajuna -->
+            <!-- Selector de íconos Zajuna -->
             @if($showZajunaIcons)
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <div class="flex justify-between items-center mb-3">
-                        <flux:heading size="sm">Seleccionar icono Zajuna ({{ count($availableZajunaIcons) }} disponibles)</flux:heading>
+                        <flux:heading size="sm">Seleccionar ícono Zajuna ({{ count($availableZajunaIcons) }} disponibles)</flux:heading>
                         <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" size="sm">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -532,29 +649,35 @@
                     </div>
                     
                     <div class="max-h-80 overflow-y-auto">
-                        <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-3">
+                        <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-4">
                             @foreach($availableZajunaIcons as $iconClass)
-                                <div wire:click="selectZajunaIcon('{{ $iconClass }}')" 
-                                     class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20
-                                            @if($selectedZajunaIcon === $iconClass) border-blue-500 bg-blue-100 dark:bg-blue-900/40 @else border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 @endif"
-                                     style="pointer-events: auto;">
-                                    <div class="flex flex-col items-center gap-2" style="pointer-events: none;">
-                                        <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 
-                                                   @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 @endif" 
-                                           style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
-                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 
-                                                     @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 font-medium @endif"
-                                              style="pointer-events: none;">
+                                <button type="button"
+                                        wire:click="selectZajunaIcon('{{ $iconClass }}')" 
+                                        class="group w-full min-h-[100px] p-3 rounded-lg border-2 transition-all duration-200 
+                                               hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:scale-105
+                                               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+                                               @if($selectedZajunaIcon === $iconClass) border-blue-500 bg-blue-100 dark:bg-blue-900/40 scale-105 @else border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 @endif">
+                                    <div class="flex flex-col items-center justify-center gap-2 h-full">
+                                        <div class="flex-shrink-0">
+                                            <i class="{{ $iconClass }} transition-colors duration-200
+                                                       text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 
+                                                       @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 @endif" 
+                                               style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
+                                        </div>
+                                        <span class="text-xs text-center font-medium transition-colors duration-200 leading-tight break-words w-full
+                                                     text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 
+                                                     @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 @endif"
+                                              style="word-break: break-word; hyphens: auto; line-height: 1.2;">
                                             {{ str_replace('zicon-', '', $iconClass) }}
                                         </span>
                                     </div>
-                                </div>
+                                </button>
                             @endforeach
                         </div>
                     </div>
                     
                     <div class="mt-3 text-xs text-gray-500 dark:text-gray-400">
-                        Estos iconos se cargan desde la fuente personalizada de Zajuna. Haz clic en cualquier icono para seleccionarlo.
+                        Estos íconos se cargan desde la fuente personalizada de Zajuna. Haz clic en cualquier parte del recuadro para seleccionar el ícono.
                     </div>
                 </div>
             @endif

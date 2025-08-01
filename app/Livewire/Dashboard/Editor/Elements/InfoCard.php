@@ -30,6 +30,8 @@ class InfoCard extends Component
     public $titleStyle = 'normal';
     public $titleDecoration = 'none';
     public $titleColor = '#04324d';
+    public $titleLink = '';
+    public $titleLinkTarget = '_self';
     public $descriptionSize = 'base';
     public $descriptionWeight = 'normal';
     public $descriptionAlign = 'left';
@@ -37,6 +39,8 @@ class InfoCard extends Component
     public $descriptionDecoration = 'none';
     public $descriptionColor = '#374151';
     public $descriptionLineHeight = 'relaxed';
+    public $descriptionLink = '';
+    public $descriptionLinkTarget = '_self';
     
     // Lista completa de iconos disponibles en la fuente zajuna
     public $availableZajunaIcons = [
@@ -119,6 +123,10 @@ class InfoCard extends Component
             'bgColor' => 'required|string',
             'textColor' => 'required|string',
             'backgroundColor' => 'required|string',
+            'titleLink' => 'nullable|string',
+            'titleLinkTarget' => 'nullable|string|in:_self,_blank',
+            'descriptionLink' => 'nullable|string',
+            'descriptionLinkTarget' => 'nullable|string|in:_self,_blank',
         ];
         
         // El número es requerido solo si no hay icono seleccionado
@@ -139,9 +147,13 @@ class InfoCard extends Component
             'textColor' => $this->textColor,
             'backgroundColor' => $this->backgroundColor,
             'selectedZajunaIcon' => $this->selectedZajunaIcon, // Agregar icono seleccionado
+            'titleLink' => $this->titleLink,
+            'titleLinkTarget' => $this->titleLinkTarget,
+            'descriptionLink' => $this->descriptionLink,
+            'descriptionLinkTarget' => $this->descriptionLinkTarget,
         ];
         
-        $this->reset(['number', 'title', 'description', 'bgColor', 'textColor', 'backgroundColor']);
+        $this->reset(['number', 'title', 'description', 'bgColor', 'textColor', 'backgroundColor', 'titleLink', 'titleLinkTarget', 'descriptionLink', 'descriptionLinkTarget']);
         $this->resetToDefaults();
         $this->hasChanges = true;
     }
@@ -157,6 +169,10 @@ class InfoCard extends Component
         $this->textColor = $item['textColor'] ?? '#ffffff';
         $this->backgroundColor = $item['backgroundColor'] ?? '#f3f4f6';
         $this->selectedZajunaIcon = $item['selectedZajunaIcon'] ?? ''; // Cargar icono seleccionado
+        $this->titleLink = $item['titleLink'] ?? '';
+        $this->titleLinkTarget = $item['titleLinkTarget'] ?? '_self';
+        $this->descriptionLink = $item['descriptionLink'] ?? '';
+        $this->descriptionLinkTarget = $item['descriptionLinkTarget'] ?? '_self';
     }
     
     public function updateItem()
@@ -169,6 +185,10 @@ class InfoCard extends Component
             'bgColor' => 'required|string',
             'textColor' => 'required|string',
             'backgroundColor' => 'required|string',
+            'titleLink' => 'nullable|string',
+            'titleLinkTarget' => 'nullable|string|in:_self,_blank',
+            'descriptionLink' => 'nullable|string',
+            'descriptionLinkTarget' => 'nullable|string|in:_self,_blank',
         ];
         
         // El número es requerido solo si no hay icono seleccionado
@@ -188,8 +208,12 @@ class InfoCard extends Component
         $item['textColor'] = $this->textColor;
         $item['backgroundColor'] = $this->backgroundColor;
         $item['selectedZajunaIcon'] = $this->selectedZajunaIcon; // Guardar icono seleccionado
+        $item['titleLink'] = $this->titleLink;
+        $item['titleLinkTarget'] = $this->titleLinkTarget;
+        $item['descriptionLink'] = $this->descriptionLink;
+        $item['descriptionLinkTarget'] = $this->descriptionLinkTarget;
         
-        $this->reset(['number', 'title', 'description', 'bgColor', 'textColor', 'backgroundColor', 'editingIndex']);
+        $this->reset(['number', 'title', 'description', 'bgColor', 'textColor', 'backgroundColor', 'editingIndex', 'titleLink', 'titleLinkTarget', 'descriptionLink', 'descriptionLinkTarget']);
         $this->resetToDefaults();
         $this->hasChanges = true;
     }
@@ -240,6 +264,10 @@ class InfoCard extends Component
         $this->textColor = '#ffffff';
         $this->backgroundColor = '#f3f4f6';
         $this->selectedZajunaIcon = ''; // Limpiar icono seleccionado
+        $this->titleLink = '';
+        $this->titleLinkTarget = '_self';
+        $this->descriptionLink = '';
+        $this->descriptionLinkTarget = '_self';
     }
     
     public function saveChanges()
