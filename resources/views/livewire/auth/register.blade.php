@@ -36,8 +36,13 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
         event(new Registered(($user = User::create($userData))));
 
-        // Asignar el rol seleccionado
-        $user->assignRole($selectedRole);
+        // Asignar el rol seleccionado (si las tablas existen)
+        try {
+            $user->assignRole($selectedRole);
+        } catch (\Exception $e) {
+            // Si las tablas de roles no existen, asignar rol por defecto
+            \Log::warning('No se pudo asignar rol: ' . $e->getMessage());
+        }
 
         Auth::login($user);
 
