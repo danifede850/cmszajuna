@@ -43,9 +43,18 @@
                             wire:model.live="filterAction"
                             class="w-full rounded-md border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
                             <option value="">Todos los tipos</option>
-                            <option value="created">Creación</option>
-                            <option value="edited">Edición</option>
-                            <option value="deleted">Eliminación</option>
+                            <optgroup label="Páginas">
+                                <option value="created">Creación de página</option>
+                                <option value="edited">Edición de página</option>
+                                <option value="deleted">Eliminación de página</option>
+                            </optgroup>
+                            <optgroup label="Elementos">
+                                <option value="element_added">Elemento agregado</option>
+                                <option value="element_edited">Elemento editado</option>
+                                <option value="element_deleted">Elemento eliminado</option>
+                                <option value="element_moved">Elemento movido</option>
+                                <option value="element_copied">Elemento copiado</option>
+                            </optgroup>
                         </select>
                     </div>
                     
@@ -78,12 +87,25 @@
                             <div class="flex items-center justify-between">
                                 <div>
                                     <span class="font-medium text-zinc-900 dark:text-white">{{ $activity['user']['name'] }}</span> 
-                                    <span class="text-zinc-700 dark:text-zinc-300">{{ $activity['action_text'] }}</span>
-                                    <a href="{{ $activity['page']['slug'] == 'home' ? '/' : '/' . $activity['page']['slug'] }}" 
-                                       target="_blank"
-                                       class="font-medium text-blue-600 dark:text-blue-400 hover:underline">
-                                        {{ $activity['page']['name'] }}
-                                    </a>
+                                    
+                                    @if(in_array($activity['action_type'], ['element_added', 'element_edited', 'element_deleted', 'element_moved', 'element_copied']))
+                                        {{-- Actividades granulares - mostrar description completo --}}
+                                        <span class="text-zinc-700 dark:text-zinc-300">{{ $activity['description'] }}</span>
+                                        <span class="text-zinc-500 dark:text-zinc-400">en</span>
+                                        <a href="{{ $activity['page']['slug'] == 'home' ? '/' : '/' . $activity['page']['slug'] }}" 
+                                           target="_blank"
+                                           class="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                                            {{ $activity['page']['name'] }}
+                                        </a>
+                                    @else
+                                        {{-- Actividades tradicionales --}}
+                                        <span class="text-zinc-700 dark:text-zinc-300">{{ $activity['action_text'] }}</span>
+                                        <a href="{{ $activity['page']['slug'] == 'home' ? '/' : '/' . $activity['page']['slug'] }}" 
+                                           target="_blank"
+                                           class="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                                            {{ $activity['page']['name'] }}
+                                        </a>
+                                    @endif
                                 </div>
                                 <div class="text-sm text-zinc-500 dark:text-zinc-400">
                                     <span title="{{ $activity['formatted_date'] }}">{{ $activity['time_ago'] }}</span>

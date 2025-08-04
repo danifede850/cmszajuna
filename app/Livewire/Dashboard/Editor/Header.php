@@ -58,6 +58,9 @@ class Header extends Component
             $this->js('localStorage.setItem("editor-page", JSON.stringify(' . json_encode($this->view) . '))');
             $this->js('localStorage.setItem("editor-selected-page-id", "' . $pageId . '")');
             
+            // Emitir pageId al componente Body para logging granular
+            $this->dispatch('pageIdChanged', pageId: $pageId);
+            
             // Mostrar mensaje de confirmación con el nombre de la página
             $this->dispatch('showToastMessage', [
                 'text' => "Cargando página: {$page->name}...",

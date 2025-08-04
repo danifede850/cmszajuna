@@ -7,12 +7,14 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Helpers\FileUpload;
+use App\Traits\LogsPageActivity;
 
 class Info extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, LogsPageActivity;
     
     public $content;
+    public $pageId; // Para logging granular
     public $image;
     public $title;
     public $description;
@@ -256,12 +258,32 @@ class Info extends Component
         $targetIndex = $itemIndex ?? $this->editingIndex;
         
         if ($targetIndex !== null && isset($this->content['items'][$targetIndex])) {
-            $this->content['items'][$targetIndex]['elements'][] = [
+            $newElement = [
                 'id' => uniqid(),
                 'text' => $this->newElementText,
                 'imageUrl' => $imageUrl,
                 'zajunaIcon' => $zajunaIcon,
             ];
+            
+            $this->content['items'][$targetIndex]['elements'][] = $newElement;
+            
+            // Registrar actividad granular
+            if ($this->pageId) {
+                $sectionName = $this->content['items'][$targetIndex]['title'] ?? 'Info';
+                $elementType = $imageUrl ? 'imagen con texto' : ($zajunaIcon ? 'icono con texto' : 'elemento de texto');
+                
+                $this->logElementActivity(
+                    $this->pageId,
+                    'element_added',
+                    $elementType,
+                    [
+                        'text' => $this->newElementText,
+                        'imageUrl' => $imageUrl,
+                        'zajunaIcon' => $zajunaIcon
+                    ],
+                    $sectionName
+                );
+            }
         }
         
         $this->reset(['newElementText', 'newElementImage', 'selectedImageFromManager', 'selectedZajunaIcon']);
@@ -290,7 +312,11 @@ class Info extends Component
             'editElementImage' => 'nullable|image|max:2048',
         ]);
         
-                                $element = &$this->content['items'][$this->editingIndex]['elements'][$this->editingElementIndex];
+        // Obtener valores originales para logging
+        $originalElement = $this->content['items'][$this->editingIndex]['elements'][$this->editingElementIndex];
+        $sectionName = $this->content['items'][$this->editingIndex]['title'] ?? 'Info';
+        
+        $element = &$this->content['items'][$this->editingIndex]['elements'][$this->editingElementIndex];
         
         if ($this->editElementImage) {
             $imagePath = FileUpload::storeWithOriginalName($this->editElementImage, 'images', 'public');
@@ -306,6 +332,27 @@ class Info extends Component
         
         $element['text'] = $this->editElementText;
         
+        // Registrar actividad granular
+        if ($this->pageId) {
+            $elementType = !empty($element['imageUrl']) ? 'imagen con texto' : 
+                         (!empty($element['zajunaIcon']) ? 'icono con texto' : 'elemento de texto');
+            
+            $this->logElementActivity(
+                $this->pageId,
+                'element_edited',
+                $elementType,
+                [
+                    'text_old' => $originalElement['text'] ?? '',
+                    'text_new' => $this->editElementText,
+                    'imageUrl_old' => $originalElement['imageUrl'] ?? '',
+                    'imageUrl_new' => $element['imageUrl'] ?? '',
+                    'zajunaIcon_old' => $originalElement['zajunaIcon'] ?? '',
+                    'zajunaIcon_new' => $element['zajunaIcon'] ?? ''
+                ],
+                $sectionName
+            );
+        }
+        
         $this->resetElementForm();
         $this->editingIndex = null;
         $this->hasChanges = true;
@@ -313,7 +360,31 @@ class Info extends Component
     
     public function removeElement($itemIndex, $elementIndex)
     {
+        // Obtener información del elemento antes de eliminarlo para logging
+        $elementToRemove = $this->content['items'][$itemIndex]['elements'][$elementIndex] ?? null;
+        $sectionName = $this->content['items'][$itemIndex]['title'] ?? 'Info';
+        
+        // Eliminar el elemento
         array_splice($this->content['items'][$itemIndex]['elements'], $elementIndex, 1);
+        
+        // Registrar actividad granular
+        if ($this->pageId && $elementToRemove) {
+            $elementType = !empty($elementToRemove['imageUrl']) ? 'imagen con texto' : 
+                         (!empty($elementToRemove['zajunaIcon']) ? 'icono con texto' : 'elemento de texto');
+            
+            $this->logElementActivity(
+                $this->pageId,
+                'element_deleted',
+                $elementType,
+                [
+                    'text' => $elementToRemove['text'] ?? '',
+                    'imageUrl' => $elementToRemove['imageUrl'] ?? '',
+                    'zajunaIcon' => $elementToRemove['zajunaIcon'] ?? ''
+                ],
+                $sectionName
+            );
+        }
+        
         $this->hasChanges = true;
     }
     

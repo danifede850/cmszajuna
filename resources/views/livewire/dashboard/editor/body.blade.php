@@ -4,7 +4,7 @@
     <div class="space-y-4">
         @foreach ($pageContent as $content)
             @if(isset($content['type']) && is_array($content))
-                @livewire('dashboard.editor.elements.'. $content['type'], ['content' => $content])
+                @livewire('dashboard.editor.elements.'. $content['type'], ['content' => $content, 'pageId' => $pageId])
             @endif
         @endforeach
     </div>

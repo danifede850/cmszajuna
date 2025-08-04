@@ -71,12 +71,25 @@ class ActivityHistory extends Component
         
         // Formatear los datos para la vista
         $formattedActivities = $activities->getCollection()->map(function ($activity) {
-            $actionText = match ($activity->action_type) {
-                'created' => 'creó',
-                'edited' => 'editó',
-                'deleted' => 'eliminó',
-                default => 'modificó'
-            };
+            // Manejar actividades granulares
+            if (in_array($activity->action_type, ['element_added', 'element_edited', 'element_deleted', 'element_moved', 'element_copied'])) {
+                $actionText = match ($activity->action_type) {
+                    'element_added' => 'agregó',
+                    'element_edited' => 'modificó',
+                    'element_deleted' => 'eliminó',
+                    'element_moved' => 'movió',
+                    'element_copied' => 'copió',
+                    default => 'modificó'
+                };
+            } else {
+                // Actividades tradicionales
+                $actionText = match ($activity->action_type) {
+                    'created' => 'creó',
+                    'edited' => 'editó',
+                    'deleted' => 'eliminó',
+                    default => 'modificó'
+                };
+            }
             
             // Procesar los detalles de componentes si existen
             $componentsDetails = [];
