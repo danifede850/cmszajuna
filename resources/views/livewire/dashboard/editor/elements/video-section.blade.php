@@ -7,7 +7,7 @@
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
                     <!-- Botón informativo posicionado en el centro -->
-                    <div class="flex items-center" style="position: absolute; top: -17px; left: 45%; z-index: 20;">
+                    <div class="flex items-center" style="fixed; top: -17px; left: 45%; z-index: 20;">
                         <!-- Círculo verde con icono -->
                         <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center">
                             @if(!empty($selectedZajunaIcon))
@@ -143,7 +143,7 @@
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
                     <!-- Botón informativo posicionado en el centro -->
-                    <div class="flex items-center" style="position: absolute; top: -17px; left: 45%; z-index: 20;">
+                    <div class="flex items-center" style="position: fixed;top: 20%;left: 45%;z-index: 20;">
                         <!-- Círculo verde con icono -->
                         <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center">
                             @if(!empty($selectedZajunaIcon))
