@@ -34,32 +34,66 @@
         <h3 class="text-lg font-semibold mb-4 {{ $isEditing ? 'text-blue-600' : 'text-gray-700' }}">
             {{ $isEditing ? 'Editar Usuario' : 'Crear Nuevo Usuario' }}
         </h3>
-        <form wire:submit.prevent="{{ $isEditing ? 'updateUser' : 'createUser' }}" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-            <div>
-                <label class="block text-sm font-semibold mb-1">Nombre</label>
-                <input type="text" wire:model.defer="name" placeholder="Nombre" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
-                @error('name') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+        <form wire:submit.prevent="{{ $isEditing ? 'updateUser' : 'createUser' }}" class="space-y-4">
+            <!-- Información Básica -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Nombre</label>
+                    <input type="text" wire:model.defer="name" placeholder="Nombre completo" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
+                    @error('name') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Correo electrónico</label>
+                    <input type="email" wire:model.defer="email" placeholder="usuario@ejemplo.com" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
+                    @error('email') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-semibold mb-1">Correo</label>
-                <input type="email" wire:model.defer="email" placeholder="Correo" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
-                @error('email') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+
+            <!-- Documento de Identidad -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Tipo de Documento</label>
+                    <select wire:model.defer="document_type" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
+                        <option value="">Seleccionar tipo</option>
+                        <option value="cedula">Cédula de Ciudadanía</option>
+                        <option value="cedula_extranjeria">Cédula de Extranjería</option>
+                        <option value="pasaporte">Pasaporte</option>
+                        <option value="tarjeta_identidad">Tarjeta de Identidad</option>
+                    </select>
+                    @error('document_type') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Número de Documento</label>
+                    <input type="text" wire:model.defer="document_number" placeholder="Número de documento" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
+                    @error('document_number') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-semibold mb-1">Contraseña</label>
-                <input type="password" wire:model.defer="password" placeholder="{{ $isEditing ? 'Dejar vacío para no cambiar' : 'Contraseña' }}" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
-                @error('password') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+
+            <!-- Teléfono y Seguridad -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Teléfono</label>
+                    <input type="tel" wire:model.defer="phone" placeholder="+57 300 123 4567" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
+                    @error('phone') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Contraseña</label>
+                    <input type="password" wire:model.defer="password" placeholder="{{ $isEditing ? 'Dejar vacío para no cambiar' : 'Contraseña segura' }}" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
+                    @error('password') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Rol</label>
+                    <select wire:model.defer="selectedRole" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
+                        <option value="">Seleccionar rol</option>
+                        @foreach($roles as $role)
+                            <option value="{{ $role->name }}">{{ ucfirst($role->name) }}</option>
+                        @endforeach
+                    </select>
+                    @error('selectedRole') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-semibold mb-1">Rol</label>
-                <select wire:model.defer="selectedRole" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
-                    <option value="">Seleccionar rol</option>
-                    @foreach($roles as $role)
-                        <option value="{{ $role->name }}">{{ ucfirst($role->name) }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="md:col-span-4 flex gap-2 mt-2">
+            <!-- Botones de acción -->
+            <div class="flex gap-2 mt-4">
                 <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow">
                     {{ $isEditing ? 'Actualizar' : 'Crear' }} usuario
                 </button>
@@ -101,6 +135,8 @@
                 <tr>
                     <th class="py-2 px-4 border-b text-left">Nombre</th>
                     <th class="py-2 px-4 border-b text-left">Correo</th>
+                    <th class="py-2 px-4 border-b text-left">Documento</th>
+                    <th class="py-2 px-4 border-b text-left">Teléfono</th>
                     <th class="py-2 px-4 border-b text-left">Rol</th>
                     <th class="py-2 px-4 border-b text-left">Acciones</th>
                 </tr>
@@ -110,6 +146,23 @@
                     <tr class="{{ $loop->even ? 'bg-gray-50' : '' }}">
                         <td class="py-2 px-4 border-b">{{ $user->name }}</td>
                         <td class="py-2 px-4 border-b">{{ $user->email }}</td>
+                        <td class="py-2 px-4 border-b">
+                            @if($user->document_type && $user->document_number)
+                                <div class="text-xs">
+                                    <span class="font-medium">{{ $user->formatted_document_type }}</span><br>
+                                    <span class="text-gray-600">{{ $user->document_number }}</span>
+                                </div>
+                            @else
+                                <span class="text-gray-500 text-xs">No especificado</span>
+                            @endif
+                        </td>
+                        <td class="py-2 px-4 border-b">
+                            @if($user->phone)
+                                <span class="text-sm">{{ $user->phone }}</span>
+                            @else
+                                <span class="text-gray-500 text-xs">No especificado</span>
+                            @endif
+                        </td>
                         <td class="py-2 px-4 border-b">
                             @if($user->roles->first())
                                 <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">{{ ucfirst($user->roles->first()->name) }}</span>
@@ -133,7 +186,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="py-8 text-center text-gray-500">
+                        <td colspan="6" class="py-8 text-center text-gray-500">
                             No se encontraron usuarios
                         </td>
                     </tr>

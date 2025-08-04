@@ -23,6 +23,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'document_type',
+        'document_number',
+        'phone',
     ];
 
     /**
@@ -57,5 +60,31 @@ class User extends Authenticatable
             ->explode(' ')
             ->map(fn (string $name) => Str::of($name)->substr(0, 1))
             ->implode('');
+    }
+
+    /**
+     * Get the formatted document type
+     */
+    public function getFormattedDocumentTypeAttribute(): string
+    {
+        return match($this->document_type) {
+            'cedula' => 'Cédula de Ciudadanía',
+            'cedula_extranjeria' => 'Cédula de Extranjería',
+            'pasaporte' => 'Pasaporte',
+            'tarjeta_identidad' => 'Tarjeta de Identidad',
+            default => 'No especificado'
+        };
+    }
+
+    /**
+     * Get full document information
+     */
+    public function getFullDocumentAttribute(): string
+    {
+        if (!$this->document_type || !$this->document_number) {
+            return 'No especificado';
+        }
+        
+        return $this->formatted_document_type . ': ' . $this->document_number;
     }
 }

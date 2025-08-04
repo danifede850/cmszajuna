@@ -9,6 +9,9 @@ use Livewire\Volt\Component;
 new class extends Component {
     public string $name = '';
     public string $email = '';
+    public string $document_type = '';
+    public string $document_number = '';
+    public string $phone = '';
 
     /**
      * Mount the component.
@@ -17,6 +20,9 @@ new class extends Component {
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+        $this->document_type = Auth::user()->document_type ?? '';
+        $this->document_number = Auth::user()->document_number ?? '';
+        $this->phone = Auth::user()->phone ?? '';
     }
 
     /**
@@ -28,7 +34,6 @@ new class extends Component {
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-
             'email' => [
                 'required',
                 'string',
@@ -37,6 +42,9 @@ new class extends Component {
                 'max:255',
                 Rule::unique(User::class)->ignore($user->id)
             ],
+            'document_type' => ['nullable', 'string', 'in:cedula,cedula_extranjeria,pasaporte,tarjeta_identidad'],
+            'document_number' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:15', 'regex:/^[+]?[0-9\s\-()]+$/'],
         ]);
 
         $user->fill($validated);
@@ -72,12 +80,34 @@ new class extends Component {
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <x-settings.layout heading="{{ __('Profile') }}" subheading="{{ __('Update your name and email address') }}">
+    <x-settings.layout heading="{{ __('Profile') }}" subheading="{{ __('Update your personal information') }}">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             <flux:input wire:model="name" label="{{ __('Name') }}" type="text" name="name" required autofocus autocomplete="name" />
 
             <div>
                 <flux:input wire:model="email" label="{{ __('Email') }}" type="email" name="email" required autocomplete="email" />
+            
+            <!-- Campos de Documento de Identidad -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <flux:select wire:model="document_type" label="Tipo de Documento" placeholder="Seleccionar tipo">
+                        <option value="">Seleccionar tipo</option>
+                        <option value="cedula">Cédula de Ciudadanía</option>
+                        <option value="cedula_extranjeria">Cédula de Extranjería</option>
+                        <option value="pasaporte">Pasaporte</option>
+                        <option value="tarjeta_identidad">Tarjeta de Identidad</option>
+                    </flux:select>
+                </div>
+                
+                <div>
+                    <flux:input wire:model="document_number" label="Número de Documento" type="text" name="document_number" autocomplete="off" />
+                </div>
+            </div>
+            
+            <!-- Campo de Teléfono -->
+            <flux:input wire:model="phone" label="Teléfono" type="tel" name="phone" autocomplete="tel" placeholder="+57 300 123 4567" />
+
+            <div>
 
                 @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail())
                     <div>
