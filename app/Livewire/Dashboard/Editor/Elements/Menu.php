@@ -15,6 +15,7 @@ class Menu extends Component
     use WithFileUploads;
     
     public $content;
+    public $pageId;
     public $icon;
     public $title;
     public $redirect;

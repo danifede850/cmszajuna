@@ -7,6 +7,7 @@ use Livewire\Component;
 class Login extends Component
 {
     public $content;
+    public $pageId;
     public $loginAdmin = false;
     public $isCAP = false;
     public $colspan;

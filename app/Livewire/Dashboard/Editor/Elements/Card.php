@@ -13,6 +13,7 @@ class Card extends Component
     use WithFileUploads;
 
     public $content;
+    public $pageId;
     
     // Propiedades para edición
     public $description;

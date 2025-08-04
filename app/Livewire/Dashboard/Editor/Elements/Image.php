@@ -13,6 +13,7 @@ class Image extends Component
     use WithFileUploads;
 
     public $content;
+    public $pageId;
     public $src;
     public $alt;
     public $redirect;

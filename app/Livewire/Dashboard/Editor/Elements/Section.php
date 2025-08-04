@@ -13,6 +13,7 @@ class Section extends Component
     public $sectionPadding;
 
     public $parentId;
+    public $pageId;
 
     public function mount()
     {
