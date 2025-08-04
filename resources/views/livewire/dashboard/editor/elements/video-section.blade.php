@@ -9,7 +9,7 @@
                     <!-- Botón informativo posicionado en el centro -->
                     <div class="flex items-center" style="fixed; top: -17px; left: 45%; z-index: 20;">
                         <!-- Círculo verde con icono -->
-                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center">
+                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center absolute left-[13px]">
                             @if(!empty($selectedZajunaIcon))
                                 <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                             @elseif(!empty($buttonIcon))
@@ -22,7 +22,7 @@
                         </div>
                         <!-- Texto del botón -->
                         <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl ml-0"
-                             style="background-color: #04324d; color: white;">
+                             style="background-color: #04324d; color: white; padding-left: 27px;">
                             {{ $buttonText }}
                         </div>
                     </div>
