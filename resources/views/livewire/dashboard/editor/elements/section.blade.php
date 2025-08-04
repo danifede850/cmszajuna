@@ -1,4 +1,4 @@
-<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'square-3-stack-3d'">
     @if (count($content['data']) > 0)
         @foreach ($content['data'] as $child)
             @livewire('dashboard.editor.elements.' . $child['type'], ['content' => $child, 'parentId' => $content['id']])

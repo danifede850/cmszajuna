@@ -1,4 +1,4 @@
-<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'user-circle'">
   <!--
   Este componente Svelte representa un formulario de inicio de sesión con dos modos: 
   uno para usuarios generales y otro para administradores. 

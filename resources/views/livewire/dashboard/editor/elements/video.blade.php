@@ -1,6 +1,6 @@
 <?php /* @var App\Livewire\Dashboard\Editor\Elements\Video $this */ ?>
 <div class="col-span-{{ $content['colspan'] ?? 1 }}">
-    <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']" :noColspan="true">
+    <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'play'" :noColspan="true">
         @if(isset($content['videos']) && count($content['videos']) > 0)
             <!-- Mostrar videos -->
             <div class="space-y-4">

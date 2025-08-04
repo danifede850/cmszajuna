@@ -1,4 +1,4 @@
-<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'bars-3'">
     <style>
         /* Estilo simple para el hover */
         .menu-hover:hover .menu-icon {

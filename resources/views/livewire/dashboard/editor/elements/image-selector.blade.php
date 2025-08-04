@@ -1,4 +1,4 @@
-<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'photo'">
     @if (count($content['images']) > 0)
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             @foreach ($content['images'] as $index => $image)

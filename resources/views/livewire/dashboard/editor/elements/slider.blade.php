@@ -1,4 +1,4 @@
-<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon']">
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'photo'">
     <div class="relative w-full overflow-hidden" x-data="{
         activeSlide: 0,
         totalSlides: {{ count($content['slides']) }},

@@ -67,11 +67,34 @@
         }
     },
 
+    moveElementLeft(id) {
+        const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
+        if (this.findAndMoveElement(editorPage, id, 'left')) {
+            localStorage.setItem('editor-page', JSON.stringify(editorPage));
+            window.location.reload();
+        }
+    },
+
+    moveElementRight(id) {
+        const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
+        if (this.findAndMoveElement(editorPage, id, 'right')) {
+            localStorage.setItem('editor-page', JSON.stringify(editorPage));
+            window.location.reload();
+        }
+    },
+
     findAndMoveElement(items, id, direction) {
         for (let i = 0; i < items.length; i++) {
             if (items[i].id === id) {
                 const elementToMove = items[i];
-                const newIndex = i + (direction === 'up' ? -1 : 1);
+                let newIndex;
+                
+                // Determinar el nuevo índice según la dirección
+                if (direction === 'up' || direction === 'left') {
+                    newIndex = i - 1;
+                } else if (direction === 'down' || direction === 'right') {
+                    newIndex = i + 1;
+                }
                 
                 // Verificar límites del array
                 if (newIndex < 0 || newIndex >= items.length) {
@@ -110,7 +133,7 @@
                 </flux:heading>
             </div>
             <div class="flex gap-2 items-center">
-                <!-- Botones de acción con tooltips -->
+                <!-- Botones de navegación con tooltips -->
                 <flux:tooltip content="{{ config('help.general.move_up') }}" position="bottom">
                     <flux:button size="xs" icon="arrow-up" variant="ghost"
                         class="hover:text-accent transition-colors duration-200"
@@ -122,6 +145,20 @@
                     <flux:button size="xs" icon="arrow-down" variant="ghost"
                         class="hover:text-accent transition-colors duration-200"
                         x-on:click="moveElementDown({{ $content['id'] }})">
+                    </flux:button>
+                </flux:tooltip>
+                
+                <flux:tooltip content="Mover a la izquierda" position="bottom">
+                    <flux:button size="xs" icon="arrow-left" variant="ghost"
+                        class="hover:text-accent transition-colors duration-200"
+                        x-on:click="moveElementLeft({{ $content['id'] }})">
+                    </flux:button>
+                </flux:tooltip>
+                
+                <flux:tooltip content="Mover a la derecha" position="bottom">
+                    <flux:button size="xs" icon="arrow-right" variant="ghost"
+                        class="hover:text-accent transition-colors duration-200"
+                        x-on:click="moveElementRight({{ $content['id'] }})">
                     </flux:button>
                 </flux:tooltip>
                 
