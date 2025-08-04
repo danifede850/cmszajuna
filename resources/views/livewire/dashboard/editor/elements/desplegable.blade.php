@@ -2,6 +2,7 @@
     @if (count($content['items'] ?? []) > 0)
         <div class="space-y-2">
             @foreach ($content['items'] as $item)
+                @if(($item['visible'] ?? true))
                 <div class="p-4" x-data="{ open: false }">
                     <div class="flex items-center justify-between cursor-pointer p-3 rounded-xl border transition-all duration-300"
                         style="
@@ -94,6 +95,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
             @endforeach
         </div>
     @else
@@ -386,6 +388,14 @@
                             </div>
                         </div>
 
+                        <div class="col-span-12 border-t pt-4">
+                            <flux:field>
+                                <flux:label>Visibilidad</flux:label>
+                                <flux:checkbox label="Mostrar este elemento al público" wire:model="visible" />
+                                <flux:text class="text-xs text-gray-500 mt-1">Si está desactivado, el elemento estará oculto pero se mantendrá guardado para reactivarlo más tarde</flux:text>
+                            </flux:field>
+                        </div>
+
                         <div class="col-span-12">
                             <flux:button wire:click="addItem" variant="primary" class="w-full">
                                 <div wire:loading.remove wire:target="addItem">Añadir desplegable</div>
@@ -593,6 +603,14 @@
                                 </div>
                             </div>
 
+                            <div class="col-span-12 border-t pt-4">
+                                <flux:field>
+                                    <flux:label>Visibilidad</flux:label>
+                                    <flux:checkbox label="Mostrar este elemento al público" wire:model="visible" />
+                                    <flux:text class="text-xs text-gray-500 mt-1">Si está desactivado, el elemento estará oculto pero se mantendrá guardado para reactivarlo más tarde</flux:text>
+                                </flux:field>
+                            </div>
+
                             <div class="col-span-12 flex space-x-2">
                                 <flux:button wire:click="updateItem" variant="primary">
                                     <div wire:loading.remove wire:target="updateItem">Guardar cambios</div>
@@ -609,17 +627,40 @@
                 <!-- Lista de desplegables -->
                 @if(count($content['items'] ?? []) > 0)
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                        <flux:heading size="sm">Desplegables ({{ count($content['items']) }})</flux:heading>
+                        <div class="flex justify-between items-center mb-4">
+                            <flux:heading size="sm">Desplegables ({{ count($content['items']) }})</flux:heading>
+                            <div class="flex items-center gap-2 text-xs">
+                                <div class="flex items-center gap-1">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-zinc-600 dark:text-zinc-400">Visible</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                                    <span class="text-zinc-600 dark:text-zinc-400">Oculto</span>
+                                </div>
+                            </div>
+                        </div>
                         
                         <div class="mt-4 space-y-4">
                             @foreach($content['items'] as $index => $item)
-                                <div class="flex items-center border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-700">
-                                    <div class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-[#39a900] text-white">
-                                        <flux:icon name="chevron-down" class="w-4 h-4" />
+                                <div class="flex items-center border rounded-lg p-3 @if($item['visible'] ?? true) bg-white dark:bg-zinc-900 @else bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 @endif dark:border-zinc-700">
+                                    <div class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full @if($item['visible'] ?? true) bg-[#39a900] text-white @else bg-red-500 text-white @endif">
+                                        @if($item['visible'] ?? true)
+                                            <flux:icon name="chevron-down" class="w-4 h-4" />
+                                        @else
+                                            <flux:icon name="eye-slash" class="w-4 h-4" />
+                                        @endif
                                     </div>
                                     
                                     <div class="ml-4 flex-grow">
-                                        <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $item['title'] }}</p>
+                                        <div class="flex items-center gap-2">
+                                            <p class="text-sm font-medium @if($item['visible'] ?? true) text-zinc-900 dark:text-white @else text-red-700 dark:text-red-300 @endif">
+                                                {{ $item['title'] }}
+                                            </p>
+                                            @if(!($item['visible'] ?? true))
+                                                <span class="text-xs bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 px-2 py-1 rounded-full">Oculto</span>
+                                            @endif
+                                        </div>
                                         <p class="text-xs text-zinc-500 dark:text-zinc-400">
                                             @if(!empty($item['tipoFormacion']))
                                                 <span class="mr-2">{{ ucfirst($item['tipoFormacion']) }}</span>
@@ -648,6 +689,22 @@
                                     </div>
                                     
                                     <div class="ml-4 flex space-x-1">
+                                        <!-- Botón mostrar/ocultar -->
+                                        <button wire:click="toggleItemVisibility({{ $index }})" 
+                                            class="@if($item['visible'] ?? true) text-orange-600 dark:text-orange-400 hover:text-orange-800 dark:hover:text-orange-300 @else text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 @endif p-1"
+                                            title="@if($item['visible'] ?? true) Ocultar elemento @else Mostrar elemento @endif">
+                                            @if($item['visible'] ?? true)
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                                                </svg>
+                                            @else
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                </svg>
+                                            @endif
+                                        </button>
+
                                         <button wire:click="editItem({{ $index }})" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />

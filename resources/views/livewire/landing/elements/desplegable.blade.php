@@ -2,7 +2,8 @@
 @if(isset($content['items']) && count($content['items']) > 0)
     <div class="space-y-3">
         @foreach($content['items'] as $item)
-        <div x-data="{ open: false }" class="w-full">
+            @if(($item['visible'] ?? true))
+            <div x-data="{ open: false }" class="w-full">
             <!-- Botón desplegable -->
             <div class="bg-white text-[#04324d] border border-[#39a900] rounded-lg cursor-pointer px-4 py-3 flex justify-between items-center mb-2 transition-all duration-300"
                 style="
@@ -116,7 +117,8 @@
                     </div>
                 </div>
             </div>
-        </div>
+            </div>
+            @endif
         @endforeach
     </div>
 @else

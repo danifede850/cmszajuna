@@ -21,6 +21,7 @@ class Desplegable extends Component
     public $colspan;
     public $tipoFormacion;
     public $sniesCode;
+    public $visible = true;
     public $editingIndex = null;
     public $hasChanges = false;
     
@@ -97,10 +98,18 @@ class Desplegable extends Component
                         'offerText' => $this->content['offerText'] ?? 'Ver oferta',
                         'tipoFormacion' => $this->content['tipoFormacion'] ?? '',
                         'sniesCode' => $this->content['sniesCode'] ?? '110731',
+                        'visible' => true,
                     ]
                 ];
             } else {
                 $this->content['items'] = [];
+            }
+        }
+        
+        // Asegurar que todos los elementos existentes tengan la propiedad visible
+        foreach ($this->content['items'] as $index => $item) {
+            if (!isset($item['visible'])) {
+                $this->content['items'][$index]['visible'] = true;
             }
         }
         
@@ -135,6 +144,7 @@ class Desplegable extends Component
             'offerText' => $this->offerText,
             'tipoFormacion' => $this->tipoFormacion,
             'sniesCode' => $this->sniesCode,
+            'visible' => $this->visible,
             'pdfIcon' => $this->pdfIcon,
             'videoIcon' => $this->videoIcon,
             'offerIcon' => $this->offerIcon,
@@ -143,7 +153,7 @@ class Desplegable extends Component
             'offerImage' => $this->offerImage,
         ];
         
-        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon']);
+        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode', 'visible', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon']);
         $this->hasChanges = true;
     }
     
@@ -159,6 +169,7 @@ class Desplegable extends Component
         $this->offerText = $item['offerText'] ?? 'Ver oferta';
         $this->tipoFormacion = $item['tipoFormacion'] ?? '';
         $this->sniesCode = $item['sniesCode'] ?? '110731';
+        $this->visible = $item['visible'] ?? true;
         $this->pdfIcon = $item['pdfIcon'] ?? '';
         $this->videoIcon = $item['videoIcon'] ?? '';
         $this->offerIcon = $item['offerIcon'] ?? '';
@@ -191,6 +202,7 @@ class Desplegable extends Component
         $item['offerText'] = $this->offerText;
         $item['tipoFormacion'] = $this->tipoFormacion;
         $item['sniesCode'] = $this->sniesCode;
+        $item['visible'] = $this->visible;
         $item['pdfIcon'] = $this->pdfIcon;
         $item['videoIcon'] = $this->videoIcon;
         $item['offerIcon'] = $this->offerIcon;
@@ -198,7 +210,7 @@ class Desplegable extends Component
         $item['videoImage'] = $this->videoImage;
         $item['offerImage'] = $this->offerImage;
         
-        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon', 'editingIndex']);
+        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode', 'visible', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon', 'editingIndex']);
         $this->hasChanges = true;
     }
     
@@ -227,6 +239,14 @@ class Desplegable extends Component
         $this->content['items'][$index] = $this->content['items'][$index + 1];
         $this->content['items'][$index + 1] = $temp;
         
+        $this->hasChanges = true;
+    }
+    
+    public function toggleItemVisibility($index)
+    {
+        if (!isset($this->content['items'][$index])) return;
+        
+        $this->content['items'][$index]['visible'] = !($this->content['items'][$index]['visible'] ?? true);
         $this->hasChanges = true;
     }
     
