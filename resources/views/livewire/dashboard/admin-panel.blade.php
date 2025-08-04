@@ -45,9 +45,19 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
-                        <div>
+                        <div class="w-full">
                             <div class="text-sm text-zinc-500 dark:text-zinc-400">Páginas en Menú</div>
                             <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ $pagesCount }}</div>
+                            <div class="flex items-center justify-between mt-2 text-xs">
+                                <div class="flex items-center">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                                    <span class="text-green-600 dark:text-green-400 font-medium">{{ $publishedPagesCount }} Publicadas</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-2 h-2 bg-orange-400 rounded-full mr-2"></div>
+                                    <span class="text-orange-600 dark:text-orange-400 font-medium">{{ $draftPagesCount }} Borradores</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -216,6 +226,17 @@
                         <flux:button variant="ghost" size="sm" icon="menu" href="{{ route('dashboard.navbar') }}" wire:navigate>Gestionar Menú</flux:button>
                     </div>
                 </div>
+                
+                <!-- Debug info temporal -->
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                    <div class="text-sm">
+                        <strong>Debug:</strong> 
+                        Total páginas: {{ $debugAllPages ?? 0 }} | 
+                        Total NavbarLinks: {{ $debugAllNavbarLinks ?? 0 }} | 
+                        NavbarLinks con páginas: {{ $debugNavbarLinksWithPages ?? 0 }} |
+                        Páginas en resultado: {{ count($recentPages) }}
+                    </div>
+                </div>
                 <div class="overflow-hidden">
                     <table class="min-w-full divide-y divide-zinc-200 dark:divide-zinc-700">
                         <thead class="bg-zinc-50 dark:bg-zinc-700/30">
@@ -240,7 +261,7 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    <flux:badge color="green">{{ $page['status'] }}</flux:badge>
+                                    <flux:badge color="{{ $page['status'] === 'Publicada' ? 'green' : 'orange' }}">{{ $page['status'] }}</flux:badge>
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400">
                                     {{ $page['updated_at']->diffForHumans() }}

@@ -19,13 +19,22 @@ class AdminPanel extends Component
         // Obtener usuarios
         $users = User::all();
         
-        // Obtener solo las páginas que están en el menú de navegación
+        // Obtener páginas publicadas y en borrador
+        $publishedPagesCount = NavbarLink::whereNotNull('page_id')
+            ->where('active', true)
+            ->count();
+            
+        $draftPagesCount = NavbarLink::whereNotNull('page_id')
+            ->where('active', false)
+            ->count();
+            
+        // Total de páginas en el menú de navegación
+        $pagesCount = $publishedPagesCount + $draftPagesCount;
+        
+        // Obtener los IDs de páginas para consultas posteriores
         $pageIds = NavbarLink::whereNotNull('page_id')
             ->pluck('page_id')
             ->toArray();
-        
-        // Contar páginas en el menú de navegación
-        $pagesCount = count($pageIds);
         
         // Contar usuarios
         $usersCount = $users->count();
@@ -102,22 +111,44 @@ class AdminPanel extends Component
             $folderStructure = [];
         }
         
-        // Obtener esas páginas específicas
-        $recentPages = Page::whereIn('id', $pageIds)
-            ->orderBy('updated_at', 'desc')
-            ->get()
-            ->map(function ($page) {
+        // Debug: Verificar qué datos tenemos
+        $allNavbarLinks = NavbarLink::all();
+        $allPages = Page::all();
+        
+        // Obtener páginas con su estado real desde NavbarLink
+        $navbarLinksWithPages = NavbarLink::whereNotNull('page_id')->with('page')->get();
+        
+        $recentPages = $navbarLinksWithPages->map(function ($navLink) {
+            $page = $navLink->page;
+            if (!$page) return null;
+            
+            return [
+                'id' => $page->id,
+                'name' => $page->name,
+                'slug' => $page->slug,
+                'is_homepage' => $page->is_homepage,
+                'updated_at' => $page->updated_at,
+                'status' => $navLink->active ? 'Publicada' : 'Borrador',
+                'route' => $page->is_homepage ? '/' : '/' . $page->slug,
+                'has_nav_link' => true
+            ];
+        })->filter()->sortByDesc('updated_at')->values();
+        
+        // Si no hay páginas, crear algunas por defecto de debug
+        if ($recentPages->isEmpty() && $allPages->isNotEmpty()) {
+            $recentPages = $allPages->map(function ($page) {
                 return [
                     'id' => $page->id,
                     'name' => $page->name,
                     'slug' => $page->slug,
                     'is_homepage' => $page->is_homepage,
                     'updated_at' => $page->updated_at,
-                    'status' => 'Publicada',
+                    'status' => 'Borrador',
                     'route' => $page->is_homepage ? '/' : '/' . $page->slug,
-                    'has_nav_link' => true // Todas estas páginas ya están en el menú
+                    'has_nav_link' => false
                 ];
-            });
+            })->sortByDesc('updated_at')->values();
+        }
         
         // Procesar usuarios para la vista
         $usersForView = $users->map(function ($user) {
@@ -194,13 +225,19 @@ class AdminPanel extends Component
         return view('livewire.dashboard.admin-panel', [
             'users' => $usersForView,
             'pagesCount' => $pagesCount,
+            'publishedPagesCount' => $publishedPagesCount,
+            'draftPagesCount' => $draftPagesCount,
             'usersCount' => $usersCount,
             'filesCount' => $filesCount,
             'recentPages' => $recentPages,
             'recentFiles' => $recentFiles,
             'folderStructure' => $folderStructure,
             'fileTypes' => $fileTypes,
-            'pageActivities' => $pageActivities
+            'pageActivities' => $pageActivities,
+            // Variables de debug
+            'debugAllPages' => $allPages->count(),
+            'debugAllNavbarLinks' => $allNavbarLinks->count(),
+            'debugNavbarLinksWithPages' => $navbarLinksWithPages->count()
         ]);
     }
     
