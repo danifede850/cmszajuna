@@ -13,6 +13,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
     public string $email = '';
     public string $password = '';
     public string $password_confirmation = '';
+    public string $role = 'user';
 
     /**
      * Handle an incoming registration request.
@@ -23,11 +24,20 @@ new #[Layout('components.layouts.auth')] class extends Component {
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+            'role' => ['required', 'string', 'in:user,admin'],
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
 
-        event(new Registered(($user = User::create($validated))));
+        // Remover el rol de los datos validados para crear el usuario
+        $userData = $validated;
+        $selectedRole = $userData['role'];
+        unset($userData['role']);
+
+        event(new Registered(($user = User::create($userData))));
+
+        // Asignar el rol seleccionado
+        $user->assignRole($selectedRole);
 
         Auth::login($user);
 
@@ -86,6 +96,17 @@ new #[Layout('components.layouts.auth')] class extends Component {
             autocomplete="new-password"
             placeholder="Confirma tu contraseña"
         />
+
+        <!-- Role Selection -->
+        <flux:select 
+            wire:model="role" 
+            label="Tipo de cuenta"
+            name="role"
+            required
+        >
+            <option value="user">Usuario</option>
+            <option value="admin">Administrador</option>
+        </flux:select>
 
         <div class="flex items-center justify-end">
             <flux:button variant="primary" type="submit" class="w-full">{{ __('Solicitar cuenta') }}</flux:button>
