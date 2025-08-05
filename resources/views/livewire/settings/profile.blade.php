@@ -185,14 +185,44 @@ new class extends Component {
             });
         });
     }
+
+    // Función para campos de teléfono (permite números, espacios, guiones, paréntesis y +)
+    function makePhoneOnly(selector) {
+        const inputs = document.querySelectorAll(selector);
+        inputs.forEach(input => {
+            // Prevenir teclas no válidas para teléfono
+            input.addEventListener('keypress', function(e) {
+                const char = String.fromCharCode(e.charCode);
+                const allowedChars = /[0-9\s\-()+ ]/;
+                if (!allowedChars.test(char)) {
+                    e.preventDefault();
+                }
+            });
+            
+            // Limpiar caracteres no válidos al escribir
+            input.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9\s\-()+ ]/g, '');
+            });
+            
+            // Prevenir pegar texto no válido
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+                const phoneOnly = pastedText.replace(/[^0-9\s\-()+ ]/g, '');
+                this.value = phoneOnly;
+            });
+        });
+    }
     
     // Aplicar cuando se carga la página
     document.addEventListener('DOMContentLoaded', function() {
         makeNumericOnly('input[name="document_number"]');
+        makePhoneOnly('input[name="phone"]');
     });
     
     // Aplicar cuando Livewire actualiza el DOM
     document.addEventListener('livewire:init', function() {
         makeNumericOnly('input[name="document_number"]');
+        makePhoneOnly('input[name="phone"]');
     });
 </script>
