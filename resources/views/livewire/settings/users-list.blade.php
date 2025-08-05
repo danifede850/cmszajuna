@@ -64,7 +64,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-1">Número de Documento</label>
-                    <input type="text" wire:model.defer="document_number" placeholder="Número de documento" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
+                    <input type="text" wire:model.defer="document_number" name="document_number" placeholder="Número de documento" inputmode="numeric" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
                     @error('document_number') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                 </div>
             </div>
@@ -247,13 +247,48 @@
     @endif 
 
     <script>
+        // Función para hacer campos numéricos
+        function makeNumericOnly(selector) {
+            const inputs = document.querySelectorAll(selector);
+            inputs.forEach(input => {
+                // Prevenir teclas no numéricas
+                input.addEventListener('keypress', function(e) {
+                    if (e.charCode < 48 || e.charCode > 57) {
+                        e.preventDefault();
+                    }
+                });
+                
+                // Limpiar cualquier carácter no numérico al escribir
+                input.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                });
+                
+                // Prevenir pegar texto no numérico
+                input.addEventListener('paste', function(e) {
+                    e.preventDefault();
+                    const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+                    const numericOnly = pastedText.replace(/[^0-9]/g, '');
+                    this.value = numericOnly;
+                });
+            });
+        }
+
         document.addEventListener('livewire:init', () => {
+            // Aplicar validación numérica
+            makeNumericOnly('input[name="document_number"]');
+            
+            // Scroll suave al formulario
             Livewire.on('scroll-to-form', () => {
                 document.getElementById('user-form').scrollIntoView({ 
                     behavior: 'smooth',
                     block: 'start'
                 });
             });
+        });
+        
+        // Aplicar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            makeNumericOnly('input[name="document_number"]');
         });
     </script>
 </div> 

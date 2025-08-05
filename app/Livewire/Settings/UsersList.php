@@ -27,7 +27,7 @@ class UsersList extends Component
         'password' => 'nullable|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
         'selectedRole' => 'required|exists:roles,name',
         'document_type' => 'nullable|string|in:cedula,cedula_extranjeria,pasaporte,tarjeta_identidad',
-        'document_number' => 'nullable|string|max:20',
+        'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/',
         'phone' => 'nullable|string|max:15|regex:/^[+]?[0-9\s\-()]+$/',
     ];
 
@@ -35,6 +35,7 @@ class UsersList extends Component
         'password.regex' => 'La contraseña debe contener al menos una mayúscula, una minúscula y un número.',
         'selectedRole.required' => 'Debes seleccionar un rol para el usuario.',
         'phone.regex' => 'El teléfono debe contener solo números, espacios, guiones y paréntesis.',
+        'document_number.regex' => 'El número de documento debe contener solo números.',
     ];
 
     public function mount()
@@ -104,7 +105,7 @@ class UsersList extends Component
             'password' => 'nullable|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
             'selectedRole' => 'required|exists:roles,name',
             'document_type' => 'nullable|string|in:cedula,cedula_extranjeria,pasaporte,tarjeta_identidad',
-            'document_number' => 'nullable|string|max:20',
+            'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/',
             'phone' => 'nullable|string|max:15|regex:/^[+]?[0-9\s\-()]+$/',
         ]);
         $user = User::findOrFail($this->user_id);

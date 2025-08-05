@@ -43,8 +43,10 @@ new class extends Component {
                 Rule::unique(User::class)->ignore($user->id)
             ],
             'document_type' => ['nullable', 'string', 'in:cedula,cedula_extranjeria,pasaporte,tarjeta_identidad'],
-            'document_number' => ['nullable', 'string', 'max:20'],
+            'document_number' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'phone' => ['nullable', 'string', 'max:15', 'regex:/^[+]?[0-9\s\-()]+$/'],
+        ], [
+            'document_number.regex' => 'El número de documento debe contener solo números.',
         ]);
 
         // Convert empty strings to null for enum fields
@@ -105,7 +107,7 @@ new class extends Component {
                 </div>
                 
                 <div>
-                    <flux:input wire:model="document_number" label="Número de Documento" type="text" name="document_number" autocomplete="off" />
+                    <flux:input wire:model="document_number" label="Número de Documento" type="text" name="document_number" autocomplete="off" inputmode="numeric" />
                 </div>
             </div>
             
@@ -156,3 +158,41 @@ new class extends Component {
         <livewire:settings.delete-user-form />
     </x-settings.layout>
 </section>
+
+<script>
+    // Función para hacer campos numéricos
+    function makeNumericOnly(selector) {
+        const inputs = document.querySelectorAll(selector);
+        inputs.forEach(input => {
+            // Prevenir teclas no numéricas
+            input.addEventListener('keypress', function(e) {
+                if (e.charCode < 48 || e.charCode > 57) {
+                    e.preventDefault();
+                }
+            });
+            
+            // Limpiar cualquier carácter no numérico al escribir
+            input.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+            
+            // Prevenir pegar texto no numérico
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+                const numericOnly = pastedText.replace(/[^0-9]/g, '');
+                this.value = numericOnly;
+            });
+        });
+    }
+    
+    // Aplicar cuando se carga la página
+    document.addEventListener('DOMContentLoaded', function() {
+        makeNumericOnly('input[name="document_number"]');
+    });
+    
+    // Aplicar cuando Livewire actualiza el DOM
+    document.addEventListener('livewire:init', function() {
+        makeNumericOnly('input[name="document_number"]');
+    });
+</script>
