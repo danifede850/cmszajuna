@@ -10,74 +10,8 @@
         <!-- Filtros de categorías y buscador -->
         @if(count($availableUserTypes) > 0)
             <div class="mb-6 px-4">
-                <!-- Pestañas de categorías -->
-                <div class="flex flex-wrap gap-2 mb-4">
-                    @php
-                        $stats = $this->getCategoryStats();
-                    @endphp
-                    
-                    <!-- Pestaña "Todos" -->
-                    <button 
-                        wire:click="selectCategory('all')"
-                        class="px-4 py-2 rounded-lg font-medium transition-all duration-200 {{ empty($currentUserType) ? 'bg-[#04324d] text-white shadow-md' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200' }}"
-                    >
-                        Todos los videos
-                        <span class="ml-1 px-2 py-0.5 text-xs rounded-full {{ empty($currentUserType) ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600' }}">
-                            {{ $stats['all'] }}
-                        </span>
-                    </button>
-                    
-                    <!-- Pestañas de categorías -->
-                    @foreach($availableUserTypes as $category)
-                        <button 
-                            wire:click="selectCategory('{{ $category['value'] }}')"
-                            class="px-4 py-2 rounded-lg font-medium transition-all duration-200 {{ $currentUserType === $category['value'] ? 'bg-[#04324d] text-white shadow-md' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200' }}"
-                        >
-                            {{ $category['label'] }}
-                            <span class="ml-1 px-2 py-0.5 text-xs rounded-full {{ $currentUserType === $category['value'] ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600' }}">
-                                {{ $stats[$category['value']] ?? 0 }}
-                            </span>
-                        </button>
-                    @endforeach
-                    
-                    <!-- Pestaña "Sin categoría" si hay videos sin categorizar -->
-                    @if(isset($stats['uncategorized']) && $stats['uncategorized'] > 0)
-                        <button 
-                            wire:click="selectCategory('')"
-                            class="px-4 py-2 rounded-lg font-medium transition-all duration-200 {{ $currentUserType === '' ? 'bg-gray-600 text-white shadow-md' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200' }}"
-                        >
-                            Sin categoría
-                            <span class="ml-1 px-2 py-0.5 text-xs rounded-full {{ $currentUserType === '' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600' }}">
-                                {{ $stats['uncategorized'] }}
-                            </span>
-                        </button>
-                    @endif
-                </div>
+
                 
-                <!-- Indicador de filtro activo -->
-                @if(!empty($currentUserType))
-                    <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.207A1 1 0 013 6.5V4z"></path>
-                                </svg>
-                                <span class="text-blue-800 font-medium">
-                                    Filtrando por: "{{ $currentUserType ? ucfirst($currentUserType) : 'Sin categoría' }}"
-                                </span>
-                                <span class="px-2 py-0.5 bg-blue-200 text-blue-800 rounded-full text-xs">
-                                    {{ count($filteredVideos) }} video{{ count($filteredVideos) !== 1 ? 's' : '' }}
-                                </span>
-                            </div>
-                            <button 
-                                wire:click="selectCategory('all')" 
-                                class="text-blue-600 hover:text-blue-800 text-sm underline"
-                            >
-                                Ver todos
-                            </button>
-                        </div>
-                    </div>
-                @endif
                 
                 <!-- Buscador -->
                 <div class="flex justify-end">
