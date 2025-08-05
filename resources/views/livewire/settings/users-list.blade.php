@@ -1,10 +1,4 @@
 <div>
-    <!-- Debug info -->
-    <div class="fixed top-0 right-0 bg-yellow-100 p-2 text-xs z-50">
-        showDeleteModal: {{ $showDeleteModal ? 'true' : 'false' }}<br>
-        userToDelete: {{ $userToDelete ? $userToDelete->name : 'null' }}
-    </div>
-
     <!-- Alertas/Mensajes -->
     @if($message)
         <div class="mb-4 p-4 rounded-lg {{ $messageType === 'success' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 text-red-800 border border-red-200' }}">

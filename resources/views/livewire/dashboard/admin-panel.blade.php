@@ -227,16 +227,7 @@
                     </div>
                 </div>
                 
-                <!-- Debug info temporal -->
-                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
-                    <div class="text-sm">
-                        <strong>Debug:</strong> 
-                        Total páginas: {{ $debugAllPages ?? 0 }} | 
-                        Total NavbarLinks: {{ $debugAllNavbarLinks ?? 0 }} | 
-                        NavbarLinks con páginas: {{ $debugNavbarLinksWithPages ?? 0 }} |
-                        Páginas en resultado: {{ count($recentPages) }}
-                    </div>
-                </div>
+                
                 <div class="overflow-hidden">
                     <table class="min-w-full divide-y divide-zinc-200 dark:divide-zinc-700">
                         <thead class="bg-zinc-50 dark:bg-zinc-700/30">

@@ -7,7 +7,7 @@
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
                     <!-- Botón informativo posicionado en el centro -->
-                    <div class="flex items-center" style="position: fixed;top: 20%;left: 45%;z-index: 20;">
+                    <div class="flex items-center" style="position: fixed;top: 17.5%;left: 45%;z-index: 20;">
                         <!-- Círculo verde con icono -->
                         <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center absolute left-[-17px]">
                             @if(!empty($content['selectedZajunaIcon']))
