@@ -47,6 +47,11 @@ new class extends Component {
             'phone' => ['nullable', 'string', 'max:15', 'regex:/^[+]?[0-9\s\-()]+$/'],
         ]);
 
+        // Convert empty strings to null for enum fields
+        $validated['document_type'] = $validated['document_type'] ?: null;
+        $validated['document_number'] = $validated['document_number'] ?: null;
+        $validated['phone'] = $validated['phone'] ?: null;
+        
         $user->fill($validated);
 
         if ($user->isDirty('email')) {

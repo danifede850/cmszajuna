@@ -65,9 +65,9 @@ class UsersList extends Component
             'name' => $this->name,
             'email' => $this->email,
             'password' => bcrypt($this->password ?: 'password'),
-            'document_type' => $this->document_type,
-            'document_number' => $this->document_number,
-            'phone' => $this->phone,
+            'document_type' => $this->document_type ?: null,
+            'document_number' => $this->document_number ?: null,
+            'phone' => $this->phone ?: null,
         ]);
         
         if ($this->selectedRole) {
@@ -111,9 +111,9 @@ class UsersList extends Component
         $data = [
             'name' => $this->name,
             'email' => $this->email,
-            'document_type' => $this->document_type,
-            'document_number' => $this->document_number,
-            'phone' => $this->phone,
+            'document_type' => $this->document_type ?: null,
+            'document_number' => $this->document_number ?: null,
+            'phone' => $this->phone ?: null,
         ];
         if ($this->password) {
             $data['password'] = bcrypt($this->password);
