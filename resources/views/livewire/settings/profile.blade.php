@@ -87,9 +87,9 @@ new class extends Component {
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <x-settings.layout heading="{{ __('Profile') }}" subheading="{{ __('Update your personal information') }}">
+    <x-settings.layout heading="{{ __('Profile') }}" subheading="{{ __('Actualiza tu información personal') }}">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
-            <flux:input wire:model="name" label="{{ __('Name') }}" type="text" name="name" required autofocus autocomplete="name" />
+            <flux:input wire:model="name" label="{{ __('Nombre') }}" type="text" name="name" required autofocus autocomplete="name" />
 
             <div>
                 <flux:input wire:model="email" label="{{ __('Email') }}" type="email" name="email" required autocomplete="email" />
@@ -139,8 +139,8 @@ new class extends Component {
             </div>
 
             <div class="flex items-center gap-4">
-                <div class="flex items-center justify-end">
-                    <flux:button variant="primary" type="submit" class="w-full">{{ __('Save') }}</flux:button>
+                <div class="flex items-center justify-end gap-4 ">
+                    <flux:button variant="primary" type="submit" class="w-full">{{ __('Guardar') }}</flux:button>
                 </div>
 
                 <x-action-message class="me-3" on="profile-updated">
