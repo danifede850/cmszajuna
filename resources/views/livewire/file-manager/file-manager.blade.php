@@ -611,10 +611,10 @@
                             wire:model="fileUpload"
                             x-ref="fileInput"
                             class="w-full text-sm px-3 py-2 border rounded-lg dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                            accept="image/*,.webp,video/*,audio/*,.pdf,.zip,.rar,.doc,.docx,.xls,.xlsx,.txt"
+                            accept="image/*,.webp,video/*,.mp4,.webm,.ogg,.mov,.avi,.wmv,.flv,.m4v,.mkv,audio/*,.pdf,.zip,.rar,.doc,.docx,.xls,.xlsx,.txt"
                         >
                         <div class="mt-2 text-xs text-gray-500 dark:text-zinc-400">
-                            Formatos soportados: Imágenes (JPG, PNG, GIF, WebP, SVG), videos (MP4, WebM, OGG, MOV, AVI, WMV), documentos, archivos comprimidos (máx. 50MB)
+                            Formatos soportados: Imágenes (JPG, PNG, GIF, WebP, SVG), Videos (MP4, WebM, OGG, MOV, AVI, WMV, FLV, M4V, MKV), Audio, documentos, archivos comprimidos (máx. 100MB)
                         </div>
                         @error('fileUpload') 
                             <span class="text-red-500 text-xs block mt-1">{{ $message }}</span> 
@@ -660,10 +660,10 @@
                             wire:model="multipleFiles"
                             multiple
                             class="w-full text-sm px-3 py-2 border rounded-lg dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                            accept="image/*,.webp,video/*,audio/*,.pdf,.zip,.rar,.doc,.docx,.xls,.xlsx,.txt"
+                            accept="image/*,.webp,video/*,.mp4,.webm,.ogg,.mov,.avi,.wmv,.flv,.m4v,.mkv,audio/*,.pdf,.zip,.rar,.doc,.docx,.xls,.xlsx,.txt"
                         >
                         <div class="mt-2 text-xs text-gray-500 dark:text-zinc-400">
-                            Puedes seleccionar múltiples archivos a la vez. Mantén presionado Ctrl (Cmd en Mac) para seleccionar varios archivos. Se recomienda WebP para mejor compresión.
+                            Puedes seleccionar múltiples archivos a la vez. Mantén presionado Ctrl (Cmd en Mac) para seleccionar varios archivos. Soporta videos hasta 100MB.
                         </div>
                         @error('multipleFiles') 
                             <span class="text-red-500 text-xs block mt-1">{{ $message }}</span> 

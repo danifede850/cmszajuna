@@ -152,14 +152,30 @@ class Youtube extends Component
     public function updatedLocalVideoFile()
     {
         $this->validate([
-            'localVideoFile' => 'file|mimes:mp4,webm,ogg,avi,mov,wmv,flv,m4v|max:51200', // Máximo 50MB
+            'localVideoFile' => 'file|mimes:mp4,webm,ogg,avi,mov,wmv,flv,m4v|max:102400', // Aumentado a 100MB
         ]);
 
         if ($this->localVideoFile) {
-            $path = FileUpload::storeWithOriginalName($this->localVideoFile, 'videos', 'public');
-            $this->src = $path; // Guardar solo el path relativo
-            $this->videoType = 'local';
-            $this->hasChanges = true;
+            try {
+                $path = FileUpload::storeWithOriginalName($this->localVideoFile, 'videos', 'public');
+                
+                if (!$path) {
+                    throw new \Exception('Error al guardar el archivo');
+                }
+                
+                // Convertir el path relativo a URL completa
+                $this->src = Storage::disk('public')->url($path);
+                $this->videoType = 'local';
+                $this->hasChanges = true;
+                
+                // Limpiar el archivo temporal
+                $this->localVideoFile = null;
+                
+                session()->flash('video-success', 'Video subido correctamente');
+                
+            } catch (\Exception $e) {
+                $this->addError('localVideoFile', 'Error al subir el video: ' . $e->getMessage());
+            }
         }
     }
     
@@ -239,11 +255,9 @@ class Youtube extends Component
             $finalSrc = $this->src;
         }
         
-        // Determinar el tipo correcto para guardar
-        $type = $this->videoType === 'local' ? 'video' : 'youtube';
-        
+        // Mantener el tipo como 'youtube' independientemente del tipo de video
         $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'type' => $type,
+            'type' => 'youtube', // Siempre mantener como youtube
             'src' => $finalSrc,
             'title' => $this->title,
             'colspan' => $this->colspan,

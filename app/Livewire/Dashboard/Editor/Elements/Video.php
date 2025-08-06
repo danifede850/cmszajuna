@@ -264,13 +264,10 @@ class Video extends Component
                 throw new \Exception('No se seleccionó ningún video');
             }
 
-            $this->videoUrl = $url;
             $this->selectedVideoFromManager = $url;
-            $this->content['src'] = $url;
             $this->showFileManager = false;
-            $this->hasChanges = true;
 
-            session()->flash('video-success', 'Video seleccionado correctamente');
+            session()->flash('video-success', 'Video seleccionado correctamente del gestor');
 
         } catch (\Exception $e) {
             $this->addError('videoFile', $e->getMessage());
@@ -354,6 +351,8 @@ class Video extends Component
             }
         } elseif ($this->selectedVideoFromManager) {
             $videoUrl = $this->selectedVideoFromManager;
+        } elseif (!empty($this->newVideoUrl)) {
+            $videoUrl = $this->newVideoUrl;
         } else {
             // Si no hay archivo ni selección del gestor, mostrar error y no agregar
             $this->addError('newVideoFile', 'Debes subir un archivo de video o seleccionar uno del gestor.');

@@ -217,31 +217,57 @@ class FileManager extends Component
     public function uploadFile()
     {
         try {
+            \Log::info('FileManager: Iniciando uploadFile', [
+                'fileUpload_exists' => !is_null($this->fileUpload),
+                'currentPath' => $this->currentPath,
+                'disk' => $this->disk
+            ]);
+            
+            // Validación más específica para videos
             $validatedData = $this->validate([
-                'fileUpload' => 'required|file|max:51200', // Aumentado a 50MB máximo para soportar videos
+                'fileUpload' => 'required|file|max:102400', // Aumentado a 100MB para videos
             ], [
                 'fileUpload.required' => 'Debes seleccionar un archivo para subir.',
                 'fileUpload.file' => 'El elemento seleccionado debe ser un archivo válido.',
-                'fileUpload.max' => 'El archivo no debe superar los 50MB.',
+                'fileUpload.max' => 'El archivo no debe superar los 100MB.',
             ]);
             
             if (!$this->fileUpload) {
+                \Log::error('FileManager: fileUpload es null después de validación');
                 $this->addError('fileUpload', 'No se pudo procesar el archivo seleccionado.');
                 return;
             }
             
             $filename = $this->fileUpload->getClientOriginalName();
-            $extension = pathinfo($filename, PATHINFO_EXTENSION);
+            $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
             $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
             
-            // Verificar si es un video y validar el formato
+            // Obtener información del archivo
             $mimeType = $this->fileUpload->getMimeType();
-            $isVideo = str_starts_with($mimeType, 'video/');
+            $fileSize = $this->fileUpload->getSize();
+            
+            // Log para debugging
+            \Log::info('Subiendo archivo', [
+                'filename' => $filename,
+                'extension' => $extension,
+                'mime_type' => $mimeType,
+                'size' => $fileSize,
+                'path' => $path
+            ]);
+            
+            // Verificar si es un video y validar el formato
+            $isVideo = str_starts_with($mimeType, 'video/') || in_array($extension, ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv', 'flv', 'm4v', 'mkv']);
             
             if ($isVideo) {
-                $allowedVideoFormats = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv'];
-                if (!in_array(strtolower($extension), $allowedVideoFormats)) {
-                    $this->addError('fileUpload', 'Formato de video no soportado. Use: mp4, webm, ogg, mov, avi o wmv');
+                $allowedVideoFormats = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv', 'flv', 'm4v', 'mkv'];
+                if (!in_array($extension, $allowedVideoFormats)) {
+                    $this->addError('fileUpload', 'Formato de video no soportado. Use: ' . implode(', ', $allowedVideoFormats));
+                    return;
+                }
+                
+                // Verificar tamaño específico para videos (100MB)
+                if ($fileSize > 104857600) { // 100MB en bytes
+                    $this->addError('fileUpload', 'Los videos no pueden superar los 100MB. Tamaño actual: ' . $this->formatSize($fileSize));
                     return;
                 }
             }
@@ -252,22 +278,39 @@ class FileManager extends Component
             }
             
             // Intentar guardar el archivo
-            $this->fileUpload->storeAs($this->currentPath, $filename, $this->disk);
+            $storedPath = $this->fileUpload->storeAs($this->currentPath, $filename, $this->disk);
             
             // Verificar que el archivo se guardó correctamente
-            if (!Storage::disk($this->disk)->exists($path)) {
-                throw new \Exception('El archivo no se pudo guardar correctamente');
+            if (!$storedPath || !Storage::disk($this->disk)->exists($path)) {
+                throw new \Exception('El archivo no se pudo guardar correctamente en: ' . $path);
             }
+            
+            // Verificar el tamaño del archivo guardado
+            $savedSize = Storage::disk($this->disk)->size($path);
+            \Log::info('Archivo guardado', [
+                'stored_path' => $storedPath,
+                'final_path' => $path,
+                'saved_size' => $savedSize,
+                'original_size' => $fileSize
+            ]);
             
             // Limpiar el fileUpload después de subir correctamente
             $this->reset('fileUpload');
             $this->refreshFiles();
             
             // Notificar éxito y cerrar modal
-            $this->dispatch('file-uploaded', ['message' => 'Archivo subido correctamente']);
+            $message = $isVideo ? 'Video subido correctamente' : 'Archivo subido correctamente';
+            $this->dispatch('file-uploaded', ['message' => $message]);
             $this->dispatch('close-upload-modal');
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Re-lanzar errores de validación para que se muestren correctamente
+            throw $e;
         } catch (\Exception $e) {
+            \Log::error('Error al subir archivo', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             $this->addError('fileUpload', 'Error al subir el archivo: ' . $e->getMessage());
         }
     }
@@ -279,11 +322,11 @@ class FileManager extends Component
             $this->uploadProgress = [];
             
             $validatedData = $this->validate([
-                'multipleFiles.*' => 'required|file|max:51200', // 50MB máximo por archivo
+                'multipleFiles.*' => 'required|file|max:102400', // Aumentado a 100MB para videos
             ], [
                 'multipleFiles.*.required' => 'Todos los archivos son requeridos.',
                 'multipleFiles.*.file' => 'Todos los elementos deben ser archivos válidos.',
-                'multipleFiles.*.max' => 'Ningún archivo debe superar los 50MB.',
+                'multipleFiles.*.max' => 'Ningún archivo debe superar los 100MB.',
             ]);
             
             if (empty($this->multipleFiles)) {
@@ -299,13 +342,17 @@ class FileManager extends Component
             foreach ($this->multipleFiles as $index => $file) {
                 try {
                     $filename = $file->getClientOriginalName();
-                    $extension = pathinfo($filename, PATHINFO_EXTENSION);
+                    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
                     $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
+                    
+                    // Obtener información del archivo
+                    $mimeType = $file->getMimeType();
+                    $fileSize = $file->getSize();
                     
                     // Verificar formato si es imagen (para modo selector de imágenes)
                     if ($this->fileManagerMode === 'selector') {
                         $allowedImageFormats = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
-                        if (!in_array(strtolower($extension), $allowedImageFormats)) {
+                        if (!in_array($extension, $allowedImageFormats)) {
                             $errorMessages[] = "El archivo {$filename} no es una imagen válida.";
                             $errorCount++;
                             continue;
@@ -313,13 +360,19 @@ class FileManager extends Component
                     }
                     
                     // Verificar si es un video y validar el formato
-                    $mimeType = $file->getMimeType();
-                    $isVideo = str_starts_with($mimeType, 'video/');
+                    $isVideo = str_starts_with($mimeType, 'video/') || in_array($extension, ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv', 'flv', 'm4v', 'mkv']);
                     
                     if ($isVideo) {
-                        $allowedVideoFormats = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv'];
-                        if (!in_array(strtolower($extension), $allowedVideoFormats)) {
-                            $errorMessages[] = "Formato de video no soportado para {$filename}. Use: mp4, webm, ogg, mov, avi o wmv";
+                        $allowedVideoFormats = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv', 'flv', 'm4v', 'mkv'];
+                        if (!in_array($extension, $allowedVideoFormats)) {
+                            $errorMessages[] = "Formato de video no soportado para {$filename}. Use: " . implode(', ', $allowedVideoFormats);
+                            $errorCount++;
+                            continue;
+                        }
+                        
+                        // Verificar tamaño específico para videos (100MB)
+                        if ($fileSize > 104857600) { // 100MB en bytes
+                            $errorMessages[] = "El video {$filename} supera los 100MB permitidos. Tamaño: " . $this->formatSize($fileSize);
                             $errorCount++;
                             continue;
                         }
@@ -331,10 +384,10 @@ class FileManager extends Component
                     }
                     
                     // Intentar guardar el archivo
-                    $file->storeAs($this->currentPath, $filename, $this->disk);
+                    $storedPath = $file->storeAs($this->currentPath, $filename, $this->disk);
                     
                     // Verificar que el archivo se guardó correctamente
-                    if (!Storage::disk($this->disk)->exists($path)) {
+                    if (!$storedPath || !Storage::disk($this->disk)->exists($path)) {
                         throw new \Exception('El archivo no se pudo guardar correctamente');
                     }
                     
