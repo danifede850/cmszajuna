@@ -245,7 +245,8 @@
                 <div class="relative">
                     <input 
                         type="text" 
-                        wire:model.live.debounce.500ms="searchTerm" 
+                        wire:model="searchTerm"
+                        wire:keyup.debounce.500ms="performSearch"
                         placeholder="Buscar..."
                         class="w-full text-sm rounded border-gray-300 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 pl-8 py-1"
                     >

@@ -38,6 +38,24 @@ class FileManager extends Component
         'fileDeleted' => 'refreshFiles',
         'directoryCreated' => 'refreshFiles',
     ];
+    
+    public function updatedSearchTerm()
+    {
+        \Log::info('FileManager: Búsqueda actualizada', [
+            'searchTerm' => $this->searchTerm,
+            'currentPath' => $this->currentPath
+        ]);
+        $this->refreshFiles();
+    }
+    
+    public function performSearch()
+    {
+        \Log::info('FileManager: Ejecutando búsqueda', [
+            'searchTerm' => $this->searchTerm,
+            'currentPath' => $this->currentPath
+        ]);
+        $this->refreshFiles();
+    }
 
     public function mount($path = '', $fileManagerMode = 'normal')
     {
@@ -111,6 +129,19 @@ class FileManager extends Component
                     'path' => $path,
                     'last_modified' => 0, // Los directorios no tienen esta propiedad directamente
                 ];
+            }
+            
+            // Aplicar filtro de búsqueda si existe
+            if (!empty($this->searchTerm)) {
+                $searchTerm = strtolower(trim($this->searchTerm));
+                
+                $this->files = array_filter($this->files, function($file) use ($searchTerm) {
+                    return Str::contains(strtolower($file['name']), $searchTerm);
+                });
+                
+                $this->directories = array_filter($this->directories, function($dir) use ($searchTerm) {
+                    return Str::contains(strtolower($dir['name']), $searchTerm);
+                });
             }
             
             $this->sortItems();
@@ -545,20 +576,7 @@ class FileManager extends Component
         return round($size, 2) . ' ' . $units[$i];
     }
 
-    public function search()
-    {
-        $this->refreshFiles();
-        
-        if (!empty($this->searchTerm)) {
-            $this->files = array_filter($this->files, function($file) {
-                return Str::contains(strtolower($file['name']), strtolower($this->searchTerm));
-            });
-            
-            $this->directories = array_filter($this->directories, function($dir) {
-                return Str::contains(strtolower($dir['name']), strtolower($this->searchTerm));
-            });
-        }
-    }
+
     
     public function toggleViewMode()
     {

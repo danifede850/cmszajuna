@@ -81,7 +81,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <!-- Email Address -->
             <flux:input
                 wire:model="email"
-                label="{{ __('Email address') }}"
+                label="{{ __('correo') }}"
                 type="email"
                 name="email"
                 required
@@ -93,7 +93,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <div class="relative">
                 <flux:input
                     wire:model="password"
-                    label="{{ __('Password') }}"
+                    label="{{ __('Contraseña') }}"
                     type="password"
                     name="password"
                     required
@@ -102,12 +102,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
                 />
                 @if (Route::has('password.request'))
                     <flux:link class="absolute right-0 top-0 text-sm" href="{{ route('password.request') }}" wire:navigate>
-                        {{ __('Forgot your password?') }}
+                        {{ __('Olvidaste tu contraseña?') }}
                     </flux:link>
                 @endif
             </div>
             <!-- Remember Me -->
-            <flux:checkbox wire:model="remember" label="{{ __('Remember me') }}" />
+            <flux:checkbox wire:model="remember" label="{{ __('Recuerdame') }}" />
             <div class="flex items-center justify-end">
                 <flux:button variant="primary" type="submit" class="w-full">{{ __('Ingresar al CMS') }}</flux:button>
             </div>
