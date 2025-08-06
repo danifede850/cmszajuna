@@ -95,7 +95,7 @@ new class extends Component {
                 <flux:input wire:model="email" label="{{ __('Email') }}" type="email" name="email" required autocomplete="email" />
             
             <!-- Campos de Documento de Identidad -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
                 <div>
                     <flux:select wire:model="document_type" label="Tipo de Documento" placeholder="Seleccionar tipo">
                         <option value="">Seleccionar tipo</option>
