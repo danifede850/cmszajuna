@@ -87,4 +87,15 @@ return [
         'sanitize_html' => env('CMS_SANITIZE_HTML', true),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Registration Settings
+    |--------------------------------------------------------------------------
+    |
+    | Configuraciones para el registro de usuarios
+    |
+    */
+
+    'admin_registration_password' => env('CMS_ADMIN_REGISTRATION_PASSWORD', 'admin123'),
+
 ]; 

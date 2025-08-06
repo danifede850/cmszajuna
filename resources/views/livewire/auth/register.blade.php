@@ -14,6 +14,37 @@ new #[Layout('components.layouts.auth')] class extends Component {
     public string $password = '';
     public string $password_confirmation = '';
     public string $role = 'user';
+    
+    // Nuevas propiedades para validación de admin
+    public string $adminPassword = '';
+    public bool $adminPasswordValidated = false;
+
+    /**
+     * Validar contraseña de administrador
+     */
+    public function validateAdminPassword(): void
+    {
+        $this->validate([
+            'adminPassword' => ['required', 'string'],
+        ]);
+
+        // Verificar si la contraseña coincide con la configurada
+        if ($this->adminPassword === config('cms.admin_registration_password', 'admin123')) {
+            $this->adminPasswordValidated = true;
+            $this->adminPassword = ''; // Limpiar la contraseña por seguridad
+        } else {
+            $this->addError('adminPassword', 'Contraseña de administrador incorrecta.');
+        }
+    }
+
+    /**
+     * Volver al paso de validación de admin
+     */
+    public function backToAdminValidation(): void
+    {
+        $this->adminPasswordValidated = false;
+        $this->reset(['name', 'email', 'password', 'password_confirmation', 'role']);
+    }
 
     /**
      * Handle an incoming registration request.
@@ -51,75 +82,106 @@ new #[Layout('components.layouts.auth')] class extends Component {
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <x-auth-header title="Solicitar acceso al CMS" description="Completa tus datos para solicitar una cuenta de administrador" />
+    @if(!$adminPasswordValidated)
+        <!-- Paso 1: Validación de contraseña de administrador -->
+        <x-auth-header title="Acceso Restringido" description="Ingresa la contraseña de administrador para solicitar una cuenta" />
 
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+        <form wire:submit="validateAdminPassword" class="flex flex-col gap-6">
+            <!-- Admin Password -->
+            <flux:input
+                wire:model="adminPassword"
+                label="Contraseña de Administrador"
+                type="password"
+                name="adminPassword"
+                required
+                autofocus
+                placeholder="Ingresa la contraseña de administrador"
+            />
 
-    <form wire:submit="register" class="flex flex-col gap-6">
-        <!-- Name -->
-        <flux:input
-            wire:model="name"
-            label="{{ __('Name') }}"
-            type="text"
-            name="name"
-            required
-            autofocus
-            autocomplete="name"
-            placeholder="Nombre completo"
-        />
+            <div class="flex items-center justify-end">
+                <flux:button variant="primary" type="submit" class="w-full">Validar Acceso</flux:button>
+            </div>
+        </form>
 
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            label="{{ __('Email address') }}"
-            type="email"
-            name="email"
-            required
-            autocomplete="username"
-            placeholder="tu@correo.com"
-        />
-
-        <!-- Password -->
-        <flux:input
-            wire:model="password"
-            label="{{ __('Password') }}"
-            type="password"
-            name="password"
-            required
-            autocomplete="new-password"
-            placeholder="Mínimo 8 caracteres"
-        />
-
-        <!-- Confirm Password -->
-        <flux:input
-            wire:model="password_confirmation"
-            label="{{ __('Confirm Password') }}"
-            type="password"
-            name="password_confirmation"
-            required
-            autocomplete="new-password"
-            placeholder="Confirma tu contraseña"
-        />
-
-        <!-- Role Selection -->
-        <flux:select 
-            wire:model="role" 
-            label="Tipo de cuenta"
-            name="role"
-            required
-        >
-            <option value="user">Usuario</option>
-            <option value="admin">Administrador</option>
-        </flux:select>
-
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Solicitar cuenta') }}</flux:button>
+        <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
+            ¿Ya tienes una cuenta?
+            <flux:link href="{{ route('login') }}" wire:navigate>Iniciar sesión</flux:link>
         </div>
-    </form>
+    @else
+        <!-- Paso 2: Formulario de registro -->
+        <x-auth-header title="Solicitar acceso al CMS" description="Completa tus datos para solicitar una cuenta de administrador" />
 
-    <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
-        ¿Ya tienes una cuenta?
-        <flux:link href="{{ route('login') }}" wire:navigate>Iniciar sesión</flux:link>
-    </div>
+        <!-- Session Status -->
+        <x-auth-session-status class="text-center" :status="session('status')" />
+
+        <form wire:submit="register" class="flex flex-col gap-6">
+            <!-- Name -->
+            <flux:input
+                wire:model="name"
+                label="{{ __('Name') }}"
+                type="text"
+                name="name"
+                required
+                autofocus
+                autocomplete="name"
+                placeholder="Nombre completo"
+            />
+
+            <!-- Email Address -->
+            <flux:input
+                wire:model="email"
+                label="{{ __('Email address') }}"
+                type="email"
+                name="email"
+                required
+                autocomplete="username"
+                placeholder="tu@correo.com"
+            />
+
+            <!-- Password -->
+            <flux:input
+                wire:model="password"
+                label="{{ __('Password') }}"
+                type="password"
+                name="password"
+                required
+                autocomplete="new-password"
+                placeholder="Mínimo 8 caracteres"
+            />
+
+            <!-- Confirm Password -->
+            <flux:input
+                wire:model="password_confirmation"
+                label="{{ __('Confirm Password') }}"
+                type="password"
+                name="password_confirmation"
+                required
+                autocomplete="new-password"
+                placeholder="Confirma tu contraseña"
+            />
+
+            <!-- Role Selection -->
+            <flux:select 
+                wire:model="role" 
+                label="Tipo de cuenta"
+                name="role"
+                required
+            >
+                <option value="user">Usuario</option>
+                <option value="admin">Administrador</option>
+            </flux:select>
+
+            <div class="flex items-center justify-end gap-3">
+                <flux:button variant="ghost" type="button" wire:click="backToAdminValidation">
+                    Volver
+                </flux:button>
+                <flux:button variant="primary" type="submit" class="flex-1">{{ __('Solicitar cuenta') }}</flux:button>
+            </div>
+        </form>
+
+        <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
+            ¿Ya tienes una cuenta?
+            <flux:link href="{{ route('login') }}" wire:navigate>Iniciar sesión</flux:link>
+        </div>
+    @endif
 </div>
