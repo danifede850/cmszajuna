@@ -146,7 +146,7 @@
             <div class="bg-white dark:bg-zinc-800 rounded-xl overflow-hidden">
                 <div class="flex items-center justify-between p-3">
                     <h2 class="text-xl font-semibold text-zinc-900 dark:text-white">Usuarios Activos</h2>
-                    <flux:button variant="ghost" size="sm">Administrar</flux:button>
+                    <flux:button variant="ghost" size="sm" href="{{ route('settings.users') }}" wire:navigate>Administrar</flux:button>
                 </div>
                 <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
                     @forelse($users as $user)

@@ -286,6 +286,7 @@
                             <div 
                                 class="border border-gray-200 dark:border-zinc-700 rounded p-2 flex flex-col items-center hover:bg-gray-50 dark:hover:bg-zinc-700 cursor-pointer transition-colors dark:text-zinc-100"
                                 :class="{'border-blue-500 bg-blue-50 dark:bg-blue-900/20': $wire.selectedFiles.includes('{{ $directory['path'] }}/')}"
+                                wire:click="navigateTo('{{ $directory['path'] }}')"
                             >
                                 <div class="relative">
                                     <i class="fas fa-folder text-xl text-yellow-400"></i>
@@ -299,10 +300,7 @@
                                         ></i>
                                     </div>
                                 </div>
-                                <div 
-                                    class="mt-1 text-center w-full truncate text-xs"
-                                    wire:click="navigateTo('{{ $directory['path'] }}')"
-                                >
+                                <div class="mt-1 text-center w-full truncate text-xs">
                                     {{ $directory['name'] }}
                                 </div>
                             </div>
@@ -471,8 +469,10 @@
                         <tbody class="bg-white dark:bg-zinc-800 divide-y divide-gray-200 dark:divide-zinc-700">
                             <!-- Directorios -->
                             @foreach($directories as $directory)
-                                <tr class="hover:bg-gray-50 dark:hover:bg-zinc-700 dark:text-zinc-100 text-xs" :class="{'bg-blue-50 dark:bg-blue-900/20': $wire.selectedFiles.includes('{{ $directory['path'] }}/')}">
-                                    <td class="px-2 py-1">
+                                <tr class="hover:bg-gray-50 dark:hover:bg-zinc-700 dark:text-zinc-100 text-xs cursor-pointer" 
+                                    :class="{'bg-blue-50 dark:bg-blue-900/20': $wire.selectedFiles.includes('{{ $directory['path'] }}/')}"
+                                    wire:click="navigateTo('{{ $directory['path'] }}')">
+                                    <td class="px-2 py-1" wire:click.stop>
                                         <input 
                                             type="checkbox" 
                                             class="rounded border-gray-300 dark:border-zinc-600 dark:bg-zinc-800 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
@@ -483,10 +483,7 @@
                                     <td class="px-2 py-1">
                                         <div class="flex items-center">
                                             <i class="fas fa-folder text-yellow-400 mr-1"></i>
-                                            <span 
-                                                class="font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                                                wire:click="navigateTo('{{ $directory['path'] }}')"
-                                            >
+                                            <span class="font-medium text-blue-600 dark:text-blue-400">
                                                 {{ $directory['name'] }}
                                             </span>
                                         </div>
