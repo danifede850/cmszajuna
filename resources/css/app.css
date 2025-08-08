@@ -236,7 +236,7 @@ select:focus[data-flux-control] {
 
 /* Prevenir desbordamiento en contenedores grid */
 .grid[class*="grid-cols-"] {
-    overflow: hidden;
+    overflow-y: auto;
 }
 
 .boton-fijo-inferior {

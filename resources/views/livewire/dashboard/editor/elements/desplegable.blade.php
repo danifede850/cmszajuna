@@ -748,9 +748,35 @@
                         </div>
                         
                         <!-- Grid de iconos -->
-                        <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-3 max-h-80 overflow-y-auto">
+                        <div class="icon-grid grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-4 max-h-96 overflow-y-auto p-2" 
+                             style="scrollbar-width: thin; scrollbar-color: #9ca3af #e5e7eb;">
+                            <style>
+                                .icon-grid::-webkit-scrollbar {
+                                    width: 8px;
+                                }
+                                .icon-grid::-webkit-scrollbar-track {
+                                    background: #e5e7eb;
+                                    border-radius: 4px;
+                                }
+                                .icon-grid::-webkit-scrollbar-thumb {
+                                    background: #9ca3af;
+                                    border-radius: 4px;
+                                }
+                                .icon-grid::-webkit-scrollbar-thumb:hover {
+                                    background: #6b7280;
+                                }
+                                .dark .icon-grid::-webkit-scrollbar-track {
+                                    background: #374151;
+                                }
+                                .dark .icon-grid::-webkit-scrollbar-thumb {
+                                    background: #6b7280;
+                                }
+                                .dark .icon-grid::-webkit-scrollbar-thumb:hover {
+                                    background: #9ca3af;
+                                }
+                            </style>
                             @foreach($availableZajunaIcons as $iconClass)
-                                <div class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900" 
+                                <div class="group cursor-pointer p-4 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 hover:shadow-md" 
                                      @if($showIconSelector === 'pdf')
                                          wire:click="selectPdfIcon('{{ $iconClass }}'); $set('showIconSelector', null);"
                                      @elseif($showIconSelector === 'video')
@@ -758,11 +784,11 @@
                                      @elseif($showIconSelector === 'offer')
                                          wire:click="selectOfferIcon('{{ $iconClass }}'); $set('showIconSelector', null);"
                                      @endif
-                                     style="pointer-events: auto;">
-                                    <div class="flex flex-col items-center gap-2" style="pointer-events: none;">
-                                        <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400" 
-                                           style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
-                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" style="pointer-events: none;">
+                                     style="pointer-events: auto; min-height: 80px;">
+                                    <div class="flex flex-col items-center justify-center gap-2 h-full" style="pointer-events: none;">
+                                        <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200" 
+                                           style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
+                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200 leading-tight" style="pointer-events: none; word-break: break-word;">
                                             {{ str_replace('zicon-', '', $iconClass) }}
                                         </span>
                                     </div>
