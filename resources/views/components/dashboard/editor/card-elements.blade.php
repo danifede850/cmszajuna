@@ -190,7 +190,7 @@
         <!-- Modal de eliminación posicionado fuera del área de botones -->
         <flux:modal name="delete-element-{{ $content['id'] }}" class="min-w-[22rem]">
             <div class="space-y-6">
-                <div>
+                <div class="p-4">
                     <flux:heading size="lg">¿Estás seguro de querer eliminar este elemento?</flux:heading>
                     <flux:text class="mt-2">
                         <p>Esta acción no se puede revertir.</p>

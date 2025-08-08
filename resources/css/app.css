@@ -415,26 +415,23 @@ select:focus[data-flux-control] {
 
 /* Botón inferior mejorado */
 .boton-fijo-inferior-mejorado {
-    position: fixed;
+    
     bottom: 24px;
+
     left: 0;
     width: 100%;
     display: flex;
     justify-content: center;
     z-index: 9999;
     pointer-events: none;
-    animation: slideInUp 0.3s ease-out;
 }
 
 .boton-fijo-inferior-mejorado>* {
     pointer-events: auto;
     position: relative;
     z-index: 10000;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     border: none;
     border-radius: 16px;
-    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     min-width: 56px;
     min-height: 56px;
     display: flex;
@@ -446,11 +443,7 @@ select:focus[data-flux-control] {
     backdrop-filter: blur(10px);
 }
 
-.boton-fijo-inferior-mejorado>*:hover {
-    transform: scale(1.05) translateY(-4px);
-    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-}
+
 
 .boton-fijo-inferior-mejorado>*:active {
     transform: scale(0.95);

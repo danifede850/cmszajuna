@@ -175,7 +175,9 @@ class NavbarManager extends Component
             $rules['newItemUrl'] = 'required';
         }
         
-        $this->validate($rules);
+        $this->validate($rules, [
+            'newItemUrl.required' => 'La URL es obligatoria.',
+        ]);
         
         if ($this->newItemType === 'url') {
             $url = $this->newItemUrl;

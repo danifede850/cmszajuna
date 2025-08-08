@@ -32,7 +32,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <flux:input 
-                                label="Etiqueta" 
+                                label="Etiqueta *" 
                                 placeholder="Ej: Inicio, Quiénes somos, etc." 
                                 wire:model="newItemLabel" 
                                 required
@@ -57,7 +57,7 @@
                             
                             @if($newItemType === 'url')
                                 <flux:input 
-                                    label="URL" 
+                                    label="URL *" 
                                     placeholder="Ej: /, /about, https://ejemplo.com" 
                                     wire:model="newItemUrl" 
                                 />

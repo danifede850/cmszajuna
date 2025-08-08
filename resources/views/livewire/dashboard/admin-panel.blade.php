@@ -19,10 +19,7 @@
                 </div>
                 @endif
                 
-                <flux:button variant="ghost" icon="arrow-path" class="relative">
-                    <span class="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-green-500"></span>
-                    Actualizar
-                </flux:button>
+             
             </div>
         </div>
     </div>
