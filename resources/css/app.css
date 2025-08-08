@@ -6,7 +6,8 @@
 @import url('/zajunaicons/style-fixed.css');
 
 /* Estilos adicionales para iconos Zajuna */
-[class^="zicon-"], [class*=" zicon-"] {
+[class^="zicon-"],
+[class*=" zicon-"] {
     font-family: 'zajunaicons' !important;
     speak: never;
     font-style: normal !important;
@@ -15,7 +16,7 @@
     text-transform: none !important;
     line-height: 1 !important;
     display: inline-block;
-    
+
     /* Better Font Rendering */
     -webkit-font-smoothing: antialiased !important;
     -moz-osx-font-smoothing: grayscale !important;
@@ -82,11 +83,25 @@ select:focus[data-flux-control] {
 }
 
 @keyframes ring {
-    0% { transform: rotate(0deg); }
-    25% { transform: rotate(15deg); }
-    50% { transform: rotate(0deg); }
-    75% { transform: rotate(-15deg); }
-    100% { transform: rotate(0deg); }
+    0% {
+        transform: rotate(0deg);
+    }
+
+    25% {
+        transform: rotate(15deg);
+    }
+
+    50% {
+        transform: rotate(0deg);
+    }
+
+    75% {
+        transform: rotate(-15deg);
+    }
+
+    100% {
+        transform: rotate(0deg);
+    }
 }
 
 .grid-cols-2 {
@@ -239,6 +254,51 @@ select:focus[data-flux-control] {
     overflow-y: auto;
 }
 
+/* Prevenir desbordamiento en elementos con colspan */
+[class*="col-span-"] {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Contenedores de elementos del editor */
+[class*="col-span-"]>* {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    hyphens: auto;
+}
+
+/* Específico para elementos desplegables */
+[class*="col-span-"] .space-y-2,
+[class*="col-span-"] .space-y-4,
+[class*="col-span-"] .space-y-6 {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+/* Prevenir desbordamiento en contenido de desplegables */
+[class*="col-span-"] .p-4,
+[class*="col-span-"] .p-3,
+[class*="col-span-"] .p-6 {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Asegurar que los elementos flex no se desborden */
+[class*="col-span-"] .flex {
+    min-width: 0;
+}
+
+/* Contenido de texto que puede desbordarse */
+[class*="col-span-"] h3,
+[class*="col-span-"] p,
+[class*="col-span-"] span,
+[class*="col-span-"] a {
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
+}
+
 .boton-fijo-inferior {
     position: fixed;
     bottom: 24px;
@@ -249,7 +309,205 @@ select:focus[data-flux-control] {
     z-index: 1000;
     pointer-events: none;
 }
-.boton-fijo-inferior > * {
+
+.boton-fijo-inferior>* {
     pointer-events: auto;
 }
 
+.boton-fijo-lateral-derecho {
+    position: fixed;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    z-index: 9999;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: slideInRight 0.3s ease-out;
+}
+
+.boton-fijo-lateral-derecho>* {
+    pointer-events: auto;
+    position: relative;
+    z-index: 10000;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 56px;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    backdrop-filter: blur(10px);
+}
+
+.boton-fijo-lateral-derecho>*:hover {
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.boton-fijo-lateral-derecho>*:active {
+    transform: scale(0.95);
+    transition: all 0.1s ease;
+}
+
+/* Animación de entrada */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateY(-50%) translateX(100px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+    }
+}
+
+/* Efecto de pulso para llamar la atención */
+.boton-fijo-lateral-derecho>*::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    opacity: 0;
+    animation: pulse 2s infinite;
+    z-index: -1;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 0.3;
+    }
+
+    100% {
+        transform: scale(1.2);
+        opacity: 0;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .boton-fijo-lateral-derecho {
+        right: 16px;
+        bottom: 24px;
+        top: auto;
+        transform: none;
+    }
+}
+
+/* Botón inferior mejorado */
+.boton-fijo-inferior-mejorado {
+    position: fixed;
+    bottom: 24px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 9999;
+    pointer-events: none;
+    animation: slideInUp 0.3s ease-out;
+}
+
+.boton-fijo-inferior-mejorado>* {
+    pointer-events: auto;
+    position: relative;
+    z-index: 10000;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 56px;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    backdrop-filter: blur(10px);
+}
+
+.boton-fijo-inferior-mejorado>*:hover {
+    transform: scale(1.05) translateY(-4px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.boton-fijo-inferior-mejorado>*:active {
+    transform: scale(0.95);
+    transition: all 0.1s ease;
+}
+
+/* Animación de entrada desde abajo */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(100px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Efecto de pulso para el botón inferior */
+.boton-fijo-inferior-mejorado>*::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    opacity: 0;
+    animation: pulseBottom 2s infinite;
+    z-index: -1;
+}
+
+@keyframes pulseBottom {
+    0% {
+        transform: scale(1);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 0.3;
+    }
+
+    100% {
+        transform: scale(1.2);
+        opacity: 0;
+    }
+}
+
+/* Responsive para botón inferior */
+@media (max-width: 768px) {
+    .boton-fijo-inferior-mejorado {
+        bottom: 16px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+    }
+}

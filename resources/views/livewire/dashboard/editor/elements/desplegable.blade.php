@@ -1,4 +1,5 @@
-<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'chevron-down'">
+<div class="col-span-{{ $content['colspan'] ?? 1 }}">
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'chevron-down'" :noColspan="true">
     @if (count($content['items'] ?? []) > 0)
         <div class="space-y-2">
             @foreach ($content['items'] as $item)
@@ -911,3 +912,4 @@
         </flux:modal>
     </div>
 </x-dashboard.editor.card-elements>
+</div>

@@ -8,7 +8,7 @@
             @endif
         @endforeach
     </div>
-    <div class="boton-fijo-inferior">
+    <div class="boton-fijo-inferior-mejorado">
         <livewire:dashboard.editor.add-content />
     </div>
 </div>
