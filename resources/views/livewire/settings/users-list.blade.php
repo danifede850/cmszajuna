@@ -24,7 +24,7 @@
         </div>
     @endif
 
-    <div class="bg-gray-50 p-6 rounded-lg shadow mb-8" id="user-form">
+    <div class="bg-gray-50 p-6 rounded-lg shadow mb-8 text-black" id="user-form">
         <h3 class="text-lg font-semibold mb-4 {{ $isEditing ? 'text-blue-600' : 'text-gray-700' }}">
             {{ $isEditing ? 'Editar Usuario' : 'Crear Nuevo Usuario' }}
         </h3>
@@ -99,7 +99,7 @@
     </div>
 
     <!-- Filtros y búsqueda -->
-    <div class="bg-white p-4 rounded-lg shadow mb-6">
+    <div class="bg-white p-4 rounded-lg shadow mb-6 text-black">
         <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
             <div class="flex-1">
                 <div class="relative">
@@ -124,7 +124,7 @@
     </div>
 
     <div class="overflow-x-auto">
-        <table class="min-w-full bg-white rounded-lg shadow">
+        <table class="min-w-full bg-white rounded-lg shadow text-black">
             <thead class="bg-gray-100">
                 <tr>
                     <th class="py-2 px-4 border-b text-left">Nombre</th>
