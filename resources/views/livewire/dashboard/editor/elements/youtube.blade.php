@@ -242,15 +242,22 @@
                                     @foreach($files as $file)
                                         <div wire:click="selectVideoFromManager('{{ $file['url'] }}')" 
                                              class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors">
-                                            <div class="w-full aspect-video bg-gray-100 dark:bg-zinc-800 mb-1 rounded overflow-hidden relative">
-                                                <video class="w-full h-full object-cover" preload="metadata">
-                                                    <source src="{{ $file['url'] }}" type="video/{{ $file['extension'] }}">
-                                                </video>
-                                                <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                                        <path d="M8 5v14l11-7z"/>
-                                                    </svg>
-                                                </div>
+                                            <div class="w-full aspect-video mb-1 rounded overflow-hidden">
+                                                @if(!empty($file['url']))
+                                                    <video 
+                                                        src="{{ $file['url'] }}" 
+                                                        class="w-full h-full object-cover bg-black"
+                                                        preload="metadata" 
+                                                        muted 
+                                                        playsinline
+                                                    ></video>
+                                                @else
+                                                    <div class="w-full h-full bg-gray-100 dark:bg-zinc-800 flex items-center justify-center">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                                            <path d="M8 5v14l11-7z"/>
+                                                        </svg>
+                                                    </div>
+                                                @endif
                                             </div>
                                             <p class="text-xs truncate text-center">{{ $file['name'] }}</p>
                                             <p class="text-xs text-gray-500 text-center uppercase">{{ $file['extension'] }}</p>

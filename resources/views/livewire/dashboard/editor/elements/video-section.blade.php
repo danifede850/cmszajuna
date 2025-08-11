@@ -524,10 +524,22 @@
                                 @foreach($videoFiles as $file)
                                     <div wire:click="selectVideoFromManager('{{ $file['url'] }}')" 
                                          class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
-                                        <div class="w-full aspect-square bg-gray-100 dark:bg-zinc-800 mb-1 rounded overflow-hidden flex items-center justify-center">
-                                            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 002 2v8a2 2 0 002 2z"></path>
-                                            </svg>
+                                        <div class="w-full aspect-square mb-1 rounded overflow-hidden">
+                                            @if(!empty($file['url']))
+                                                <video 
+                                                    src="{{ $file['url'] }}" 
+                                                    class="w-full h-full object-cover bg-black"
+                                                    preload="metadata" 
+                                                    muted 
+                                                    playsinline
+                                                ></video>
+                                            @else
+                                                <div class="w-full h-full bg-gray-100 dark:bg-zinc-800 flex items-center justify-center">
+                                                    <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                                    </svg>
+                                                </div>
+                                            @endif
                                         </div>
                                         <p class="text-xs truncate">{{ $file['name'] }}</p>
                                     </div>
