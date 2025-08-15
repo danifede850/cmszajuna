@@ -9,7 +9,7 @@ new class extends Component {
 <div class="flex flex-col items-start">
     @include('partials.settings-heading')
 
-    <x-settings.layout heading="{{ __('Appearance') }}" subheading="{{ __('Actualice la configuración de apariencia de su cuenta') }}">
+    <x-settings.layout heading="{{ __('Apariencia') }}" subheading="{{ __('Actualice la configuración de apariencia de su cuenta') }}">
         <flux:radio.group x-data variant="segmented" x-model="$flux.appearance">
             <flux:radio value="light" icon="sun">Claro</flux:radio>
             <flux:radio value="dark" icon="moon">Oscuro</flux:radio>
