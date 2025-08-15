@@ -100,11 +100,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
                     autocomplete="current-password"
                     placeholder="Contraseña"
                 />
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute right-0 top-0 text-sm" href="{{ route('password.request') }}" wire:navigate>
-                        {{ __('Olvidaste tu contraseña?') }}
-                    </flux:link>
-                @endif
+               
             </div>
             <!-- Remember Me -->
             <flux:checkbox wire:model="remember" label="{{ __('Recuerdame') }}" />

@@ -12,7 +12,7 @@ class ActivityHistory extends Component
     
     public $searchTerm = '';
     public $filterAction = '';
-    public $dateRange = '';
+    public $filterDate = '';
     
     public function updatingSearchTerm()
     {
@@ -24,8 +24,14 @@ class ActivityHistory extends Component
         $this->resetPage();
     }
     
-    public function updatingDateRange()
+    public function updatingFilterDate()
     {
+        $this->resetPage();
+    }
+    
+    public function clearDateFilter()
+    {
+        $this->filterDate = '';
         $this->resetPage();
     }
     
@@ -59,12 +65,16 @@ class ActivityHistory extends Component
             $query->where('action_type', $this->filterAction);
         }
         
-        // Aplicar filtro por rango de fechas
-        if (!empty($this->dateRange)) {
-            list($start, $end) = explode(' - ', $this->dateRange);
-            $startDate = \Carbon\Carbon::createFromFormat('d/m/Y', $start)->startOfDay();
-            $endDate = \Carbon\Carbon::createFromFormat('d/m/Y', $end)->endOfDay();
-            $query->whereBetween('created_at', [$startDate, $endDate]);
+        // Aplicar filtro por fecha específica
+        if (!empty($this->filterDate)) {
+            try {
+                $filterDate = \Carbon\Carbon::parse($this->filterDate);
+                $startOfDay = $filterDate->copy()->startOfDay();
+                $endOfDay = $filterDate->copy()->endOfDay();
+                $query->whereBetween('created_at', [$startOfDay, $endOfDay]);
+            } catch (\Exception $e) {
+                // Si hay error en el parsing, ignorar el filtro
+            }
         }
         
         $activities = $query->paginate(20);

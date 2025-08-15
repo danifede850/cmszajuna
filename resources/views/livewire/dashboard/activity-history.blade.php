@@ -59,14 +59,49 @@
                     </div>
                     
                     <!-- Filtro por fecha -->
-                    <div>
-                        <flux:input 
-                            wire:model.live.debounce.500ms="dateRange" 
-                            icon="calendar" 
-                            placeholder="Rango de fechas (DD/MM/YYYY - DD/MM/YYYY)" 
-                            class="w-full" />
+                    <div class="flex gap-2">
+                        <input 
+                            type="date" 
+                            wire:model.live="filterDate"
+                            placeholder="Filtrar por fecha"
+                            class="flex-1 rounded-md border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                        
+                        @if(!empty($filterDate))
+                        <flux:button 
+                            variant="ghost" 
+                            icon="x-mark" 
+                            wire:click="clearDateFilter"
+                            class="text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                            title="Limpiar filtro de fecha">
+                        </flux:button>
+                        @endif
                     </div>
                 </div>
+                
+                <!-- Indicadores de filtros activos -->
+                @if(!empty($searchTerm) || !empty($filterAction) || !empty($filterDate))
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <span class="text-sm text-zinc-600 dark:text-zinc-400">Filtros activos:</span>
+                    
+                    @if(!empty($searchTerm))
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                        Búsqueda: "{{ $searchTerm }}"
+                    </span>
+                    @endif
+                    
+                    @if(!empty($filterAction))
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
+                        Tipo: {{ $filterAction }}
+                    </span>
+                    @endif
+                    
+                    @if(!empty($filterDate))
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
+                        Fecha: {{ \Carbon\Carbon::parse($filterDate)->format('d/m/Y') }}
+                    </span>
+                    @endif
+                </div>
+                @endif
             </div>
             
             <!-- Lista de actividades -->
