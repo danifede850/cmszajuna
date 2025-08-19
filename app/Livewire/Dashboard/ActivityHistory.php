@@ -133,7 +133,7 @@ class ActivityHistory extends Component
                 'description' => $activity->description,
                 'created_at' => $activity->created_at,
                 'time_ago' => $activity->created_at->locale('es')->diffForHumans(),
-                'formatted_date' => $activity->created_at->format('d/m/Y H:i')
+                'formatted_date' => $activity->created_at->setTimezone('America/Bogota')->format('d/m/Y H:i')
             ];
         });
         
