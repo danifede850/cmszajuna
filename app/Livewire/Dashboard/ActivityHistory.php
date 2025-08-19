@@ -132,7 +132,7 @@ class ActivityHistory extends Component
                 'is_first_save' => $isFirstSave,
                 'description' => $activity->description,
                 'created_at' => $activity->created_at,
-                'time_ago' => $activity->created_at->diffForHumans(),
+                'time_ago' => $activity->created_at->locale('es')->diffForHumans(),
                 'formatted_date' => $activity->created_at->format('d/m/Y H:i')
             ];
         });

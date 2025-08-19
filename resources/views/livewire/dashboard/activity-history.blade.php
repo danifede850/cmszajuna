@@ -143,7 +143,7 @@
                                     @endif
                                 </div>
                                 <div class="text-sm text-zinc-500 dark:text-zinc-400">
-                                    <span title="{{ $activity['formatted_date'] }}">{{ $activity['time_ago'] }}</span>
+                                    <span title="{{ $activity['time_ago'] }}">{{ $activity['formatted_date'] }}</span>
                                 </div>
                             </div>
                             
