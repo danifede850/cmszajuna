@@ -301,8 +301,12 @@
                                             </svg>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400">
-                                        {{ $item['url'] }}
+                                    <td class="px-6 py-4 text-sm text-gray-500 dark:text-zinc-400">
+                                        <div class="max-w-xs">
+                                            <p class="break-all leading-tight" title="{{ $item['url'] }}">
+                                                {{ $item['url'] }}
+                                            </p>
+                                        </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400">
                                         @if(isset($item['page_id']) && $item['page_id'])

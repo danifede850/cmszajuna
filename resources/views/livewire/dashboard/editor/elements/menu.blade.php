@@ -9,6 +9,58 @@
             background-color: {{ $content['hoverColor'] ?? '#39a900' }} !important;
             transition: background-color 0.2s ease;
         }
+        
+        /* Prevenir superposición y mejorar espaciado */
+        .menu-item-container {
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        
+        .menu-item-container:last-child {
+            margin-bottom: 0;
+        }
+        
+        .menu-circle {
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        
+        .menu-text-bar {
+            position: relative;
+            z-index: 1;
+            margin-left: 0.5rem;
+        }
+        
+        /* Estilos para URLs largas */
+        .url-display {
+            word-break: break-all;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+            line-height: 1.3;
+            max-width: 100%;
+        }
+        
+        .url-container {
+            min-width: 0;
+            flex: 1;
+        }
+        
+        .menu-item-card {
+            min-height: 80px;
+            align-items: flex-start;
+        }
+        
+        .menu-item-content {
+            min-width: 0;
+            flex: 1;
+        }
+        
+        .menu-item-actions {
+            flex-shrink: 0;
+            align-self: flex-start;
+        }
     </style>
 
     @if (count($content['items']) > 0)
@@ -433,8 +485,8 @@
                         
                         <div class="mt-4 space-y-4">
                             @foreach($content['items'] as $index => $item)
-                                <div class="flex items-center border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-700">
-                                    <div class="w-14 h-14 flex-shrink-0 flex items-center justify-center">
+                                <div class="flex items-start border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-700 menu-item-card">
+                                    <div class="w-14 h-14 flex-shrink-0 flex items-center justify-center mt-1">
                                         @if(!empty($item['zajunaIcon']))
                                             <i class="{{ $item['zajunaIcon'] }}" style="font-size: 32px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; color: {{ $content['barColor'] ?? '#04324d' }};"></i>
                                         @elseif(!empty($item['icon']))
@@ -446,27 +498,31 @@
                                         @endif
                                     </div>
                                     
-                                    <div class="ml-4 flex-grow">
-                                        <p class="text-sm font-medium text-zinc-900 dark:text-white">{{ $item['title'] }}</p>
+                                    <div class="ml-4 flex-grow min-w-0 menu-item-content">
+                                        <p class="text-sm font-medium text-zinc-900 dark:text-white truncate">{{ $item['title'] }}</p>
                                         @if(!empty($item['redirect']))
-                                            <div class="flex items-center gap-2">
+                                            <div class="flex items-start gap-2 mt-1">
                                                 @if(isset($item['redirectType']) && $item['redirectType'] === 'page')
-                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 flex-shrink-0">
                                                         📄 Página
                                                     </span>
                                                 @else
-                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 flex-shrink-0">
                                                         🔗 URL
                                                     </span>
                                                 @endif
-                                                <p class="text-xs text-blue-600 dark:text-blue-400 truncate">{{ $item['redirect'] }}</p>
+                                                <div class="url-container">
+                                                    <p class="text-xs text-blue-600 dark:text-blue-400 url-display" title="{{ $item['redirect'] }}">
+                                                        {{ $item['redirect'] }}
+                                                    </p>
+                                                </div>
                                             </div>
                                         @else
                                             <p class="text-xs text-zinc-500 dark:text-zinc-400">Sin enlace de redirección</p>
                                         @endif
                                     </div>
                                     
-                                    <div class="flex flex-col space-y-1">
+                                    <div class="flex flex-col space-y-1 mt-1 menu-item-actions">
                                         <button wire:click="moveItemUp({{ $index }})" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 p-1" @if($index === 0) disabled @endif>
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
@@ -480,7 +536,7 @@
                                         </button>
                                     </div>
                                     
-                                    <div class="ml-4 flex space-x-1">
+                                    <div class="ml-4 flex space-x-1 mt-1 menu-item-actions">
                                         <button wire:click="editItem({{ $index }})" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
