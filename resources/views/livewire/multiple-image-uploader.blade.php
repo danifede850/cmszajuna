@@ -158,9 +158,15 @@
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 @foreach($images as $index => $image)
                     <div class="relative group bg-gray-100 dark:bg-zinc-700 rounded-lg overflow-hidden">
-                        <!-- Placeholder para imagen -->
+                        <!-- Vista previa de imagen -->
                         <div class="aspect-square bg-gradient-to-br from-gray-200 to-gray-300 dark:from-zinc-600 dark:to-zinc-700 flex items-center justify-center">
-                            <i class="fas fa-image text-2xl text-gray-400 dark:text-zinc-500"></i>
+                            @if($image)
+                                <img src="{{ $image->temporaryUrl() }}" 
+                                     alt="{{ $image->getClientOriginalName() }}" 
+                                     class="w-full h-full object-cover">
+                            @else
+                                <i class="fas fa-image text-2xl text-gray-400 dark:text-zinc-500"></i>
+                            @endif
                         </div>
                         
                         <!-- Info de la imagen -->

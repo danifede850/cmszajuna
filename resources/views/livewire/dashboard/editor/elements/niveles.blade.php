@@ -135,18 +135,42 @@
                         
                         <!-- Botón Ver PDF -->
                         <div class="col-span-1">
-                            <flux:input wire:model="pdf_button_color" label="Color fondo - Ver PDF" type="color" />
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color fondo - Ver PDF</flux:label>
+                                    <flux:input wire:model.live="pdf_button_color" wire:change="updateButtonColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help-tooltip content="{{ config('help.add_content.niveles_pdf_button_color') }}" />
+                            </div>
                         </div>
                         <div class="col-span-1">
-                            <flux:input wire:model="pdf_text_color" label="Color texto - Ver PDF" type="color" />
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color texto - Ver PDF</flux:label>
+                                    <flux:input wire:model.live="pdf_text_color" wire:change="updateButtonColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help-tooltip content="{{ config('help.add_content.niveles_pdf_text_color') }}" />
+                            </div>
                         </div>
                         
                         <!-- Botón Inscríbete -->
                         <div class="col-span-1">
-                            <flux:input wire:model="inscripcion_button_color" label="Color fondo - Inscríbete" type="color" />
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color fondo - Inscríbete</flux:label>
+                                    <flux:input wire:model.live="inscripcion_button_color" wire:change="updateButtonColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help-tooltip content="{{ config('help.add_content.niveles_inscripcion_button_color') }}" />
+                            </div>
                         </div>
                         <div class="col-span-1">
-                            <flux:input wire:model="inscripcion_text_color" label="Color texto - Inscríbete" type="color" />
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color texto - Inscríbete</flux:label>
+                                    <flux:input wire:model.live="inscripcion_text_color" wire:change="updateButtonColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help-tooltip content="{{ config('help.add_content.niveles_inscripcion_text_color') }}" />
+                            </div>
                         </div>
                         
                         <!-- Vista previa de botones -->
@@ -182,10 +206,22 @@
                         
                         <!-- Color de fondo del nombre -->
                         <div class="col-span-1">
-                            <flux:input wire:model="nombre_background_color" label="Color de fondo" type="color" />
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color de fondo</flux:label>
+                                    <flux:input wire:model.live="nombre_background_color" wire:change="updateNombreColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help-tooltip content="{{ config('help.add_content.niveles_nombre_background_color') }}" />
+                            </div>
                         </div>
                         <div class="col-span-1">
-                            <flux:input wire:model="nombre_text_color" label="Color del texto" type="color" />
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color del texto</flux:label>
+                                    <flux:input wire:model.live="nombre_text_color" wire:change="updateNombreColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help-tooltip content="{{ config('help.add_content.niveles_nombre_text_color') }}" />
+                            </div>
                         </div>
                         
                         <!-- Vista previa del nombre -->

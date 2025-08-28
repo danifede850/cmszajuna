@@ -76,6 +76,21 @@ Route::middleware(['auth'])->group(function () {
         return view('test-video-streaming');
     })->name('test.video.streaming');
     
+    // Página de prueba para corrección de imágenes
+    Route::get('/test-image-fix', function () {
+        return view('test-image-fix');
+    })->name('test.image.fix');
+    
+    // Página de prueba para colores de niveles
+    Route::get('/test-niveles-colores', function () {
+        return view('test-niveles-colores');
+    })->name('test.niveles.colores');
+    
+    // Página de prueba para Choose File VideoSection
+    Route::get('/test-video-choose-file', function () {
+        return view('test-video-choose-file');
+    })->name('test.video.choose.file');
+    
     
     // Acceso a archivos locales (privados)
     Route::prefix('local-files')->name('local-file.')->group(function () {

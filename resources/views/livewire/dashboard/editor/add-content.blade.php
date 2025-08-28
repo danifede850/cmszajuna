@@ -315,8 +315,9 @@
                     </flux:button>
                     <button 
                         @click="showHelp('Secciones', '{{ config('help.add_content.section_tab') }}')"
-                        class="absolute top-2 right-2 w-5 h-5 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+                        class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
                         title="Ayuda sobre secciones"
+                        aria-label="Mostrar ayuda sobre secciones"
                     >
                         ?
                     </button>
@@ -327,8 +328,9 @@
                     </flux:button>
                     <button 
                         @click="showHelp('Elementos', '{{ config('help.add_content.elements_tab') }}')"
-                        class="absolute top-2 right-2 w-5 h-5 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+                        class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
                         title="Ayuda sobre elementos"
+                        aria-label="Mostrar ayuda sobre elementos"
                     >
                         ?
                     </button>
@@ -365,8 +367,9 @@
                         </div>
                         <button 
                             @click="showHelp('Una Columna', '{{ config('help.add_content.one_column') }}')"
-                            class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                            class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
                             title="Ayuda sobre una columna"
+                            aria-label="Mostrar ayuda sobre una columna"
                         >
                             ?
                         </button>
@@ -386,8 +389,9 @@
                         </div>
                         <button 
                             @click="showHelp('Dos Columnas', '{{ config('help.add_content.two_columns') }}')"
-                            class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                            class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
                             title="Ayuda sobre dos columnas"
+                            aria-label="Mostrar ayuda sobre dos columnas"
                         >
                             ?
                         </button>
@@ -408,8 +412,9 @@
                         </div>
                         <button 
                             @click="showHelp('Tres Columnas', '{{ config('help.add_content.three_columns') }}')"
-                            class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                            class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
                             title="Ayuda sobre tres columnas"
+                            aria-label="Mostrar ayuda sobre tres columnas"
                         >
                             ?
                         </button>
@@ -431,8 +436,9 @@
                         </div>
                         <button 
                             @click="showHelp('Cuatro Columnas', '{{ config('help.add_content.four_columns') }}')"
-                            class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                            class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
                             title="Ayuda sobre cuatro columnas"
+                            aria-label="Mostrar ayuda sobre cuatro columnas"
                         >
                             ?
                         </button>
@@ -471,8 +477,9 @@
                             </div>
                             <button 
                                 @click="showHelp(element.type.charAt(0).toUpperCase() + element.type.slice(1), helpTexts[element.type] || 'Elemento de contenido personalizable para tu página.')"
-                                class="absolute top-2 right-2 w-5 h-5 bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 rounded-full flex items-center justify-center text-xs hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
+                                class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
                                 title="Ayuda sobre este elemento"
+                                aria-label="Mostrar ayuda para este elemento"
                             >
                                 ?
                             </button>

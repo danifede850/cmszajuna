@@ -51,6 +51,35 @@
             class="{{ $previewClasses }}"
             @if($previewStyle) style="{{ $previewStyle }}" @endif
         >
+        
+        <!-- Título de la imagen en vista previa -->
+        @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']))
+            @php
+                $titleClasses = [];
+                $titleClasses[] = $content['titleFontSize'] ?? 'text-xs';
+                $titleClasses[] = $content['titleFontWeight'] ?? 'font-medium';
+                $titleClasses[] = $content['titleTextAlign'] ?? 'text-center';
+                $titleClasses[] = $content['titlePadding'] ?? 'p-2';
+                $titleClasses[] = $content['titleBorderRadius'] ?? 'rounded';
+                if (isset($content['titleShadow']) && $content['titleShadow']) {
+                    $titleClasses[] = 'drop-shadow-sm';
+                }
+                $titleClasses = implode(' ', $titleClasses);
+                
+                $titleStyle = '';
+                if (!empty($content['titleColor'])) {
+                    $titleStyle .= 'color: ' . $content['titleColor'] . ';';
+                }
+                if (!empty($content['titleBackgroundColor']) && $content['titleBackgroundColor'] !== 'transparent') {
+                    $titleStyle .= 'background-color: ' . $content['titleBackgroundColor'] . ';';
+                }
+            @endphp
+            <div class="mt-2">
+                <p class="{{ $titleClasses }}" @if($titleStyle) style="{{ $titleStyle }}" @endif>
+                    {{ $content['imageTitle'] }}
+                </p>
+            </div>
+        @endif
     @else
         <div
             class="w-full aspect-video flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
@@ -104,18 +133,43 @@
                         
                         @if($content['src'])
                             <div class="col-span-12">
-                                <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
-                                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Imagen actual:</p>
-                                    <div class="flex items-center">
-                                        <img src="{{ $content['src'] }}" alt="{{ $content['alt'] }}" class="h-16 w-auto object-contain mr-2">
+                                <div class="border rounded-lg p-3 bg-white dark:bg-zinc-900">
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Imagen actual:</p>
+                                    <div class="flex items-start gap-3">
+                                        <img src="{{ $content['src'] }}" alt="{{ $content['alt'] }}" class="h-16 w-auto object-contain">
+                                        @if(!empty($content['alt']))
+                                            <div class="flex-1">
+                                                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Texto alternativo actual:</p>
+                                                <p class="text-xs text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800 p-2 rounded border">
+                                                    {{ $content['alt'] }}
+                                                </p>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
                         @endif
                         
                         <div class="col-span-12">
-                            <div class="flex items-center gap-2">
-                                <flux:input wire:model="alt" label="Alt (texto alternativo)" placeholder="Descripción de la imagen" class="flex-1" />
+                            <div class="flex items-start gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Alt (texto alternativo)</flux:label>
+                                    <flux:textarea 
+                                        wire:model="alt" 
+                                        placeholder="Descripción detallada de la imagen para accesibilidad" 
+                                        rows="3"
+                                        class="w-full"
+                                        maxlength="500"
+                                    ></flux:textarea>
+                                    <div class="flex justify-between items-center mt-1">
+                                        <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                            Describe la imagen para usuarios con discapacidades visuales. Sé descriptivo y específico.
+                                        </flux:text>
+                                        <flux:text class="text-xs text-gray-400 dark:text-gray-500">
+                                            {{ strlen($alt) }}/500 caracteres
+                                        </flux:text>
+                                    </div>
+                                </flux:field>
                                 <x-help-tooltip content="{{ config('help.images.alt') }}" />
                             </div>
                             @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
@@ -127,6 +181,143 @@
                                 <x-help-tooltip content="{{ config('help.images.redirect') }}" />
                             </div>
                             @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                        </div>
+                        
+                        <!-- Configuración del título de la imagen -->
+                        <div class="col-span-12">
+                            <div class="flex items-center gap-2 mb-2">
+                                <flux:checkbox wire:model.live="showTitle" wire:change="updateTitle" label="Mostrar título de la imagen" />
+                                <x-help-tooltip content="{{ config('help.images.show_title') }}" />
+                            </div>
+                            
+                            @if($showTitle)
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-2">
+                                        <flux:input wire:model.live="imageTitle" wire:change="updateTitle" label="Título de la imagen" placeholder="Descripción o título de la imagen" class="flex-1" />
+                                        <x-help-tooltip content="{{ config('help.images.image_title') }}" />
+                                    </div>
+                                    @error('imageTitle') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                    
+                                    <!-- Estilos del título -->
+                                    <div class="border-t pt-4">
+                                        <flux:heading size="sm" class="mb-3">Estilos del título</flux:heading>
+                                        
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <!-- Tamaño de fuente -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Tamaño de fuente</flux:label>
+                                                        <flux:select wire:model.live="titleFontSize" wire:change="updateTitleStyles">
+                                                            <option value="text-xs">Muy pequeño</option>
+                                                            <option value="text-sm">Pequeño</option>
+                                                            <option value="text-base">Normal</option>
+                                                            <option value="text-lg">Grande</option>
+                                                            <option value="text-xl">Muy grande</option>
+                                                            <option value="text-2xl">Extra grande</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="{{ config('help.images.title_font_size') }}" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Peso de fuente -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Peso de fuente</flux:label>
+                                                        <flux:select wire:model.live="titleFontWeight" wire:change="updateTitleStyles">
+                                                            <option value="font-normal">Normal</option>
+                                                            <option value="font-medium">Medio</option>
+                                                            <option value="font-semibold">Semi-negrita</option>
+                                                            <option value="font-bold">Negrita</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="{{ config('help.images.title_font_weight') }}" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Alineación de texto -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Alineación</flux:label>
+                                                        <flux:select wire:model.live="titleTextAlign" wire:change="updateTitleStyles">
+                                                            <option value="text-left">Izquierda</option>
+                                                            <option value="text-center">Centro</option>
+                                                            <option value="text-right">Derecha</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="{{ config('help.images.title_text_align') }}" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Color de texto -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Color de texto</flux:label>
+                                                        <flux:input wire:model.live="titleColor" wire:change="updateTitleStyles" type="color" class="w-full h-10" />
+                                                    </flux:field>
+                                                    <x-help-tooltip content="{{ config('help.images.title_color') }}" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Color de fondo -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Color de fondo</flux:label>
+                                                        <flux:input wire:model.live="titleBackgroundColor" wire:change="updateTitleStyles" type="color" class="w-full h-10" />
+                                                    </flux:field>
+                                                    <x-help-tooltip content="{{ config('help.images.title_background_color') }}" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Padding -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Espaciado interno</flux:label>
+                                                        <flux:select wire:model.live="titlePadding" wire:change="updateTitleStyles">
+                                                            <option value="p-1">Mínimo</option>
+                                                            <option value="p-2">Pequeño</option>
+                                                            <option value="p-3">Medio</option>
+                                                            <option value="p-4">Grande</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="{{ config('help.images.title_padding') }}" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Bordes redondeados -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Bordes redondeados</flux:label>
+                                                        <flux:select wire:model.live="titleBorderRadius" wire:change="updateTitleStyles">
+                                                            <option value="rounded-none">Sin bordes</option>
+                                                            <option value="rounded">Suave</option>
+                                                            <option value="rounded-lg">Medio</option>
+                                                            <option value="rounded-xl">Grande</option>
+                                                            <option value="rounded-full">Completo</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="{{ config('help.images.title_border_radius') }}" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Sombra -->
+                                            <div class="col-span-2">
+                                                <div class="flex items-center gap-2">
+                                                    <flux:checkbox wire:model.live="titleShadow" wire:change="updateTitleStyles" label="Agregar sombra al texto" />
+                                                    <x-help-tooltip content="{{ config('help.images.title_shadow') }}" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>

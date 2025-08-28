@@ -9,6 +9,8 @@ class NavbarLink extends Model
     //
     protected $fillable = [
         'name', 
+        'element_type',
+        'category',
         'url', 
         'notification', 
         'target', 
@@ -20,6 +22,13 @@ class NavbarLink extends Model
     protected $casts = [
         'active' => 'boolean',
         'notification' => 'boolean',
+    ];
+    
+    protected $attributes = [
+        'notification' => false,
+        'active' => false,
+        'element_type' => 'element',
+        'category' => 'button',
     ];
     
     /**

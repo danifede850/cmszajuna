@@ -446,10 +446,23 @@
                     </div>
                 </div>
 
+                <!-- Campo para subir archivo de video -->
+                <div class="mt-4">
+                    <flux:field>
+                        <flux:label>Subir archivo de video</flux:label>
+                        <flux:input wire:model="videoFile" type="file" accept="video/*" class="w-full" />
+                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Formatos soportados: MP4, WebM, OGG, AVI, MOV, MKV, FLV, WMV (máx. 100MB)
+                        </flux:text>
+                        @error('videoFile')
+                            <flux:text class="text-xs text-red-500 mt-1">{{ $message }}</flux:text>
+                        @enderror
+                    </flux:field>
+                </div>
+
                 <!-- Botón para abrir gestor de archivos de video -->
                 <div class="mt-4">
                     <flux:button wire:click="$toggle('showVideoFileManager')" variant="ghost" class="w-full">
-                   
                         📁 Seleccionar del gestor
                     </flux:button>
                 </div>

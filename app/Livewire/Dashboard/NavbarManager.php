@@ -11,6 +11,8 @@ class NavbarManager extends Component
 {
     public $navItems = [];
     public $newItemLabel = '';
+    public $newItemElementType = 'element'; // 'section' o 'element'
+    public $newItemCategory = 'button'; // 'title' o 'button'
     public $newItemUrl = '';
     public $newItemTarget = '_self';
     public $newItemHasBell = false;
@@ -18,6 +20,8 @@ class NavbarManager extends Component
     public $newItemSlug = '';
     public $editingItem = null;
     public $editItemLabel = '';
+    public $editItemElementType = 'element';
+    public $editItemCategory = 'button';
     public $editItemUrl = '';
     public $editItemTarget = '_self';
     public $editItemHasBell = false;
@@ -123,10 +127,21 @@ class NavbarManager extends Component
         $currentHomepage = Page::where('is_homepage', true)->first();
 
         $this->navItems = $navbarLinks->map(function ($link) use ($pagesBySlug, $currentHomepage) {
-            $itemData = $link->toArray();
-            $itemData['page_id'] = $link->page_id;
-            $itemData['is_homepage'] = false;
-            $itemData['can_be_homepage'] = false;
+            // Obtener los datos básicos del enlace
+            $itemData = [
+                'id' => $link->id,
+                'name' => $link->name,
+                'element_type' => $link->element_type ?? 'element',
+                'category' => $link->category ?? 'button',
+                'url' => $link->url,
+                'target' => $link->target,
+                'active' => $link->active,
+                'notification' => $link->notification,
+                'order' => $link->order,
+                'page_id' => $link->page_id,
+                'is_homepage' => false,
+                'can_be_homepage' => false
+            ];
 
             $url = $link->url;
 
@@ -204,6 +219,8 @@ class NavbarManager extends Component
         
         $navbarLink = NavbarLink::create([
             'name' => $this->newItemLabel,
+            'element_type' => $this->newItemElementType,
+            'category' => $this->newItemCategory,
             'url' => $url,
             'target' => $this->newItemTarget,
             'active' => false,
@@ -213,12 +230,15 @@ class NavbarManager extends Component
         
         $this->loadNavbarItems();
         
-        $this->reset(['newItemLabel', 'newItemUrl', 'newItemTarget', 'newItemHasBell', 'newItemType', 'newItemSlug']);
+        $this->reset(['newItemLabel', 'newItemElementType', 'newItemCategory', 'newItemUrl', 'newItemTarget', 'newItemHasBell', 'newItemType', 'newItemSlug']);
+        
+        $elementTypeText = $this->newItemElementType === 'section' ? 'Sección' : 'Elemento';
+        $categoryText = $this->newItemCategory === 'title' ? 'Título' : 'Botón';
         
         if ($this->newItemType === 'page') {
-            session()->flash('message', 'Elemento añadido en estado borrador con página creada. Actívalo para que aparezca en el menú.');
+            session()->flash('message', "{$elementTypeText} ({$categoryText}) añadido en estado borrador con página creada. Actívalo para que aparezca en el menú.");
         } else {
-            session()->flash('message', 'Elemento añadido en estado borrador. Actívalo para que aparezca en el menú.');
+            session()->flash('message', "{$elementTypeText} ({$categoryText}) añadido en estado borrador. Actívalo para que aparezca en el menú.");
         }
     }
     
@@ -249,6 +269,8 @@ class NavbarManager extends Component
             // Crear nuevo enlace
             $navbarLink = NavbarLink::create([
                 'name' => $page->name,
+                'element_type' => 'element',
+                'category' => 'button',
                 'url' => $page->is_homepage ? '/' : '/' . $page->slug,
                 'target' => '_self',
                 'active' => false,
@@ -257,7 +279,7 @@ class NavbarManager extends Component
                 'page_id' => $page->id
             ]);
             
-            session()->flash('message', 'Página añadida al menú en estado borrador. Actívala para que aparezca publicada.');
+            session()->flash('message', 'Página añadida al menú como Elemento (Botón) en estado borrador. Actívala para que aparezca publicada.');
         } else {
             session()->flash('message', 'Esta página ya está en el menú');
         }
@@ -272,6 +294,8 @@ class NavbarManager extends Component
         if ($item) {
             $this->editingItem = $itemId;
             $this->editItemLabel = $item->name;
+            $this->editItemElementType = $item->element_type ?? 'element';
+            $this->editItemCategory = $item->category ?? 'button';
             $this->editItemUrl = $item->url;
             $this->editItemTarget = $item->target ?? '_self';
             $this->editItemHasBell = $item->notification;
@@ -293,6 +317,8 @@ class NavbarManager extends Component
                 
                 $item->update([
                     'name' => $this->editItemLabel,
+                    'element_type' => $this->editItemElementType,
+                    'category' => $this->editItemCategory,
                     'url' => $this->editItemUrl,
                     'target' => $this->editItemTarget,
                     'notification' => $this->editItemHasBell
@@ -304,16 +330,18 @@ class NavbarManager extends Component
                 
                 $this->loadNavbarItems();
                 
-                session()->flash('message', 'Elemento actualizado correctamente');
+                $elementTypeText = $this->editItemElementType === 'section' ? 'Sección' : 'Elemento';
+                $categoryText = $this->editItemCategory === 'title' ? 'Título' : 'Botón';
+                session()->flash('message', "{$elementTypeText} ({$categoryText}) actualizado correctamente");
             }
             
-            $this->reset(['editingItem', 'editItemLabel', 'editItemUrl', 'editItemTarget', 'editItemHasBell']);
+            $this->reset(['editingItem', 'editItemLabel', 'editItemElementType', 'editItemCategory', 'editItemUrl', 'editItemTarget', 'editItemHasBell']);
         }
     }
     
     public function cancelEdit()
     {
-        $this->reset(['editingItem', 'editItemLabel', 'editItemUrl', 'editItemTarget', 'editItemHasBell']);
+        $this->reset(['editingItem', 'editItemLabel', 'editItemElementType', 'editItemCategory', 'editItemUrl', 'editItemTarget', 'editItemHasBell']);
     }
     
     public function deleteItem($itemId)
@@ -327,7 +355,7 @@ class NavbarManager extends Component
             
             $this->loadNavbarItems();
             
-            session()->flash('message', 'Elemento eliminado correctamente');
+            session()->flash('message', 'Elemento del menú eliminado correctamente');
         }
     }
     
@@ -348,7 +376,7 @@ class NavbarManager extends Component
             
             $this->loadNavbarItems();
             
-            session()->flash('message', 'Estado actualizado correctamente');
+            session()->flash('message', 'Estado de publicación actualizado correctamente');
         }
     }
     
@@ -358,18 +386,34 @@ class NavbarManager extends Component
         
         if ($item) {
             $currentOrder = $item->order;
+            $currentNotification = $item->notification;
+            
+            // Debug: Log del estado actual
+            \Log::info("Toggle Bell - Item ID: {$itemId}, Current notification: " . ($currentNotification ? 'true' : 'false'));
+            
+            // Toggle del estado de notificación
+            $newNotification = !$currentNotification;
             
             $item->update([
-                'notification' => !$item->notification
+                'notification' => $newNotification
             ]);
             
+            // Debug: Verificar que se actualizó correctamente
+            $item->refresh();
+            \Log::info("Toggle Bell - After update, notification: " . ($item->notification ? 'true' : 'false'));
+            
+            // Asegurar que el orden no cambie
             if ($item->order != $currentOrder) {
                 $item->update(['order' => $currentOrder]);
             }
             
+            // Recargar los elementos
             $this->loadNavbarItems();
             
-            session()->flash('message', 'Notificación actualizada correctamente');
+            $status = $newNotification ? 'activada' : 'desactivada';
+            session()->flash('message', "Icono de notificación {$status} correctamente");
+        } else {
+            session()->flash('error', 'No se pudo encontrar el elemento del menú');
         }
     }
     
@@ -705,6 +749,8 @@ class NavbarManager extends Component
         $url = $page->is_homepage ? '/' : '/' . $page->slug;
         NavbarLink::create([
             'name' => $page->name,
+            'element_type' => 'element',
+            'category' => 'button',
             'url' => $url,
             'target' => '_self',
             'active' => false,
@@ -718,11 +764,19 @@ class NavbarManager extends Component
         // Emitir evento global para que otros componentes actualicen sus listas de páginas
         $this->dispatch('pages-updated');
         
-        session()->flash('message', "Página '{$page->name}' añadida al menú en estado borrador. Actívala para que aparezca publicada.");
+        session()->flash('message', "Página '{$page->name}' añadida al menú como Elemento (Botón) en estado borrador. Actívala para que aparezca publicada.");
     }
     
     public function render()
     {
+        // Debug: Verificar el estado de los elementos
+        if (!empty($this->navItems)) {
+            \Log::info("NavItems loaded: " . count($this->navItems) . " items");
+            foreach ($this->navItems as $item) {
+                \Log::info("Item {$item['id']}: notification = " . ($item['notification'] ? 'true' : 'false'));
+            }
+        }
+        
         return view('livewire.dashboard.navbar-manager');
     }
 }

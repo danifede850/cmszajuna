@@ -22,11 +22,21 @@ return [
 
         'images' => [
         'src' => 'URL o ruta de la imagen que deseas mostrar.',
-        'alt' => 'Texto alternativo para accesibilidad. Describe la imagen para usuarios con discapacidades visuales.',
+        'alt' => 'Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla. Sé específico sobre el contenido, colores, personas, acciones y contexto de la imagen.',
         'redirect' => 'URL a la que se redirigirá al hacer clic en la imagen. Déjalo vacío si no quieres redirección.',
         'width' => 'Ancho personalizado de la imagen.',
         'height' => 'Alto personalizado de la imagen.',
         'use_custom_size' => 'Activa esta opción para usar dimensiones personalizadas en lugar del tamaño original.',
+        'show_title' => 'Activa esta opción para mostrar un título debajo de la imagen.',
+        'image_title' => 'Texto que aparecerá como título debajo de la imagen cuando esté activada la opción de mostrar título.',
+        'title_font_size' => 'Tamaño de la fuente del título. Puedes elegir desde muy pequeño hasta extra grande.',
+        'title_font_weight' => 'Grosor de la fuente del título. Desde normal hasta negrita.',
+        'title_text_align' => 'Alineación del texto del título: izquierda, centro o derecha.',
+        'title_color' => 'Color del texto del título. Usa el selector de color para personalizar.',
+        'title_background_color' => 'Color de fondo del título. Útil para crear contraste o efectos visuales.',
+        'title_padding' => 'Espaciado interno alrededor del texto del título.',
+        'title_border_radius' => 'Redondeo de las esquinas del contenedor del título.',
+        'title_shadow' => 'Agrega una sombra sutil al texto del título para mejor legibilidad.',
     ],
 
     'videos' => [
@@ -189,6 +199,12 @@ return [
         // Elementos funcionales
         'login' => 'Formulario de inicio de sesión integrado con el sistema de autenticación.',
         'niveles' => 'Sistema de niveles jerárquicos para organizar contenido por categorías o dificultad.',
+        'niveles_pdf_button_color' => 'Color de fondo del botón "Ver PDF" en los niveles.',
+        'niveles_pdf_text_color' => 'Color del texto del botón "Ver PDF" en los niveles.',
+        'niveles_inscripcion_button_color' => 'Color de fondo del botón "Inscríbete" en los niveles.',
+        'niveles_inscripcion_text_color' => 'Color del texto del botón "Inscríbete" en los niveles.',
+        'niveles_nombre_background_color' => 'Color de fondo para el nombre del nivel cuando no hay imagen.',
+        'niveles_nombre_text_color' => 'Color del texto del nombre del nivel.',
         'desplegable' => 'Contenido colapsable que se puede expandir/contraer para ahorrar espacio.',
         
         // Elementos informativos

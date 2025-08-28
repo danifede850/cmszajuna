@@ -63,22 +63,51 @@
 @endphp
 
     <div class="{{ $widthClass }} overflow-hidden">
-    @if(!empty($content['redirect']))
-        <a href="{{ $content['redirect'] }}" target="_blank" class="block">
+        @if(!empty($content['redirect']))
+            <a href="{{ $content['redirect'] }}" target="_blank" class="block">
+                <img 
+                    src="{{ $content['src'] }}" 
+                    alt="{{ $content['alt'] }}" 
+                    class="{{ $classes }}"
+                    @if($style) style="{{ $style }}" @endif
+                >
+            </a>
+        @else
             <img 
                 src="{{ $content['src'] }}" 
                 alt="{{ $content['alt'] }}" 
                 class="{{ $classes }}"
                 @if($style) style="{{ $style }}" @endif
             >
-        </a>
-    @else
-        <img 
-            src="{{ $content['src'] }}" 
-            alt="{{ $content['alt'] }}" 
-            class="{{ $classes }}"
-            @if($style) style="{{ $style }}" @endif
-        >
-    @endif
+        @endif
+        
+        <!-- Título de la imagen -->
+        @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']))
+            @php
+                $titleClasses = [];
+                $titleClasses[] = $content['titleFontSize'] ?? 'text-sm';
+                $titleClasses[] = $content['titleFontWeight'] ?? 'font-medium';
+                $titleClasses[] = $content['titleTextAlign'] ?? 'text-center';
+                $titleClasses[] = $content['titlePadding'] ?? 'p-2';
+                $titleClasses[] = $content['titleBorderRadius'] ?? 'rounded';
+                if (isset($content['titleShadow']) && $content['titleShadow']) {
+                    $titleClasses[] = 'drop-shadow-sm';
+                }
+                $titleClasses = implode(' ', $titleClasses);
+                
+                $titleStyle = '';
+                if (!empty($content['titleColor'])) {
+                    $titleStyle .= 'color: ' . $content['titleColor'] . ';';
+                }
+                if (!empty($content['titleBackgroundColor']) && $content['titleBackgroundColor'] !== 'transparent') {
+                    $titleStyle .= 'background-color: ' . $content['titleBackgroundColor'] . ';';
+                }
+            @endphp
+            <div class="mt-2">
+                <p class="{{ $titleClasses }}" @if($titleStyle) style="{{ $titleStyle }}" @endif>
+                    {{ $content['imageTitle'] }}
+                </p>
+            </div>
+        @endif
     </div>
 </x-landing.elements>

@@ -33,6 +33,21 @@ class Image extends Component
     public $hasAnimation;
     public $animationType;
     public $animationDuration;
+    
+    // Propiedades para título de imagen
+    public $showTitle;
+    public $imageTitle;
+    
+    // Propiedades para estilos de texto del título
+    public $titleFontSize;
+    public $titleFontWeight;
+    public $titleTextAlign;
+    public $titleColor;
+    public $titleBackgroundColor;
+    public $titlePadding;
+    public $titleBorderRadius;
+    public $titleShadow;
+    
     public $files = [];
     public $directories = [];
     public $currentPath = '';
@@ -55,6 +70,20 @@ class Image extends Component
         $this->hasAnimation = $this->content['hasAnimation'] ?? false;
         $this->animationType = $this->content['animationType'] ?? 'margin';
         $this->animationDuration = $this->content['animationDuration'] ?? '1000ms';
+        
+        // Inicializar propiedades de título
+        $this->showTitle = $this->content['showTitle'] ?? false;
+        $this->imageTitle = $this->content['imageTitle'] ?? '';
+        
+        // Inicializar propiedades de estilos de texto del título
+        $this->titleFontSize = $this->content['titleFontSize'] ?? 'text-sm';
+        $this->titleFontWeight = $this->content['titleFontWeight'] ?? 'font-medium';
+        $this->titleTextAlign = $this->content['titleTextAlign'] ?? 'text-center';
+        $this->titleColor = $this->content['titleColor'] ?? '#374151';
+        $this->titleBackgroundColor = $this->content['titleBackgroundColor'] ?? 'transparent';
+        $this->titlePadding = $this->content['titlePadding'] ?? 'p-2';
+        $this->titleBorderRadius = $this->content['titleBorderRadius'] ?? 'rounded';
+        $this->titleShadow = $this->content['titleShadow'] ?? false;
         
         $this->refreshFiles();
     }
@@ -141,13 +170,29 @@ class Image extends Component
 
     public function updatedSrc()
     {
+        if (!$this->src) {
+            return;
+        }
+
         $this->validate([
             'src' => 'required|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
         ]);
 
-        $imagePath = FileUpload::storeWithOriginalName($this->src, 'images', 'public');
-        $this->content['src'] = Storage::disk('public')->url($imagePath);
-        $this->hasChanges = true;
+        try {
+            $imagePath = FileUpload::storeWithOriginalName($this->src, 'images', 'public');
+            
+            if ($imagePath) {
+                $this->content['src'] = Storage::disk('public')->url($imagePath);
+                $this->hasChanges = true;
+                
+                // Limpiar el input después de subir
+                $this->src = null;
+            } else {
+                $this->addError('src', 'Error al subir la imagen. Por favor, inténtalo de nuevo.');
+            }
+        } catch (\Exception $e) {
+            $this->addError('src', 'Error al procesar la imagen: ' . $e->getMessage());
+        }
     }
 
     public function updateColspan()
@@ -169,6 +214,16 @@ class Image extends Component
     {
         $this->hasChanges = true;
     }
+    
+    public function updateTitle()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updateTitleStyles()
+    {
+        $this->hasChanges = true;
+    }
 
     public function saveChanges()
     {
@@ -183,6 +238,16 @@ class Image extends Component
             'hasAnimation' => 'boolean',
             'animationType' => 'nullable|string|in:margin,transform,opacity,scale',
             'animationDuration' => 'nullable|string',
+            'showTitle' => 'boolean',
+            'imageTitle' => 'nullable|string',
+            'titleFontSize' => 'nullable|string',
+            'titleFontWeight' => 'nullable|string',
+            'titleTextAlign' => 'nullable|string',
+            'titleColor' => 'nullable|string',
+            'titleBackgroundColor' => 'nullable|string',
+            'titlePadding' => 'nullable|string',
+            'titleBorderRadius' => 'nullable|string',
+            'titleShadow' => 'boolean',
         ]);
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -198,6 +263,16 @@ class Image extends Component
             'hasAnimation' => $this->hasAnimation,
             'animationType' => $this->animationType,
             'animationDuration' => $this->animationDuration,
+            'showTitle' => $this->showTitle,
+            'imageTitle' => $this->imageTitle,
+            'titleFontSize' => $this->titleFontSize,
+            'titleFontWeight' => $this->titleFontWeight,
+            'titleTextAlign' => $this->titleTextAlign,
+            'titleColor' => $this->titleColor,
+            'titleBackgroundColor' => $this->titleBackgroundColor,
+            'titlePadding' => $this->titlePadding,
+            'titleBorderRadius' => $this->titleBorderRadius,
+            'titleShadow' => $this->titleShadow,
         ]);
         
         $this->hasChanges = false;

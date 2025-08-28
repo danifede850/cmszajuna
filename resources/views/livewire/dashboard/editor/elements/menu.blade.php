@@ -234,6 +234,14 @@
                                 </div>
                                 
                                 <flux:input type="file" wire:model="icon" accept="image/*,.svg,.webp" class="w-full" />
+                                
+                                <!-- Botón para quitar icono -->
+                                <flux:button wire:click="clearAllIcons" variant="ghost" class="w-full text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 mt-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                    Quitar icono (mostrar círculo vacío)
+                                </flux:button>
                             </div>
                             
                             @error('icon') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen, SVG o WebP (máx 2MB)' }}</span> @enderror
@@ -252,6 +260,28 @@
                                     <div class="flex items-center">
                                         <img src="{{ $selectedImageFromManager }}" alt="Icono seleccionado" class="h-16 w-auto object-contain mr-2">
                                         <div class="truncate text-sm">{{ basename($selectedImageFromManager) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        @elseif($selectedZajunaIcon)
+                            <div class="col-span-12">
+                                <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Icono Zajuna seleccionado:</p>
+                                    <div class="flex items-center">
+                                        <i class="{{ $selectedZajunaIcon }}" style="font-size: 32px; font-family: 'zajunaicons' !important; color: {{ $circleColor }};"></i>
+                                        <div class="ml-2 text-sm">{{ $selectedZajunaIcon }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        @elseif($selectedImageFromManager === '' && $selectedZajunaIcon === '')
+                            <div class="col-span-12">
+                                <div class="border rounded-lg p-2 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
+                                    <p class="text-xs text-red-600 dark:text-red-400 mb-1">Estado del icono:</p>
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                        </svg>
+                                        <span class="text-sm text-red-600 dark:text-red-400">Icono removido - se mostrará círculo vacío</span>
                                     </div>
                                 </div>
                             </div>
@@ -390,6 +420,16 @@
                                     
                                     <flux:input type="file" wire:model="icon" accept="image/*,.svg,.webp" class="flex-grow" />
                                 </div>
+                                
+                                <!-- Botón para quitar icono -->
+                                <div class="mt-2">
+                                    <flux:button wire:click="clearAllIcons" variant="ghost" class="w-full text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                        Quitar icono (mostrar círculo vacío)
+                                    </flux:button>
+                                </div>
                                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Deja vacío para mantener el icono actual. Formatos: JPG, PNG, GIF, SVG, WebP</p>
                                 @error('icon') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen, SVG o WebP (máx 2MB)' }}</span> @enderror
                                 <div wire:loading wire:target="icon" class="text-sm text-blue-500 mt-1">
@@ -407,6 +447,28 @@
                                         <div class="flex items-center">
                                             <img src="{{ $selectedImageFromManager }}" alt="Icono seleccionado" class="h-16 w-auto object-contain mr-2">
                                             <div class="truncate text-sm">{{ basename($selectedImageFromManager) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @elseif($selectedZajunaIcon)
+                                <div class="col-span-12">
+                                    <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Icono Zajuna seleccionado:</p>
+                                        <div class="flex items-center">
+                                            <i class="{{ $selectedZajunaIcon }}" style="font-size: 32px; font-family: 'zajunaicons' !important; color: {{ $circleColor }};"></i>
+                                            <div class="ml-2 text-sm">{{ $selectedZajunaIcon }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @elseif($selectedImageFromManager === '' && $selectedZajunaIcon === '')
+                                <div class="col-span-12">
+                                    <div class="border rounded-lg p-2 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
+                                        <p class="text-xs text-red-600 dark:text-red-400 mb-1">Estado del icono:</p>
+                                        <div class="flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                            </svg>
+                                            <span class="text-sm text-red-600 dark:text-red-400">Icono removido - se mostrará círculo vacío</span>
                                         </div>
                                     </div>
                                 </div>

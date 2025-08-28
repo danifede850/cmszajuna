@@ -210,6 +210,13 @@ class Menu extends Component
         $this->selectedZajunaIcon = null;
     }
     
+    public function clearAllIcons()
+    {
+        $this->selectedZajunaIcon = '';
+        $this->selectedImageFromManager = '';
+        $this->icon = null;
+    }
+    
     public function updateRedirectType()
     {
         // Limpiar campos cuando se cambia el tipo
@@ -297,6 +304,11 @@ class Menu extends Component
         $this->redirect = $item['redirect'] ?? '';
         $this->redirectType = $item['redirectType'] ?? 'url';
         $this->selectedPageId = $item['selectedPageId'] ?? null;
+        
+        // Cargar iconos existentes para la edición
+        $this->selectedZajunaIcon = $item['zajunaIcon'] ?? null;
+        $this->selectedImageFromManager = $item['icon'] ?? null;
+        $this->icon = null; // Resetear archivo subido
     }
     
     public function updateItem()
@@ -311,7 +323,7 @@ class Menu extends Component
         
         $item = &$this->content['items'][$this->editingIndex];
         
-        // Prioridad: Zajuna > Archivo subido > Gestor
+        // Prioridad: Zajuna > Archivo subido > Gestor > Mantener actual > Sin icono
         if ($this->selectedZajunaIcon) {
             $item['zajunaIcon'] = $this->selectedZajunaIcon;
             $item['icon'] = null; // Limpiar imagen cuando se usa Zajuna
@@ -322,7 +334,12 @@ class Menu extends Component
         } elseif ($this->selectedImageFromManager) {
             $item['icon'] = $this->selectedImageFromManager;
             $item['zajunaIcon'] = null; // Limpiar icono Zajuna cuando se usa imagen
+        } elseif ($this->selectedImageFromManager === '' && $this->selectedZajunaIcon === '') {
+            // Si se hizo clic en "Quitar icono", limpiar todos los iconos
+            $item['zajunaIcon'] = null;
+            $item['icon'] = null;
         }
+        // Si no se seleccionó nada nuevo, mantener los iconos actuales
         
         // Determinar la URL de redirección para la edición
         $finalRedirect = '';

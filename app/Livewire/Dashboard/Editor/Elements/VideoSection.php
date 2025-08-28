@@ -28,6 +28,7 @@ class VideoSection extends Component
     public $hasChanges = false;
     public $buttonIcon;
     public $iconFile;
+    public $videoFile; // Archivo de video para subir
     
     // Propiedades para estilo de texto
     public $textColor;
@@ -294,6 +295,33 @@ class VideoSection extends Component
             type: 'success', 
             message: 'Componente limpiado y reseteado correctamente'
         );
+    }
+    
+    public function updatedVideoFile()
+    {
+        if (!$this->videoFile) {
+            return;
+        }
+
+        $this->validate([
+            'videoFile' => 'required|file|mimes:mp4,webm,ogg,avi,mov,mkv,flv,wmv|max:102400', // 100MB max
+        ]);
+
+        try {
+            $videoPath = FileUpload::storeWithOriginalName($this->videoFile, 'videos', 'public');
+
+            if ($videoPath) {
+                $this->videoUrl = Storage::disk('public')->url($videoPath);
+                $this->hasChanges = true;
+
+                // Limpiar el input después de subir
+                $this->videoFile = null;
+            } else {
+                $this->addError('videoFile', 'Error al subir el video. Por favor, inténtalo de nuevo.');
+            }
+        } catch (\Exception $e) {
+            $this->addError('videoFile', 'Error al procesar el video: ' . $e->getMessage());
+        }
     }
     
     public function saveChanges()
