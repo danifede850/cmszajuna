@@ -305,6 +305,9 @@ class PlaylistVideos extends Component
             'created_at' => now()->toISOString()
         ];
         
+        // Ordenar videos por categoría después de agregar uno nuevo
+        $this->sortVideosByCategory();
+        
         $this->reset(['title', 'url', 'description']);
         // Mantener el tipo seleccionado para facilitar la adición de más videos del mismo tipo
         // No resetear userType para mantener la selección, incluso si está vacío
@@ -347,6 +350,9 @@ class PlaylistVideos extends Component
         $video['userType'] = $this->userType ?? ''; // Permite categoría vacía
         $video['updated_at'] = now()->toISOString();
         
+        // Ordenar videos por categoría después de actualizar
+        $this->sortVideosByCategory();
+        
         $this->cancelEdit();
         $this->hasChanges = true;
     }
@@ -379,6 +385,164 @@ class PlaylistVideos extends Component
         $this->content['videos'][$index + 1] = $temp;
         
         $this->hasChanges = true;
+    }
+    
+    /**
+     * Validar categorías de videos
+     */
+    public function validateVideoCategories()
+    {
+        $invalidVideos = [];
+        $validCategories = collect($this->availableUserTypes)->pluck('value')->toArray();
+        
+        foreach ($this->content['videos'] as $index => $video) {
+            $userType = $video['userType'] ?? '';
+            if (!empty($userType) && !in_array($userType, $validCategories)) {
+                $invalidVideos[] = [
+                    'index' => $index,
+                    'title' => $video['title'] ?? 'Sin título',
+                    'category' => $userType
+                ];
+            }
+        }
+        
+        return $invalidVideos;
+    }
+    
+    /**
+     * Obtener estadísticas de categorías
+     */
+    public function getCategoryStats()
+    {
+        $stats = [];
+        $validCategories = collect($this->availableUserTypes)->pluck('value')->toArray();
+        
+        foreach ($validCategories as $category) {
+            $count = collect($this->content['videos'])->where('userType', $category)->count();
+            if ($count > 0) {
+                $stats[$category] = $count;
+            }
+        }
+        
+        // Contar videos sin categoría
+        $uncategorized = collect($this->content['videos'])->where('userType', '')->count();
+        if ($uncategorized > 0) {
+            $stats['Sin categoría'] = $uncategorized;
+        }
+        
+        // Contar videos con categorías inválidas
+        $invalidCategories = collect($this->content['videos'])->filter(function($video) use ($validCategories) {
+            $userType = $video['userType'] ?? '';
+            return !empty($userType) && !in_array($userType, $validCategories);
+        })->count();
+        
+        if ($invalidCategories > 0) {
+            $stats['Categorías inválidas'] = $invalidCategories;
+        }
+        
+        return $stats;
+    }
+    
+    /**
+     * Corregir categorías inválidas
+     */
+    public function fixInvalidCategories()
+    {
+        $validCategories = collect($this->availableUserTypes)->pluck('value')->toArray();
+        $fixedCount = 0;
+        
+        foreach ($this->content['videos'] as &$video) {
+            $userType = $video['userType'] ?? '';
+            if (!empty($userType) && !in_array($userType, $validCategories)) {
+                // Intentar encontrar una categoría similar
+                $similarCategory = $this->findSimilarCategory($userType, $validCategories);
+                if ($similarCategory) {
+                    $video['userType'] = $similarCategory;
+                    $fixedCount++;
+                } else {
+                    // Si no hay categoría similar, dejar vacío
+                    $video['userType'] = '';
+                    $fixedCount++;
+                }
+            }
+        }
+        
+        if ($fixedCount > 0) {
+            $this->hasChanges = true;
+            $this->dispatch('showToastMessage', [
+                'text' => "Se corrigieron {$fixedCount} categoría(s) inválida(s)",
+                'variant' => 'success'
+            ]);
+        }
+        
+        return $fixedCount;
+    }
+    
+    /**
+     * Encontrar categoría similar
+     */
+    private function findSimilarCategory($invalidCategory, $validCategories)
+    {
+        $invalidLower = strtolower($invalidCategory);
+        
+        foreach ($validCategories as $validCategory) {
+            $validLower = strtolower($validCategory);
+            
+            // Verificar si hay similitud
+            if (strpos($invalidLower, $validLower) !== false || 
+                strpos($validLower, $invalidLower) !== false ||
+                similar_text($invalidLower, $validLower) > strlen($invalidLower) * 0.7) {
+                return $validCategory;
+            }
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Ordenar videos por categoría
+     */
+    public function sortVideosByCategory()
+    {
+        if (empty($this->content['videos'])) {
+            return;
+        }
+        
+        // Obtener el orden de las categorías desde availableUserTypes
+        $categoryOrder = [];
+        foreach ($this->availableUserTypes as $index => $category) {
+            $categoryOrder[$category['value']] = $index;
+        }
+        
+        // Ordenar videos por categoría
+        usort($this->content['videos'], function($a, $b) use ($categoryOrder) {
+            $categoryA = $a['userType'] ?? '';
+            $categoryB = $b['userType'] ?? '';
+            
+            // Si ambas categorías están en el orden definido
+            if (isset($categoryOrder[$categoryA]) && isset($categoryOrder[$categoryB])) {
+                return $categoryOrder[$categoryA] - $categoryOrder[$categoryB];
+            }
+            
+            // Si solo una está en el orden definido, la que está definida va primero
+            if (isset($categoryOrder[$categoryA])) {
+                return -1;
+            }
+            if (isset($categoryOrder[$categoryB])) {
+                return 1;
+            }
+            
+            // Si ninguna está definida, ordenar alfabéticamente
+            return strcmp($categoryA, $categoryB);
+        });
+        
+        $this->hasChanges = true;
+        
+        // Emitir evento para mostrar notificación
+        $this->dispatch('showToastMessage', [
+            'text' => 'Videos ordenados por categoría correctamente',
+            'variant' => 'success'
+        ]);
     }
     
     public function cancelEdit()

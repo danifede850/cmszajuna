@@ -568,7 +568,7 @@
                         </div>
                         
                         <div class="max-h-80 overflow-y-auto">
-                            <div class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-3">
+                            <div class="grid grid-cols-4 sm:grid-cols-10 md:grid-cols-12 gap-3">
                                 @foreach($availableZajunaIcons as $iconClass)
                                     <div wire:click="selectZajunaIcon('{{ $iconClass }}')" 
                                          class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20

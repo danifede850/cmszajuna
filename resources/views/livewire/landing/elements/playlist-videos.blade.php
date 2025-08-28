@@ -129,23 +129,57 @@
                             </div>
                         </div>
 
-                        <!-- Descripción -->
+                        <!-- Descripción con funcionalidad "leer más" -->
                         @if(!empty($video['description']))
-                            <div class="px-4 py-3 bg-gray-50">
-                                <p class="text-gray-700 text-lg font-bold text-center leading-relaxed">
-                                    {{ $video['description'] }}
+                            <div class="px-4 py-3 bg-gray-50" x-data="{ expanded: false }">
+                                @php
+                                    $description = $video['description'];
+                                    $shortDescription = strlen($description) > 100 ? substr($description, 0, 100) . '...' : $description;
+                                    $isLongDescription = strlen($description) > 100;
+                                @endphp
+                                
+                                <p class="text-gray-700 text-sm leading-relaxed">
+                                    <span x-show="!expanded">{{ $shortDescription }}</span>
+                                    <span x-show="expanded">{{ $description }}</span>
                                 </p>
+                                
+                                @if($isLongDescription)
+                                    <button 
+                                        @click="expanded = !expanded"
+                                        class="mt-2 text-[#04324d] hover:text-[#032a3d] text-xs font-medium transition-colors duration-200"
+                                    >
+                                        <span x-show="!expanded">Leer más</span>
+                                        <span x-show="expanded">Leer menos</span>
+                                    </button>
+                                @endif
                             </div>
                         @endif
 
-                        <!-- Badge de categoría (opcional) -->
-                        @if(!empty($video['userType']))
-                            <div class="px-4 pb-3 bg-gray-50">
-                                <span class="inline-block bg-[#04324d] text-white text-xs px-2 py-1 rounded-full">
-                                    {{ $video['userType'] }}
+                        <!-- Badge de categoría con validación -->
+                        <div class="px-4 pb-3 bg-gray-50">
+                            @if(!empty($video['userType']))
+                                @php
+                                    $isValidCategory = collect($availableUserTypes)->contains('value', $video['userType']);
+                                    $categoryColor = $isValidCategory ? 'bg-[#04324d]' : 'bg-orange-500';
+                                    $categoryText = $isValidCategory ? $video['userType'] : $video['userType'] . ' (categoría no válida)';
+                                @endphp
+                                <span class="inline-block {{ $categoryColor }} text-white text-xs px-2 py-1 rounded-full">
+                                    {{ $categoryText }}
                                 </span>
-                            </div>
-                        @endif
+                                @if(!$isValidCategory)
+                                    <span class="ml-2 text-xs text-orange-600">
+                                        <svg class="w-3 h-3 inline" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Categoría no configurada
+                                    </span>
+                                @endif
+                            @else
+                                <span class="inline-block bg-gray-400 text-white text-xs px-2 py-1 rounded-full">
+                                    Sin categoría
+                                </span>
+                            @endif
+                        </div>
 
                     </div>
                 @endforeach

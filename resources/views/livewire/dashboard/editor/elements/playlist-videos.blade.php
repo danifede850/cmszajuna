@@ -194,10 +194,72 @@
                 </div>
             </div>
 
+            <!-- Estadísticas y validación de categorías -->
+            @if (count($content['videos'] ?? []) > 0)
+                @php
+                    $categoryStats = $this->getCategoryStats();
+                    $invalidVideos = $this->validateVideoCategories();
+                @endphp
+                
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700 mb-4">
+                    <flux:heading size="sm">Estadísticas de Categorías</flux:heading>
+                    
+                    <div class="mt-3 space-y-2">
+                        @foreach($categoryStats as $category => $count)
+                            @php
+                                $isInvalid = $category === 'Categorías inválidas';
+                                $isUncategorized = $category === 'Sin categoría';
+                                $colorClass = $isInvalid ? 'text-orange-600' : ($isUncategorized ? 'text-gray-600' : 'text-green-600');
+                            @endphp
+                            <div class="flex justify-between items-center {{ $colorClass }}">
+                                <span class="text-sm">{{ $category }}:</span>
+                                <span class="font-semibold">{{ $count }} video{{ $count > 1 ? 's' : '' }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                    
+                    @if(count($invalidVideos) > 0)
+                        <div class="mt-4 p-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-orange-800 dark:text-orange-200">
+                                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span class="font-medium">Videos con categorías no válidas:</span>
+                                </div>
+                                <flux:button 
+                                    wire:click="fixInvalidCategories" 
+                                    variant="ghost" 
+                                    size="sm"
+                                    class="text-orange-700 hover:text-orange-800"
+                                >
+                                    Corregir automáticamente
+                                </flux:button>
+                            </div>
+                            <ul class="mt-2 text-sm text-orange-700 dark:text-orange-300">
+                                @foreach($invalidVideos as $video)
+                                    <li>• "{{ $video['title'] }}" - Categoría: "{{ $video['category'] }}"</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
             <!-- Lista de videos existentes -->
             @if (count($content['videos'] ?? []) > 0)
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                    <flux:heading size="sm">Videos ({{ count($content['videos']) }})</flux:heading>
+                    <div class="flex items-center justify-between mb-4">
+                        <flux:heading size="sm">Videos ({{ count($content['videos']) }})</flux:heading>
+                        <flux:button 
+                            wire:click="sortVideosByCategory" 
+                            variant="ghost" 
+                            size="sm"
+                            icon="chevrons-up-down"
+                        >
+                            Ordenar por Categoría
+                        </flux:button>
+                    </div>
                     
                     <div class="mt-4 space-y-3 max-h-64 overflow-y-auto">
                         @foreach ($content['videos'] as $index => $video)

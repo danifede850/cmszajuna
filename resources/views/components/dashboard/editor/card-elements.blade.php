@@ -1,7 +1,8 @@
 @props(['content', 'icon', 'noColspan' => false])
 <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit @if(!$noColspan) col-span-{{ $content['colspan'] ?? 1 }} @endif @if(isset($content['columns'])) grid grid-cols-{{ $content['columns'] }} @else grid grid-cols-1 @endif"
+    wire:key="card-element-{{ $content['id'] }}"
     x-data="{
-    content: @entangle('content').live,
+    content: @js($content),
 
     findAndRemoveElement(items, id) {
         for (let i = 0; i < items.length; i++) {
@@ -46,8 +47,12 @@
         const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
         if (this.findAndEditElement(editorPage, id, object)) {
             localStorage.setItem('editor-page', JSON.stringify(editorPage));
-            this.pageContent = editorPage;
-            window.location.reload();
+            // Actualizar el estado local sin recargar la página
+            this.content = editorPage.find(item => item.id === id) || this.content;
+            // Solo recargar si es necesario (por ejemplo, para cambios de layout)
+            if (object.colspan !== undefined || object.columns !== undefined) {
+                setTimeout(() => window.location.reload(), 100);
+            }
         }
     },
 
@@ -132,39 +137,26 @@
                     @endif
                 </flux:heading>
             </div>
-            <div class="flex gap-2 items-center">
-                <!-- Botones de navegación con tooltips -->
+            <div class="flex gap-1 items-center overflow-x-auto min-w-0">
+                <!-- Botones de navegación principales (siempre visibles) -->
                 <flux:tooltip content="{{ config('help.general.move_up') }}" position="bottom">
                     <flux:button size="xs" icon="arrow-up" variant="ghost"
-                        class="hover:text-accent transition-colors duration-200"
+                        class="hover:text-accent transition-colors duration-200 p-1 flex-shrink-0"
                         x-on:click="moveElementUp({{ $content['id'] }})">
                     </flux:button>
                 </flux:tooltip>
                 
                 <flux:tooltip content="{{ config('help.general.move_down') }}" position="bottom">
                     <flux:button size="xs" icon="arrow-down" variant="ghost"
-                        class="hover:text-accent transition-colors duration-200"
+                        class="hover:text-accent transition-colors duration-200 p-1 flex-shrink-0"
                         x-on:click="moveElementDown({{ $content['id'] }})">
                     </flux:button>
                 </flux:tooltip>
                 
-                <flux:tooltip content="Mover a la izquierda" position="bottom">
-                    <flux:button size="xs" icon="arrow-left" variant="ghost"
-                        class="hover:text-accent transition-colors duration-200"
-                        x-on:click="moveElementLeft({{ $content['id'] }})">
-                    </flux:button>
-                </flux:tooltip>
-                
-                <flux:tooltip content="Mover a la derecha" position="bottom">
-                    <flux:button size="xs" icon="arrow-right" variant="ghost"
-                        class="hover:text-accent transition-colors duration-200"
-                        x-on:click="moveElementRight({{ $content['id'] }})">
-                    </flux:button>
-                </flux:tooltip>
-                
+                <!-- Botones de editar y eliminar (siempre visibles) -->
                 <flux:tooltip content="{{ config('help.general.edit') }}" position="bottom">
                     <flux:button size="xs" icon="pencil" variant="ghost"
-                        class="hover:text-accent transition-colors duration-200"
+                        class="hover:text-accent transition-colors duration-200 p-1 flex-shrink-0"
                         x-on:click="$flux.modal('edit-element-' + {{ $content['id'] }}).show()">
                     </flux:button>
                 </flux:tooltip>
@@ -173,11 +165,27 @@
                 <flux:modal.trigger name="delete-element-{{ $content['id'] }}">
                     <flux:tooltip content="{{ config('help.general.delete') }}" position="bottom">
                         <flux:button size="xs" icon="trash" variant="ghost"
-                            class="hover:text-red-500 transition-colors duration-200">
+                            class="hover:text-red-500 transition-colors duration-200 p-1 flex-shrink-0">
                         </flux:button>
                     </flux:tooltip>
                 </flux:modal.trigger>
 
+                <!-- Botones de movimiento lateral (siempre visibles) -->
+                <flux:tooltip content="Mover a la izquierda" position="bottom">
+                    <flux:button size="xs" icon="arrow-left" variant="ghost"
+                        class="hover:text-accent transition-colors duration-200 p-1 flex-shrink-0"
+                        x-on:click="moveElementLeft({{ $content['id'] }})">
+                    </flux:button>
+                </flux:tooltip>
+                
+                <flux:tooltip content="Mover a la derecha" position="bottom">
+                    <flux:button size="xs" icon="arrow-right" variant="ghost"
+                        class="hover:text-accent transition-colors duration-200 p-1 flex-shrink-0"
+                        x-on:click="moveElementRight({{ $content['id'] }})">
+                    </flux:button>
+                </flux:tooltip>
+
+                <!-- Botón de agregar contenido (solo para secciones) -->
                 @if ($content['type'] === 'section')
                     <flux:tooltip content="{{ config('help.general.add_content') }}" position="bottom">
                         <livewire:dashboard.editor.add-content :contentId="$content['id']" size="xs" variant="ghost" />

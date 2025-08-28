@@ -446,7 +446,7 @@
                             @if($tipoFormacion === 'tecnólogo')
                                 <div class="col-span-12">
                                     <flux:field>
-                                        <flux:label>Código SNIES</flux:label>
+                                      
                                         <flux:input label="Código SNIES" placeholder="Ej: 110731" wire:model="sniesCode" />
                                     </flux:field>
                                 </div>

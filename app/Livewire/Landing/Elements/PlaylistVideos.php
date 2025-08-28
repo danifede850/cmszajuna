@@ -115,7 +115,7 @@ class PlaylistVideos extends Component
         
         // Si no hay tipo de usuario seleccionado O si no hay manual vinculado, mostrar todos
         if (empty($this->currentUserType) || empty($this->availableUserTypes)) {
-            $this->filteredVideos = $videos;
+            $this->filteredVideos = $this->sortVideosByCategory($videos);
         } else {
             // Filtrar por tipo de usuario (pestaña del manual) primero
             $videosByUserType = array_filter($videos, function($video) {
@@ -190,6 +190,42 @@ class PlaylistVideos extends Component
     }
 
     /**
+     * Ordenar videos por categoría
+     */
+    private function sortVideosByCategory($videos)
+    {
+        // Obtener el orden de las categorías desde availableUserTypes
+        $categoryOrder = [];
+        foreach ($this->availableUserTypes as $index => $category) {
+            $categoryOrder[$category['value']] = $index;
+        }
+        
+        // Ordenar videos por categoría
+        usort($videos, function($a, $b) use ($categoryOrder) {
+            $categoryA = $a['userType'] ?? '';
+            $categoryB = $b['userType'] ?? '';
+            
+            // Si ambas categorías están en el orden definido
+            if (isset($categoryOrder[$categoryA]) && isset($categoryOrder[$categoryB])) {
+                return $categoryOrder[$categoryA] - $categoryOrder[$categoryB];
+            }
+            
+            // Si solo una está en el orden definido, la que está definida va primero
+            if (isset($categoryOrder[$categoryA])) {
+                return -1;
+            }
+            if (isset($categoryOrder[$categoryB])) {
+                return 1;
+            }
+            
+            // Si ninguna está definida, ordenar alfabéticamente
+            return strcmp($categoryA, $categoryB);
+        });
+        
+        return $videos;
+    }
+    
+    /**
      * Detectar categorías automáticamente desde los videos existentes
      */
     private function detectCategoriesFromVideos()
@@ -230,6 +266,7 @@ class PlaylistVideos extends Component
     {
         $videos = $this->content['videos'] ?? [];
         $stats = ['all' => count($videos)];
+        $validCategories = collect($this->availableUserTypes)->pluck('value')->toArray();
         
         foreach ($this->availableUserTypes as $category) {
             $count = count(array_filter($videos, function($video) use ($category) {
@@ -244,12 +281,44 @@ class PlaylistVideos extends Component
         }));
         
         if ($uncategorized > 0) {
-            $stats['uncategorized'] = $uncategorized;
+            $stats['Sin categoría'] = $uncategorized;
+        }
+        
+        // Contar videos con categorías inválidas
+        $invalidCategories = count(array_filter($videos, function($video) use ($validCategories) {
+            $userType = $video['userType'] ?? '';
+            return !empty($userType) && !in_array($userType, $validCategories);
+        }));
+        
+        if ($invalidCategories > 0) {
+            $stats['Categorías inválidas'] = $invalidCategories;
         }
         
         return $stats;
     }
 
+    /**
+     * Validar categorías de videos
+     */
+    public function validateVideoCategories()
+    {
+        $invalidVideos = [];
+        $validCategories = collect($this->availableUserTypes)->pluck('value')->toArray();
+        
+        foreach ($this->content['videos'] as $index => $video) {
+            $userType = $video['userType'] ?? '';
+            if (!empty($userType) && !in_array($userType, $validCategories)) {
+                $invalidVideos[] = [
+                    'index' => $index,
+                    'title' => $video['title'] ?? 'Sin título',
+                    'category' => $userType
+                ];
+            }
+        }
+        
+        return $invalidVideos;
+    }
+    
     public function render()
     {
         return view('livewire.landing.elements.playlist-videos');

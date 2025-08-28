@@ -1,4 +1,4 @@
-<div>
+<div wire:key="separator-{{ $content['id'] }}">
     <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'table-rows-split'">
         <!-- Vista previa del Separador -->
         <div class="w-full p-4 bg-[#04324d] rounded-lg 

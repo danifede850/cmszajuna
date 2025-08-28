@@ -70,7 +70,7 @@ class Separator extends Component
         // Valores por defecto
         $this->text = $this->content['text'] ?? 'Separador';
         $this->separatorIcon = $this->content['separatorIcon'] ?? '';
-        $this->colspan = $this->content['colspan'] ?? 12;
+        $this->colspan = max(1, min(12, $this->content['colspan'] ?? 1)); // Asegurar que esté entre 1 y 12
         $this->textAlign = $this->content['textAlign'] ?? 'left'; // Por defecto a la izquierda
         $this->showIcon = $this->content['showIcon'] ?? true; // Por defecto mostrar icono
         
@@ -111,6 +111,13 @@ class Separator extends Component
         $this->separatorIcon = '';
         $this->selectedZajunaIcon = '';
         $this->iconFile = null;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedColspan()
+    {
+        // Validar que el colspan esté entre 1 y 12
+        $this->colspan = max(1, min(12, $this->colspan));
         $this->hasChanges = true;
     }
     
