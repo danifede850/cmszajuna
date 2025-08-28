@@ -21,7 +21,9 @@ class RolesSeeder extends Seeder
             'manage_pages', 
             'edit_content',
             'view_dashboard',
-            'manage_files'
+            'manage_files',
+            'edit_profile', // Nuevo permiso para editar perfil propio
+            'change_password' // Nuevo permiso para cambiar contraseña propia
         ];
         
         foreach ($permissions as $permission) {
@@ -30,7 +32,8 @@ class RolesSeeder extends Seeder
         
         // Asignar permisos a roles
         $adminRole->givePermissionTo($permissions);
-        $editorRole->givePermissionTo(['manage_pages', 'edit_content', 'view_dashboard', 'manage_files']);
-        $userRole->givePermissionTo(['view_dashboard']);
+        $editorRole->givePermissionTo(['manage_pages', 'edit_content', 'view_dashboard', 'manage_files', 'edit_profile', 'change_password']);
+        // Usuario normal SIN permisos - solo puede autenticarse
+        // $userRole->givePermissionTo([]);
     }
 }

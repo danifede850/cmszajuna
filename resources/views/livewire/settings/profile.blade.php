@@ -5,13 +5,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
 use Livewire\Volt\Component;
+use Livewire\Attributes\Layout;
 
-new class extends Component {
+new #[Layout('components.layouts.app')] class extends Component {
     public string $name = '';
     public string $email = '';
     public string $document_type = '';
     public string $document_number = '';
     public string $phone = '';
+    public string $current_password = ''; // Para validar cambios sensibles
 
     /**
      * Mount the component.
@@ -23,6 +25,7 @@ new class extends Component {
         $this->document_type = Auth::user()->document_type ?? '';
         $this->document_number = Auth::user()->document_number ?? '';
         $this->phone = Auth::user()->phone ?? '';
+        $this->current_password = ''; // Siempre vacío al cargar
     }
 
     /**
@@ -30,9 +33,18 @@ new class extends Component {
      */
     public function updateProfileInformation(): void
     {
+        // Verificar que el usuario tenga permisos para editar su perfil
+        if (!auth()->user()->can('edit_profile')) {
+            abort(403, 'No tienes permisos para editar tu perfil.');
+        }
+        
         $user = Auth::user();
 
-        $validated = $this->validate([
+        // Verificar si está cambiando el email
+        $isChangingEmail = $this->email !== $user->email;
+        
+        // Validaciones base
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -45,9 +57,20 @@ new class extends Component {
             'document_type' => ['nullable', 'string', 'in:cedula,cedula_extranjeria,pasaporte,tarjeta_identidad'],
             'document_number' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'phone' => ['nullable', 'string', 'max:15', 'regex:/^[+]?[0-9\s\-()]+$/'],
-        ], [
+        ];
+        
+        $messages = [
             'document_number.regex' => 'El número de documento debe contener solo números.',
-        ]);
+            'current_password.required' => 'Debes ingresar tu contraseña actual para cambiar el email.',
+            'current_password.current_password' => 'La contraseña actual es incorrecta.',
+        ];
+        
+        // Si está cambiando el email, requerir contraseña actual
+        if ($isChangingEmail) {
+            $rules['current_password'] = ['required', 'current_password'];
+        }
+
+        $validated = $this->validate($rules, $messages);
 
         // Convert empty strings to null for enum fields
         $validated['document_type'] = $validated['document_type'] ?: null;
@@ -62,7 +85,16 @@ new class extends Component {
 
         $user->save();
 
-        $this->dispatch('profile-updated', name: $user->name);
+        // Limpiar la contraseña después de usarla
+        $this->current_password = '';
+        
+        // Mostrar mensaje específico si cambió el email
+        if ($isChangingEmail) {
+            Session::flash('status', 'email-change-success');
+            $this->dispatch('profile-updated', name: $user->name, message: 'Perfil actualizado. Revisa tu nuevo email para verificarlo.');
+        } else {
+            $this->dispatch('profile-updated', name: $user->name);
+        }
     }
 
     /**
@@ -88,11 +120,36 @@ new class extends Component {
     @include('partials.settings-heading')
 
     <x-settings.layout heading="{{ __('Perfil') }}" subheading="{{ __('Actualiza tu información personal') }}">
+        @can('edit_profile')
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             <flux:input wire:model="name" label="{{ __('Nombre') }}" type="text" name="name" required autofocus autocomplete="name" />
 
             <div>
                 <flux:input wire:model="email" label="{{ __('Email') }}" type="email" name="email" required autocomplete="email" />
+                
+                <!-- Campo de contraseña actual que aparece solo si está cambiando el email -->
+                <div x-data="{ 
+                    originalEmail: '{{ auth()->user()->email }}',
+                    showPasswordField: false,
+                    checkEmailChange() {
+                        this.showPasswordField = ($wire.email !== this.originalEmail && $wire.email.length > 0);
+                    }
+                }" 
+                x-init="$watch('$wire.email', () => checkEmailChange())">
+                    <div x-show="showPasswordField" x-transition class="mt-3">
+                        <flux:input 
+                            wire:model="current_password" 
+                            label="Contraseña actual (requerida para cambiar email)" 
+                            type="password" 
+                            name="current_password" 
+                            autocomplete="current-password"
+                            placeholder="Ingresa tu contraseña actual"
+                        />
+                        <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                            🔒 Por seguridad, necesitas confirmar tu contraseña actual para cambiar tu email.
+                        </p>
+                    </div>
+                </div>
             
             <!-- Campos de Documento de Identidad -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
@@ -115,6 +172,24 @@ new class extends Component {
             <flux:input wire:model="phone" label="Teléfono" type="tel" name="phone" autocomplete="tel" placeholder="+57 300 123 4567" />
 
             <div>
+
+                @if (session('status') === 'email-change-success')
+                    <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-blue-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                            </svg>
+                            <div>
+                                <h3 class="text-sm font-medium text-blue-800 dark:text-blue-200">
+                                    Email actualizado exitosamente
+                                </h3>
+                                <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                                    Se ha enviado un email de verificación a tu nueva dirección. Debes verificarlo para completar el cambio.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                @endif
 
                 @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail())
                     <div>
@@ -148,6 +223,23 @@ new class extends Component {
                 </x-action-message>
             </div>
         </form>
+        @else
+        <div class="my-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                </svg>
+                <div>
+                    <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
+                        Sin permisos para editar perfil
+                    </h3>
+                    <p class="text-sm text-red-700 dark:text-red-300 mt-1">
+                        No tienes permisos para editar tu información personal. Contacta al administrador.
+                    </p>
+                </div>
+            </div>
+        </div>
+        @endcan
 
         @can('admin')
             <div class="mt-6">

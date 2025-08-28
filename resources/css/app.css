@@ -510,29 +510,56 @@ select:focus[data-flux-control] {
     }
 }
 
-/* Fix para el componente info-card - evitar recorte del círculo */
+/* ===== FIX COMPLETO PARA INFO-CARD - EVITAR RECORTE DEL CÍRCULO ===== */
+
+/* Contenedor principal de la info-card */
 .info-card-container {
     overflow: visible !important;
     position: relative;
+    padding: 0.5rem; /* Espacio adicional para el círculo */
+    margin: 0.5rem 0; /* Margen para evitar solapamiento */
 }
 
-/* Asegurar que el contenedor principal también permita overflow visible */
-[class*="col-span-"] .info-card-container {
+/* Todos los contenedores grid que contengan info-cards */
+[class*="col-span-"]:has(.info-card-container),
+[class*="grid"]:has(.info-card-container) {
     overflow: visible !important;
 }
 
-/* El contenedor del círculo debe tener overflow visible */
+/* El contenedor del círculo - asegurar z-index y overflow */
 .info-card-container .flex-shrink-0 {
     overflow: visible !important;
-    z-index: 10;
+    z-index: 20;
+    position: relative;
 }
 
-/* Asegurar que los elementos padre no recorten el círculo */
-.space-y-4:has(.info-card-container) {
+/* Contenedores padre que podrían recortar */
+.space-y-4:has(.info-card-container),
+.space-y-6:has(.info-card-container),
+.gap-4:has(.info-card-container),
+.gap-6:has(.info-card-container) {
     overflow: visible !important;
 }
 
-/* Para el div w-full que contiene las info-cards */
+/* Contenedores div genéricos */
 div:has(.info-card-container) {
+    overflow: visible !important;
+}
+
+/* Asegurar que el contenedor de la página principal permita overflow */
+.w-full:has(.info-card-container),
+.max-w-7xl:has(.info-card-container),
+.container:has(.info-card-container) {
+    overflow: visible !important;
+}
+
+/* Fix específico para círculos que se extienden fuera del contenedor */
+.info-card-container .rounded-full {
+    position: relative;
+    z-index: 25;
+}
+
+/* Asegurar que no haya clipping en contenedores flex */
+.flex:has(.info-card-container) {
     overflow: visible !important;
 }

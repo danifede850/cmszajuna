@@ -22,39 +22,40 @@ use Livewire\Livewire;
 |
 */
 
-Route::view('dashboard', 'dashboard')
-->middleware(['auth', 'verified'])
-->name('dashboard');
-
-// Redirección automática de dashboard a editor
-Route::redirect('/dashboard', '/dashboard/editor', 301)
-->middleware(['auth', 'verified']);
+// Dashboard principal - redirige según permisos
+Route::get('dashboard', function () {
+    if (auth()->user()->can('view_dashboard')) {
+        return redirect()->route('dashboard.editor');
+    } else {
+        return redirect()->route('user.welcome');
+    }
+})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth'])->group(function () {
-    // Editor
+    // Editor - Solo admin y editor
     Route::get('/dashboard/editor', function () {
         return view('dashboard.editor');
-    })->name('dashboard.editor');
+    })->middleware('permission:edit_content')->name('dashboard.editor');
     
-    // Gestor de Navegación
+    // Gestor de Navegación - Solo admin y editor
     Route::get('/dashboard/navbar', function () {
         return view('dashboard.navbar.index');
-    })->name('dashboard.navbar');
+    })->middleware('permission:manage_pages')->name('dashboard.navbar');
     
-    // Gestor de Archivos
+    // Gestor de Archivos - Solo admin y editor
     Route::get('/dashboard/file-manager/{path?}', function ($path = '') {
         return view('dashboard.file-manager', ['path' => $path]);
-    })->where('path', '.*')->name('dashboard.file-manager');
+    })->where('path', '.*')->middleware('permission:manage_files')->name('dashboard.file-manager');
     
-    // Panel de Administración
+    // Panel de Administración - Solo admin
     Route::get('/dashboard/admin', function () {
         return view('dashboard.admin');
-    })->name('dashboard.admin');
+    })->middleware('permission:manage_users')->name('dashboard.admin');
     
-    // Historial de Actividades
+    // Historial de Actividades - Solo admin y editor  
     Route::get('/dashboard/activity-history', function () {
         return view('dashboard.activity-history');
-    })->name('dashboard.activity-history');
+    })->middleware('permission:view_dashboard')->name('dashboard.activity-history');
     
     // Página de prueba para carga múltiple de imágenes
     Route::get('/test-upload', function () {
@@ -116,10 +117,25 @@ Route::get('/video/stream/{disk}/{path}', [VideoStreamController::class, 'stream
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
-    Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
-    Volt::route('settings/password', 'settings.password')->name('settings.password');
-    Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
-    Volt::route('settings/users', 'settings.users')->name('settings.users');
+    // Perfil - Solo admin y editor pueden editar perfil
+    Volt::route('settings/profile', 'settings.profile')
+        ->middleware('permission:edit_profile')
+        ->name('settings.profile');
+    
+    // Contraseña - Solo admin y editor pueden cambiar contraseña    
+    Volt::route('settings/password', 'settings.password')
+        ->middleware('permission:change_password')
+        ->name('settings.password');
+    
+    // Apariencia - Solo admin y editor
+    Volt::route('settings/appearance', 'settings.appearance')
+        ->middleware('permission:edit_content')
+        ->name('settings.appearance');
+    
+    // Gestión de usuarios - Solo admin
+    Volt::route('settings/users', 'settings.users')
+        ->middleware('permission:manage_users')
+        ->name('settings.users');
 });
 
 // Configuraciones personalizadas de Livewire comentadas temporalmente
@@ -132,6 +148,16 @@ Livewire::setScriptRoute(function ($handle) {
 });
 
 require __DIR__ . '/auth.php';
+
+// --- Ruta de Diagnóstico Livewire ---
+Route::get('/test-livewire', function () {
+    return view('test-livewire');
+})->name('test.livewire');
+
+// --- Página de bienvenida para usuarios sin permisos ---
+Route::get('/bienvenido', function () {
+    return view('user-welcome');
+})->middleware('auth')->name('user.welcome');
 
 // --- Rutas de Login Zajuna ---
 Route::post('/zajuna/login/student', [ZajunaLoginController::class, 'loginStudent'])->name('zajuna.login.student');
