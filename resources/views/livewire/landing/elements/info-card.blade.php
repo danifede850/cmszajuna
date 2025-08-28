@@ -8,7 +8,7 @@
                     <!-- Círculo con número o ícono (con posicionamiento específico) -->
                     <div class="flex-shrink-0 absolute left-[-10px] top-4">
                         <div class="w-12 h-12 rounded-full font-bold text-lg shadow-lg flex items-center justify-center"
-                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left: -10px; top: 0px;">
+                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left:-46px; top:-12px;">
                             @if(!empty($item['number']))
                                 {{ stripslashes($item['number']) }}
                             @elseif(!empty($item['selectedZajunaIcon']))
@@ -71,7 +71,7 @@
             <!-- Círculo con número o icono (con posicionamiento específico) -->
             <div class="flex-shrink-0 absolute left-[-10px] top-4">
                 <div class="w-12 h-12 rounded-full font-bold text-lg shadow-lg flex items-center justify-center"
-                     style="background-color: {{ $content['bgColor'] ?? '#22c55e' }}; color: {{ $content['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left: -10px; top: 0px;">
+                     style="background-color: {{ $content['bgColor'] ?? '#22c55e' }}; color: {{ $content['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left:-46px; top: -12px;">
                     @if(!empty($content['number']))
                         {{ stripslashes($content['number']) }}
                     @elseif(!empty($content['selectedZajunaIcon']))
