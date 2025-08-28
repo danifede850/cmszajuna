@@ -257,7 +257,12 @@ select:focus[data-flux-control] {
 /* Prevenir desbordamiento en elementos con colspan */
 [class*="col-span-"] {
     min-width: 0;
-    overflow: hidden;
+
+}
+
+/* Excepción específica para video-sections que necesitan mostrar botones fuera del contenedor */
+[class*="col-span-"] .border.border-black.rounded-lg.shadow-lg.p-6.relative {
+    overflow: visible !important;
 }
 
 /* Contenedores de elementos del editor */
@@ -503,4 +508,31 @@ select:focus[data-flux-control] {
         right: 16px;
         width: auto;
     }
+}
+
+/* Fix para el componente info-card - evitar recorte del círculo */
+.info-card-container {
+    overflow: visible !important;
+    position: relative;
+}
+
+/* Asegurar que el contenedor principal también permita overflow visible */
+[class*="col-span-"] .info-card-container {
+    overflow: visible !important;
+}
+
+/* El contenedor del círculo debe tener overflow visible */
+.info-card-container .flex-shrink-0 {
+    overflow: visible !important;
+    z-index: 10;
+}
+
+/* Asegurar que los elementos padre no recorten el círculo */
+.space-y-4:has(.info-card-container) {
+    overflow: visible !important;
+}
+
+/* Para el div w-full que contiene las info-cards */
+div:has(.info-card-container) {
+    overflow: visible !important;
 }
