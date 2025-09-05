@@ -286,14 +286,8 @@ class Menu extends Component
         $this->reset(['icon', 'title', 'redirect', 'selectedImageFromManager', 'selectedZajunaIcon', 'selectedPageId', 'redirectType']);
         $this->hasChanges = true;
         
-        // Actualizar vista previa inmediatamente
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'],
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Solo marcar cambios, no enviar automáticamente
+        // Los cambios se guardarán cuando el usuario presione "Guardar cambios"
     }
     
     public function editItem($index)
@@ -360,14 +354,8 @@ class Menu extends Component
         $this->reset(['icon', 'title', 'redirect', 'editingIndex', 'selectedImageFromManager', 'selectedZajunaIcon', 'selectedPageId', 'redirectType']);
         $this->hasChanges = true;
         
-        // Actualizar vista previa inmediatamente
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'],
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Solo marcar cambios, no enviar automáticamente
+        // Los cambios se guardarán cuando el usuario presione "Guardar cambios"
     }
     
     public function removeItem($index)
@@ -375,14 +363,8 @@ class Menu extends Component
         array_splice($this->content['items'], $index, 1);
         $this->hasChanges = true;
         
-        // Actualizar vista previa inmediatamente
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'],
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Solo marcar cambios, no enviar automáticamente
+        // Los cambios se guardarán cuando el usuario presione "Guardar cambios"
     }
     
     public function moveItemUp($index)
@@ -395,14 +377,8 @@ class Menu extends Component
         
         $this->hasChanges = true;
         
-        // Actualizar vista previa inmediatamente
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'],
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Solo marcar cambios, no enviar automáticamente
+        // Los cambios se guardarán cuando el usuario presione "Guardar cambios"
     }
     
     public function moveItemDown($index)
@@ -415,14 +391,8 @@ class Menu extends Component
         
         $this->hasChanges = true;
         
-        // Actualizar vista previa inmediatamente
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'],
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Solo marcar cambios, no enviar automáticamente
+        // Los cambios se guardarán cuando el usuario presione "Guardar cambios"
     }
     
     public function updateColspan()
@@ -430,14 +400,8 @@ class Menu extends Component
         $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
         
-        // Actualizar vista previa inmediatamente
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'],
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Solo marcar cambios, no enviar automáticamente
+        // Los cambios se guardarán cuando el usuario presione "Guardar cambios"
     }
     
     public function updateHoverColor()
@@ -445,14 +409,8 @@ class Menu extends Component
         $this->content['hoverColor'] = $this->hoverColor;
         $this->hasChanges = true;
         
-        // Emitir evento para actualizar la vista previa inmediatamente
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'],
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Solo marcar cambios, no enviar automáticamente
+        // Los cambios se guardarán cuando el usuario presione "Guardar cambios"
     }
     
     public function updateBarColor()
@@ -460,14 +418,8 @@ class Menu extends Component
         $this->content['barColor'] = $this->barColor;
         $this->hasChanges = true;
         
-        // Emitir evento para actualizar la vista previa inmediatamente
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'],
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Solo marcar cambios, no enviar automáticamente
+        // Los cambios se guardarán cuando el usuario presione "Guardar cambios"
     }
     
     public function updateCircleColor()
@@ -475,26 +427,14 @@ class Menu extends Component
         $this->content['circleColor'] = $this->circleColor;
         $this->hasChanges = true;
         
-        // Emitir evento para actualizar la vista previa inmediatamente
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'],
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Solo marcar cambios, no enviar automáticamente
+        // Los cambios se guardarán cuando el usuario presione "Guardar cambios"
     }
     
     public function saveChanges()
     {
         // Enviar todos los cambios de una sola vez
-        $this->dispatch('edit-element', id: $this->content['id'], object: [
-            'items' => $this->content['items'], 
-            'colspan' => $this->colspan,
-            'hoverColor' => $this->hoverColor,
-            'barColor' => $this->barColor,
-            'circleColor' => $this->circleColor
-        ]);
+        // Los cambios se guardarán manualmente con el botón "Guardar cambios"
         
         // Reiniciar estado de cambios
         $this->hasChanges = false;

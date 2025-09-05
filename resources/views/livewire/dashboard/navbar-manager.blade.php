@@ -28,23 +28,25 @@
                         </p>
                     </div>
                 </div>
-                <form wire:submit.prevent="addNavItem" class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <form wire:submit.prevent="addNavItem" class="space-y-6">
+                    <!-- Etiqueta -->
+                    <div>
+                        <flux:input 
+                            label="Etiqueta *" 
+                            placeholder="Ej: Inicio, Quiénes somos, etc." 
+                            wire:model="newItemLabel" 
+                            required
+                        />
+                        @error('newItemLabel') 
+                            <span class="text-red-500 text-sm">{{ $message }}</span> 
+                        @enderror
+                    </div>
+                    
+                    <!-- Módulo y Categoría -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
-                            <flux:input 
-                                label="Etiqueta *" 
-                                placeholder="Ej: Inicio, Quiénes somos, etc." 
-                                wire:model="newItemLabel" 
-                                required
-                            />
-                            @error('newItemLabel') 
-                                <span class="text-red-500 text-sm">{{ $message }}</span> 
-                            @enderror
-                        </div>
-                        
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Módulo</label>
-                            <div class="flex space-x-4 mb-2">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Módulo</label>
+                            <div class="space-y-2">
                                 <label class="inline-flex items-center">
                                     <input type="radio" class="form-radio text-blue-600" wire:model="newItemElementType" value="section">
                                     <span class="ml-2 text-gray-700 dark:text-gray-300">Sección</span>
@@ -57,8 +59,8 @@
                         </div>
                         
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Categoría</label>
-                            <div class="flex space-x-4 mb-2">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Categoría</label>
+                            <div class="space-y-2">
                                 <label class="inline-flex items-center">
                                     <input type="radio" class="form-radio text-purple-600" wire:model="newItemCategory" value="title">
                                     <span class="ml-2 text-gray-700 dark:text-gray-300">Título</span>
@@ -71,51 +73,51 @@
                         </div>
                     </div>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tipo de elemento</label>
-                            <div class="flex space-x-4 mb-2">
-                                <label class="inline-flex items-center">
-                                    <input type="radio" class="form-radio text-blue-600" wire:model="newItemType" value="url">
-                                    <span class="ml-2 text-gray-700 dark:text-gray-300">URL</span>
-                                </label>
-                                <label class="inline-flex items-center">
-                                    <input type="radio" class="form-radio text-green-600" wire:model="newItemType" value="page">
-                                    <span class="ml-2 text-gray-700 dark:text-gray-300">Crear Página</span>
-                                </label>
-                            </div>
-                            
-                            @if($newItemType === 'url')
+                    <!-- Tipo de elemento y URL -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Tipo de elemento</label>
+                        <div class="flex space-x-6 mb-4">
+                            <label class="inline-flex items-center">
+                                <input type="radio" class="form-radio text-blue-600" wire:model="newItemType" value="url">
+                                <span class="ml-2 text-gray-700 dark:text-gray-300">URL</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" class="form-radio text-green-600" wire:model="newItemType" value="page">
+                                <span class="ml-2 text-gray-700 dark:text-gray-300">Crear Página</span>
+                            </label>
+                        </div>
+                        
+                        @if($newItemType === 'url')
+                            <flux:input 
+                                label="URL *" 
+                                placeholder="Ej: /, /about, https://ejemplo.com" 
+                                wire:model="newItemUrl" 
+                            />
+                            @error('newItemUrl') 
+                                <span class="text-red-500 text-sm">{{ $message }}</span> 
+                            @enderror
+                        @else
+                            <div>
                                 <flux:input 
-                                    label="URL *" 
-                                    placeholder="Ej: /, /about, https://ejemplo.com" 
-                                    wire:model="newItemUrl" 
+                                    label="Slug de la página" 
+                                    placeholder="Ej: servicios, contacto (sin /)" 
+                                    wire:model="newItemSlug" 
                                 />
-                                @error('newItemUrl') 
+                                <p class="text-xs text-gray-500 mt-1">
+                                    La URL será: <span class="font-mono">/{slug}</span> 
+                                    <span class="text-blue-600">
+                                        {{ $newItemSlug ? '/'.$newItemSlug : '/'.Illuminate\Support\Str::slug($newItemLabel ?: 'pagina') }}
+                                    </span>
+                                </p>
+                                @error('newItemSlug') 
                                     <span class="text-red-500 text-sm">{{ $message }}</span> 
                                 @enderror
-                            @else
-                                <div>
-                                    <flux:input 
-                                        label="Slug de la página" 
-                                        placeholder="Ej: servicios, contacto (sin /)" 
-                                        wire:model="newItemSlug" 
-                                    />
-                                    <p class="text-xs text-gray-500 mt-1">
-                                        La URL será: <span class="font-mono">/{slug}</span> 
-                                        <span class="text-blue-600">
-                                            {{ $newItemSlug ? '/'.$newItemSlug : '/'.Illuminate\Support\Str::slug($newItemLabel ?: 'pagina') }}
-                                        </span>
-                                    </p>
-                                    @error('newItemSlug') 
-                                        <span class="text-red-500 text-sm">{{ $message }}</span> 
-                                    @enderror
-                                </div>
-                            @endif
-                        </div>
+                            </div>
+                        @endif
                     </div>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Opciones adicionales -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
                         <div>
                             <flux:select 
                                 label="Abrir en" 
@@ -126,16 +128,18 @@
                             </flux:select>
                         </div>
                         
-                        <div class="flex items-center mt-8">
-                            <flux:checkbox
-                                label="Mostrar icono de campana" 
-                                wire:model="newItemHasBell"
-                            />
-                            <div class="ml-2 text-sm text-gray-500 dark:text-zinc-400 flex items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                </svg>
-                                (Indica notificación)
+                        <div class="pt-6">
+                            <div class="flex items-start space-x-2">
+                                <flux:checkbox
+                                    label="Mostrar icono de campana" 
+                                    wire:model="newItemHasBell"
+                                />
+                                <div class="text-xs text-gray-500 dark:text-zinc-400 flex items-center mt-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                    </svg>
+                                    (Indica notificación)
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -294,34 +298,34 @@
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-zinc-700">
                         <thead class="bg-gray-50 dark:bg-zinc-800">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-1/6">
                                     Etiqueta
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-20">
                                     Módulo
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-20">
                                     Categoría
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-1/4">
                                     URL
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-16">
                                     Tipo
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-20">
                                     Objetivo
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
-                                    Estado de publicación
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-24">
+                                    Estado
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-20">
                                     Campana
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-20">
                                     Principal
                                 </th>
-                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-32">
                                     Acciones
                                 </th>
                             </tr>
@@ -372,8 +376,8 @@
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-zinc-400">
-                                        <div class="max-w-xs">
-                                            <p class="break-all leading-tight" title="{{ $item['url'] }}">
+                                        <div class="min-w-0 max-w-sm">
+                                            <p class="break-words text-blue-600 dark:text-blue-400 font-mono text-xs leading-relaxed" title="{{ $item['url'] }}">
                                                 {{ $item['url'] }}
                                             </p>
                                         </div>
@@ -468,6 +472,7 @@
                                             <button 
                                                 wire:click="moveItem('{{ $item['id'] }}', 'up')" 
                                                 class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 {{ $index === 0 ? 'opacity-50 cursor-not-allowed' : '' }}"
+                                                title="Mover arriba"
                                                 {{ $index === 0 ? 'disabled' : '' }}
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -478,6 +483,7 @@
                                             <button 
                                                 wire:click="moveItem('{{ $item['id'] }}', 'down')" 
                                                 class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 {{ $index === count($navItems) - 1 ? 'opacity-50 cursor-not-allowed' : '' }}"
+                                                title="Mover abajo"
                                                 {{ $index === count($navItems) - 1 ? 'disabled' : '' }}
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -501,6 +507,7 @@
                                                 <button 
                                                     wire:click="editItem('{{ $item['id'] }}')" 
                                                     class="text-yellow-600 hover:text-yellow-800 dark:text-yellow-400 dark:hover:text-yellow-300"
+                                                    title="Editar elemento del menú"
                                                 >
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -509,7 +516,10 @@
                                             </flux:modal.trigger>
                                             
                                             <flux:modal.trigger name="delete-item-{{ $item['id'] }}">
-                                                <button class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
+                                                <button 
+                                                    class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                                    title="Eliminar elemento del menú"
+                                                >
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                     </svg>
@@ -524,22 +534,24 @@
                                     <div class="p-6 space-y-4">
                                         <flux:heading size="lg">Editar elemento</flux:heading>
                                         
-                                        <form wire:submit.prevent="updateItem" class="space-y-4">
-                                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
+                                        <form wire:submit.prevent="updateItem" class="space-y-6">
+                                            <!-- Etiqueta -->
+                                            <div>
+                                                <flux:input 
+                                                    label="Etiqueta" 
+                                                    wire:model="editItemLabel" 
+                                                    required
+                                                />
+                                                @error('editItemLabel') 
+                                                    <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                                @enderror
+                                            </div>
+                                            
+                                            <!-- Módulo y Categoría -->
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                                 <div>
-                                                    <flux:input 
-                                                        label="Etiqueta" 
-                                                        wire:model="editItemLabel" 
-                                                        required
-                                                    />
-                                                    @error('editItemLabel') 
-                                                        <span class="text-red-500 text-sm">{{ $message }}</span> 
-                                                    @enderror
-                                                </div>
-                                                
-                                                <div>
-                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Módulo</label>
-                                                    <div class="flex space-x-4 mb-2">
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Módulo</label>
+                                                    <div class="space-y-2">
                                                         <label class="inline-flex items-center">
                                                             <input type="radio" class="form-radio text-blue-600" wire:model="editItemElementType" value="section">
                                                             <span class="ml-2 text-gray-700 dark:text-gray-300">Sección</span>
@@ -552,8 +564,8 @@
                                                 </div>
                                                 
                                                 <div>
-                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Categoría</label>
-                                                    <div class="flex space-x-4 mb-2">
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Categoría</label>
+                                                    <div class="space-y-2">
                                                         <label class="inline-flex items-center">
                                                             <input type="radio" class="form-radio text-purple-600" wire:model="editItemCategory" value="title">
                                                             <span class="ml-2 text-gray-700 dark:text-gray-300">Título</span>
@@ -566,20 +578,20 @@
                                                 </div>
                                             </div>
                                             
-                                            <div class="grid grid-cols-1 md:grid-cols-1 gap-4 p-4">
-                                                <div>
-                                                    <flux:input 
-                                                        label="URL" 
-                                                        wire:model="editItemUrl" 
-                                                        required
-                                                    />
-                                                    @error('editItemUrl') 
-                                                        <span class="text-red-500 text-sm">{{ $message }}</span> 
-                                                    @enderror
-                                                </div>
+                                            <!-- URL -->
+                                            <div>
+                                                <flux:input 
+                                                    label="URL" 
+                                                    wire:model="editItemUrl" 
+                                                    required
+                                                />
+                                                @error('editItemUrl') 
+                                                    <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                                @enderror
                                             </div>
                                             
-                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 ">
+                                            <!-- Opciones adicionales -->
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
                                                 <div>
                                                     <flux:select 
                                                         label="Abrir en" 
@@ -590,16 +602,18 @@
                                                     </flux:select>
                                                 </div>
                                                 
-                                                <div class="flex items-center mt-8">
-                                                    <flux:checkbox
-                                                        label="Mostrar icono de campana" 
-                                                        wire:model="editItemHasBell"
-                                                    />
-                                                    <div class="ml-2 text-sm text-gray-500 dark:text-zinc-400 flex items-center">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                                        </svg>
-                                                        (Indica notificación)
+                                                <div class="pt-6">
+                                                    <div class="flex items-start space-x-2">
+                                                        <flux:checkbox
+                                                            label="Mostrar icono de campana" 
+                                                            wire:model="editItemHasBell"
+                                                        />
+                                                        <div class="text-xs text-gray-500 dark:text-zinc-400 flex items-center mt-1">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                                            </svg>
+                                                            (Indica notificación)
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>

@@ -32,6 +32,10 @@ class FileManager extends Component
     public $fileManagerMode = 'normal'; // normal o selector
     public $uploadProgress = [];
     public $uploadingMultiple = false;
+    public $renamingFile = null;
+    public $newFileName = '';
+    public $renameMode = false;
+    public $showRenameModal = false;
     
     protected $listeners = [
         'refreshFileManager' => 'refreshFiles',
@@ -810,6 +814,115 @@ class FileManager extends Component
             $this->dispatch('image-selected', imagePath: $fileUrl);
         }
     }
+
+    public function toggleRenameMode()
+    {
+        $this->renameMode = !$this->renameMode;
+        if (!$this->renameMode) {
+            $this->cancelRename();
+        }
+    }
+
+    public function startRename($filePath, $isDirectory = false)
+    {
+        \Log::info('RENAME: Abriendo modal', ['path' => $filePath, 'isDirectory' => $isDirectory]);
+        
+        $this->renamingFile = [
+            'path' => $filePath,
+            'is_directory' => $isDirectory,
+            'name' => basename(rtrim($filePath, '/'))
+        ];
+        $this->newFileName = $this->renamingFile['name'];
+        $this->showRenameModal = true;
+        
+        \Log::info('RENAME: Modal abierto', ['showModal' => $this->showRenameModal, 'newFileName' => $this->newFileName]);
+    }
+
+    public function cancelRename()
+    {
+        $this->renamingFile = null;
+        $this->newFileName = '';
+        $this->showRenameModal = false;
+    }
+
+    public function confirmRename()
+    {
+        \Log::info('RENAME: Iniciando', ['file' => $this->renamingFile['path'] ?? 'null', 'newName' => $this->newFileName]);
+        
+        if (!$this->renamingFile || empty($this->newFileName)) {
+            \Log::info('RENAME: Cancelado - datos vacíos');
+            return;
+        }
+
+        $oldPath = $this->renamingFile['path'];
+        $newPath = $this->newFileName;
+        
+        \Log::info('RENAME: Intentando', ['from' => $oldPath, 'to' => $newPath]);
+
+        try {
+            if (Storage::disk($this->disk)->exists($oldPath)) {
+                // Verificar si el destino ya existe
+                if (Storage::disk($this->disk)->exists($newPath)) {
+                    \Log::error('RENAME: Destino ya existe', ['newPath' => $newPath]);
+                    $this->dispatch('files-error', ['message' => 'Ya existe un archivo o carpeta con ese nombre']);
+                    return;
+                }
+                
+                // Usar PHP nativo que funciona tanto para archivos como directorios
+                $fullOldPath = Storage::disk($this->disk)->path($oldPath);
+                $fullNewPath = Storage::disk($this->disk)->path($newPath);
+                
+                \Log::info('RENAME: Rutas completas', ['old' => $fullOldPath, 'new' => $fullNewPath]);
+                
+                if (rename($fullOldPath, $fullNewPath)) {
+                    \Log::info('RENAME: ¡Éxito con PHP nativo!');
+                    $this->dispatch('files-moved', ['message' => 'Renombrado correctamente']);
+                    $this->renamingFile = null;
+                    $this->newFileName = '';
+                    $this->showRenameModal = false;
+                    $this->refreshFiles();
+                } else {
+                    \Log::error('RENAME: PHP rename() falló');
+                    $this->dispatch('files-error', ['message' => 'Error al renombrar']);
+                }
+            } else {
+                \Log::error('RENAME: Archivo no existe', ['path' => $oldPath]);
+                $this->dispatch('files-error', ['message' => 'El archivo no existe']);
+            }
+            
+        } catch (\Exception $e) {
+            \Log::error('RENAME: Excepción', ['error' => $e->getMessage()]);
+            $this->dispatch('files-error', ['message' => 'Error: ' . $e->getMessage()]);
+        }
+    }
+
+    private function renameDirectory($oldPath, $newPath)
+    {
+        // Obtener todos los archivos del directorio
+        $allFiles = $this->getAllFilesInDirectory($oldPath);
+        
+        // Crear el nuevo directorio
+        Storage::disk($this->disk)->makeDirectory($newPath);
+        
+        // Mover todos los archivos
+        foreach ($allFiles as $file) {
+            $relativePath = Str::after($file, $oldPath . '/');
+            $fileDestination = $newPath . '/' . $relativePath;
+            
+            // Crear directorio destino si no existe
+            $fileDestDir = dirname($fileDestination);
+            if (!Storage::disk($this->disk)->exists($fileDestDir)) {
+                Storage::disk($this->disk)->makeDirectory($fileDestDir);
+            }
+            
+            // Mover archivo
+            Storage::disk($this->disk)->move($file, $fileDestination);
+        }
+        
+        // Eliminar directorio original
+        Storage::disk($this->disk)->deleteDirectory($oldPath);
+    }
+
 
     public function render()
     {

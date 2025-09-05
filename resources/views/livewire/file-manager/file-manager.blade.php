@@ -149,6 +149,18 @@
                         <i class="fas {{ $viewMode === 'grid' ? 'fa-list' : 'fa-th' }}"></i>
                     </button>
                     
+                    <!-- Botón de modo renombrar -->
+                    <button 
+                        type="button"
+                        wire:click="toggleRenameMode"
+                        class="px-2 py-1 text-sm rounded transition-colors {{ $renameMode ? 'bg-green-600 hover:bg-green-700' : 'bg-blue-600 hover:bg-blue-700' }} text-white"
+                        title="{{ $renameMode ? 'Desactivar modo renombrar' : 'Activar modo renombrar' }}"
+                    >
+                        <i class="fas {{ $renameMode ? 'fa-check' : 'fa-edit' }} mr-1"></i> 
+                        {{ $renameMode ? 'Renombrando' : 'Renombrar' }}
+                    </button>
+                    
+                    
                     <!-- Botón de subida de archivos -->
                     <button 
                         type="button"
@@ -290,15 +302,25 @@
                             >
                                 <div class="relative">
                                     <i class="fas fa-folder text-xl text-yellow-400"></i>
-                                    <div 
-                                        class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
-                                        wire:click.stop="toggleSelect('{{ $directory['path'] }}', true)"
-                                    >
-                                        <i 
-                                            class="fas text-xs" 
-                                            :class="$wire.selectedFiles.includes('{{ $directory['path'] }}/') ? 'fa-check text-blue-500' : 'fa-plus text-gray-400 dark:text-zinc-400'"
-                                        ></i>
-                                    </div>
+                                    @if($renameMode)
+                                        <div 
+                                            class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
+                                            wire:click.stop="startRename('{{ $directory['path'] }}', true)"
+                                            title="Renombrar carpeta"
+                                        >
+                                            <i class="fas fa-edit text-xs text-blue-500"></i>
+                                        </div>
+                                    @else
+                                        <div 
+                                            class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
+                                            wire:click.stop="toggleSelect('{{ $directory['path'] }}', true)"
+                                        >
+                                            <i 
+                                                class="fas text-xs" 
+                                                :class="$wire.selectedFiles.includes('{{ $directory['path'] }}/') ? 'fa-check text-blue-500' : 'fa-plus text-gray-400 dark:text-zinc-400'"
+                                            ></i>
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="mt-1 text-center w-full truncate text-xs">
                                     {{ $directory['name'] }}
@@ -374,15 +396,25 @@
                                     @endif
                                     
                                     @if($fileManagerMode !== 'selector')
-                                        <div 
-                                            class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
-                                            wire:click.stop="toggleSelect('{{ $file['path'] }}')"
-                                        >
-                                            <i 
-                                                class="fas text-xs" 
-                                                :class="$wire.selectedFiles.includes('{{ $file['path'] }}') ? 'fa-check text-blue-500' : 'fa-plus text-gray-400 dark:text-zinc-400'"
-                                            ></i>
-                                        </div>
+                                        @if($renameMode)
+                                            <div 
+                                                class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
+                                                wire:click.stop="startRename('{{ $file['path'] }}', false)"
+                                                title="Renombrar archivo"
+                                            >
+                                                <i class="fas fa-edit text-xs text-blue-500"></i>
+                                            </div>
+                                        @else
+                                            <div 
+                                                class="absolute -top-1 -right-1 w-4 h-4 bg-white dark:bg-zinc-800 border dark:border-zinc-600 rounded-full flex items-center justify-center cursor-pointer"
+                                                wire:click.stop="toggleSelect('{{ $file['path'] }}')"
+                                            >
+                                                <i 
+                                                    class="fas text-xs" 
+                                                    :class="$wire.selectedFiles.includes('{{ $file['path'] }}') ? 'fa-check text-blue-500' : 'fa-plus text-gray-400 dark:text-zinc-400'"
+                                                ></i>
+                                            </div>
+                                        @endif
                                     @endif
                                 </div>
                                 <div 
@@ -481,11 +513,22 @@
                                         >
                                     </td>
                                     <td class="px-2 py-1">
-                                        <div class="flex items-center">
-                                            <i class="fas fa-folder text-yellow-400 mr-1"></i>
-                                            <span class="font-medium text-blue-600 dark:text-blue-400">
-                                                {{ $directory['name'] }}
-                                            </span>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-folder text-yellow-400 mr-1"></i>
+                                                <span class="font-medium text-blue-600 dark:text-blue-400">
+                                                    {{ $directory['name'] }}
+                                                </span>
+                                            </div>
+                                            @if($renameMode)
+                                                <button 
+                                                    wire:click.stop="startRename('{{ $directory['path'] }}', true)"
+                                                    class="px-1 py-0.5 text-xs bg-blue-500 text-white rounded hover:bg-blue-600"
+                                                    title="Renombrar carpeta"
+                                                >
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            @endif
                                         </div>
                                     </td>
                                     <td class="px-2 py-1"><span class="text-gray-400 dark:text-zinc-500">—</span></td>
@@ -506,17 +549,28 @@
                                         >
                                     </td>
                                     <td class="px-2 py-1">
-                                        <div class="flex items-center">
-                                            <i 
-                                                class="fas mr-1" 
-                                                :class="getIconClass('{{ $file['extension'] }}')"
-                                            ></i>
-                                            <span 
-                                                class="font-medium hover:underline cursor-pointer"
-                                                @click="openPreview($wire.files[{{ $loop->index }}])"
-                                            >
-                                                {{ $file['name'] }}
-                                            </span>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <i 
+                                                    class="fas mr-1" 
+                                                    :class="getIconClass('{{ $file['extension'] }}')"
+                                                ></i>
+                                                <span 
+                                                    class="font-medium hover:underline cursor-pointer"
+                                                    @click="openPreview($wire.files[{{ $loop->index }}])"
+                                                >
+                                                    {{ $file['name'] }}
+                                                </span>
+                                            </div>
+                                            @if($renameMode)
+                                                <button 
+                                                    wire:click.stop="startRename('{{ $file['path'] }}', false)"
+                                                    class="px-1 py-0.5 text-xs bg-blue-500 text-white rounded hover:bg-blue-600"
+                                                    title="Renombrar archivo"
+                                                >
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            @endif
                                         </div>
                                     </td>
                                     <td class="px-2 py-1">{{ $file['size'] }}</td>
@@ -1036,6 +1090,84 @@
                         </button>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de renombrar -->
+    <div 
+        x-show="$wire.showRenameModal" 
+        x-cloak
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+    >
+        <div 
+            class="bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-w-md w-full p-4 dark:text-zinc-100"
+            @click.outside="$wire.cancelRename()"
+        >
+            <h2 class="text-lg font-semibold mb-4">
+                Renombrar {{ $renamingFile && $renamingFile['is_directory'] ? 'carpeta' : 'archivo' }}
+            </h2>
+            
+            @if($renamingFile)
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Nombre actual:</label>
+                    <div class="text-sm text-gray-600 dark:text-zinc-400 bg-gray-100 dark:bg-zinc-700 p-2 rounded">
+                        {{ $renamingFile['name'] }}
+                    </div>
+                </div>
+            @endif
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">Nuevo nombre: <span class="text-red-500">*</span></label>
+                <input 
+                    type="text" 
+                    wire:model.live="newFileName"
+                    wire:keydown.enter="confirmRename"
+                    wire:keydown.escape="cancelRename"
+                    class="w-full text-sm px-3 py-2 border rounded-lg dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                    placeholder="Ingresa el nuevo nombre"
+                    x-init="$el.focus(); $el.select()"
+                >
+                @error('newFileName') 
+                    <span class="text-red-500 text-sm block mt-1">{{ $message }}</span> 
+                @enderror
+            </div>
+            
+            <div class="text-xs text-gray-500 dark:text-zinc-400 mb-4">
+                <i class="fas fa-info-circle mr-1"></i>
+                Solo se permiten letras, números, espacios, guiones, puntos y guiones bajos.
+                @if($renamingFile && !$renamingFile['is_directory'])
+                    La extensión se mantendrá automáticamente.
+                @endif
+            </div>
+            
+            <div class="flex justify-end space-x-2">
+                <button 
+                    type="button"
+                    wire:click="cancelRename"
+                    class="px-4 py-2 text-sm bg-gray-200 dark:bg-zinc-700 dark:text-zinc-100 rounded-lg hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                >
+                    Cancelar
+                </button>
+                <button 
+                    type="button"
+                    wire:click="confirmRename"
+                    class="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    wire:loading.attr="disabled"
+                    wire:loading.class="opacity-75"
+                    wire:target="confirmRename"
+                >
+                    <span wire:loading.remove wire:target="confirmRename">
+                        <i class="fas fa-save mr-1"></i> Guardar
+                    </span>
+                    <span wire:loading wire:target="confirmRename">
+                        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Guardando...
+                    </span>
+                </button>
             </div>
         </div>
     </div>
