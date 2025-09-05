@@ -112,7 +112,13 @@
                     
                     <div class="grid grid-cols-12 gap-4 mt-4">
                         <div class="col-span-12">
-                            <flux:input wire:model="title" label="Título del bloque" placeholder="Ej: ¿Cuáles son las ventajas?" />
+                            <div class="flex items-start gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Título del bloque</flux:label>
+                                    <flux:input wire:model="title" placeholder="Ej: ¿Cuáles son las ventajas?" />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.info.title') }}" />
+                            </div>
                             @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El título es obligatorio' }}</span> @enderror
                         </div>
 

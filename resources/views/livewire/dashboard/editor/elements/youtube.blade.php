@@ -82,11 +82,17 @@
                         @if($videoType === 'youtube')
                             <!-- Configuración para YouTube -->
                             <div class="col-span-12">
-                                <flux:input wire:model.blur="src" wire:change="updateContent" label="URL del video de YouTube" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/..." />
+                                <div class="flex items-start gap-2">
+                                    <flux:field class="flex-1">
+                                        <flux:label>URL del video de YouTube</flux:label>
+                                        <flux:input wire:model.blur="src" wire:change="updateContent" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/..." />
+                                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                            Acepta URLs de YouTube en formato: youtube.com/watch?v=ID, youtu.be/ID o youtube.com/embed/ID
+                                        </flux:text>
+                                    </flux:field>
+                                    <x-help.tooltip content="{{ config('help.youtube.src') }}" color="pink" />
+                                </div>
                                 @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
-                                <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                    Acepta URLs de YouTube en formato: youtube.com/watch?v=ID, youtu.be/ID o youtube.com/embed/ID
-                                </flux:text>
                             </div>
                         @else
                             <!-- Configuración para video local -->
@@ -138,7 +144,13 @@
                         @endif
 
                         <div class="col-span-12">
-                            <flux:input wire:model.blur="title" wire:change="updateContent" label="Título del video (opcional)" placeholder="Título que aparecerá sobre el video" />
+                            <div class="flex items-start gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Título del video (opcional)</flux:label>
+                                    <flux:input wire:model.blur="title" wire:change="updateContent" placeholder="Título que aparecerá sobre el video" />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.videos.title') }}" />
+                            </div>
                             @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                     </div>

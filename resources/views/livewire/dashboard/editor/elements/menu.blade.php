@@ -288,7 +288,13 @@
                         @endif
                         
                         <div class="col-span-12">
-                            <flux:input wire:model="title" label="Título" placeholder="Título del elemento" />
+                            <div class="flex items-start gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Título</flux:label>
+                                    <flux:input wire:model="title" placeholder="Título del elemento" />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.menus.item_text') }}" />
+                            </div>
                             @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El título es obligatorio' }}</span> @enderror
                         </div>
                         

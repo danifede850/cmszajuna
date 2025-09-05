@@ -296,6 +296,7 @@
                 <div>
                     <flux:heading size="lg">Añadir contenido</flux:heading>
                     <flux:text class="mt-2">Selecciona el tipo de contenido que deseas añadir.</flux:text>
+                    
                 </div>
                 <button 
                     @click="showHelp('Centro de Ayuda', 'Este modal te permite añadir diferentes tipos de contenido a tu página. Puedes elegir entre secciones para organizar el diseño y elementos específicos como imágenes, videos, menús y más.')"
@@ -313,27 +314,30 @@
                     <flux:button class="w-full" variant="ghost" @click="changeTab('section')">
                         Sección
                     </flux:button>
-                    <button 
-                        @click="showHelp('Secciones', '{{ config('help.add_content.section_tab') }}')"
-                        class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
-                        title="Ayuda sobre secciones"
-                        aria-label="Mostrar ayuda sobre secciones"
-                    >
-                        ?
-                    </button>
+                    <div class="absolute top-2 right-2">
+                                        <x-help.tooltip
+                    content="{{ config('help.add_content.section_tab') }}"
+                    position="top"
+                    size="xs"
+                    color="blue"
+                    @click="showHelp('Secciones', '{{ config('help.add_content.section_tab') }}')"
+                />
+                    </div>
                 </div>
                 <div class="relative">
                     <flux:button class="w-full" variant="ghost" @click="changeTab('elements')">
                         Elementos
                     </flux:button>
-                    <button 
-                        @click="showHelp('Elementos', '{{ config('help.add_content.elements_tab') }}')"
-                        class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
-                        title="Ayuda sobre elementos"
-                        aria-label="Mostrar ayuda sobre elementos"
-                    >
-                        ?
-                    </button>
+                    <div class="absolute top-2 right-2">
+                        <x-help.tooltip 
+                            content="{{ config('help.add_content.elements_tab') }}"
+                            position="top"
+                            size="xs"
+                            color="blue"
+                            :highlight="true"
+                            @click="showHelp('Elementos', '{{ config('help.add_content.elements_tab') }}')"
+                        />
+                    </div>
                 </div>
             </div>
             <flux:separator />
@@ -365,14 +369,16 @@
                             </div>
                             <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Una columna</p>
                         </div>
-                        <button 
-                            @click="showHelp('Una Columna', '{{ config('help.add_content.one_column') }}')"
-                            class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
-                            title="Ayuda sobre una columna"
-                            aria-label="Mostrar ayuda sobre una columna"
-                        >
-                            ?
-                        </button>
+                        <div class="absolute top-2 right-2">
+                            <x-help.tooltip 
+                                content="{{ config('help.add_content.one_column') }}"
+                                position="top"
+                                size="xs"
+                                color="blue"
+                                :highlight="true"
+                                @click="showHelp('Una Columna', '{{ config('help.add_content.one_column') }}')"
+                            />
+                        </div>
                     </div>
                     
                     <!-- Dos columnas -->
@@ -387,14 +393,16 @@
                             </div>
                             <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Dos columnas</p>
                         </div>
-                        <button 
-                            @click="showHelp('Dos Columnas', '{{ config('help.add_content.two_columns') }}')"
-                            class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
-                            title="Ayuda sobre dos columnas"
-                            aria-label="Mostrar ayuda sobre dos columnas"
-                        >
-                            ?
-                        </button>
+                        <div class="absolute top-2 right-2">
+                            <x-help.tooltip 
+                                content="{{ config('help.add_content.two_columns') }}"
+                                position="top"
+                                size="xs"
+                                color="blue"
+                                :highlight="true"
+                                @click="showHelp('Dos Columnas', '{{ config('help.add_content.two_columns') }}')"
+                            />
+                        </div>
                     </div>
                     
                     <!-- Tres columnas -->
@@ -410,14 +418,16 @@
                             </div>
                             <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Tres columnas</p>
                         </div>
-                        <button 
-                            @click="showHelp('Tres Columnas', '{{ config('help.add_content.three_columns') }}')"
-                            class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
-                            title="Ayuda sobre tres columnas"
-                            aria-label="Mostrar ayuda sobre tres columnas"
-                        >
-                            ?
-                        </button>
+                        <div class="absolute top-2 right-2">
+                            <x-help.tooltip 
+                                content="{{ config('help.add_content.three_columns') }}"
+                                position="top"
+                                size="xs"
+                                color="blue"
+                                :highlight="true"
+                                @click="showHelp('Tres Columnas', '{{ config('help.add_content.three_columns') }}')"
+                            />
+                        </div>
                     </div>
                     
                     <!-- Cuatro columnas -->
@@ -434,14 +444,16 @@
                             </div>
                             <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Cuatro columnas</p>
                         </div>
-                        <button 
-                            @click="showHelp('Cuatro Columnas', '{{ config('help.add_content.four_columns') }}')"
-                            class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
-                            title="Ayuda sobre cuatro columnas"
-                            aria-label="Mostrar ayuda sobre cuatro columnas"
-                        >
-                            ?
-                        </button>
+                        <div class="absolute top-2 right-2">
+                            <x-help.tooltip 
+                                content="{{ config('help.add_content.four_columns') }}"
+                                position="top"
+                                size="xs"
+                                color="blue"
+                                :highlight="true"
+                                @click="showHelp('Cuatro Columnas', '{{ config('help.add_content.four_columns') }}')"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -475,22 +487,24 @@
                                 </div>
                                 <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200 capitalize" x-text="element.type === 'campesena-radial' ? 'CampeSENA Radial' : element.type"></p>
                             </div>
-                            <button 
-                                @click="showHelp(element.type.charAt(0).toUpperCase() + element.type.slice(1), helpTexts[element.type] || 'Elemento de contenido personalizable para tu página.')"
-                                class="absolute top-2 right-2 w-6 h-6 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
-                                title="Ayuda sobre este elemento"
-                                aria-label="Mostrar ayuda para este elemento"
-                            >
-                                ?
-                            </button>
+                            <div class="absolute top-2 right-2">
+                                <x-help.tooltip 
+                                    content="{{ config('help.add_content.elements_description') }}"
+                                    position="top"
+                                    size="xs"
+                                    color="blue"
+                                    :highlight="true"
+                                    @click="showHelp(element.type.charAt(0).toUpperCase() + element.type.slice(1), helpTexts[element.type] || 'Elemento de contenido personalizable para tu página.')"
+                                />
+                            </div>
                         </div>
                     </template>
                 </div>
             </div>
             
             <!-- Modal de Ayuda -->
-            <div x-show="showHelpModal" x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-                <div class="bg-white dark:bg-zinc-800 rounded-lg shadow-xl max-w-md w-full mx-4 max-h-96 overflow-y-auto">
+            <div x-show="showHelpModal" x-transition.opacity class="fixed inset-0 z-[9999] flex items-center justify-center bg-black bg-opacity-50 p-4" @click.self="showHelpModal = false" style="align-items: center !important; justify-content: center !important;">
+                <div class="bg-white dark:bg-zinc-800 rounded-lg shadow-xl max-w-md w-full mx-auto my-auto" @click.stop style="margin: auto !important;">
                     <!-- Header del modal -->
                     <div class="flex items-center justify-between p-4 border-b border-zinc-200 dark:border-zinc-700">
                         <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100" x-text="currentHelp.title"></h3>
@@ -513,7 +527,7 @@
                                 </svg>
                             </div>
                             <div class="flex-1">
-                                <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed" x-text="currentHelp.content"></p>
+                                <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-normal break-words" x-text="currentHelp.content"></p>
                             </div>
                         </div>
                         
@@ -525,7 +539,7 @@
                                 </svg>
                                 <div>
                                     <p class="text-xs font-medium text-amber-800 dark:text-amber-200">Consejo</p>
-                                    <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">Haz clic en los botones "?" para obtener ayuda específica sobre cada elemento.</p>
+                                    <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">Haz clic en el icono de información para obtener ayuda específica sobre cada elemento.</p>
                                 </div>
                             </div>
                         </div>
@@ -535,7 +549,7 @@
                     <div class="px-4 py-3 bg-zinc-50 dark:bg-zinc-700 rounded-b-lg">
                         <button 
                             @click="showHelpModal = false"
-                            class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
+                            class="w-full px-4 py-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-900 text-white text-sm font-medium rounded-lg transition-colors"
                         >
                             Entendido
                         </button>

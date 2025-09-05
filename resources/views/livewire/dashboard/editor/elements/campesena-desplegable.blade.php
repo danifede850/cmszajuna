@@ -106,11 +106,16 @@
                     <div class="border rounded-lg p-4 bg-purple-50 dark:bg-purple-900/20 dark:border-purple-700">
                         <flux:heading size="sm">Configuración General</flux:heading>
                         <div class="mt-4 space-y-4">
-                            <flux:input 
-                                wire:model="generalTitle" 
-                                label="Título principal del componente" 
-                                placeholder="Ej: Catálogo 2024"
-                            />
+                            <div class="flex items-start gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Título principal del componente</flux:label>
+                                    <flux:input 
+                                        wire:model="generalTitle" 
+                                        placeholder="Ej: Catálogo 2024"
+                                    />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.campesena_desplegable.general_title') }}" />
+                            </div>
                             @error('generalTitle') 
                                 <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                             @enderror

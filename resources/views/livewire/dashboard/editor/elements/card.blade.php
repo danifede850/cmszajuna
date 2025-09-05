@@ -111,7 +111,13 @@
                 
                 <div class="grid grid-cols-12 gap-4 mt-4">
                     <div class="col-span-12">
-                        <flux:textarea wire:model="description" label="Descripción" placeholder="Descripción del contenido..." rows="3" />
+                        <div class="flex items-start gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Descripción</flux:label>
+                                <flux:textarea wire:model="description" placeholder="Descripción del contenido..." rows="3" />
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.cards.description') }}" color="emerald" />
+                        </div>
                         @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -124,31 +130,37 @@
                 <div class="grid grid-cols-12 gap-4 mt-4">
                     <!-- Tamaño de texto -->
                     <div class="col-span-6">
-                        <flux:field>
-                            <flux:label>Tamaño de texto</flux:label>
-                            <flux:select wire:model="textSize">
-                                <option value="xs">Extra pequeño (12px)</option>
-                                <option value="sm">Pequeño (14px)</option>
-                                <option value="base">Normal (16px)</option>
-                                <option value="lg">Grande (18px)</option>
-                                <option value="xl">Muy grande (20px)</option>
-                                <option value="2xl">Extra grande (24px)</option>
-                                <option value="3xl">Súper grande (30px)</option>
-                            </flux:select>
-                        </flux:field>
+                        <div class="flex items-start gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Tamaño de texto</flux:label>
+                                <flux:select wire:model="textSize">
+                                    <option value="xs">Extra pequeño (12px)</option>
+                                    <option value="sm">Pequeño (14px)</option>
+                                    <option value="base">Normal (16px)</option>
+                                    <option value="lg">Grande (18px)</option>
+                                    <option value="xl">Muy grande (20px)</option>
+                                    <option value="2xl">Extra grande (24px)</option>
+                                    <option value="3xl">Súper grande (30px)</option>
+                                </flux:select>
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.cards.text_size') }}" />
+                        </div>
                     </div>
                     
                     <!-- Alineación de texto -->
                     <div class="col-span-6">
-                        <flux:field>
-                            <flux:label>Alineación</flux:label>
-                            <flux:select wire:model="textAlign">
-                                <option value="left">Izquierda</option>
-                                <option value="center">Centrado</option>
-                                <option value="right">Derecha</option>
-                                <option value="justify">Justificado</option>
-                            </flux:select>
-                        </flux:field>
+                        <div class="flex items-start gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Alineación</flux:label>
+                                <flux:select wire:model="textAlign">
+                                    <option value="left">Izquierda</option>
+                                    <option value="center">Centrado</option>
+                                    <option value="right">Derecha</option>
+                                    <option value="justify">Justificado</option>
+                                </flux:select>
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.cards.text_align') }}" />
+                        </div>
                     </div>
                     
                     <!-- Peso del texto -->

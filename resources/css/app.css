@@ -2,6 +2,102 @@
 
 @import '../../vendor/livewire/flux/dist/flux.css';
 
+/* ========================================
+   ANIMACIONES PERSONALIZADAS PARA TOOLTIPS DE AYUDA
+   ======================================== */
+
+/* Animaciones personalizadas para tooltips de ayuda */
+@keyframes wiggle {
+    0%, 7% { transform: rotateZ(0); }
+    15% { transform: rotateZ(-15deg); }
+    20% { transform: rotateZ(10deg); }
+    25% { transform: rotateZ(-10deg); }
+    30% { transform: rotateZ(6deg); }
+    35% { transform: rotateZ(-4deg); }
+    40%, 100% { transform: rotateZ(0); }
+}
+
+@keyframes slideInDown {
+    from {
+        transform: translate3d(0, -100%, 0);
+        visibility: visible;
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes heartbeat {
+    0% { transform: scale(1); }
+    14% { transform: scale(1.1); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    70% { transform: scale(1); }
+}
+
+@keyframes glow {
+    from {
+        box-shadow: 0 0 5px -10px #3b82f6;
+    }
+    to {
+        box-shadow: 0 0 20px -2px #3b82f6;
+    }
+}
+
+/* Clases de utilidad personalizadas */
+.animate-wiggle {
+    animation: wiggle 2s linear infinite;
+}
+
+.animate-slideInDown {
+    animation: slideInDown 0.5s ease-out;
+}
+
+.animate-fadeIn {
+    animation: fadeIn 0.3s ease-in;
+}
+
+.animate-heartbeat {
+    animation: heartbeat 2s ease-in-out infinite;
+}
+
+.animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+/* Efectos hover personalizados para tooltips */
+.help-tooltip-enhanced {
+    @apply relative transition-all duration-300 ease-in-out;
+}
+
+.help-tooltip-enhanced:hover {
+    @apply transform scale-110;
+    filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
+}
+
+/* Indicador pulsante más llamativo */
+.pulse-indicator {
+    position: relative;
+}
+
+.pulse-indicator::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    background: radial-gradient(circle, #3b82f6 0%, #1d4ed8 100%);
+    border-radius: 50%;
+    animation: heartbeat 2s ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+}
+
 /* Zajuna Icons Font */
 @import url('/zajunaicons/style-fixed.css');
 
@@ -28,6 +124,7 @@
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
 @custom-variant dark (&:where(.dark, .dark *));
+
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';

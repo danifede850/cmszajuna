@@ -171,12 +171,16 @@
                             Las categorías son opcionales. Si no necesitas organizar videos por tipo de usuario, puedes omitir este paso.
                         </p>
                         <div class="flex gap-2">
-                            <flux:input 
-                                wire:model="newCategoryName" 
-                                placeholder="Nombre de la categoría..."
-                                wire:keydown.enter="addCategory"
-                                class="flex-1"
-                            />
+                            <div class="flex items-start gap-2 flex-1">
+                                <flux:field class="flex-1">
+                                    <flux:input 
+                                        wire:model="newCategoryName" 
+                                        placeholder="Nombre de la categoría..."
+                                        wire:keydown.enter="addCategory"
+                                    />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.playlist_videos.user_type') }}" />
+                            </div>
                             <flux:button wire:click="addCategory" variant="primary" size="sm">
                                 Agregar
                             </flux:button>

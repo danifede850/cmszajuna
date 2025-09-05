@@ -87,7 +87,13 @@
                     
                     <!-- Campo de número (solo se muestra si se selecciona número) -->
                     <div class="col-span-3" x-show="!$wire.selectedZajunaIcon" x-transition>
-                        <flux:input wire:model="number" label="Número" placeholder="1" maxlength="3" />
+                        <div class="flex items-start gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Número</flux:label>
+                                <flux:input wire:model="number" placeholder="1" maxlength="3" />
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.info_cards.number') }}" color="purple" :bounce="true" />
+                        </div>
                         @error('number') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
                     

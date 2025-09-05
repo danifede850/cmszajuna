@@ -47,13 +47,18 @@
             
             <!-- Descripción -->
             <div class="space-y-4">
-                <flux:textarea 
-                    wire:model.live="description" 
-                    label="Descripción" 
-                    placeholder="Descripción del componente..." 
-                    rows="3" />
+                <div class="flex items-start gap-2">
+                    <flux:field class="flex-1">
+                        <flux:label>Descripción</flux:label>
+                        <flux:textarea 
+                            wire:model.live="description" 
+                            placeholder="Descripción del componente..." 
+                            rows="3" />
+                    </flux:field>
+                    <x-help.tooltip content="{{ config('help.icon_text.description') }}" />
+                </div>
                 @error('description') 
-                    <span class="text-red-500 text-xs">{{ $message }}</span> 
+                    <span class="text-red-500 text-xs">{{ $message }}</span>
                 @enderror
             </div>
 

@@ -126,7 +126,13 @@
                 </flux:heading>
                 
                 <div class="mt-4 space-y-4">
-                    <flux:input wire:model="label" label="Nombre de la pestaña" placeholder="Ej: Manual Instructor" />
+                    <div class="flex items-start gap-2">
+                        <flux:field class="flex-1">
+                            <flux:label>Nombre de la pestaña</flux:label>
+                            <flux:input wire:model="label" placeholder="Ej: Manual Instructor" />
+                        </flux:field>
+                        <x-help.tooltip content="{{ config('help.manuales_usuario.tab_title') }}" />
+                    </div>
                     
                     <div class="flex flex-col gap-4">
                         <div>

@@ -150,7 +150,13 @@
         <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
             <flux:heading size="sm">Configuración del bloque</flux:heading>
             <div class="mt-4">
-                <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
+                <div class="flex items-start gap-2">
+                    <flux:field class="flex-1">
+                        <flux:label>Ancho (1-12)</flux:label>
+                        <flux:input wire:model="colspan" type="number" min="1" max="12" />
+                    </flux:field>
+                    <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+                </div>
             </div>
         </div>
         <div class="flex justify-end">

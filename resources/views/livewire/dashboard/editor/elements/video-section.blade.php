@@ -222,12 +222,17 @@
                 
                 <div class="space-y-4 mt-4">
                     <div x-data="{ maxLength: 50 }">
-                        <flux:input 
-                            wire:model.live="buttonText" 
-                            label="Texto del botón" 
-                            placeholder="Ej: Información importante" 
-                            maxlength="50"
-                            x-on:input="$wire.buttonText = $event.target.value" />
+                        <div class="flex items-start gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Texto del botón</flux:label>
+                                <flux:input 
+                                    wire:model.live="buttonText" 
+                                    placeholder="Ej: Información importante" 
+                                    maxlength="50"
+                                    x-on:input="$wire.buttonText = $event.target.value" />
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.video_section.button_text') }}" color="amber" />
+                        </div>
                         <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
                             <span>Máximo 50 caracteres</span>
                             <span x-text="($wire.buttonText?.length || 0) + '/' + maxLength" 

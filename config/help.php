@@ -217,4 +217,124 @@ return [
         'card' => 'Tarjetas simples con imagen y descripción para mostrar contenido resumido.',
         'icon-text' => 'Combina iconos con texto descriptivo en diseños atractivos y funcionales.',
     ],
+
+    'cards' => [
+        'description' => 'Texto que aparecerá en la tarjeta. Puede incluir información descriptiva del contenido.',
+        'text_size' => 'Tamaño de la fuente del texto. Elige desde extra pequeño hasta súper grande según la importancia.',
+        'text_align' => 'Alineación del texto dentro de la tarjeta: izquierda, centrado, derecha o justificado.',
+        'text_weight' => 'Grosor de la fuente: desde normal hasta negrilla para dar énfasis al contenido.',
+        'text_style' => 'Estilo del texto: normal o cursiva para dar personalidad al diseño.',
+        'text_color' => 'Color del texto. Usa el selector de color o introduce un código hexadecimal.',
+        'image' => 'Imagen principal de la tarjeta. Se mostrará en la parte superior.',
+        'image_height' => 'Altura de la imagen: automática, pequeña, mediana, grande o pantalla completa.',
+        'image_object_fit' => 'Cómo se ajusta la imagen: contener (mantiene proporciones), cubrir (llena el espacio) o llenar (estira).',
+        'image_url' => 'URL a la que redirigirá cuando se haga clic en la imagen. Opcional.',
+    ],
+
+    'youtube' => [
+        'src' => 'URL del video de YouTube. Puedes usar la URL completa o solo el ID del video.',
+        'alt' => 'Descripción del video para accesibilidad. Explica de qué trata el contenido del video.',
+        'autoplay' => 'Reproducir automáticamente cuando se carga la página. Nota: algunos navegadores bloquean la reproducción automática.',
+        'controls' => 'Mostrar los controles de reproducción del video (play, pausa, volumen, etc.).',
+        'loop' => 'Repetir el video automáticamente cuando termine.',
+        'mute' => 'Silenciar el video por defecto. Útil cuando se usa reproducción automática.',
+    ],
+
+    'twitter' => [
+        'src' => 'URL del tweet o hilo de Twitter que deseas embeber en la página.',
+        'theme' => 'Tema del widget: claro u oscuro. Se adaptará al diseño de tu página.',
+        'width' => 'Ancho del widget de Twitter. Puede ser automático o un valor específico.',
+        'height' => 'Altura máxima del widget. Útil para controlar el espacio que ocupa.',
+    ],
+
+    'sliders' => [
+        'slides' => 'Lista de imágenes que conformarán el carrusel. Puedes agregar, eliminar y reordenar.',
+        'autoplay' => 'Reproducción automática del carrusel. Las imágenes cambiarán sin intervención del usuario.',
+        'interval' => 'Tiempo en milisegundos entre cada cambio de imagen (ej: 3000 = 3 segundos).',
+        'show_indicators' => 'Mostrar puntos indicadores en la parte inferior para navegar entre imágenes.',
+        'show_arrows' => 'Mostrar flechas de navegación a los lados para cambiar manualmente las imágenes.',
+    ],
+
+    'menus' => [
+        'items' => 'Lista de elementos del menú. Cada item puede tener texto, enlace y subitems.',
+        'item_text' => 'Texto que aparecerá en el elemento del menú.',
+        'item_url' => 'URL a la que redirige cuando se hace clic en el elemento del menú.',
+        'item_target' => 'Dónde abrir el enlace: misma ventana (_self) o nueva ventana (_blank).',
+        'hover_color' => 'Color que aparecerá cuando el usuario pase el cursor sobre los elementos.',
+        'background_color' => 'Color de fondo del menú completo.',
+        'text_color' => 'Color del texto de los elementos del menú.',
+    ],
+
+    'info' => [
+        'title' => 'Título principal del bloque informativo.',
+        'description' => 'Descripción o contenido del bloque informativo.',
+        'icon' => 'Icono que acompañará al contenido para hacerlo más visual.',
+        'background_color' => 'Color de fondo del bloque informativo.',
+        'text_color' => 'Color del texto del contenido.',
+        'border_color' => 'Color del borde del bloque (opcional).',
+    ],
+
+    'icon_text' => [
+        'description' => 'Texto descriptivo que acompañará al icono.',
+        'text_color' => 'Color del texto descriptivo.',
+        'image' => 'Imagen personalizada que se usará en lugar del icono.',
+        'zajuna_icon' => 'Icono de la librería Zajuna Icons.',
+        'use_zajuna_icon' => 'Usar un icono de la librería Zajuna en lugar de imagen.',
+    ],
+
+    'desplegables' => [
+        'items' => 'Lista de elementos desplegables con título y contenido.',
+        'item_title' => 'Título del elemento desplegable que siempre será visible.',
+        'item_content' => 'Contenido que se mostrará cuando se expanda el elemento.',
+        'default_open' => 'Si el elemento debe estar abierto por defecto.',
+        'accordion_mode' => 'Solo permitir un elemento abierto a la vez.',
+    ],
+
+    'video_section' => [
+        'button_text' => 'Texto que aparecerá en el botón de acción.',
+        'button_color' => 'Color de fondo del botón.',
+        'button_text_color' => 'Color del texto del botón.',
+        'video_url' => 'URL del video que se reproducirá.',
+        'video_title' => 'Título del video que aparecerá como encabezado.',
+        'video_position' => 'Posición del video: izquierda o derecha del contenido.',
+        'paragraphs' => 'Párrafos de texto explicativo que acompañarán al video.',
+        'additional_text' => 'Texto adicional que aparecerá al final.',
+    ],
+
+    'playlist_videos' => [
+        'videos' => 'Lista de videos organizados por categorías o tipos de usuario.',
+        'user_type' => 'Tipo de usuario para filtrar los videos relevantes.',
+        'available_user_types' => 'Tipos de usuario disponibles para el filtrado.',
+        'video_title' => 'Título del video individual.',
+        'video_url' => 'URL del video (YouTube, local, etc.).',
+        'video_description' => 'Descripción breve del contenido del video.',
+    ],
+
+    'manuales_usuario' => [
+        'tabs' => 'Pestañas organizadas con diferentes tipos de manuales.',
+        'tab_title' => 'Título de la pestaña del manual.',
+        'tab_content' => 'Contenido de la pestaña (documentos, enlaces, etc.).',
+        'document_title' => 'Título del documento o manual.',
+        'document_url' => 'Enlace al documento o manual.',
+        'document_type' => 'Tipo de documento (PDF, Word, etc.).',
+    ],
+
+    'info_cards' => [
+        'number' => 'Número que aparecerá destacado en la tarjeta.',
+        'title' => 'Título principal de la tarjeta informativa.',
+        'description' => 'Descripción detallada del contenido de la tarjeta.',
+        'bg_color' => 'Color de fondo del número destacado.',
+        'text_color' => 'Color del texto del número.',
+        'background_color' => 'Color de fondo general de la tarjeta.',
+    ],
+
+    'campesena_desplegable' => [
+        'general_title' => 'Título general que aparecerá en la parte superior.',
+        'title_background_color' => 'Color de fondo del título principal.',
+        'icon_background_color' => 'Color de fondo de los iconos.',
+        'bar_background_color' => 'Color de la barra decorativa.',
+        'desplegables' => 'Lista de elementos desplegables del catálogo.',
+        'item_title' => 'Título del elemento desplegable.',
+        'item_description' => 'Descripción que se mostrará al expandir.',
+    ],
 ]; 

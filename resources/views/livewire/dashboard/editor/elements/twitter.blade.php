@@ -22,8 +22,21 @@
                 <flux:heading size="lg">Editar X (Twitter)</flux:heading>
                 <flux:text class="mt-2">Haz cambios al timeline de X.</flux:text>
             </div>
-            <flux:input label="URL de X" placeholder="URL de X" x-model="src" />
-            <flux:input label="Colspan" placeholder="colspan" x-model="colspan" type="number" max="12" min="1" />
+            <div class="flex items-start gap-2">
+                <flux:field class="flex-1">
+                    <flux:label>URL de X</flux:label>
+                    <flux:input placeholder="URL de X" x-model="src" />
+                </flux:field>
+                <x-help.tooltip content="{{ config('help.twitter.src') }}" color="purple" />
+            </div>
+            
+            <div class="flex items-start gap-2">
+                <flux:field class="flex-1">
+                    <flux:label>Colspan</flux:label>
+                    <flux:input placeholder="colspan" x-model="colspan" type="number" max="12" min="1" />
+                </flux:field>
+                <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+            </div>
             <div class="flex">
                 <flux:spacer />
                 <flux:button type="submit" variant="primary"
