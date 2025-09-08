@@ -279,8 +279,15 @@
     <flux:modal.trigger name="add-content-{{ $contentId }}">
         <flux:button icon="plus" :size="$size" :variant="$variant">{{ !$size ? "Añadir contenido" : "" }}</flux:button>
     </flux:modal.trigger>
-    <flux:modal name="add-content-{{ $contentId }}" class="md:w-1/2">
-        <div class="space-y-6" x-data="{ 
+    <flux:modal name="add-content-{{ $contentId }}" class="md:w-1/2 max-h-[85vh] overflow-hidden">
+        <div class="space-y-6 overflow-y-auto max-h-[75vh]" 
+             style="scrollbar-width: none; -ms-overflow-style: none;"
+             x-init="$el.style.setProperty('overflow', 'auto'); 
+                     const style = document.createElement('style'); 
+                     style.textContent = '.modal-content::-webkit-scrollbar { display: none; }'; 
+                     document.head.appendChild(style); 
+                     $el.classList.add('modal-content');"
+             x-data="{ 
             showHelpModal: false, 
             currentHelp: { 
                 title: 'Ayuda del Sistema', 
@@ -308,27 +315,51 @@
                     </svg>
                 </button>
             </div>
-            <!-- Pestañas -->
+            <!-- Pestañas mejoradas -->
             <div class="grid grid-cols-2 gap-4">
                 <div class="relative">
-                    <flux:button class="w-full" variant="ghost" @click="changeTab('section')">
-                        Sección
+                    <flux:button 
+                        class="w-full relative" 
+                        x-bind:variant="activeTab === 'section' ? 'primary' : 'ghost'" 
+                        @click="changeTab('section')"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 bg-slate-100 dark:bg-slate-700 rounded flex items-center justify-center">
+                                <svg class="w-4 h-4 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
+                                </svg>
+                            </div>
+                            <span class="font-medium">Secciones</span>
+                            <span class="ml-auto px-2 py-0.5 text-xs bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400 rounded-md">Layout</span>
+                        </div>
                     </flux:button>
-                    <div class="absolute top-2 right-2">
-                                        <x-help.tooltip
-                    content="{{ config('help.add_content.section_tab') }}"
-                    position="top"
-                    size="xs"
-                    color="blue"
-                    @click="showHelp('Secciones', '{{ config('help.add_content.section_tab') }}')"
-                />
+                    <div class="absolute -top-1 -right-1">
+                        <x-help.tooltip
+                            content="{{ config('help.add_content.section_tab') }}"
+                            position="top"
+                            size="xs"
+                            color="blue"
+                            @click="showHelp('Secciones', '{{ config('help.add_content.section_tab') }}')"
+                        />
                     </div>
                 </div>
                 <div class="relative">
-                    <flux:button class="w-full" variant="ghost" @click="changeTab('elements')">
-                        Elementos
+                    <flux:button 
+                        class="w-full relative" 
+                        x-bind:variant="activeTab === 'elements' ? 'primary' : 'ghost'" 
+                        @click="changeTab('elements')"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 bg-slate-100 dark:bg-slate-700 rounded flex items-center justify-center">
+                                <svg class="w-4 h-4 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                </svg>
+                            </div>
+                            <span class="font-medium">Elementos</span>
+                            <span class="ml-auto px-2 py-0.5 text-xs bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400 rounded-md">Contenido</span>
+                        </div>
                     </flux:button>
-                    <div class="absolute top-2 right-2">
+                    <div class="absolute -top-1 -right-1">
                         <x-help.tooltip 
                             content="{{ config('help.add_content.elements_tab') }}"
                             position="top"
@@ -360,16 +391,29 @@
                 <div class="grid grid-cols-2 gap-4">
                     <!-- Una columna -->
                     <div class="relative">
-                        <div 
-                            class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                        <button 
+                            class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                             x-on:click="addSection(1, parentId)"
+                            type="button"
                         >
-                            <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center mb-2">
-                                <div class="w-3/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
+                            <!-- Badge de tipo más sutil -->
+                            <div class="absolute top-3 left-3">
+                                <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 rounded font-medium">SECCIÓN</span>
                             </div>
-                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Una columna</p>
-                        </div>
-                        <div class="absolute top-2 right-2">
+                            
+                            <div class="h-16 bg-zinc-50 dark:bg-zinc-800 rounded flex items-center justify-center mb-3 mt-2 group-hover:bg-slate-100 dark:group-hover:bg-zinc-700 transition-colors">
+                                <div class="w-3/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                            </div>
+                            <div class="flex items-center justify-center gap-2">
+                                <div class="w-5 h-5 bg-blue-100 dark:bg-blue-900/50 rounded flex items-center justify-center">
+                                    <svg class="w-3 h-3 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5z"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Una columna</p>
+                            </div>
+                        </button>
+                        <div class="absolute top-2 right-2 z-10">
                             <x-help.tooltip 
                                 content="{{ config('help.add_content.one_column') }}"
                                 position="top"
@@ -383,17 +427,30 @@
                     
                     <!-- Dos columnas -->
                     <div class="relative">
-                        <div 
-                            class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                        <button 
+                            class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                             x-on:click="addSection(2, parentId)"
+                            type="button"
                         >
-                            <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center gap-2 mb-2">
-                                <div class="w-1/2 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
-                                <div class="w-1/2 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
+                            <!-- Badge de tipo más sutil -->
+                            <div class="absolute top-3 left-3">
+                                <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 rounded font-medium">SECCIÓN</span>
                             </div>
-                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Dos columnas</p>
-                        </div>
-                        <div class="absolute top-2 right-2">
+                            
+                            <div class="h-16 bg-zinc-50 dark:bg-zinc-800 rounded flex items-center justify-center gap-2 mb-3 mt-2 group-hover:bg-slate-100 dark:group-hover:bg-zinc-700 transition-colors">
+                                <div class="w-1/2 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                                <div class="w-1/2 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                            </div>
+                            <div class="flex items-center justify-center gap-2">
+                                <div class="w-5 h-5 bg-blue-100 dark:bg-blue-900/50 rounded flex items-center justify-center">
+                                    <svg class="w-3 h-3 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h6a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5z"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Dos columnas</p>
+                            </div>
+                        </button>
+                        <div class="absolute top-2 right-2 z-10">
                             <x-help.tooltip 
                                 content="{{ config('help.add_content.two_columns') }}"
                                 position="top"
@@ -407,18 +464,31 @@
                     
                     <!-- Tres columnas -->
                     <div class="relative">
-                        <div 
-                            class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                        <button 
+                            class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                             x-on:click="addSection(3, parentId)"
+                            type="button"
                         >
-                            <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center gap-1 mb-2">
-                                <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
-                                <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
-                                <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
+                            <!-- Badge de tipo más sutil -->
+                            <div class="absolute top-3 left-3">
+                                <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 rounded font-medium">SECCIÓN</span>
                             </div>
-                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Tres columnas</p>
-                        </div>
-                        <div class="absolute top-2 right-2">
+                            
+                            <div class="h-16 bg-zinc-50 dark:bg-zinc-800 rounded flex items-center justify-center gap-1 mb-3 mt-2 group-hover:bg-slate-100 dark:group-hover:bg-zinc-700 transition-colors">
+                                <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                                <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                                <div class="w-1/3 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                            </div>
+                            <div class="flex items-center justify-center gap-2">
+                                <div class="w-5 h-5 bg-blue-100 dark:bg-blue-900/50 rounded flex items-center justify-center">
+                                    <svg class="w-3 h-3 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM10 5a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1h-2a1 1 0 01-1-1V5zM16 5a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1h-2a1 1 0 01-1-1V5z"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Tres columnas</p>
+                            </div>
+                        </button>
+                        <div class="absolute top-2 right-2 z-10">
                             <x-help.tooltip 
                                 content="{{ config('help.add_content.three_columns') }}"
                                 position="top"
@@ -432,19 +502,32 @@
                     
                     <!-- Cuatro columnas -->
                     <div class="relative">
-                        <div 
-                            class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                        <button 
+                            class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                             x-on:click="addSection(4, parentId)"
+                            type="button"
                         >
-                            <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center gap-1 mb-2">
-                                <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
-                                <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
-                                <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
-                                <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600"></div>
+                            <!-- Badge de tipo más sutil -->
+                            <div class="absolute top-3 left-3">
+                                <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 rounded font-medium">SECCIÓN</span>
                             </div>
-                            <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200">Cuatro columnas</p>
-                        </div>
-                        <div class="absolute top-2 right-2">
+                            
+                            <div class="h-16 bg-zinc-50 dark:bg-zinc-800 rounded flex items-center justify-center gap-1 mb-3 mt-2 group-hover:bg-slate-100 dark:group-hover:bg-zinc-700 transition-colors">
+                                <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                                <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                                <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                                <div class="w-1/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm"></div>
+                            </div>
+                            <div class="flex items-center justify-center gap-2">
+                                <div class="w-5 h-5 bg-blue-100 dark:bg-blue-900/50 rounded flex items-center justify-center">
+                                    <svg class="w-3 h-3 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM8 5a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1H9a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1h-2a1 1 0 01-1-1V5zM18 5a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1h-2a1 1 0 01-1-1V5z"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Cuatro columnas</p>
+                            </div>
+                        </button>
+                        <div class="absolute top-2 right-2 z-10">
                             <x-help.tooltip 
                                 content="{{ config('help.add_content.four_columns') }}"
                                 position="top"
@@ -476,18 +559,31 @@
                 <div class="grid grid-cols-2 gap-4">
                     <template x-for="element in elements.filter(el => el.type !== 'section')" :key="element.type">
                         <div class="relative">
-                            <div 
-                                class="border border-zinc-200 dark:border-zinc-700 rounded-lg p-3 hover:border-accent hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer shadow-sm hover:shadow" 
+                            <button 
+                                class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                                 x-on:click="addElement(element.type, parentId)"
+                                type="button"
                             >
-                                <div class="h-16 bg-zinc-100 dark:bg-zinc-800 rounded flex items-center justify-center mb-2">
-                                    <div class="w-3/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 flex items-center justify-center">
-                                        <span class="text-zinc-500 dark:text-zinc-400 capitalize" x-text="element.type"></span>
+                                <!-- Badge de tipo más sutil -->
+                                <div class="absolute top-3 left-3">
+                                    <span class="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300 rounded font-medium">ELEMENTO</span>
+                                </div>
+                                
+                                <div class="h-16 bg-zinc-50 dark:bg-zinc-800 rounded flex items-center justify-center mb-3 mt-2 group-hover:bg-slate-100 dark:group-hover:bg-zinc-700 transition-colors">
+                                    <div class="w-3/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm flex items-center justify-center">
+                                        <span class="text-zinc-500 dark:text-zinc-400 text-xs font-medium capitalize" x-text="element.type"></span>
                                     </div>
                                 </div>
-                                <p class="text-center text-sm font-medium text-zinc-800 dark:text-zinc-200 capitalize" x-text="element.type === 'campesena-radial' ? 'CampeSENA Radial' : element.type"></p>
-                            </div>
-                            <div class="absolute top-2 right-2">
+                                <div class="flex items-center justify-center gap-2">
+                                    <div class="w-5 h-5 bg-green-100 dark:bg-green-900/50 rounded flex items-center justify-center">
+                                        <svg class="w-3 h-3 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300 capitalize" x-text="element.type === 'campesena-radial' ? 'CampeSENA Radial' : element.type.replace('-', ' ')"></p>
+                                </div>
+                            </button>
+                            <div class="absolute top-2 right-2 z-10">
                                 <x-help.tooltip 
                                     content="{{ config('help.add_content.elements_description') }}"
                                     position="top"
@@ -531,15 +627,33 @@
                             </div>
                         </div>
                         
-                        <!-- Tip adicional -->
-                        <div class="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
-                            <div class="flex items-start gap-2">
-                                <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-                                </svg>
-                                <div>
-                                    <p class="text-xs font-medium text-amber-800 dark:text-amber-200">Consejo</p>
-                                    <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">Haz clic en el icono de información para obtener ayuda específica sobre cada elemento.</p>
+                        <!-- Tip mejorado -->
+                        <div class="space-y-3">
+                            <div class="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
+                                <div class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                    </svg>
+                                    <div>
+                                        <p class="text-xs font-medium text-amber-800 dark:text-amber-200">Consejo de Navegación</p>
+                                        <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">Los elementos ahora tienen badges de color que identifican claramente si son SECCIONES (azul) o ELEMENTOS (verde).</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Nueva sección informativa -->
+                            <div class="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
+                                <div class="flex items-start gap-2">
+                                    <svg class="w-4 h-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <div>
+                                        <p class="text-xs font-medium text-blue-800 dark:text-blue-200">Diferencias</p>
+                                        <ul class="text-xs text-blue-700 dark:text-blue-300 mt-1 space-y-1">
+                                            <li>• <strong>Secciones:</strong> Organizan el layout (columnas)</li>
+                                            <li>• <strong>Elementos:</strong> Contienen información específica</li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
                         </div>
