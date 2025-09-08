@@ -109,5 +109,39 @@
                 </p>
             </div>
         @endif
+        
+        <!-- Descripción visible para el usuario (debajo del título) -->
+        @if(isset($content['showDescription']) && $content['showDescription'] && !empty($content['imageDescription']))
+            @php
+                $descriptionClasses = [];
+                $descriptionClasses[] = $content['descriptionFontSize'] ?? 'text-sm';
+                $descriptionClasses[] = $content['descriptionFontWeight'] ?? 'font-normal';
+                $descriptionClasses[] = $content['descriptionTextAlign'] ?? 'text-left';
+                $descriptionClasses[] = $content['descriptionPadding'] ?? 'p-3';
+                $descriptionClasses[] = $content['descriptionBorderRadius'] ?? 'rounded-lg';
+                if (isset($content['descriptionShadow']) && $content['descriptionShadow']) {
+                    $descriptionClasses[] = 'drop-shadow-sm';
+                }
+                $descriptionClasses = implode(' ', $descriptionClasses);
+                
+                $descriptionStyle = '';
+                if (!empty($content['descriptionColor'])) {
+                    $descriptionStyle .= 'color: ' . $content['descriptionColor'] . ';';
+                } else {
+                    $descriptionStyle .= 'color: #4b5563;'; // gray-600 por defecto
+                }
+                
+                if (!empty($content['descriptionBackgroundColor']) && $content['descriptionBackgroundColor'] !== 'transparent') {
+                    $descriptionStyle .= 'background-color: ' . $content['descriptionBackgroundColor'] . ';';
+                } else {
+                    $descriptionStyle .= 'background-color: #f8fafc;'; // slate-50 por defecto
+                }
+            @endphp
+            <div class="mt-2">
+                <div class="{{ $descriptionClasses }} border-l-4 border-blue-500" style="{{ $descriptionStyle }}">
+                    {{ $content['imageDescription'] }}
+                </div>
+            </div>
+        @endif
     </div>
 </x-landing.elements>

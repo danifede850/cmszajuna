@@ -155,3 +155,5 @@
 - Las funcionalidades nuevas son opcionales y no afectan el comportamiento existente
 - Se mantiene la compatibilidad con todos los formatos de imagen soportados
 
+
+

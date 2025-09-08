@@ -44,6 +44,9 @@
             height: '',
             heightUnit: 'px',
             useCustomSize: false,
+            showAltText: true,
+            imageDescription: '',
+            showDescription: true,
         },
         {
             type: 'video',

@@ -190,3 +190,5 @@ El componente de niveles no permitía cambiar el color del "Nombre del nivel" cu
 - 📱 **Interfaz intuitiva** y fácil de usar
 - 🎯 **Compatibilidad total** con el sistema existente
 
+
+

@@ -38,6 +38,13 @@ class Image extends Component
     public $showTitle;
     public $imageTitle;
     
+    // Propiedades para mostrar texto alternativo
+    public $showAltText;
+    
+    // Propiedades para descripción de imagen
+    public $imageDescription;
+    public $showDescription;
+    
     // Propiedades para estilos de texto del título
     public $titleFontSize;
     public $titleFontWeight;
@@ -47,6 +54,16 @@ class Image extends Component
     public $titlePadding;
     public $titleBorderRadius;
     public $titleShadow;
+    
+    // Propiedades para estilos de texto de la descripción
+    public $descriptionFontSize;
+    public $descriptionFontWeight;
+    public $descriptionTextAlign;
+    public $descriptionColor;
+    public $descriptionBackgroundColor;
+    public $descriptionPadding;
+    public $descriptionBorderRadius;
+    public $descriptionShadow;
     
     public $files = [];
     public $directories = [];
@@ -75,6 +92,44 @@ class Image extends Component
         $this->showTitle = $this->content['showTitle'] ?? false;
         $this->imageTitle = $this->content['imageTitle'] ?? '';
         
+        // Inicializar propiedades de texto alternativo visible
+        $this->showAltText = $this->content['showAltText'] ?? true;
+        
+        // Inicializar propiedades de descripción de imagen
+        $this->imageDescription = $this->content['imageDescription'] ?? '';
+        $this->showDescription = $this->content['showDescription'] ?? true;
+        
+        // Asegurar que la imagen tenga la nueva propiedad showAltText en el contenido
+        if (!isset($this->content['showAltText'])) {
+            $this->content['showAltText'] = true;
+        }
+        
+        // Asegurar que la imagen tenga las propiedades de estilo de descripción
+        $descriptionDefaults = [
+            'descriptionFontSize' => 'text-xs',
+            'descriptionFontWeight' => 'font-normal',
+            'descriptionTextAlign' => 'text-left',
+            'descriptionColor' => '#6b7280',
+            'descriptionBackgroundColor' => '#f9fafb',
+            'descriptionPadding' => 'p-2',
+            'descriptionBorderRadius' => 'rounded',
+            'descriptionShadow' => false,
+        ];
+        
+        foreach ($descriptionDefaults as $key => $defaultValue) {
+            if (!isset($this->content[$key])) {
+                $this->content[$key] = $defaultValue;
+            }
+        }
+        
+        // Asegurar que las nuevas propiedades de descripción existan
+        if (!isset($this->content['imageDescription'])) {
+            $this->content['imageDescription'] = '';
+        }
+        if (!isset($this->content['showDescription'])) {
+            $this->content['showDescription'] = true;
+        }
+        
         // Inicializar propiedades de estilos de texto del título
         $this->titleFontSize = $this->content['titleFontSize'] ?? 'text-sm';
         $this->titleFontWeight = $this->content['titleFontWeight'] ?? 'font-medium';
@@ -84,6 +139,16 @@ class Image extends Component
         $this->titlePadding = $this->content['titlePadding'] ?? 'p-2';
         $this->titleBorderRadius = $this->content['titleBorderRadius'] ?? 'rounded';
         $this->titleShadow = $this->content['titleShadow'] ?? false;
+        
+        // Inicializar propiedades de estilos de texto de la descripción
+        $this->descriptionFontSize = $this->content['descriptionFontSize'] ?? 'text-xs';
+        $this->descriptionFontWeight = $this->content['descriptionFontWeight'] ?? 'font-normal';
+        $this->descriptionTextAlign = $this->content['descriptionTextAlign'] ?? 'text-left';
+        $this->descriptionColor = $this->content['descriptionColor'] ?? '#6b7280';
+        $this->descriptionBackgroundColor = $this->content['descriptionBackgroundColor'] ?? '#f9fafb';
+        $this->descriptionPadding = $this->content['descriptionPadding'] ?? 'p-2';
+        $this->descriptionBorderRadius = $this->content['descriptionBorderRadius'] ?? 'rounded';
+        $this->descriptionShadow = $this->content['descriptionShadow'] ?? false;
         
         $this->refreshFiles();
     }
@@ -187,6 +252,9 @@ class Image extends Component
                 
                 // Limpiar el input después de subir
                 $this->src = null;
+                
+                // Mostrar mensaje de éxito
+                session()->flash('message', 'Imagen subida correctamente.');
             } else {
                 $this->addError('src', 'Error al subir la imagen. Por favor, inténtalo de nuevo.');
             }
@@ -224,11 +292,32 @@ class Image extends Component
     {
         $this->hasChanges = true;
     }
+    
+    public function updateAltTextVisibility()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updateDescriptionStyles()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updateDescription()
+    {
+        $this->hasChanges = true;
+    }
 
     public function saveChanges()
     {
+        // Validar que haya una imagen seleccionada
+        if (empty($this->content['src'])) {
+            $this->addError('src', 'Debe seleccionar una imagen antes de guardar.');
+            return;
+        }
+
         $this->validate([
-            'alt' => 'nullable|string',
+            'alt' => 'required|string|min:5|max:500',
             'redirect' => 'nullable|string',
             'colspan' => 'required|integer|min:1|max:12',
             'width' => 'nullable|numeric|min:0',
@@ -240,6 +329,9 @@ class Image extends Component
             'animationDuration' => 'nullable|string',
             'showTitle' => 'boolean',
             'imageTitle' => 'nullable|string',
+            'showAltText' => 'boolean',
+            'imageDescription' => 'nullable|string|max:1000',
+            'showDescription' => 'boolean',
             'titleFontSize' => 'nullable|string',
             'titleFontWeight' => 'nullable|string',
             'titleTextAlign' => 'nullable|string',
@@ -248,6 +340,18 @@ class Image extends Component
             'titlePadding' => 'nullable|string',
             'titleBorderRadius' => 'nullable|string',
             'titleShadow' => 'boolean',
+            'descriptionFontSize' => 'nullable|string',
+            'descriptionFontWeight' => 'nullable|string',
+            'descriptionTextAlign' => 'nullable|string',
+            'descriptionColor' => 'nullable|string',
+            'descriptionBackgroundColor' => 'nullable|string',
+            'descriptionPadding' => 'nullable|string',
+            'descriptionBorderRadius' => 'nullable|string',
+            'descriptionShadow' => 'boolean',
+        ], [
+            'alt.required' => 'El texto alternativo es obligatorio para la accesibilidad.',
+            'alt.min' => 'El texto alternativo debe tener al menos 5 caracteres.',
+            'alt.max' => 'El texto alternativo no puede exceder los 500 caracteres.',
         ]);
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -265,6 +369,9 @@ class Image extends Component
             'animationDuration' => $this->animationDuration,
             'showTitle' => $this->showTitle,
             'imageTitle' => $this->imageTitle,
+            'showAltText' => $this->showAltText,
+            'imageDescription' => $this->imageDescription,
+            'showDescription' => $this->showDescription,
             'titleFontSize' => $this->titleFontSize,
             'titleFontWeight' => $this->titleFontWeight,
             'titleTextAlign' => $this->titleTextAlign,
@@ -273,6 +380,14 @@ class Image extends Component
             'titlePadding' => $this->titlePadding,
             'titleBorderRadius' => $this->titleBorderRadius,
             'titleShadow' => $this->titleShadow,
+            'descriptionFontSize' => $this->descriptionFontSize,
+            'descriptionFontWeight' => $this->descriptionFontWeight,
+            'descriptionTextAlign' => $this->descriptionTextAlign,
+            'descriptionColor' => $this->descriptionColor,
+            'descriptionBackgroundColor' => $this->descriptionBackgroundColor,
+            'descriptionPadding' => $this->descriptionPadding,
+            'descriptionBorderRadius' => $this->descriptionBorderRadius,
+            'descriptionShadow' => $this->descriptionShadow,
         ]);
         
         $this->hasChanges = false;

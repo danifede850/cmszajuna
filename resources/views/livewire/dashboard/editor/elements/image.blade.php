@@ -113,77 +113,52 @@
                     
                     <div class="grid grid-cols-12 gap-4 mt-4">
                         <div class="col-span-12">
-                            <div class="flex space-x-2">
-                                <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-                                    </svg>
-                                    Seleccionar del gestor
-                                </flux:button>
+                            <div class="space-y-3">
+                                <div class="flex space-x-2">
+                                    <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                        </svg>
+                                        Seleccionar del gestor
+                                    </flux:button>
+                                    
+                                    <div class="text-center flex items-center">ó</div>
+                                    
+                                    <flux:input type="file" wire:model="src" accept="image/*,.svg" class="flex-grow" />
+                                </div>
                                 
-                                <div class="text-center">ó</div>
-                                
-                                <flux:input type="file" wire:model="src" accept="image/*,.svg" class="flex-grow" />
+                                @if(!$content['src'])
+                                    <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3">
+                                        <div class="flex items-start">
+                                            <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                            </svg>
+                                            <div>
+                                                <p class="text-amber-800 dark:text-amber-200 text-xs font-medium">¡Imagen requerida!</p>
+                                                <p class="text-amber-700 dark:text-amber-300 text-xs mt-1">Selecciona una imagen del gestor o sube una nueva para continuar.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
                             @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 5MB)' }}</span> @enderror
+                            @if(session('message'))
+                                <div class="text-green-600 dark:text-green-400 text-xs mt-1">
+                                    {{ session('message') }}
+                                </div>
+                            @endif
                             <div wire:loading wire:target="src" class="text-sm text-blue-500 mt-1">
-                                Subiendo imagen...
-                            </div>
-                        </div>
-                        
-                        @if($content['src'])
-                            <div class="col-span-12">
-                                <div class="border rounded-lg p-3 bg-white dark:bg-zinc-900">
-                                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Imagen actual:</p>
-                                    <div class="flex items-start gap-3">
-                                        <img src="{{ $content['src'] }}" alt="{{ $content['alt'] }}" class="h-16 w-auto object-contain">
-                                        @if(!empty($content['alt']))
-                                            <div class="flex-1">
-                                                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Texto alternativo actual:</p>
-                                                <p class="text-xs text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800 p-2 rounded border">
-                                                    {{ $content['alt'] }}
-                                                </p>
-                                            </div>
-                                        @endif
-                                    </div>
+                                <div class="flex items-center">
+                                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Subiendo imagen...
                                 </div>
                             </div>
-                        @endif
-                        
-                        <div class="col-span-12">
-                            <div class="flex items-start gap-2">
-                                <flux:field class="flex-1">
-                                    <flux:label>Alt (texto alternativo)</flux:label>
-                                    <flux:textarea 
-                                        wire:model="alt" 
-                                        placeholder="Descripción detallada de la imagen para accesibilidad" 
-                                        rows="3"
-                                        class="w-full"
-                                        maxlength="500"
-                                    ></flux:textarea>
-                                    <div class="flex justify-between items-center mt-1">
-                                        <flux:text class="text-xs text-gray-500 dark:text-gray-400">
-                                            Describe la imagen para usuarios con discapacidades visuales. Sé descriptivo y específico.
-                                        </flux:text>
-                                        <flux:text class="text-xs text-gray-400 dark:text-gray-500">
-                                            {{ strlen($alt) }}/500 caracteres
-                                        </flux:text>
-                                    </div>
-                                </flux:field>
-                                <x-help-tooltip content="{{ config('help.images.alt') }}" />
-                            </div>
-                            @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                         
-                        <div class="col-span-12">
-                            <div class="flex items-center gap-2">
-                                <flux:input wire:model="redirect" label="URL de redirección (opcional)" placeholder="https://ejemplo.com" class="flex-1" />
-                                <x-help-tooltip content="{{ config('help.images.redirect') }}" />
-                            </div>
-                            @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
-                        </div>
-                        
-                        <!-- Configuración del título de la imagen -->
+                        <!-- Configuración del título de la imagen (MOVIDO AL PRINCIPIO) -->
                         <div class="col-span-12">
                             <div class="flex items-center gap-2 mb-2">
                                 <flux:checkbox wire:model.live="showTitle" wire:change="updateTitle" label="Mostrar título de la imagen" />
@@ -318,6 +293,225 @@
                                     </div>
                                 </div>
                             @endif
+                        </div>
+                        
+                        <!-- Campo de descripción de imagen -->
+                        <div class="col-span-12">
+                            <div class="flex items-center gap-2 mb-2">
+                                <flux:checkbox wire:model.live="showDescription" wire:change="updateDescription" label="Mostrar descripción de la imagen" />
+                                <x-help-tooltip content="La descripción aparecerá debajo del título como texto visible para todos los usuarios." />
+                            </div>
+                            
+                            @if($showDescription)
+                                <div class="space-y-4">
+                                    <div class="flex items-start gap-2">
+                                        <flux:field class="flex-1">
+                                            <flux:label>Descripción de la imagen</flux:label>
+                                            <flux:textarea 
+                                                wire:model.live="imageDescription" 
+                                                wire:change="updateDescription"
+                                                placeholder="Escribe una descripción visible de la imagen para todos los usuarios" 
+                                                rows="3"
+                                                class="w-full"
+                                                maxlength="1000"
+                                            ></flux:textarea>
+                                            <div class="flex justify-between items-center mt-1">
+                                                <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                                    Esta descripción será visible para todos los usuarios debajo del título de la imagen.
+                                                </flux:text>
+                                                <flux:text class="text-xs text-gray-400 dark:text-gray-500">
+                                                    {{ strlen($imageDescription) }}/1000 caracteres
+                                                </flux:text>
+                                            </div>
+                                        </flux:field>
+                                        <x-help-tooltip content="Descripción visible que aparecerá debajo del título de la imagen para todos los usuarios." />
+                                    </div>
+                                    @error('imageDescription') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                </div>
+                            @endif
+                        </div>
+                        
+                        @if($content['src'])
+                            <div class="col-span-12">
+                                <div class="border rounded-lg p-3 bg-white dark:bg-zinc-900">
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Imagen actual:</p>
+                                    <div class="flex items-start gap-3">
+                                        <img src="{{ $content['src'] }}" alt="{{ $content['alt'] }}" class="h-16 w-auto object-contain">
+                                        @if(!empty($content['alt']))
+                                            <div class="flex-1">
+                                                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Texto alternativo actual:</p>
+                                                <p class="text-xs text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-zinc-800 p-2 rounded border">
+                                                    {{ $content['alt'] }}
+                                                </p>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                        
+                        <div class="col-span-12">
+                            <div class="flex items-start gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Alt (texto alternativo) - OBLIGATORIO</flux:label>
+                                    <flux:textarea 
+                                        wire:model="alt" 
+                                        placeholder="Descripción detallada de la imagen para accesibilidad" 
+                                        rows="3"
+                                        class="w-full"
+                                        maxlength="500"
+                                    ></flux:textarea>
+                                    <div class="flex justify-between items-center mt-1">
+                                        <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                            Describe la imagen para usuarios con discapacidades visuales. Sé descriptivo y específico.
+                                        </flux:text>
+                                        <flux:text class="text-xs text-gray-400 dark:text-gray-500">
+                                            {{ strlen($alt) }}/500 caracteres
+                                        </flux:text>
+                                    </div>
+                                </flux:field>
+                                <x-help-tooltip content="{{ config('help.images.alt') }}" />
+                            </div>
+                            @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                            
+                            <!-- Opción para mostrar texto alternativo visualmente -->
+                            <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <flux:checkbox wire:model.live="showAltText" wire:change="updateAltTextVisibility" label="Mostrar descripción visible al usuario" />
+                                    <x-help-tooltip content="Cuando está activado, la descripción aparecerá como texto visible debajo de la imagen para que todos los usuarios puedan leerla." />
+                                </div>
+                                <flux:text class="text-xs text-blue-700 dark:text-blue-300">
+                                    ℹ️ El texto alternativo siempre se incluye para accesibilidad (lectores de pantalla), pero con esta opción también será visible para todos los usuarios.
+                                </flux:text>
+                                
+                                @if($showAltText)
+                                    <!-- Estilos de la descripción -->
+                                    <div class="border-t border-blue-200 dark:border-blue-700 pt-4 mt-4">
+                                        <flux:heading size="sm" class="mb-3">Estilos de la descripción</flux:heading>
+                                        
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <!-- Tamaño de fuente -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Tamaño de fuente</flux:label>
+                                                        <flux:select wire:model.live="descriptionFontSize" wire:change="updateDescriptionStyles">
+                                                            <option value="text-xs">Muy pequeño</option>
+                                                            <option value="text-sm">Pequeño</option>
+                                                            <option value="text-base">Normal</option>
+                                                            <option value="text-lg">Grande</option>
+                                                            <option value="text-xl">Muy grande</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Tamaño del texto de la descripción" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Peso de fuente -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Peso de fuente</flux:label>
+                                                        <flux:select wire:model.live="descriptionFontWeight" wire:change="updateDescriptionStyles">
+                                                            <option value="font-light">Ligero</option>
+                                                            <option value="font-normal">Normal</option>
+                                                            <option value="font-medium">Medio</option>
+                                                            <option value="font-semibold">Semi-negrita</option>
+                                                            <option value="font-bold">Negrita</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Grosor del texto de la descripción" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Alineación de texto -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Alineación</flux:label>
+                                                        <flux:select wire:model.live="descriptionTextAlign" wire:change="updateDescriptionStyles">
+                                                            <option value="text-left">Izquierda</option>
+                                                            <option value="text-center">Centro</option>
+                                                            <option value="text-right">Derecha</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Alineación del texto de la descripción" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Color de texto -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Color de texto</flux:label>
+                                                        <flux:input wire:model.live="descriptionColor" wire:change="updateDescriptionStyles" type="color" class="w-full h-10" />
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Color del texto de la descripción" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Color de fondo -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Color de fondo</flux:label>
+                                                        <flux:input wire:model.live="descriptionBackgroundColor" wire:change="updateDescriptionStyles" type="color" class="w-full h-10" />
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Color de fondo de la descripción" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Padding -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Espaciado interno</flux:label>
+                                                        <flux:select wire:model.live="descriptionPadding" wire:change="updateDescriptionStyles">
+                                                            <option value="p-1">Mínimo</option>
+                                                            <option value="p-2">Pequeño</option>
+                                                            <option value="p-3">Medio</option>
+                                                            <option value="p-4">Grande</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Espaciado interno de la descripción" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Bordes redondeados -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Bordes redondeados</flux:label>
+                                                        <flux:select wire:model.live="descriptionBorderRadius" wire:change="updateDescriptionStyles">
+                                                            <option value="rounded-none">Sin bordes</option>
+                                                            <option value="rounded">Suave</option>
+                                                            <option value="rounded-lg">Medio</option>
+                                                            <option value="rounded-xl">Grande</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Bordes redondeados de la descripción" />
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Sombra -->
+                                            <div class="col-span-2">
+                                                <div class="flex items-center gap-2">
+                                                    <flux:checkbox wire:model.live="descriptionShadow" wire:change="updateDescriptionStyles" label="Agregar sombra al texto" />
+                                                    <x-help-tooltip content="Agregar sombra sutil a la descripción" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                        
+                        <div class="col-span-12">
+                            <div class="flex items-center gap-2">
+                                <flux:input wire:model="redirect" label="URL de redirección (opcional)" placeholder="https://ejemplo.com" class="flex-1" />
+                                <x-help-tooltip content="{{ config('help.images.redirect') }}" />
+                            </div>
+                            @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                     </div>
                 </div>
