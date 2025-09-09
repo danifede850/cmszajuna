@@ -22,7 +22,17 @@ class Desplegable extends Component
     public $offerText;
     public $colspan;
     public $tipoFormacion;
+    public $especializacionPersonalizada;
     public $sniesCode;
+    
+    // Nuevos campos para especializaciones personalizadas
+    public $duracionPrograma;
+    public $modalidad;
+    public $nivelAcademico;
+    public $codigoPrograma;
+    public $requisitosIngreso;
+    public $objetivosPrograma;
+    public $urlInformacionAdicional;
     public $visible = true;
     public $editingIndex = null;
     public $hasChanges = false;
@@ -105,7 +115,7 @@ class Desplegable extends Component
                         'offerUrl' => $this->content['offerUrl'] ?? '#',
                         'offerText' => $this->content['offerText'] ?? 'Ver oferta',
                         'tipoFormacion' => $this->content['tipoFormacion'] ?? '',
-                        'sniesCode' => $this->content['sniesCode'] ?? '110731',
+                        'sniesCode' => $this->content['sniesCode'] ?? '',
                         'visible' => true,
                     ]
                 ];
@@ -139,7 +149,15 @@ class Desplegable extends Component
             'offerUrl' => 'nullable|string',
             'offerText' => 'nullable|string|max:255',
             'tipoFormacion' => 'nullable|string|in:tecnólogo,técnico',
+            'especializacionPersonalizada' => 'nullable|string|max:100',
             'sniesCode' => 'nullable|string|max:20',
+            'duracionPrograma' => 'nullable|string|max:100',
+            'modalidad' => 'nullable|string|in:presencial,virtual,mixta,distancia',
+            'nivelAcademico' => 'nullable|string|in:pregrado,posgrado,especializacion,maestria,doctorado,diplomado,certificacion',
+            'codigoPrograma' => 'nullable|string|max:50',
+            'requisitosIngreso' => 'nullable|string|max:1000',
+            'objetivosPrograma' => 'nullable|string|max:1000',
+            'urlInformacionAdicional' => 'nullable|string|max:500',
         ]);
         
         $this->content['items'][] = [
@@ -151,7 +169,15 @@ class Desplegable extends Component
             'offerUrl' => $this->offerUrl,
             'offerText' => $this->offerText,
             'tipoFormacion' => $this->tipoFormacion,
+            'especializacionPersonalizada' => $this->especializacionPersonalizada,
             'sniesCode' => $this->sniesCode,
+            'duracionPrograma' => $this->duracionPrograma,
+            'modalidad' => $this->modalidad,
+            'nivelAcademico' => $this->nivelAcademico,
+            'codigoPrograma' => $this->codigoPrograma,
+            'requisitosIngreso' => $this->requisitosIngreso,
+            'objetivosPrograma' => $this->objetivosPrograma,
+            'urlInformacionAdicional' => $this->urlInformacionAdicional,
             'visible' => $this->visible,
             'pdfIcon' => $this->pdfIcon,
             'videoIcon' => $this->videoIcon,
@@ -161,7 +187,7 @@ class Desplegable extends Component
             'offerImage' => $this->offerImage,
         ];
         
-        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode', 'visible', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon']);
+        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'especializacionPersonalizada', 'sniesCode', 'duracionPrograma', 'modalidad', 'nivelAcademico', 'codigoPrograma', 'requisitosIngreso', 'objetivosPrograma', 'urlInformacionAdicional', 'visible', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon']);
         $this->hasChanges = true;
     }
     
@@ -176,7 +202,15 @@ class Desplegable extends Component
         $this->offerUrl = $item['offerUrl'] ?? '#';
         $this->offerText = $item['offerText'] ?? 'Ver oferta';
         $this->tipoFormacion = $item['tipoFormacion'] ?? '';
-        $this->sniesCode = $item['sniesCode'] ?? '110731';
+        $this->especializacionPersonalizada = $item['especializacionPersonalizada'] ?? '';
+        $this->sniesCode = $item['sniesCode'] ?? '';
+        $this->duracionPrograma = $item['duracionPrograma'] ?? '';
+        $this->modalidad = $item['modalidad'] ?? '';
+        $this->nivelAcademico = $item['nivelAcademico'] ?? '';
+        $this->codigoPrograma = $item['codigoPrograma'] ?? '';
+        $this->requisitosIngreso = $item['requisitosIngreso'] ?? '';
+        $this->objetivosPrograma = $item['objetivosPrograma'] ?? '';
+        $this->urlInformacionAdicional = $item['urlInformacionAdicional'] ?? '';
         $this->visible = $item['visible'] ?? true;
         $this->pdfIcon = $item['pdfIcon'] ?? '';
         $this->videoIcon = $item['videoIcon'] ?? '';
@@ -197,7 +231,15 @@ class Desplegable extends Component
             'offerUrl' => 'nullable|string',
             'offerText' => 'nullable|string|max:255',
             'tipoFormacion' => 'nullable|string|in:tecnólogo,técnico',
+            'especializacionPersonalizada' => 'nullable|string|max:100',
             'sniesCode' => 'nullable|string|max:20',
+            'duracionPrograma' => 'nullable|string|max:100',
+            'modalidad' => 'nullable|string|in:presencial,virtual,mixta,distancia',
+            'nivelAcademico' => 'nullable|string|in:pregrado,posgrado,especializacion,maestria,doctorado,diplomado,certificacion',
+            'codigoPrograma' => 'nullable|string|max:50',
+            'requisitosIngreso' => 'nullable|string|max:1000',
+            'objetivosPrograma' => 'nullable|string|max:1000',
+            'urlInformacionAdicional' => 'nullable|string|max:500',
         ]);
         
         $item = &$this->content['items'][$this->editingIndex];
@@ -209,7 +251,15 @@ class Desplegable extends Component
         $item['offerUrl'] = $this->offerUrl;
         $item['offerText'] = $this->offerText;
         $item['tipoFormacion'] = $this->tipoFormacion;
+        $item['especializacionPersonalizada'] = $this->especializacionPersonalizada;
         $item['sniesCode'] = $this->sniesCode;
+        $item['duracionPrograma'] = $this->duracionPrograma;
+        $item['modalidad'] = $this->modalidad;
+        $item['nivelAcademico'] = $this->nivelAcademico;
+        $item['codigoPrograma'] = $this->codigoPrograma;
+        $item['requisitosIngreso'] = $this->requisitosIngreso;
+        $item['objetivosPrograma'] = $this->objetivosPrograma;
+        $item['urlInformacionAdicional'] = $this->urlInformacionAdicional;
         $item['visible'] = $this->visible;
         $item['pdfIcon'] = $this->pdfIcon;
         $item['videoIcon'] = $this->videoIcon;
@@ -218,7 +268,7 @@ class Desplegable extends Component
         $item['videoImage'] = $this->videoImage;
         $item['offerImage'] = $this->offerImage;
         
-        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'sniesCode', 'visible', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon', 'editingIndex']);
+        $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'especializacionPersonalizada', 'sniesCode', 'duracionPrograma', 'modalidad', 'nivelAcademico', 'codigoPrograma', 'requisitosIngreso', 'objetivosPrograma', 'urlInformacionAdicional', 'visible', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon', 'editingIndex']);
         $this->hasChanges = true;
     }
     

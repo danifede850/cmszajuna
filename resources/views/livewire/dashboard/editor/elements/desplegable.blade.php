@@ -29,7 +29,14 @@
                     </div>
 
                     <!-- Banner SNIES visible solo cuando está abierto y es tecnólogo -->
-                   
+                    <div x-show="open">
+                        @if(!empty($item['tipoFormacion']) && $item['tipoFormacion'] === 'tecnólogo' && !empty($item['sniesCode']))
+                            <div class="mb-4 mt-4 p-2 border-t border-b border-[#39a900] bg-gray-100">
+                                <p class="text-[#04324d] font-bold text-center">Código SNIES: {{ $item['sniesCode'] }}</p>
+                                <p class="text-[#04324d] text-xs text-center mt-1">Sistema Nacional de Información de la Educación Superior</p>
+                            </div>
+                        @endif
+                    </div>
 
                     <div x-show="open" x-transition style="display: none;" class="bg-white 
                     border border-[#39a900] rounded-lg mt-3 p-6">
@@ -151,11 +158,120 @@
                             </flux:field>
                         </div>
 
+                            <div class="col-span-12">
+                                <flux:field>
+                                <flux:label>Especialización Personalizada (Opcional)</flux:label>
+                                <flux:input wire:model.live="especializacionPersonalizada" placeholder="Ej: Especialización en Marketing Digital, Diplomado en Gestión, etc." />
+                                <flux:text class="text-xs text-gray-500 mt-1">
+                                    Si necesitas un tipo de formación diferente, escríbelo aquí. Se mostrará en lugar del tipo seleccionado arriba.
+                                </flux:text>
+                            </flux:field>
+                        </div>
+
+                        <!-- Campos adicionales para especializaciones personalizadas -->
+                        @if(!empty($especializacionPersonalizada))
+                            <div class="col-span-12 border-t pt-4 mt-4">
+                                <flux:heading size="sm" class="text-blue-600 dark:text-blue-400 mb-4">
+                                    📚 Configuración adicional para "{{ $especializacionPersonalizada }}"
+                                </flux:heading>
+                                
+                                <div class="grid grid-cols-12 gap-4">
+                                    <!-- Duración del programa -->
+                                    <div class="col-span-6">
+                                        <flux:field>
+                                            <flux:label>Duración del programa</flux:label>
+                                            <flux:input wire:model.live="duracionPrograma" placeholder="Ej: 6 meses, 1 año, 2 semestres" />
+                                            <flux:text class="text-xs text-gray-500 mt-1">
+                                                Duración total del programa de formación
+                                            </flux:text>
+                                        </flux:field>
+                                    </div>
+
+                                    <!-- Modalidad -->
+                                    <div class="col-span-6">
+                                        <flux:field>
+                                            <flux:label>Modalidad</flux:label>
+                                            <flux:select wire:model.live="modalidad">
+                                                <option value="">Seleccionar modalidad</option>
+                                                <option value="presencial">Presencial</option>
+                                                <option value="virtual">Virtual</option>
+                                                <option value="mixta">Mixta (Presencial + Virtual)</option>
+                                                <option value="distancia">A Distancia</option>
+                                            </flux:select>
+                                        </flux:field>
+                                    </div>
+
+                                    <!-- Nivel académico -->
+                                    <div class="col-span-6">
+                                        <flux:field>
+                                            <flux:label>Nivel académico</flux:label>
+                                            <flux:select wire:model.live="nivelAcademico">
+                                                <option value="">Seleccionar nivel</option>
+                                                <option value="pregrado">Pregrado</option>
+                                                <option value="posgrado">Posgrado</option>
+                                                <option value="especializacion">Especialización</option>
+                                                <option value="maestria">Maestría</option>
+                                                <option value="doctorado">Doctorado</option>
+                                                <option value="diplomado">Diplomado</option>
+                                                <option value="certificacion">Certificación</option>
+                                            </flux:select>
+                                        </flux:field>
+                                    </div>
+
+                                    <!-- Código del programa -->
+                                    <div class="col-span-6">
+                                        <flux:field>
+                                            <flux:label>Código del programa</flux:label>
+                                            <flux:input wire:model.live="codigoPrograma" placeholder="Ej: ESP-MKT-001, DIP-GES-2024" />
+                                            <flux:text class="text-xs text-gray-500 mt-1">
+                                                Código interno del programa (opcional)
+                                            </flux:text>
+                                        </flux:field>
+                                    </div>
+
+                                    <!-- Requisitos de ingreso -->
+                                    <div class="col-span-12">
+                                        <flux:field>
+                                            <flux:label>Requisitos de ingreso</flux:label>
+                                            <flux:textarea wire:model.live="requisitosIngreso" placeholder="Ej: Título de pregrado, experiencia laboral mínima, etc." rows="3" />
+                                            <flux:text class="text-xs text-gray-500 mt-1">
+                                                Describe los requisitos necesarios para ingresar al programa
+                                            </flux:text>
+                                        </flux:field>
+                                    </div>
+
+                                    <!-- Objetivos del programa -->
+                                    <div class="col-span-12">
+                                        <flux:field>
+                                            <flux:label>Objetivos del programa</flux:label>
+                                            <flux:textarea wire:model.live="objetivosPrograma" placeholder="Ej: Formar profesionales capaces de..." rows="3" />
+                                            <flux:text class="text-xs text-gray-500 mt-1">
+                                                Describe los objetivos principales del programa
+                                            </flux:text>
+                                        </flux:field>
+                                    </div>
+
+                                    <!-- Campo adicional para URL de información -->
+                                    <div class="col-span-12">
+                                        <flux:field>
+                                            <flux:label>URL de información adicional</flux:label>
+                                            <flux:input wire:model.live="urlInformacionAdicional" placeholder="https://ejemplo.com/informacion-programa" />
+                                            <flux:text class="text-xs text-gray-500 mt-1">
+                                                Enlace a página con información detallada del programa
+                                            </flux:text>
+                                        </flux:field>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
                         @if($tipoFormacion === 'tecnólogo')
                             <div class="col-span-12">
                                 <flux:field>
-                    
-                                    <flux:input label="Código SNIES" placeholder="Ej: 110731" wire:model="sniesCode" />
+                                    <flux:input label="Código SNIES (Sistema Nacional de Información de la Educación Superior)" placeholder="Ej: 110731" wire:model="sniesCode" />
+                                    <flux:text class="text-xs text-gray-500 mt-1">
+                                        Código único que identifica el programa en el sistema nacional de educación superior
+                                    </flux:text>
                                 </flux:field>
                             </div>
                         @endif
@@ -514,11 +630,120 @@
                                 </flux:field>
                             </div>
 
+                                <div class="col-span-12">
+                                    <flux:field>
+                                    <flux:label>Especialización Personalizada (Opcional)</flux:label>
+                                    <flux:input wire:model.live="especializacionPersonalizada" placeholder="Ej: Especialización en Marketing Digital, Diplomado en Gestión, etc." />
+                                    <flux:text class="text-xs text-gray-500 mt-1">
+                                        Si necesitas un tipo de formación diferente, escríbelo aquí. Se mostrará en lugar del tipo seleccionado arriba.
+                                    </flux:text>
+                                </flux:field>
+                            </div>
+
+                            <!-- Campos adicionales para especializaciones personalizadas en edición -->
+                            @if(!empty($especializacionPersonalizada))
+                                <div class="col-span-12 border-t pt-4 mt-4">
+                                    <flux:heading size="sm" class="text-blue-600 dark:text-blue-400 mb-4">
+                                        📚 Configuración adicional para "{{ $especializacionPersonalizada }}"
+                                    </flux:heading>
+                                    
+                                    <div class="grid grid-cols-12 gap-4">
+                                        <!-- Duración del programa -->
+                                        <div class="col-span-6">
+                                            <flux:field>
+                                                <flux:label>Duración del programa</flux:label>
+                                                <flux:input wire:model.live="duracionPrograma" placeholder="Ej: 6 meses, 1 año, 2 semestres" />
+                                                <flux:text class="text-xs text-gray-500 mt-1">
+                                                    Duración total del programa de formación
+                                                </flux:text>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Modalidad -->
+                                        <div class="col-span-6">
+                                            <flux:field>
+                                                <flux:label>Modalidad</flux:label>
+                                                <flux:select wire:model.live="modalidad">
+                                                    <option value="">Seleccionar modalidad</option>
+                                                    <option value="presencial">Presencial</option>
+                                                    <option value="virtual">Virtual</option>
+                                                    <option value="mixta">Mixta (Presencial + Virtual)</option>
+                                                    <option value="distancia">A Distancia</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Nivel académico -->
+                                        <div class="col-span-6">
+                                            <flux:field>
+                                                <flux:label>Nivel académico</flux:label>
+                                                <flux:select wire:model.live="nivelAcademico">
+                                                    <option value="">Seleccionar nivel</option>
+                                                    <option value="pregrado">Pregrado</option>
+                                                    <option value="posgrado">Posgrado</option>
+                                                    <option value="especializacion">Especialización</option>
+                                                    <option value="maestria">Maestría</option>
+                                                    <option value="doctorado">Doctorado</option>
+                                                    <option value="diplomado">Diplomado</option>
+                                                    <option value="certificacion">Certificación</option>
+                                                </flux:select>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Código del programa -->
+                                        <div class="col-span-6">
+                                            <flux:field>
+                                                <flux:label>Código del programa</flux:label>
+                                                <flux:input wire:model.live="codigoPrograma" placeholder="Ej: ESP-MKT-001, DIP-GES-2024" />
+                                                <flux:text class="text-xs text-gray-500 mt-1">
+                                                    Código interno del programa (opcional)
+                                                </flux:text>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Requisitos de ingreso -->
+                                        <div class="col-span-12">
+                                            <flux:field>
+                                                <flux:label>Requisitos de ingreso</flux:label>
+                                                <flux:textarea wire:model.live="requisitosIngreso" placeholder="Ej: Título de pregrado, experiencia laboral mínima, etc." rows="3" />
+                                                <flux:text class="text-xs text-gray-500 mt-1">
+                                                    Describe los requisitos necesarios para ingresar al programa
+                                                </flux:text>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Objetivos del programa -->
+                                        <div class="col-span-12">
+                                            <flux:field>
+                                                <flux:label>Objetivos del programa</flux:label>
+                                                <flux:textarea wire:model.live="objetivosPrograma" placeholder="Ej: Formar profesionales capaces de..." rows="3" />
+                                                <flux:text class="text-xs text-gray-500 mt-1">
+                                                    Describe los objetivos principales del programa
+                                                </flux:text>
+                                            </flux:field>
+                                        </div>
+
+                                        <!-- Campo adicional para URL de información -->
+                                        <div class="col-span-12">
+                                            <flux:field>
+                                                <flux:label>URL de información adicional</flux:label>
+                                                <flux:input wire:model.live="urlInformacionAdicional" placeholder="https://ejemplo.com/informacion-programa" />
+                                                <flux:text class="text-xs text-gray-500 mt-1">
+                                                    Enlace a página con información detallada del programa
+                                                </flux:text>
+                                            </flux:field>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+
                             @if($tipoFormacion === 'tecnólogo')
                                 <div class="col-span-12">
                                     <flux:field>
-                                      
-                                        <flux:input label="Código SNIES" placeholder="Ej: 110731" wire:model="sniesCode" />
+                                        <flux:input label="Código SNIES (Sistema Nacional de Información de la Educación Superior)" placeholder="Ej: 110731" wire:model="sniesCode" />
+                                        <flux:text class="text-xs text-gray-500 mt-1">
+                                            Código único que identifica el programa en el sistema nacional de educación superior
+                                        </flux:text>
                                     </flux:field>
                                 </div>
                             @endif
@@ -734,9 +959,6 @@
                                             @endif
                                         </div>
                                         <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                            @if(!empty($item['tipoFormacion']))
-                                                <span class="mr-2">{{ ucfirst($item['tipoFormacion']) }}</span>
-                                            @endif
                                             @if(!empty($item['pdfUrl']))
                                                 <span class="mr-2">PDF</span>
                                             @endif

@@ -36,7 +36,7 @@ class Desplegable extends Component
         }
         
         if (!isset($this->content['sniesCode'])) {
-            $this->content['sniesCode'] = '110731';
+            $this->content['sniesCode'] = '';
         }
     }
     
