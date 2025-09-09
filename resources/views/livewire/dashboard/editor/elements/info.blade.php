@@ -1,3 +1,4 @@
+<div class="col-span-{{ $this->getValidColspan() }}">
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'info'">
     @if (count($content['items'] ?? []) > 0)
         <div class="space-y-4">
@@ -546,4 +547,5 @@
             </div>
         </flux:modal>
     </div>
-</x-dashboard.editor.card-elements> 
+</x-dashboard.editor.card-elements>
+</div> 

@@ -13,6 +13,7 @@ class Image extends Component
     use WithFileUploads;
 
     public $content;
+    public $parentId;
     public $pageId;
     public $src;
     public $alt;
@@ -265,12 +266,31 @@ class Image extends Component
 
     public function updateColspan()
     {
+        $maxColspan = $this->getMaxColspanFromParent();
+        
         $this->validate([
-            'colspan' => 'required|integer|min:1|max:12',
+            'colspan' => "required|integer|min:1|max:{$maxColspan}",
         ]);
+        
+        if ($this->colspan > $maxColspan) {
+            $this->colspan = $maxColspan;
+            session()->flash('colspan-warning', "El ancho se ha limitado a {$maxColspan} columnas para evitar desbordamiento en la sección.");
+        }
         
         $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
+    }
+    
+    public function getMaxColspanFromParent()
+    {
+        // Valor conservador para evitar desbordamiento
+        return 6;
+    }
+    
+    public function getValidColspan()
+    {
+        $maxColspan = $this->getMaxColspanFromParent();
+        return min($this->content['colspan'] ?? 1, $maxColspan);
     }
     
     public function updateSize()

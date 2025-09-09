@@ -10,6 +10,8 @@ class Desplegable extends Component
 {
     use WithFileUploads;
     public $content;
+    public $parentId;
+    public $pageId;
     
     // Propiedades para edición
     public $title;
@@ -252,8 +254,54 @@ class Desplegable extends Component
     
     public function updateColspan()
     {
+        // Validar que el colspan no exceda las columnas de la sección padre
+        $maxColspan = $this->getMaxColspanFromParent();
+        
+        if ($this->colspan < 1) $this->colspan = 1;
+        if ($this->colspan > $maxColspan) {
+            $this->colspan = $maxColspan;
+            session()->flash('colspan-warning', "El ancho se ha limitado a {$maxColspan} columnas para evitar desbordamiento en la sección.");
+        }
+        
         $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
+    }
+    
+    public function getMaxColspanFromParent()
+    {
+        // Si no tenemos parentId, usar valor por defecto
+        if (!$this->parentId) {
+            return 12;
+        }
+        
+        // Por ahora, usar un valor conservador para evitar desbordamiento
+        // En el futuro se puede mejorar para obtener las columnas reales de la sección padre
+        return 6; // Valor conservador que funciona bien en la mayoría de casos
+    }
+    
+    public function getValidColspan()
+    {
+        $maxColspan = $this->getMaxColspanFromParent();
+        return min($this->content['colspan'] ?? 1, $maxColspan);
+    }
+    
+    private function findParentSection($content, $parentId)
+    {
+        foreach ($content as $item) {
+            if ($item['id'] == $parentId && $item['type'] === 'section') {
+                return $item;
+            }
+            
+            // Buscar recursivamente en elementos anidados
+            if (isset($item['data']) && is_array($item['data'])) {
+                $found = $this->findParentSection($item['data'], $parentId);
+                if ($found) {
+                    return $found;
+                }
+            }
+        }
+        
+        return null;
     }
     
 

@@ -1,3 +1,4 @@
+<div class="col-span-{{ $this->getValidColspan() }}">
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'photo'">
     @if (($content['src']) != '')
         @php
@@ -77,6 +78,35 @@
             <div class="mt-2">
                 <p class="{{ $titleClasses }}" @if($titleStyle) style="{{ $titleStyle }}" @endif>
                     {{ $content['imageTitle'] }}
+                </p>
+            </div>
+        @endif
+
+        <!-- Descripción visible en vista previa -->
+        @if(isset($content['showDescription']) && $content['showDescription'] && !empty($content['imageDescription']))
+            @php
+                $descClasses = [];
+                $descClasses[] = $content['descriptionFontSize'] ?? 'text-xs';
+                $descClasses[] = $content['descriptionFontWeight'] ?? 'font-normal';
+                $descClasses[] = $content['descriptionTextAlign'] ?? 'text-left';
+                $descClasses[] = $content['descriptionPadding'] ?? 'p-2';
+                $descClasses[] = $content['descriptionBorderRadius'] ?? 'rounded';
+                if (isset($content['descriptionShadow']) && $content['descriptionShadow']) {
+                    $descClasses[] = 'drop-shadow-sm';
+                }
+                $descClasses = implode(' ', $descClasses);
+
+                $descStyle = '';
+                if (!empty($content['descriptionColor'])) {
+                    $descStyle .= 'color: ' . $content['descriptionColor'] . ';';
+                }
+                if (!empty($content['descriptionBackgroundColor']) && $content['descriptionBackgroundColor'] !== 'transparent') {
+                    $descStyle .= 'background-color: ' . $content['descriptionBackgroundColor'] . ';';
+                }
+            @endphp
+            <div class="mt-1">
+                <p class="{{ $descClasses }}" @if($descStyle) style="{{ $descStyle }}" @endif>
+                    {{ $content['imageDescription'] }}
                 </p>
             </div>
         @endif
@@ -327,6 +357,123 @@
                                         <x-help-tooltip content="Descripción visible que aparecerá debajo del título de la imagen para todos los usuarios." />
                                     </div>
                                     @error('imageDescription') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+
+                                    <!-- Estilos de la descripción -->
+                                    <div class="border-t pt-4">
+                                        <flux:heading size="sm" class="mb-3">Estilos de la descripción</flux:heading>
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <!-- Tamaño de fuente -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Tamaño de fuente</flux:label>
+                                                        <flux:select wire:model.live="descriptionFontSize" wire:change="updateDescriptionStyles">
+                                                            <option value="text-xs">Muy pequeño</option>
+                                                            <option value="text-sm">Pequeño</option>
+                                                            <option value="text-base">Normal</option>
+                                                            <option value="text-lg">Grande</option>
+                                                            <option value="text-xl">Muy grande</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Tamaño del texto de la descripción" />
+                                                </div>
+                                            </div>
+
+                                            <!-- Peso de fuente -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Peso de fuente</flux:label>
+                                                        <flux:select wire:model.live="descriptionFontWeight" wire:change="updateDescriptionStyles">
+                                                            <option value="font-light">Ligero</option>
+                                                            <option value="font-normal">Normal</option>
+                                                            <option value="font-medium">Medio</option>
+                                                            <option value="font-semibold">Semi-negrita</option>
+                                                            <option value="font-bold">Negrita</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Grosor del texto de la descripción" />
+                                                </div>
+                                            </div>
+
+                                            <!-- Alineación de texto -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Alineación</flux:label>
+                                                        <flux:select wire:model.live="descriptionTextAlign" wire:change="updateDescriptionStyles">
+                                                            <option value="text-left">Izquierda</option>
+                                                            <option value="text-center">Centro</option>
+                                                            <option value="text-right">Derecha</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Alineación del texto de la descripción" />
+                                                </div>
+                                            </div>
+
+                                            <!-- Color de texto -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Color de texto</flux:label>
+                                                        <flux:input wire:model.live="descriptionColor" wire:change="updateDescriptionStyles" type="color" class="w-full h-10" />
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Color del texto de la descripción" />
+                                                </div>
+                                            </div>
+
+                                            <!-- Color de fondo -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Color de fondo</flux:label>
+                                                        <flux:input wire:model.live="descriptionBackgroundColor" wire:change="updateDescriptionStyles" type="color" class="w-full h-10" />
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Color de fondo de la descripción" />
+                                                </div>
+                                            </div>
+
+                                            <!-- Padding -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Espaciado interno</flux:label>
+                                                        <flux:select wire:model.live="descriptionPadding" wire:change="updateDescriptionStyles">
+                                                            <option value="p-1">Mínimo</option>
+                                                            <option value="p-2">Pequeño</option>
+                                                            <option value="p-3">Medio</option>
+                                                            <option value="p-4">Grande</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Espaciado interno de la descripción" />
+                                                </div>
+                                            </div>
+
+        									<!-- Bordes redondeados -->
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:field class="flex-1">
+                                                        <flux:label>Bordes redondeados</flux:label>
+                                                        <flux:select wire:model.live="descriptionBorderRadius" wire:change="updateDescriptionStyles">
+                                                            <option value="rounded-none">Sin bordes</option>
+                                                            <option value="rounded">Suave</option>
+                                                            <option value="rounded-lg">Medio</option>
+                                                            <option value="rounded-xl">Grande</option>
+                                                        </flux:select>
+                                                    </flux:field>
+                                                    <x-help-tooltip content="Bordes redondeados de la descripción" />
+                                                </div>
+                                            </div>
+
+                                            <!-- Sombra -->
+                                            <div class="col-span-2">
+                                                <div class="flex items-center gap-2">
+                                                    <flux:checkbox wire:model.live="descriptionShadow" wire:change="updateDescriptionStyles" label="Agregar sombra al texto" />
+                                                    <x-help-tooltip content="Agregar sombra sutil a la descripción" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             @endif
                         </div>
@@ -354,16 +501,16 @@
                             <div class="flex items-start gap-2">
                                 <flux:field class="flex-1">
                                     <flux:label>Alt (texto alternativo) - OBLIGATORIO</flux:label>
-                                    <flux:textarea 
+                                    <flux:input 
                                         wire:model="alt" 
-                                        placeholder="Descripción detallada de la imagen para accesibilidad" 
-                                        rows="3"
+                                        placeholder="Descripción breve para accesibilidad (no visible al usuario)"
+                                        type="text"
                                         class="w-full"
                                         maxlength="500"
-                                    ></flux:textarea>
+                                    />
                                     <div class="flex justify-between items-center mt-1">
                                         <flux:text class="text-xs text-gray-500 dark:text-gray-400">
-                                            Describe la imagen para usuarios con discapacidades visuales. Sé descriptivo y específico.
+                                            Solo para lectores de pantalla. No se mostrará como texto visible.
                                         </flux:text>
                                         <flux:text class="text-xs text-gray-400 dark:text-gray-500">
                                             {{ strlen($alt) }}/500 caracteres
@@ -373,137 +520,6 @@
                                 <x-help-tooltip content="{{ config('help.images.alt') }}" />
                             </div>
                             @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
-                            
-                            <!-- Opción para mostrar texto alternativo visualmente -->
-                            <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
-                                <div class="flex items-center gap-2 mb-2">
-                                    <flux:checkbox wire:model.live="showAltText" wire:change="updateAltTextVisibility" label="Mostrar descripción visible al usuario" />
-                                    <x-help-tooltip content="Cuando está activado, la descripción aparecerá como texto visible debajo de la imagen para que todos los usuarios puedan leerla." />
-                                </div>
-                                <flux:text class="text-xs text-blue-700 dark:text-blue-300">
-                                    ℹ️ El texto alternativo siempre se incluye para accesibilidad (lectores de pantalla), pero con esta opción también será visible para todos los usuarios.
-                                </flux:text>
-                                
-                                @if($showAltText)
-                                    <!-- Estilos de la descripción -->
-                                    <div class="border-t border-blue-200 dark:border-blue-700 pt-4 mt-4">
-                                        <flux:heading size="sm" class="mb-3">Estilos de la descripción</flux:heading>
-                                        
-                                        <div class="grid grid-cols-2 gap-4">
-                                            <!-- Tamaño de fuente -->
-                                            <div>
-                                                <div class="flex items-center gap-2">
-                                                    <flux:field class="flex-1">
-                                                        <flux:label>Tamaño de fuente</flux:label>
-                                                        <flux:select wire:model.live="descriptionFontSize" wire:change="updateDescriptionStyles">
-                                                            <option value="text-xs">Muy pequeño</option>
-                                                            <option value="text-sm">Pequeño</option>
-                                                            <option value="text-base">Normal</option>
-                                                            <option value="text-lg">Grande</option>
-                                                            <option value="text-xl">Muy grande</option>
-                                                        </flux:select>
-                                                    </flux:field>
-                                                    <x-help-tooltip content="Tamaño del texto de la descripción" />
-                                                </div>
-                                            </div>
-                                            
-                                            <!-- Peso de fuente -->
-                                            <div>
-                                                <div class="flex items-center gap-2">
-                                                    <flux:field class="flex-1">
-                                                        <flux:label>Peso de fuente</flux:label>
-                                                        <flux:select wire:model.live="descriptionFontWeight" wire:change="updateDescriptionStyles">
-                                                            <option value="font-light">Ligero</option>
-                                                            <option value="font-normal">Normal</option>
-                                                            <option value="font-medium">Medio</option>
-                                                            <option value="font-semibold">Semi-negrita</option>
-                                                            <option value="font-bold">Negrita</option>
-                                                        </flux:select>
-                                                    </flux:field>
-                                                    <x-help-tooltip content="Grosor del texto de la descripción" />
-                                                </div>
-                                            </div>
-                                            
-                                            <!-- Alineación de texto -->
-                                            <div>
-                                                <div class="flex items-center gap-2">
-                                                    <flux:field class="flex-1">
-                                                        <flux:label>Alineación</flux:label>
-                                                        <flux:select wire:model.live="descriptionTextAlign" wire:change="updateDescriptionStyles">
-                                                            <option value="text-left">Izquierda</option>
-                                                            <option value="text-center">Centro</option>
-                                                            <option value="text-right">Derecha</option>
-                                                        </flux:select>
-                                                    </flux:field>
-                                                    <x-help-tooltip content="Alineación del texto de la descripción" />
-                                                </div>
-                                            </div>
-                                            
-                                            <!-- Color de texto -->
-                                            <div>
-                                                <div class="flex items-center gap-2">
-                                                    <flux:field class="flex-1">
-                                                        <flux:label>Color de texto</flux:label>
-                                                        <flux:input wire:model.live="descriptionColor" wire:change="updateDescriptionStyles" type="color" class="w-full h-10" />
-                                                    </flux:field>
-                                                    <x-help-tooltip content="Color del texto de la descripción" />
-                                                </div>
-                                            </div>
-                                            
-                                            <!-- Color de fondo -->
-                                            <div>
-                                                <div class="flex items-center gap-2">
-                                                    <flux:field class="flex-1">
-                                                        <flux:label>Color de fondo</flux:label>
-                                                        <flux:input wire:model.live="descriptionBackgroundColor" wire:change="updateDescriptionStyles" type="color" class="w-full h-10" />
-                                                    </flux:field>
-                                                    <x-help-tooltip content="Color de fondo de la descripción" />
-                                                </div>
-                                            </div>
-                                            
-                                            <!-- Padding -->
-                                            <div>
-                                                <div class="flex items-center gap-2">
-                                                    <flux:field class="flex-1">
-                                                        <flux:label>Espaciado interno</flux:label>
-                                                        <flux:select wire:model.live="descriptionPadding" wire:change="updateDescriptionStyles">
-                                                            <option value="p-1">Mínimo</option>
-                                                            <option value="p-2">Pequeño</option>
-                                                            <option value="p-3">Medio</option>
-                                                            <option value="p-4">Grande</option>
-                                                        </flux:select>
-                                                    </flux:field>
-                                                    <x-help-tooltip content="Espaciado interno de la descripción" />
-                                                </div>
-                                            </div>
-                                            
-                                            <!-- Bordes redondeados -->
-                                            <div>
-                                                <div class="flex items-center gap-2">
-                                                    <flux:field class="flex-1">
-                                                        <flux:label>Bordes redondeados</flux:label>
-                                                        <flux:select wire:model.live="descriptionBorderRadius" wire:change="updateDescriptionStyles">
-                                                            <option value="rounded-none">Sin bordes</option>
-                                                            <option value="rounded">Suave</option>
-                                                            <option value="rounded-lg">Medio</option>
-                                                            <option value="rounded-xl">Grande</option>
-                                                        </flux:select>
-                                                    </flux:field>
-                                                    <x-help-tooltip content="Bordes redondeados de la descripción" />
-                                                </div>
-                                            </div>
-                                            
-                                            <!-- Sombra -->
-                                            <div class="col-span-2">
-                                                <div class="flex items-center gap-2">
-                                                    <flux:checkbox wire:model.live="descriptionShadow" wire:change="updateDescriptionStyles" label="Agregar sombra al texto" />
-                                                    <x-help-tooltip content="Agregar sombra sutil a la descripción" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
                         </div>
                         
                         <div class="col-span-12">
@@ -678,10 +694,75 @@
                 </div>
 
                 <!-- Configuración del bloque -->
-                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700" 
+                     x-data="{
+                        parentColumns: 12,
+                        currentColspan: {{ $colspan ?? 1 }},
+                        init() {
+                            this.getParentColumns();
+                        },
+                        getParentColumns() {
+                            try {
+                                const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
+                                const parentSection = this.findParentSection(editorPage, {{ $parentId ?? 'null' }});
+                                if (parentSection && parentSection.columns) {
+                                    this.parentColumns = parentSection.columns;
+                                }
+                            } catch (e) {
+                                console.log('Error obteniendo columnas padre:', e);
+                            }
+                        },
+                        findParentSection(content, parentId) {
+                            if (!parentId) return null;
+                            for (let item of content) {
+                                if (item.id == parentId && item.type === 'section') {
+                                    return item;
+                                }
+                                if (item.data && item.data.length > 0) {
+                                    const found = this.findParentSection(item.data, parentId);
+                                    if (found) return found;
+                                }
+                            }
+                            return null;
+                        },
+                        validateColspan() {
+                            if (this.currentColspan > this.parentColumns) {
+                                this.currentColspan = this.parentColumns;
+                                alert(`El ancho se ha limitado a ${this.parentColumns} columnas para evitar desbordamiento en la sección padre.`);
+                            }
+                            $wire.set('colspan', this.currentColspan);
+                        }
+                     }">
                     <flux:heading size="sm">Configuración del bloque</flux:heading>
                     <div class="mt-4">
-                        <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
+                        <flux:input 
+                            x-model="currentColspan" 
+                            @change="validateColspan()"
+                            label="Ancho (1-12)" 
+                            type="number" 
+                            min="1" 
+                            x-bind:max="parentColumns" />
+                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Define cuántas columnas ocupa el componente. 
+                            <span x-show="parentColumns < 12">
+                                Máximo: <span x-text="parentColumns"></span> columnas (según la sección padre).
+                            </span>
+                            <span x-show="parentColumns >= 12">
+                                Máximo: 12 columnas.
+                            </span>
+                        </flux:text>
+                        
+                        @if(session('colspan-warning'))
+                            <div class="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
+                                <div class="flex items-start">
+                                    <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                    </svg>
+                                    <p class="text-amber-800 dark:text-amber-200 text-xs">{{ session('colspan-warning') }}</p>
+                                </div>
+                            </div>
+                        @endif
+                        
                         <div class="mt-2">
                             <flux:button wire:click="updateColspan" variant="primary" size="sm">
                                 Actualizar ancho
@@ -792,3 +873,4 @@
         </flux:modal>
     </div>
 </x-dashboard.editor.card-elements>
+</div>

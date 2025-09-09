@@ -1,3 +1,4 @@
+<div class="col-span-{{ $this->getValidColspan() }}">
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'identification'">
     <!-- Vista previa del Card -->
     <div class="bg-white dark:bg-zinc-800 rounded-xl shadow-lg overflow-hidden border border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600">
@@ -458,4 +459,5 @@
             </div>
         </div>
     </flux:modal>
-</x-dashboard.editor.card-elements> 
+</x-dashboard.editor.card-elements>
+</div> 

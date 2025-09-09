@@ -231,11 +231,15 @@ class Niveles extends Component
         $this->hasChanges = true;
     }
     
-    public function updateColspan()
+        public function updateColspan()
     {
-        $this->validate([
-            'colspan' => 'required|integer|min:1|max:12',
-        ]);
+        $maxColspan = $this->getMaxColspanFromParent();
+        
+        if ($this->colspan < 1) $this->colspan = 1;
+        if ($this->colspan > $maxColspan) {
+            $this->colspan = $maxColspan;
+            session()->flash('colspan-warning', "El ancho se ha limitado a {$maxColspan} columnas para evitar desbordamiento en la sección.");
+        }
         
         $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
@@ -285,6 +289,19 @@ class Niveles extends Component
         $this->hasChanges = false;
     }
     
+    
+    public function getMaxColspanFromParent()
+    {
+        // Valor conservador para evitar desbordamiento
+        return 6;
+    }
+    
+    public function getValidColspan()
+    {
+        $maxColspan = $this->getMaxColspanFromParent();
+        return min($this->content['colspan'] ?? 1, $maxColspan);
+    }
+
     public function render()
     {
         return view('livewire.dashboard.editor.elements.niveles');

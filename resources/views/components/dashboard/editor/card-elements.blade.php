@@ -1,5 +1,5 @@
 @props(['content', 'icon', 'noColspan' => false])
-<div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit @if(!$noColspan) col-span-{{ $content['colspan'] ?? 1 }} @endif @if(isset($content['columns'])) grid grid-cols-{{ $content['columns'] }} @else grid grid-cols-1 @endif"
+<div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit @if(!$noColspan) col-span-{{ $content['colspan'] ?? 1 }} @endif @if(isset($content['type']) && $content['type'] === 'section' && isset($content['columns'])) grid grid-cols-{{ $content['columns'] }} @else grid grid-cols-1 @endif"
     wire:key="card-element-{{ $content['id'] }}"
     x-data="{
     content: @js($content),
