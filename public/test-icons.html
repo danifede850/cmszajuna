@@ -4,71 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Test Iconos Zajuna</title>
-    <link rel="stylesheet" href="/zajunaicons/style.css">
+    <link rel="stylesheet" href="/zajunaicons/style-fixed.css">
     <style>
         body {
             font-family: Arial, sans-serif;
             padding: 20px;
-            background: #f0f0f0;
         }
         .icon-test {
-            font-size: 48px;
-            margin: 20px;
             display: inline-block;
-        }
-        .icon-small {
-            font-size: 24px;
             margin: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: center;
+            width: 100px;
         }
-        .test-container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
+        .icon-test i {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 5px;
         }
     </style>
 </head>
 <body>
-    <h1>Prueba de Iconos Zajuna</h1>
+    <h1>Test de Iconos Zajuna</h1>
     
-    <div class="test-container">
-        <h2>Iconos de Accesibilidad</h2>
-        <i class="zicon-relation-1 icon-test" style="color: #fbad20;" title="relation-1"></i>
-        <i class="zicon-person icon-test" style="color: #04324d;" title="person"></i>
-        <i class="zicon-a icon-test" style="color: #04324d;" title="a"></i>
-        <i class="zicon-a- icon-test" style="color: #04324d;" title="a-"></i>
-        <i class="zicon-contrast icon-test" style="color: #04324d;" title="contrast"></i>
-        <i class="zicon-dislexia icon-test" style="color: #04324d;" title="dislexia"></i>
-        <i class="zicon-voice-assistant icon-test" style="color: #04324d;" title="voice-assistant"></i>
-        <i class="zicon-resotore icon-test" style="color: #04324d;" title="resotore"></i>
+    <div class="icon-test">
+        <i class="zicon-training"></i>
+        <span>Training</span>
     </div>
-
-    <div class="test-container">
-        <h2>Iconos de Contraste</h2>
-        <i class="zicon-open-eye icon-small" style="color: #04324d;" title="open-eye"></i>
-        <i class="zicon-closed-eyes icon-small" style="color: #04324d;" title="closed-eyes"></i>
-        <i class="zicon-open-eye-2 icon-small" style="color: #04324d;" title="open-eye-2"></i>
+    
+    <div class="icon-test">
+        <i class="zicon-up"></i>
+        <span>Up</span>
     </div>
-
-    <div class="test-container">
-        <h2>Prueba de carga de fuente</h2>
-        <p>Si ves símbolos raros arriba, la fuente no está cargando.</p>
-        <p>Si ves iconos, ¡la fuente funciona correctamente!</p>
+    
+    <div class="icon-test">
+        <i class="zicon-upgrade"></i>
+        <span>Upgrade</span>
     </div>
-
-    <script>
-        // Verificar si la fuente se cargó
-        document.fonts.ready.then(function() {
-            console.log('Fuentes cargadas');
-            const zajunaFont = Array.from(document.fonts).find(font => 
-                font.family.includes('zajunaicons')
-            );
-            if (zajunaFont) {
-                console.log('Fuente zajunaicons encontrada:', zajunaFont);
-            } else {
-                console.log('Fuente zajunaicons NO encontrada');
-            }
-        });
-    </script>
+    
+    <div class="icon-test">
+        <i class="zicon-verified"></i>
+        <span>Verified</span>
+    </div>
+    
+    <div class="icon-test">
+        <i class="zicon-user-sena"></i>
+        <span>User SENA</span>
+    </div>
+    
+    <div class="icon-test">
+        <i class="zicon-time"></i>
+        <span>Time</span>
+    </div>
+    
+    <div class="icon-test">
+        <i class="zicon-touch"></i>
+        <span>Touch</span>
+    </div>
+    
+    <div class="icon-test">
+        <i class="zicon-upload"></i>
+        <span>Upload</span>
+    </div>
+    
+    <div class="icon-test">
+        <i class="zicon-user-review"></i>
+        <span>User Review</span>
+    </div>
+    
+    <div class="icon-test">
+        <i class="zicon-video"></i>
+        <span>Video</span>
+    </div>
+    
 </body>
-</html> 
+</html>

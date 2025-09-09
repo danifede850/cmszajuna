@@ -58,11 +58,11 @@ class Desplegable extends Component
     public $uploadingVideoIcon = null;
     public $uploadingOfferIcon = null;
     
-    // Lista de iconos Zajuna disponibles
+    // Lista de iconos Zajuna disponibles (actualizada para coincidir con el CSS)
     public $availableZajunaIcons = [
         'zicon-247', 'zicon-a', 'zicon-a-', 'zicon-add', 'zicon-administration-server',
         'zicon-alert', 'zicon-api', 'zicon-assitent', 'zicon-calendar-check', 'zicon-calendar',
-        'zicon-campesena', 'zicon-camp', 'zicon-cancel', 'zicon-certificated', 'zicon-change-image',
+        'zicon-camp', 'zicon-campesena', 'zicon-cancel', 'zicon-certificated', 'zicon-change-image',
         'zicon-change', 'zicon-clock', 'zicon-closed-eyes', 'zicon-color', 'zicon-computer',
         'zicon-conference', 'zicon-contrast', 'zicon-conversation-1', 'zicon-conversation', 'zicon-cv',
         'zicon-dashboard', 'zicon-data-analyze', 'zicon-dislexia', 'zicon-document', 'zicon-down',
@@ -74,14 +74,20 @@ class Desplegable extends Component
         'zicon-instruction', 'zicon-instructors', 'zicon-integration', 'zicon-investigation-1', 'zicon-investigation',
         'zicon-key', 'zicon-lawer', 'zicon-left', 'zicon-level', 'zicon-library',
         'zicon-listen', 'zicon-loading', 'zicon-location', 'zicon-locker', 'zicon-logo-zajuna',
-        'zicon-marketing', 'zicon-mensaje', 'zicon-menu', 'zicon-mic', 'zicon-mic-off',
-        'zicon-microphone', 'zicon-money', 'zicon-monitor', 'zicon-moon', 'zicon-navigation',
-        'zicon-next', 'zicon-notification', 'zicon-ok', 'zicon-open-eyes', 'zicon-pause',
-        'zicon-pdf', 'zicon-people', 'zicon-phone', 'zicon-plus', 'zicon-previous',
-        'zicon-print', 'zicon-question', 'zicon-refresh', 'zicon-right', 'zicon-save',
-        'zicon-search', 'zicon-security', 'zicon-send-mensagge', 'zicon-settings', 'zicon-star',
-        'zicon-support', 'zicon-team', 'zicon-time', 'zicon-training', 'zicon-upload',
-        'zicon-user-review', 'zicon-verified', 'zicon-video', 'zicon-youtube'
+        'zicon-logout-a', 'zicon-logout', 'zicon-math', 'zicon-meet', 'zicon-menu',
+        'zicon-message', 'zicon-metadata', 'zicon-name', 'zicon-navegation', 'zicon-notebook',
+        'zicon-notification-c', 'zicon-notification', 'zicon-numbers', 'zicon-open-eye', 'zicon-open-eye-2',
+        'zicon-paper', 'zicon-pdf-download', 'zicon-person', 'zicon-point-refer', 'zicon-pqr',
+        'zicon-preview-picture', 'zicon-process', 'zicon-profile', 'zicon-prosecution', 'zicon-red',
+        'zicon-relation', 'zicon-relation-1', 'zicon-relation-2', 'zicon-resotore', 'zicon-review',
+        'zicon-review-time', 'zicon-right', 'zicon-search', 'zicon-security', 'zicon-seeds',
+        'zicon-send-mensagge', 'zicon-server-1', 'zicon-server', 'zicon-settings-2', 'zicon-settings-doc',
+        'zicon-settings-folder', 'zicon-settings-red', 'zicon-settings-world', 'zicon-settings-1', 'zicon-settings',
+        'zicon-social-media', 'zicon-sofia-plus', 'zicon-star', 'zicon-support-1', 'zicon-support',
+        'zicon-team', 'zicon-teamwork', 'zicon-test', 'zicon-time-line', 'zicon-time',
+        'zicon-touch', 'zicon-training', 'zicon-up', 'zicon-upgrade', 'zicon-upload',
+        'zicon-user-review', 'zicon-user-sena', 'zicon-verficated', 'zicon-verificate', 'zicon-verified',
+        'zicon-video', 'zicon-voice', 'zicon-voice-assistant', 'zicon-win', 'zicon-x', 'zicon-youtube'
     ];
     
     public function mount()

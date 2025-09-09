@@ -820,7 +820,7 @@
                         </div>
                         
                         <!-- Grid de iconos -->
-                        <div class="icon-grid grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-4 max-h-96 overflow-y-auto p-2" 
+                        <div class="icon-grid grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3 max-h-96 overflow-y-auto p-3" 
                              style="scrollbar-width: thin; scrollbar-color: #9ca3af #e5e7eb;">
                             <style>
                                 .icon-grid::-webkit-scrollbar {
@@ -846,9 +846,191 @@
                                 .dark .icon-grid::-webkit-scrollbar-thumb:hover {
                                     background: #9ca3af;
                                 }
+                                .icon-item {
+                                    min-height: 90px;
+                                    display: flex;
+                                    flex-direction: column;
+                                    align-items: center;
+                                    justify-content: center;
+                                    padding: 8px;
+                                    position: relative;
+                                }
+                                .icon-item .icon-name {
+                                    position: absolute;
+                                    bottom: 4px;
+                                    left: 2px;
+                                    right: 2px;
+                                    text-align: center;
+                                    font-size: 10px;
+                                    line-height: 1.2;
+                                    word-break: break-word;
+                                    overflow: hidden;
+                                    display: -webkit-box;
+                                    -webkit-line-clamp: 2;
+                                    -webkit-box-orient: vertical;
+                                }
+                                /* Forzar la carga de iconos Zajuna */
+                                .icon-item i[class*="zicon-"] {
+                                    font-family: 'zajunaicons' !important;
+                                    font-style: normal !important;
+                                    font-weight: normal !important;
+                                    font-variant: normal !important;
+                                    text-transform: none !important;
+                                    line-height: 1 !important;
+                                    display: inline-block !important;
+                                    -webkit-font-smoothing: antialiased !important;
+                                    -moz-osx-font-smoothing: grayscale !important;
+                                }
                             </style>
                             @foreach($availableZajunaIcons as $iconClass)
-                                <div class="group cursor-pointer p-4 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 hover:shadow-md" 
+                                @php
+                                    $iconTranslations = [
+                                        '247' => 'Número 247',
+                                        'a' => 'Letra A',
+                                        'a-' => 'Letra A-',
+                                        'add' => 'Agregar',
+                                        'administration-server' => 'Servidor Administración',
+                                        'alert' => 'Alerta',
+                                        'api' => 'API',
+                                        'assitent' => 'Asistente',
+                                        'calendar-check' => 'Calendario Verificado',
+                                        'calendar' => 'Calendario',
+                                        'camp' => 'Campo',
+                                        'campesena' => 'Campesena',
+                                        'cancel' => 'Cancelar',
+                                        'certificated' => 'Certificado',
+                                        'change-image' => 'Cambiar Imagen',
+                                        'change' => 'Cambiar',
+                                        'clock' => 'Reloj',
+                                        'closed-eyes' => 'Ojos Cerrados',
+                                        'color' => 'Color',
+                                        'computer' => 'Computadora',
+                                        'conference' => 'Conferencia',
+                                        'contrast' => 'Contraste',
+                                        'conversation-1' => 'Conversación 1',
+                                        'conversation' => 'Conversación',
+                                        'cv' => 'CV',
+                                        'dashboard' => 'Panel',
+                                        'data-analyze' => 'Análisis Datos',
+                                        'dislexia' => 'Dislexia',
+                                        'document' => 'Documento',
+                                        'down' => 'Abajo',
+                                        'download-1' => 'Descargar 1',
+                                        'download' => 'Descargar',
+                                        'edit-text' => 'Editar Texto',
+                                        'edit' => 'Editar',
+                                        'educate' => 'Educar',
+                                        'email' => 'Correo',
+                                        'employment-sector' => 'Sector Empleo',
+                                        'evidence-a' => 'Evidencia A',
+                                        'evidence' => 'Evidencia',
+                                        'excelent' => 'Excelente',
+                                        'facebook' => 'Facebook',
+                                        'facetime' => 'Facetime',
+                                        'farmer' => 'Agricultor',
+                                        'feedback' => 'Retroalimentación',
+                                        'feel1' => 'Sentir 1',
+                                        'feel' => 'Sentir',
+                                        'field' => 'Campo',
+                                        'folder' => 'Carpeta',
+                                        'graduate' => 'Graduado',
+                                        'hans' => 'Hans',
+                                        'help-world' => 'Ayuda Mundial',
+                                        'help' => 'Ayuda',
+                                        'home' => 'Inicio',
+                                        'id' => 'ID',
+                                        'instagram' => 'Instagram',
+                                        'instruction' => 'Instrucción',
+                                        'instructors' => 'Instructores',
+                                        'integration' => 'Integración',
+                                        'investigation-1' => 'Investigación 1',
+                                        'investigation' => 'Investigación',
+                                        'key' => 'Llave',
+                                        'lawer' => 'Abogado',
+                                        'left' => 'Izquierda',
+                                        'level' => 'Nivel',
+                                        'library' => 'Biblioteca',
+                                        'listen' => 'Escuchar',
+                                        'loading' => 'Cargando',
+                                        'location' => 'Ubicación',
+                                        'locker' => 'Casillero',
+                                        'logo-zajuna' => 'Logo Zajuna',
+                                        'logout-a' => 'Cerrar Sesión A',
+                                        'logout' => 'Cerrar Sesión',
+                                        'math' => 'Matemáticas',
+                                        'meet' => 'Reunión',
+                                        'menu' => 'Menú',
+                                        'message' => 'Mensaje',
+                                        'metadata' => 'Metadatos',
+                                        'name' => 'Nombre',
+                                        'navegation' => 'Navegación',
+                                        'notebook' => 'Cuaderno',
+                                        'notification-c' => 'Notificación C',
+                                        'notification' => 'Notificación',
+                                        'numbers' => 'Números',
+                                        'open-eye' => 'Ojo Abierto',
+                                        'open-eye-2' => 'Ojo Abierto 2',
+                                        'paper' => 'Papel',
+                                        'pdf-download' => 'PDF Descarga',
+                                        'person' => 'Persona',
+                                        'point-refer' => 'Punto Referencia',
+                                        'pqr' => 'PQR',
+                                        'preview-picture' => 'Vista Previa',
+                                        'process' => 'Proceso',
+                                        'profile' => 'Perfil',
+                                        'prosecution' => 'Prosecución',
+                                        'red' => 'Rojo',
+                                        'relation' => 'Relación',
+                                        'relation-1' => 'Relación 1',
+                                        'relation-2' => 'Relación 2',
+                                        'resotore' => 'Restaurar',
+                                        'review' => 'Revisar',
+                                        'review-time' => 'Tiempo Revisión',
+                                        'right' => 'Derecha',
+                                        'search' => 'Buscar',
+                                        'security' => 'Seguridad',
+                                        'seeds' => 'Semillas',
+                                        'send-mensagge' => 'Enviar Mensaje',
+                                        'server-1' => 'Servidor 1',
+                                        'server' => 'Servidor',
+                                        'settings-2' => 'Configuración 2',
+                                        'settings-doc' => 'Configuración Doc',
+                                        'settings-folder' => 'Configuración Carpeta',
+                                        'settings-red' => 'Configuración Roja',
+                                        'settings-world' => 'Configuración Mundial',
+                                        'settings-1' => 'Configuración 1',
+                                        'settings' => 'Configuración',
+                                        'social-media' => 'Redes Sociales',
+                                        'sofia-plus' => 'Sofia Plus',
+                                        'star' => 'Estrella',
+                                        'support-1' => 'Soporte 1',
+                                        'support' => 'Soporte',
+                                        'team' => 'Equipo',
+                                        'teamwork' => 'Trabajo Equipo',
+                                        'test' => 'Prueba',
+                                        'time-line' => 'Línea Tiempo',
+                                        'time' => 'Tiempo',
+                                        'touch' => 'Tocar',
+                                        'training' => 'Entrenamiento',
+                                        'up' => 'Arriba',
+                                        'upgrade' => 'Actualizar',
+                                        'upload' => 'Subir',
+                                        'user-review' => 'Revisión Usuario',
+                                        'user-sena' => 'Usuario SENA',
+                                        'verficated' => 'Verificado',
+                                        'verificate' => 'Verificar',
+                                        'verified' => 'Verificado',
+                                        'video' => 'Video',
+                                        'voice' => 'Voz',
+                                        'voice-assistant' => 'Asistente Voz',
+                                        'win' => 'Ganar',
+                                        'x' => 'X',
+                                        'youtube' => 'YouTube'
+                                    ];
+                                    $iconName = str_replace('zicon-', '', $iconClass);
+                                    $translatedName = $iconTranslations[$iconName] ?? ucwords(str_replace('-', ' ', $iconName));
+                                @endphp
+                                <div class="group cursor-pointer rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 hover:shadow-md icon-item" 
                                      @if($showIconSelector === 'pdf')
                                          wire:click="selectPdfIcon('{{ $iconClass }}'); $set('showIconSelector', null);"
                                      @elseif($showIconSelector === 'video')
@@ -856,14 +1038,13 @@
                                      @elseif($showIconSelector === 'offer')
                                          wire:click="selectOfferIcon('{{ $iconClass }}'); $set('showIconSelector', null);"
                                      @endif
-                                     style="pointer-events: auto; min-height: 80px;">
-                                    <div class="flex flex-col items-center justify-center gap-2 h-full" style="pointer-events: none;">
-                                        <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200" 
-                                           style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; pointer-events: none;"></i>
-                                        <span class="text-xs text-center text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200 leading-tight" style="pointer-events: none; word-break: break-word;">
-                                            {{ str_replace('zicon-', '', $iconClass) }}
+                                     style="pointer-events: auto;">
+                                    <i class="{{ $iconClass }} text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200 mb-2" 
+                                       style="font-size: 28px; pointer-events: none;"
+                                       title="{{ $iconClass }}"></i>
+                                    <span class="icon-name text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+                                        {{ $translatedName }}
                                         </span>
-                                    </div>
                                 </div>
                             @endforeach
                         </div>
