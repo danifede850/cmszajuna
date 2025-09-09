@@ -160,47 +160,255 @@
                 <!-- Gestión de categorías (opcional) -->
                 <div class="mt-4 space-y-4">
                     @if(count($availableUserTypes) > 0)
-                        <!-- Estado actual de categorías -->
-                        <div class="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
-                            <div class="flex items-start gap-2">
-                                <flux:icon name="tag" class="w-5 h-5 text-blue-600 mt-0.5" />
+                        <!-- Estado de sincronización automática -->
+                        <div class="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg">
+                            <div class="flex items-start gap-3">
+                                <!-- Icono de check verde -->
+                                <div class="flex-shrink-0 w-6 h-6 bg-green-100 dark:bg-green-800 rounded-full flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                
                                 <div class="flex-1">
-                                    <p class="text-sm font-medium text-blue-800 dark:text-blue-200">
-                                        🏷️ Categorías disponibles ({{ count($availableUserTypes) }})
+                                    <!-- Título principal -->
+                                    <p class="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
+                                        Sincronizado automáticamente ({{ count($availableUserTypes) }} {{ count($availableUserTypes) === 1 ? 'categoría' : 'categorías' }})
                                     </p>
-                                    <div class="mt-2 flex flex-wrap gap-1">
-                                        @foreach($availableUserTypes as $index => $type)
-                                            <div class="flex items-center gap-1 bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200 px-2 py-1 rounded text-xs">
-                                                @if($editingCategoryIndex === $index)
-                                                    <flux:input 
-                                                        wire:model="editingCategoryName" 
-                                                        wire:keydown.enter="updateCategory"
-                                                        wire:keydown.escape="cancelEditCategory"
-                                                        class="w-20 h-5 text-xs bg-white dark:bg-blue-900 border-0 rounded px-1"
-                                                        autofocus
-                                                    />
-                                                    <flux:button size="xs" wire:click="updateCategory" variant="ghost" class="p-0 w-4 h-4">
-                                                        <flux:icon name="check" class="w-3 h-3 text-green-600" />
-                                                    </flux:button>
-                                                    <flux:button size="xs" wire:click="cancelEditCategory" variant="ghost" class="p-0 w-4 h-4">
-                                                        <flux:icon name="x" class="w-3 h-3 text-red-600" />
-                                                    </flux:button>
-                                                @else
-                                                    <span>{{ $type['label'] }}</span>
-                                                    <flux:button size="xs" wire:click="editCategory({{ $index }})" variant="ghost" class="p-0 w-4 h-4">
-                                                        <flux:icon name="pencil" class="w-3 h-3" />
-                                                    </flux:button>
-                                                    <flux:button size="xs" wire:click="deleteCategory({{ $index }})" variant="ghost" class="p-0 w-4 h-4">
-                                                        <flux:icon name="trash" class="w-3 h-3 text-red-600" />
-                                                    </flux:button>
-                                                @endif
-                                            </div>
+                                    
+                                    <!-- Tags de categorías -->
+                                    <div class="flex flex-wrap gap-1 mb-3">
+                                        @foreach($availableUserTypes as $type)
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-800 text-green-800 dark:text-green-200">
+                                                {{ $type['label'] }}
+                                            </span>
                                         @endforeach
+                                    </div>
+                                    
+                                    <!-- Texto explicativo con icono de bombilla -->
+                                    <div class="flex items-start gap-2">
+                                        <svg class="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                        </svg>
+                                        <p class="text-xs text-green-700 dark:text-green-300 leading-relaxed">
+                                            Las categorías se actualizan automáticamente cuando editas las pestañas del Manual de Usuario
+                                        </p>
                                     </div>
                                 </div>
                             </div>
+                            
+                            <!-- Footer con estado de sincronización -->
+                            <div class="mt-4 pt-3 border-t border-green-200 dark:border-green-700 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-4 h-4 bg-green-100 dark:bg-green-800 rounded flex items-center justify-center">
+                                        <svg class="w-3 h-3 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                    </div>
+                                    <span class="text-xs text-gray-700 dark:text-gray-300 font-medium">
+                                        Sincronización automática activa
+                                    </span>
+                                </div>
+                                
+                                <div class="text-xs text-gray-600 dark:text-gray-400">
+                                    {{ count($availableUserTypes) }} {{ count($availableUserTypes) === 1 ? 'categoría disponible' : 'categorías disponibles' }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Gestión de categorías con desplegable -->
+                        <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <flux:icon name="tag" class="w-5 h-5 text-blue-600" />
+                                    <p class="text-sm font-medium text-blue-800 dark:text-blue-200">
+                                        🏷️ Categorías disponibles ({{ count($availableUserTypes) }})
+                                    </p>
+                                </div>
+                                <flux:button 
+                                    wire:click="toggleCategoryManager" 
+                                    variant="ghost" 
+                                    size="sm"
+                                    icon="cog-6-tooth"
+                                >
+                                    Gestionar
+                                </flux:button>
+                            </div>
+                            
+                            <!-- Vista compacta de categorías -->
+                            <div class="flex flex-wrap gap-1 mb-3">
+                                @foreach($availableUserTypes as $index => $type)
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200">
+                                        {{ $type['label'] }}
+                                    </span>
+                                @endforeach
+                            </div>
+                            
+                            <!-- Desplegable de gestión de categorías -->
+                            @if($showCategoryManager)
+                                <div class="mt-4 p-3 bg-white dark:bg-blue-900/50 border border-blue-200 dark:border-blue-600 rounded-lg">
+                                    <div class="space-y-3">
+                                        @foreach($availableUserTypes as $index => $type)
+                                            <div class="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-800 rounded border">
+                                                <!-- Botones de reordenamiento -->
+                                                <div class="flex flex-col gap-1">
+                                                    @if($index > 0)
+                                                        <flux:button 
+                                                            size="xs" 
+                                                            icon="chevron-up" 
+                                                            variant="ghost" 
+                                                            wire:click="moveCategoryUp({{ $index }})"
+                                                            class="p-1 w-6 h-6"
+                                                        />
+                                                    @endif
+                                                    @if($index < count($availableUserTypes) - 1)
+                                                        <flux:button 
+                                                            size="xs" 
+                                                            icon="chevron-down" 
+                                                            variant="ghost" 
+                                                            wire:click="moveCategoryDown({{ $index }})"
+                                                            class="p-1 w-6 h-6"
+                                                        />
+                                                    @endif
+                                                </div>
+                                                
+                                                <!-- Campo de edición -->
+                                                <div class="flex-1">
+                                                    @if($editingCategoryIndex === $index)
+                                                        <div class="flex items-center gap-2">
+                                                            <flux:input 
+                                                                wire:model="editingCategoryName" 
+                                                                wire:keydown.enter="updateCategory"
+                                                                wire:keydown.escape="cancelEditCategory"
+                                                                class="flex-1 text-sm"
+                                                                autofocus
+                                                            />
+                                                            <flux:button 
+                                                                size="xs" 
+                                                                wire:click="updateCategory" 
+                                                                variant="ghost"
+                                                                class="text-green-600 hover:text-green-800"
+                                                            >
+                                                                <flux:icon name="check" class="w-4 h-4" />
+                                                            </flux:button>
+                                                            <flux:button 
+                                                                size="xs" 
+                                                                wire:click="cancelEditCategory" 
+                                                                variant="ghost"
+                                                                class="text-red-600 hover:text-red-800"
+                                                            >
+                                                                <flux:icon name="x" class="w-4 h-4" />
+                                                            </flux:button>
+                                                        </div>
+                                                    @else
+                                                        <div class="flex items-center justify-between">
+                                                            <span class="text-sm font-medium text-gray-800 dark:text-gray-200">
+                                                                {{ $type['label'] }}
+                                                            </span>
+                                                            <div class="flex gap-1">
+                                                                <flux:button 
+                                                                    size="xs" 
+                                                                    wire:click="editCategory({{ $index }})" 
+                                                                    variant="ghost"
+                                                                    class="text-blue-600 hover:text-blue-800"
+                                                                >
+                                                                    <flux:icon name="pencil" class="w-4 h-4" />
+                                                                </flux:button>
+                                                                <flux:button 
+                                                                    size="xs" 
+                                                                    wire:click="deleteCategory({{ $index }})" 
+                                                                    variant="ghost"
+                                                                    class="text-red-600 hover:text-red-800"
+                                                                >
+                                                                    <flux:icon name="trash" class="w-4 h-4" />
+                                                                </flux:button>
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    
+                                    <!-- Botones de acción -->
+                                    <div class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-600 flex justify-between">
+                                        <flux:button 
+                                            wire:click="toggleCategoryManager" 
+                                            variant="ghost" 
+                                            size="sm"
+                                        >
+                                            Cerrar
+                                        </flux:button>
+                                        <div class="flex gap-2">
+                                            <flux:button 
+                                                wire:click="sortCategoriesAlphabetically" 
+                                                variant="ghost" 
+                                                size="sm"
+                                                icon="bars-3"
+                                            >
+                                                Ordenar A-Z
+                                            </flux:button>
+                                            <flux:button 
+                                                wire:click="resetCategoryOrder" 
+                                                variant="ghost" 
+                                                size="sm"
+                                                icon="arrow-path"
+                                            >
+                                                Restaurar orden
+                                            </flux:button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @else
+                        <!-- Estado sin sincronización -->
+                        <div class="p-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <div class="flex items-start gap-3">
+                                <!-- Icono de información -->
+                                <div class="flex-shrink-0 w-6 h-6 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                
+                                <div class="flex-1">
+                                    <!-- Título principal -->
+                                    <p class="text-sm font-medium text-gray-800 dark:text-gray-200 mb-2">
+                                        Sin sincronización automática
+                                    </p>
+                                    
+                                    <!-- Texto explicativo con icono de bombilla -->
+                                    <div class="flex items-start gap-2">
+                                        <svg class="w-4 h-4 text-gray-600 dark:text-gray-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                        </svg>
+                                        <p class="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
+                                            Agrega un componente "Manual de Usuario" a esta página para sincronizar automáticamente las categorías, o crea categorías manualmente.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Footer con estado de sincronización -->
+                            <div class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-4 h-4 bg-gray-100 dark:bg-gray-700 rounded flex items-center justify-center">
+                                        <svg class="w-3 h-3 text-gray-500 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                                        </svg>
+                                    </div>
+                                    <span class="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                                        Sincronización automática inactiva
+                                    </span>
+                                </div>
+                                
+                                <div class="text-xs text-gray-500 dark:text-gray-500">
+                                    0 categorías disponibles
+                                </div>
+                            </div>
+                        </div>
+                        
                         <!-- Componente listo para usar sin categorías -->
                         <div class="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg">
                             <div class="flex items-start gap-2">
@@ -218,36 +426,6 @@
                         </div>
                     @endif
                     
-                    <!-- Agregar nueva categoría (opcional) -->
-                    <div class="p-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg">
-                        <div class="flex items-center gap-2 mb-2">
-                            <flux:icon name="plus" class="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                            <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Agregar categoría (opcional)
-                            </p>
-                        </div>
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">
-                            Las categorías son opcionales. Si no necesitas organizar videos por tipo de usuario, puedes omitir este paso.
-                        </p>
-                        <div class="flex gap-2">
-                            <div class="flex items-start gap-2 flex-1">
-                                <flux:field class="flex-1">
-                                    <flux:input 
-                                        wire:model="newCategoryName" 
-                                        placeholder="Nombre de la categoría..."
-                                        wire:keydown.enter="addCategory"
-                                    />
-                                </flux:field>
-                                <x-help.tooltip content="{{ config('help.playlist_videos.user_type') }}" />
-                            </div>
-                            <flux:button wire:click="addCategory" variant="primary" size="sm">
-                                Agregar
-                            </flux:button>
-                        </div>
-                        @error('newCategoryName') 
-                            <span class="text-red-500 dark:text-red-400 text-xs mt-1">{{ $message }}</span> 
-                        @enderror
-                    </div>
                     
                     <!-- Información sobre compatibilidad con Manuales Usuario -->
                     <div class="p-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded text-xs text-blue-700 dark:text-blue-300">
@@ -313,19 +491,95 @@
             @if (count($content['videos'] ?? []) > 0)
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <div class="flex items-center justify-between mb-4">
-                        <flux:heading size="sm">Videos ({{ count($content['videos']) }})</flux:heading>
-                        <flux:button 
-                            wire:click="sortVideosByCategory" 
-                            variant="ghost" 
-                            size="sm"
-                            icon="chevrons-up-down"
-                        >
-                            Ordenar por Categoría
-                        </flux:button>
+                        <flux:heading size="sm">
+                            Videos 
+                            @if($selectedCategoryFilter)
+                                - {{ $selectedCategoryFilter === 'all' ? 'Todas las categorías' : $selectedCategoryFilter }}
+                            @endif
+                            ({{ count($filteredVideosForEditing) }})
+                        </flux:heading>
+                        <div class="flex gap-2">
+                            <flux:button 
+                                wire:click="sortVideosByCategory" 
+                                variant="ghost" 
+                                size="sm"
+                                icon="chevrons-up-down"
+                            >
+                                Ordenar por Categoría
+                            </flux:button>
+                            @if($selectedCategoryFilter && $selectedCategoryFilter !== 'all')
+                                <flux:button 
+                                    wire:click="clearCategoryFilter" 
+                                    variant="ghost" 
+                                    size="sm"
+                                    icon="x-mark"
+                                >
+                                    Limpiar filtro
+                                </flux:button>
+                            @endif
+                        </div>
                     </div>
                     
+                    <!-- Botones de filtro por categoría -->
+                    @if(count($availableUserTypes) > 0)
+                        <div class="mb-4 p-3 bg-white dark:bg-zinc-700 rounded-lg border">
+                            <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                🔍 Filtrar por categoría:
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <!-- Botón "Todas" -->
+                                <button 
+                                    wire:click="filterVideosByCategory('all')"
+                                    class="px-3 py-1.5 text-xs font-medium rounded-full border transition-colors duration-200
+                                        {{ $selectedCategoryFilter === 'all' || !$selectedCategoryFilter 
+                                            ? 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-800 dark:text-blue-200 dark:border-blue-600' 
+                                            : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 dark:bg-gray-600 dark:text-gray-300 dark:border-gray-500 dark:hover:bg-gray-500' }}"
+                                >
+                                    Todas ({{ count($content['videos']) }})
+                                </button>
+                                
+                                <!-- Botones de categorías -->
+                                @foreach($availableUserTypes as $category)
+                                    @php
+                                        $categoryVideoCount = collect($content['videos'])->where('userType', $category['value'])->count();
+                                        $isSelected = $selectedCategoryFilter === $category['value'];
+                                    @endphp
+                                    <button 
+                                        wire:click="filterVideosByCategory('{{ $category['value'] }}')"
+                                        class="px-3 py-1.5 text-xs font-medium rounded-full border transition-colors duration-200
+                                            {{ $isSelected 
+                                                ? 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-800 dark:text-blue-200 dark:border-blue-600' 
+                                                : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 dark:bg-gray-600 dark:text-gray-300 dark:border-gray-500 dark:hover:bg-gray-500' }}"
+                                    >
+                                        {{ $category['label'] }} ({{ $categoryVideoCount }})
+                                    </button>
+                                @endforeach
+                                
+                                <!-- Botón para videos sin categoría -->
+                                @php
+                                    $uncategorizedCount = collect($content['videos'])->where('userType', '')->count();
+                                @endphp
+                                @if($uncategorizedCount > 0)
+                                    <button 
+                                        wire:click="filterVideosByCategory('uncategorized')"
+                                        class="px-3 py-1.5 text-xs font-medium rounded-full border transition-colors duration-200
+                                            {{ $selectedCategoryFilter === 'uncategorized' 
+                                                ? 'bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-800 dark:text-orange-200 dark:border-orange-600' 
+                                                : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 dark:bg-gray-600 dark:text-gray-300 dark:border-gray-500 dark:hover:bg-gray-500' }}"
+                                    >
+                                        Sin categoría ({{ $uncategorizedCount }})
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                    
                     <div class="mt-4 space-y-3 max-h-64 overflow-y-auto">
-                        @foreach ($content['videos'] as $index => $video)
+                        @foreach ($filteredVideosForEditing as $videoData)
+                            @php
+                                $index = $videoData['originalIndex'];
+                                $video = $videoData['video'];
+                            @endphp
                             <div class="bg-white dark:bg-zinc-700 rounded-lg border overflow-hidden">
                                 <!-- Header con título y badge -->
                                 <div class="flex items-start justify-between p-3 border-b border-gray-100 dark:border-zinc-600">
@@ -362,25 +616,59 @@
                                     
                                     <!-- Acciones en el header -->
                                     <div class="flex gap-1 flex-shrink-0 ml-2">
-                                        <!-- Mover arriba -->
-                                        @if($index > 0)
-                                            <flux:button size="sm" icon="chevron-up" variant="ghost" wire:click="moveVideoUp({{ $index }})">
-                                            </flux:button>
-                                        @endif
+                                        <!-- Botones de posición -->
+                                        <div class="flex flex-col gap-1 border-r border-gray-200 dark:border-gray-600 pr-2 mr-1">
+                                            <!-- Mover arriba -->
+                                            <button 
+                                                wire:click="moveVideoUp({{ $index }})"
+                                                class="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors duration-200
+                                                    {{ $loop->first ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 dark:hover:bg-blue-800' }}"
+                                                @if($loop->first) disabled @endif
+                                                title="Mover hacia arriba"
+                                            >
+                                                <svg class="w-4 h-4 {{ $loop->first ? 'text-gray-400' : 'text-gray-600 dark:text-gray-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                                </svg>
+                                            </button>
+                                            
+                                            <!-- Mover abajo -->
+                                            <button 
+                                                wire:click="moveVideoDown({{ $index }})"
+                                                class="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors duration-200
+                                                    {{ $loop->last ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 dark:hover:bg-blue-800' }}"
+                                                @if($loop->last) disabled @endif
+                                                title="Mover hacia abajo"
+                                            >
+                                                <svg class="w-4 h-4 {{ $loop->last ? 'text-gray-400' : 'text-gray-600 dark:text-gray-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
                                         
-                                        <!-- Mover abajo -->
-                                        @if($index < count($content['videos']) - 1)
-                                            <flux:button size="sm" icon="chevron-down" variant="ghost" wire:click="moveVideoDown({{ $index }})">
-                                            </flux:button>
-                                        @endif
-                                        
-                                        <!-- Editar -->
-                                        <flux:button size="sm" icon="pencil" variant="ghost" wire:click="editVideo({{ $index }})">
-                                        </flux:button>
-                                        
-                                        <!-- Eliminar -->
-                                        <flux:button size="sm" icon="trash" variant="ghost" class="text-red-600 hover:text-red-800" wire:click="removeVideo({{ $index }})">
-                                        </flux:button>
+                                        <!-- Botones de acción -->
+                                        <div class="flex gap-1">
+                                            <!-- Editar -->
+                                            <button 
+                                                wire:click="editVideo({{ $index }})"
+                                                class="p-1 rounded hover:bg-blue-50 dark:hover:bg-blue-800 text-blue-600 dark:text-blue-400 transition-colors duration-200"
+                                                title="Editar video"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                </svg>
+                                            </button>
+                                            
+                                            <!-- Eliminar -->
+                                            <button 
+                                                wire:click="removeVideo({{ $index }})"
+                                                class="p-1 rounded hover:bg-red-50 dark:hover:bg-red-800 text-red-600 dark:text-red-400 transition-colors duration-200"
+                                                title="Eliminar video"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                                 
@@ -394,6 +682,63 @@
                                         <p class="text-sm text-zinc-500 dark:text-zinc-500 italic">Sin descripción</p>
                                     </div>
                                 @endif
+                                
+                                <!-- Botones de posición en la parte inferior -->
+                                <div class="px-3 pb-3 border-t border-gray-100 dark:border-zinc-600 pt-2">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-gray-500 dark:text-gray-400">
+                                                Posición {{ $loop->iteration }} de {{ count($filteredVideosForEditing) }}
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="flex items-center gap-2">
+                                            <!-- Mover al inicio -->
+                                            @if(!$loop->first)
+                                                <button 
+                                                    wire:click="moveVideoToTop({{ $index }})"
+                                                    class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200"
+                                                    title="Mover al inicio"
+                                                >
+                                                    ⬆️ Inicio
+                                                </button>
+                                            @endif
+                                            
+                                            <!-- Mover arriba -->
+                                            @if(!$loop->first)
+                                                <button 
+                                                    wire:click="moveVideoUp({{ $index }})"
+                                                    class="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-300 rounded hover:bg-blue-200 dark:hover:bg-blue-700 transition-colors duration-200"
+                                                    title="Mover hacia arriba"
+                                                >
+                                                    ⬆️ Arriba
+                                                </button>
+                                            @endif
+                                            
+                                            <!-- Mover abajo -->
+                                            @if(!$loop->last)
+                                                <button 
+                                                    wire:click="moveVideoDown({{ $index }})"
+                                                    class="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-300 rounded hover:bg-blue-200 dark:hover:bg-blue-700 transition-colors duration-200"
+                                                    title="Mover hacia abajo"
+                                                >
+                                                    ⬇️ Abajo
+                                                </button>
+                                            @endif
+                                            
+                                            <!-- Mover al final -->
+                                            @if(!$loop->last)
+                                                <button 
+                                                    wire:click="moveVideoToBottom({{ $index }})"
+                                                    class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200"
+                                                    title="Mover al final"
+                                                >
+                                                    ⬇️ Final
+                                                </button>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         @endforeach
                     </div>

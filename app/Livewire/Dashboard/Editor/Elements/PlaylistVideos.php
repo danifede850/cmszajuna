@@ -29,9 +29,14 @@ class PlaylistVideos extends Component
     public $currentActiveTab = null;
     
     // Propiedades para gestión independiente de categorías
-    public $newCategoryName = '';
     public $editingCategoryIndex = null;
     public $editingCategoryName = '';
+    public $showCategoryManager = false;
+    public $originalCategoryOrder = []; // Para restaurar el orden original
+    
+    // Propiedades para filtrado de videos
+    public $selectedCategoryFilter = 'all';
+    public $filteredVideosForEditing = [];
 
     public function mount()
     {
@@ -66,6 +71,9 @@ class PlaylistVideos extends Component
         
         // Solicitar las pestañas del manual si hay uno en la página
         $this->dispatch('request-manual-tabs');
+        
+        // Inicializar filtrado de videos
+        $this->filterVideosForEditing();
     }
     
     /**
@@ -314,6 +322,9 @@ class PlaylistVideos extends Component
         // Mantener el tipo seleccionado para facilitar la adición de más videos del mismo tipo
         // No resetear userType para mantener la selección, incluso si está vacío
         $this->hasChanges = true;
+        
+        // Actualizar filtrado después de agregar video
+        $this->filterVideosForEditing();
     }
     
     public function editVideo($index)
@@ -357,6 +368,9 @@ class PlaylistVideos extends Component
         
         $this->cancelEdit();
         $this->hasChanges = true;
+        
+        // Actualizar filtrado después de actualizar video
+        $this->filterVideosForEditing();
     }
     
     public function removeVideo($index)
@@ -364,6 +378,9 @@ class PlaylistVideos extends Component
         if (isset($this->content['videos'][$index])) {
             array_splice($this->content['videos'], $index, 1);
             $this->hasChanges = true;
+            
+            // Actualizar filtrado después de eliminar video
+            $this->filterVideosForEditing();
         }
     }
     
@@ -376,6 +393,15 @@ class PlaylistVideos extends Component
         $this->content['videos'][$index - 1] = $temp;
         
         $this->hasChanges = true;
+        
+        // Actualizar filtrado después de mover video
+        $this->filterVideosForEditing();
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Video movido hacia arriba',
+            'variant' => 'success',
+            'duration' => 2000,
+        ]);
     }
     
     public function moveVideoDown($index)
@@ -387,6 +413,61 @@ class PlaylistVideos extends Component
         $this->content['videos'][$index + 1] = $temp;
         
         $this->hasChanges = true;
+        
+        // Actualizar filtrado después de mover video
+        $this->filterVideosForEditing();
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Video movido hacia abajo',
+            'variant' => 'success',
+            'duration' => 2000,
+        ]);
+    }
+    
+    /**
+     * Mover video al inicio de la lista
+     */
+    public function moveVideoToTop($index)
+    {
+        if ($index <= 0) return;
+        
+        $video = $this->content['videos'][$index];
+        array_splice($this->content['videos'], $index, 1);
+        array_unshift($this->content['videos'], $video);
+        
+        $this->hasChanges = true;
+        
+        // Actualizar filtrado después de mover video
+        $this->filterVideosForEditing();
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Video movido al inicio',
+            'variant' => 'success',
+            'duration' => 2000,
+        ]);
+    }
+    
+    /**
+     * Mover video al final de la lista
+     */
+    public function moveVideoToBottom($index)
+    {
+        if ($index >= count($this->content['videos']) - 1) return;
+        
+        $video = $this->content['videos'][$index];
+        array_splice($this->content['videos'], $index, 1);
+        $this->content['videos'][] = $video;
+        
+        $this->hasChanges = true;
+        
+        // Actualizar filtrado después de mover video
+        $this->filterVideosForEditing();
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Video movido al final',
+            'variant' => 'success',
+            'duration' => 2000,
+        ]);
     }
     
     /**
@@ -760,43 +841,6 @@ class PlaylistVideos extends Component
         ]);
     }
     
-    // Métodos para gestión independiente de categorías
-    public function addCategory()
-    {
-        $this->validate([
-            'newCategoryName' => 'required|string|max:50'
-        ], [
-            'newCategoryName.required' => 'El nombre de la categoría es obligatorio',
-            'newCategoryName.max' => 'El nombre no puede tener más de 50 caracteres'
-        ]);
-        
-        // Verificar si ya existe una categoría con este nombre
-        $existingLabels = array_column($this->availableUserTypes, 'label');
-        if (in_array($this->newCategoryName, $existingLabels)) {
-            $this->addError('newCategoryName', 'Esta categoría ya existe');
-            return;
-        }
-        
-        $newCategory = [
-            'index' => count($this->availableUserTypes),
-            'label' => $this->newCategoryName,
-            'value' => strtolower(str_replace(' ', '_', $this->newCategoryName))
-        ];
-        
-        $this->availableUserTypes[] = $newCategory;
-        $this->content['availableUserTypes'] = $this->availableUserTypes;
-        
-        $this->newCategoryName = '';
-        $this->hasChanges = true;
-        
-        $this->dispatch('showToastMessage', [
-            'text' => 'Categoría "' . $newCategory['label'] . '" agregada correctamente',
-            'heading' => 'Categoría agregada',
-            'variant' => 'success',
-            'position' => 'top-right',
-            'duration' => 3000,
-        ]);
-    }
     
     public function editCategory($index)
     {
@@ -880,6 +924,188 @@ class PlaylistVideos extends Component
     {
         $this->editingCategoryIndex = null;
         $this->editingCategoryName = '';
+    }
+    
+    /**
+     * Toggle del desplegable de gestión de categorías
+     */
+    public function toggleCategoryManager()
+    {
+        $this->showCategoryManager = !$this->showCategoryManager;
+        
+        // Guardar el orden original cuando se abre por primera vez
+        if ($this->showCategoryManager && empty($this->originalCategoryOrder)) {
+            $this->originalCategoryOrder = $this->availableUserTypes;
+        }
+    }
+    
+    /**
+     * Mover categoría hacia arriba
+     */
+    public function moveCategoryUp($index)
+    {
+        if ($index <= 0) return;
+        
+        $temp = $this->availableUserTypes[$index];
+        $this->availableUserTypes[$index] = $this->availableUserTypes[$index - 1];
+        $this->availableUserTypes[$index - 1] = $temp;
+        
+        // Reindexar
+        foreach ($this->availableUserTypes as $i => &$category) {
+            $category['index'] = $i;
+        }
+        
+        $this->content['availableUserTypes'] = $this->availableUserTypes;
+        $this->hasChanges = true;
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Categoría movida hacia arriba',
+            'variant' => 'success',
+            'duration' => 2000,
+        ]);
+    }
+    
+    /**
+     * Mover categoría hacia abajo
+     */
+    public function moveCategoryDown($index)
+    {
+        if ($index >= count($this->availableUserTypes) - 1) return;
+        
+        $temp = $this->availableUserTypes[$index];
+        $this->availableUserTypes[$index] = $this->availableUserTypes[$index + 1];
+        $this->availableUserTypes[$index + 1] = $temp;
+        
+        // Reindexar
+        foreach ($this->availableUserTypes as $i => &$category) {
+            $category['index'] = $i;
+        }
+        
+        $this->content['availableUserTypes'] = $this->availableUserTypes;
+        $this->hasChanges = true;
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Categoría movida hacia abajo',
+            'variant' => 'success',
+            'duration' => 2000,
+        ]);
+    }
+    
+    /**
+     * Ordenar categorías alfabéticamente
+     */
+    public function sortCategoriesAlphabetically()
+    {
+        usort($this->availableUserTypes, function($a, $b) {
+            return strcmp($a['label'], $b['label']);
+        });
+        
+        // Reindexar
+        foreach ($this->availableUserTypes as $i => &$category) {
+            $category['index'] = $i;
+        }
+        
+        $this->content['availableUserTypes'] = $this->availableUserTypes;
+        $this->hasChanges = true;
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Categorías ordenadas alfabéticamente',
+            'variant' => 'success',
+            'duration' => 3000,
+        ]);
+    }
+    
+    /**
+     * Restaurar el orden original de las categorías
+     */
+    public function resetCategoryOrder()
+    {
+        if (!empty($this->originalCategoryOrder)) {
+            $this->availableUserTypes = $this->originalCategoryOrder;
+            $this->content['availableUserTypes'] = $this->availableUserTypes;
+            $this->hasChanges = true;
+            
+            $this->dispatch('showToastMessage', [
+                'text' => 'Orden de categorías restaurado',
+                'variant' => 'info',
+                'duration' => 3000,
+            ]);
+        }
+    }
+    
+    /**
+     * Filtrar videos por categoría
+     */
+    public function filterVideosByCategory($categoryValue)
+    {
+        $this->selectedCategoryFilter = $categoryValue;
+        $this->filterVideosForEditing();
+        
+        $categoryName = $categoryValue === 'all' ? 'todas las categorías' : 
+                       ($categoryValue === 'uncategorized' ? 'sin categoría' : $categoryValue);
+        
+        $this->dispatch('showToastMessage', [
+            'text' => "Mostrando videos de: {$categoryName}",
+            'variant' => 'info',
+            'duration' => 2000,
+        ]);
+    }
+    
+    /**
+     * Limpiar filtro de categoría
+     */
+    public function clearCategoryFilter()
+    {
+        $this->selectedCategoryFilter = 'all';
+        $this->filterVideosForEditing();
+        
+        $this->dispatch('showToastMessage', [
+            'text' => 'Filtro de categoría limpiado',
+            'variant' => 'info',
+            'duration' => 2000,
+        ]);
+    }
+    
+    /**
+     * Filtrar videos para edición basado en la categoría seleccionada
+     */
+    public function filterVideosForEditing()
+    {
+        $videos = $this->content['videos'] ?? [];
+        $this->filteredVideosForEditing = [];
+        
+        foreach ($videos as $index => $video) {
+            $videoCategory = $video['userType'] ?? '';
+            
+            $shouldInclude = false;
+            
+            switch ($this->selectedCategoryFilter) {
+                case 'all':
+                    $shouldInclude = true;
+                    break;
+                case 'uncategorized':
+                    $shouldInclude = empty($videoCategory);
+                    break;
+                default:
+                    $shouldInclude = $videoCategory === $this->selectedCategoryFilter;
+                    break;
+            }
+            
+            if ($shouldInclude) {
+                $this->filteredVideosForEditing[] = [
+                    'originalIndex' => $index,
+                    'video' => $video
+                ];
+            }
+        }
+    }
+    
+    /**
+     * Actualizar filtrado cuando se modifican videos
+     */
+    public function updatedContent()
+    {
+        $this->filterVideosForEditing();
     }
 
     
