@@ -22,7 +22,7 @@
 
     <!-- Modal de edición -->
     <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[1000px] max-h-[90vh]">
-        <div class="space-y-6 overflow-y-auto max-h-[80vh] p-1" wire:key="separator-edit-{{ $content['id'] }}">
+        <div class="space-y-6  max-h-[80vh] p-1 " style="overflow-y: auto;" wire:key="separator-edit-{{ $content['id'] }}">
             <div class="flex items-center justify-between">
             <div>
                 <flux:heading size="lg">Editar Separador</flux:heading>

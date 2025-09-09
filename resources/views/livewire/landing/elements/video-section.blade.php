@@ -1,6 +1,7 @@
 <div class="col-span-{{ $content['colspan'] ?? 1 }}">
     <!-- Vista previa del VideoSection con el mismo estilo que el editor -->
-    <div class="border border-black rounded-lg shadow-lg p-6 relative" style="overflow: visible;">
+    <div class="p-10">
+    <div class="border border-black rounded-lg shadow-lg relative" style="overflow: visible; padding: 20px;">
         <!-- Botón informativo posicionado en el centro -->
         <div class="flex items-center" style="position:absolute ;top: -15px;left: 45%;z-index: 20;">
             <!-- Círculo verde con icono -->
@@ -112,6 +113,9 @@
             </div>
         @endif
     </div>
+    
+    </div>
+    
 </div>
 
 @push('styles')
