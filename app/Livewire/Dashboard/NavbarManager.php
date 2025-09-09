@@ -5,10 +5,14 @@ namespace App\Livewire\Dashboard;
 use Livewire\Component;
 use App\Models\NavbarLink;
 use App\Models\Page;
+use App\Models\PageActivity;
+use App\Traits\LogsPageActivity;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class NavbarManager extends Component
 {
+    use LogsPageActivity;
     public $navItems = [];
     public $newItemLabel = '';
     public $newItemElementType = 'element'; // 'section' o 'element'
@@ -365,6 +369,7 @@ class NavbarManager extends Component
         
         if ($item) {
             $currentOrder = $item->order;
+            $oldStatus = $item->active;
             
             $item->update([
                 'active' => !$item->active
@@ -372,6 +377,28 @@ class NavbarManager extends Component
             
             if ($item->order != $currentOrder) {
                 $item->update(['order' => $currentOrder]);
+            }
+            
+            // Registrar actividad si es una página
+            if ($item->page_id) {
+                $newStatus = $item->active ? 'publicada' : 'borrador';
+                $oldStatusText = $oldStatus ? 'publicada' : 'borrador';
+                
+                PageActivity::create([
+                    'user_id' => Auth::id(),
+                    'page_id' => $item->page_id,
+                    'action_type' => 'status_changed',
+                    'section_name' => null,
+                    'components_used' => null,
+                    'description' => "Cambió el estado de la página \"{$item->page->name}\" de {$oldStatusText} a {$newStatus}",
+                    'details' => [
+                        'old_status' => $oldStatus,
+                        'new_status' => $item->active,
+                        'old_status_text' => $oldStatusText,
+                        'new_status_text' => $newStatus,
+                        'navbar_link_id' => $item->id
+                    ]
+                ]);
             }
             
             $this->loadNavbarItems();
@@ -526,6 +553,21 @@ class NavbarManager extends Component
             'order' => Page::max('order') + 1
         ]);
         
+        // Registrar actividad de creación de página
+        PageActivity::create([
+            'user_id' => Auth::id(),
+            'page_id' => $page->id,
+            'action_type' => 'created',
+            'section_name' => null,
+            'components_used' => null,
+            'description' => "Creó la página \"{$page->name}\"" . ($page->is_homepage ? ' como página principal' : ''),
+            'details' => [
+                'is_homepage' => $page->is_homepage,
+                'slug' => $page->slug,
+                'page_type' => 'new_page'
+            ]
+        ]);
+        
         $this->reset(['newPageName', 'newPageSlug', 'newPageIsHomepage']);
         $this->loadPages();
         $this->loadNavbarItems();
@@ -573,12 +615,45 @@ class NavbarManager extends Component
         
         $oldSlug = $page->slug;
         $oldIsHomepage = $page->is_homepage;
+        $oldName = $page->name;
         
         $page->update([
             'name' => $this->editPageName,
             'slug' => $this->editPageSlug,
             'is_homepage' => $this->editPageIsHomepage,
         ]);
+        
+        // Registrar actividad de actualización de página
+        $changes = [];
+        if ($oldName !== $this->editPageName) {
+            $changes[] = "nombre de \"{$oldName}\" a \"{$this->editPageName}\"";
+        }
+        if ($oldSlug !== $this->editPageSlug) {
+            $changes[] = "slug de \"{$oldSlug}\" a \"{$this->editPageSlug}\"";
+        }
+        if ($oldIsHomepage !== $this->editPageIsHomepage) {
+            $changes[] = $this->editPageIsHomepage ? "estableció como página principal" : "removió como página principal";
+        }
+        
+        if (!empty($changes)) {
+            PageActivity::create([
+                'user_id' => Auth::id(),
+                'page_id' => $page->id,
+                'action_type' => 'page_updated',
+                'section_name' => null,
+                'components_used' => null,
+                'description' => "Actualizó la página \"{$this->editPageName}\": " . implode(', ', $changes),
+                'details' => [
+                    'old_name' => $oldName,
+                    'new_name' => $this->editPageName,
+                    'old_slug' => $oldSlug,
+                    'new_slug' => $this->editPageSlug,
+                    'old_is_homepage' => $oldIsHomepage,
+                    'new_is_homepage' => $this->editPageIsHomepage,
+                    'changes' => $changes
+                ]
+            ]);
+        }
         
         // Actualizar enlaces de navegación relacionados
         $navbarLinks = NavbarLink::where('page_id', $page->id)->get();
@@ -624,6 +699,22 @@ class NavbarManager extends Component
                 return;
             }
         }
+        
+        // Registrar actividad de eliminación de página antes de eliminar
+        PageActivity::create([
+            'user_id' => Auth::id(),
+            'page_id' => $page->id,
+            'action_type' => 'deleted',
+            'section_name' => null,
+            'components_used' => null,
+            'description' => "Eliminó la página \"{$page->name}\"" . ($page->is_homepage ? ' (página principal)' : ''),
+            'details' => [
+                'page_name' => $page->name,
+                'page_slug' => $page->slug,
+                'was_homepage' => $page->is_homepage,
+                'page_type' => 'deleted_page'
+            ]
+        ]);
         
         // Los enlaces de navegación relacionados se eliminarán automáticamente 
         // por la restricción de clave foránea CASCADE

@@ -9,10 +9,11 @@ use Illuminate\Support\Str;
 use App\Models\Page;
 use App\Models\NavbarLink;
 use App\Helpers\FileUpload;
+use App\Traits\LogsPageActivity;
 
 class Menu extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, LogsPageActivity;
     
     public $content;
     public $parentId;
@@ -283,6 +284,22 @@ class Menu extends Component
             'redirectType' => $this->redirectType,
             'selectedPageId' => $this->selectedPageId,
         ];
+        
+        // Registrar actividad granular
+        if ($this->pageId) {
+            $this->logElementActivity(
+                $this->pageId,
+                'element_added',
+                'menu',
+                [
+                    'title' => $this->title,
+                    'redirect' => $finalRedirect,
+                    'redirectType' => $this->redirectType,
+                    'has_icon' => !empty($iconPath) || !empty($zajunaIcon)
+                ],
+                'Menú'
+            );
+        }
         
         $this->reset(['icon', 'title', 'redirect', 'selectedImageFromManager', 'selectedZajunaIcon', 'selectedPageId', 'redirectType']);
         $this->hasChanges = true;

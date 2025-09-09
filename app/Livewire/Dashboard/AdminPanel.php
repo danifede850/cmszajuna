@@ -180,6 +180,8 @@ class AdminPanel extends Component
                             'created' => 'creó',
                             'edited' => 'editó',
                             'deleted' => 'eliminó',
+                            'status_changed' => 'cambió estado de',
+                            'page_updated' => 'actualizó',
                             default => 'modificó'
                         };
                         

@@ -92,11 +92,13 @@ class ActivityHistory extends Component
                     default => 'modificó'
                 };
             } else {
-                // Actividades tradicionales
+                // Actividades tradicionales y nuevas
                 $actionText = match ($activity->action_type) {
                     'created' => 'creó',
                     'edited' => 'editó',
                     'deleted' => 'eliminó',
+                    'status_changed' => 'cambió estado de',
+                    'page_updated' => 'actualizó',
                     default => 'modificó'
                 };
             }

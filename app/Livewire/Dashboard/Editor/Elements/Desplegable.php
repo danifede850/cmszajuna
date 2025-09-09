@@ -5,10 +5,11 @@ namespace App\Livewire\Dashboard\Editor\Elements;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
+use App\Traits\LogsPageActivity;
 
 class Desplegable extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, LogsPageActivity;
     public $content;
     public $parentId;
     public $pageId;
@@ -186,6 +187,21 @@ class Desplegable extends Component
             'videoImage' => $this->videoImage,
             'offerImage' => $this->offerImage,
         ];
+        
+        // Registrar actividad granular
+        if ($this->pageId) {
+            $this->logElementActivity(
+                $this->pageId,
+                'element_added',
+                'desplegable',
+                [
+                    'title' => $this->title,
+                    'tipoFormacion' => $this->tipoFormacion,
+                    'modalidad' => $this->modalidad
+                ],
+                'Desplegable'
+            );
+        }
         
         $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'especializacionPersonalizada', 'sniesCode', 'duracionPrograma', 'modalidad', 'nivelAcademico', 'codigoPrograma', 'requisitosIngreso', 'objetivosPrograma', 'urlInformacionAdicional', 'visible', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon']);
         $this->hasChanges = true;

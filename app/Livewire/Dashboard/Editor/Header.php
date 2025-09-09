@@ -194,19 +194,47 @@ class Header extends Component
                 $page->update(['order' => $currentOrder]);
             }
             
-            // Registrar la actividad
-            PageActivity::create([
-                'user_id' => Auth::id(),
-                'page_id' => $page->id,
-                'action_type' => 'edited',
-                'section_name' => $sectionName,
-                'components_used' => $componentsUsed,
-                'description' => 'Se editó la página "' . $page->name . '"',
-                'details' => json_encode([
-                    'components_details' => $componentDetails,
-                    'is_first_save' => $isFirstSave
-                ])
-            ]);
+            // Registrar actividades granulares para cada elemento modificado
+            foreach ($componentDetails as $detail) {
+                $actionType = match($detail['action']) {
+                    'agregada', 'agregado' => 'element_added',
+                    'modificado' => 'element_edited',
+                    'eliminada', 'eliminado' => 'element_deleted',
+                    default => 'element_edited'
+                };
+                
+                PageActivity::create([
+                    'user_id' => Auth::id(),
+                    'page_id' => $page->id,
+                    'action_type' => $actionType,
+                    'section_name' => $sectionName,
+                    'components_used' => [$detail['type']],
+                    'description' => $this->generateElementDescription($actionType, $detail['type'], $detail, $sectionName),
+                    'details' => [
+                        'element_type' => $detail['type'],
+                        'action' => $detail['action'],
+                        'details' => $detail['details'],
+                        'position' => $detail['position'] ?? null,
+                        'granular' => true
+                    ]
+                ]);
+            }
+            
+            // Registrar la actividad general solo si hay cambios significativos
+            if (!empty($componentDetails) || $isFirstSave) {
+                PageActivity::create([
+                    'user_id' => Auth::id(),
+                    'page_id' => $page->id,
+                    'action_type' => 'edited',
+                    'section_name' => $sectionName,
+                    'components_used' => $componentsUsed,
+                    'description' => 'Se editó la página "' . $page->name . '"',
+                    'details' => json_encode([
+                        'components_details' => $componentDetails,
+                        'is_first_save' => $isFirstSave
+                    ])
+                ]);
+            }
 
             $this->dispatch('showToastMessage', [
                 'text' => 'Página guardada correctamente',
@@ -326,6 +354,60 @@ class Header extends Component
     public function refreshPagesListSilent()
     {
         $this->refreshPagesList(true);
+    }
+
+    /**
+     * Genera una descripción legible para la actividad de un elemento
+     */
+    private function generateElementDescription($actionType, $elementType, $detail, $sectionName)
+    {
+        $actionText = match($actionType) {
+            'element_added' => 'agregó',
+            'element_edited' => 'modificó',
+            'element_deleted' => 'eliminó',
+            'element_moved' => 'movió',
+            'element_copied' => 'copió',
+            default => 'modificó'
+        };
+
+        $elementName = $this->getElementDisplayName($elementType);
+        $section = $sectionName ? " en la sección \"$sectionName\"" : "";
+        
+        // Detalles específicos según el tipo de elemento
+        $details = $detail['details'] ?? '';
+        
+        return "{$actionText} {$elementName}{$details}{$section}";
+    }
+
+    /**
+     * Obtiene el nombre legible del tipo de elemento
+     */
+    private function getElementDisplayName($elementType)
+    {
+        return match($elementType) {
+            'Imagen' => 'una imagen',
+            'Video' => 'un video',
+            'Texto' => 'un texto',
+            'Tarjeta' => 'una tarjeta',
+            'Botón' => 'un botón',
+            'Desplegable' => 'un desplegable',
+            'Icono con texto' => 'un icono con texto',
+            'Slider' => 'un slider',
+            'Sección' => 'una sección',
+            'Información' => 'un bloque de información',
+            'Tarjeta informativa' => 'una tarjeta informativa',
+            'Separador' => 'un separador',
+            'Menú' => 'un menú',
+            'YouTube' => 'un video de YouTube',
+            'Twitter' => 'un widget de Twitter',
+            'Login' => 'un formulario de login',
+            'Sección de video' => 'una sección de video',
+            'Playlist de videos' => 'una playlist de videos',
+            'Manuales de usuario' => 'manuales de usuario',
+            'Niveles' => 'niveles',
+            'Desplegable campesino' => 'un desplegable campesino',
+            default => "un elemento ({$elementType})"
+        };
     }
 
     public function render()

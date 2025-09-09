@@ -7,10 +7,11 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Helpers\FileUpload;
+use App\Traits\LogsPageActivity;
 
 class Niveles extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, LogsPageActivity;
     
     public $content;
     public $parentId;
@@ -162,6 +163,21 @@ class Niveles extends Component
             'pdf_url' => $this->pdf_url ?? null,
             'inscripcion_url' => $this->inscripcion_url ?? null,
         ];
+        
+        // Registrar actividad granular
+        if ($this->pageId) {
+            $this->logElementActivity(
+                $this->pageId,
+                'element_added',
+                'niveles',
+                [
+                    'name' => $this->name,
+                    'description' => $this->description,
+                    'has_image' => !empty($imagePath)
+                ],
+                'Niveles'
+            );
+        }
         
         $this->reset(['image', 'name', 'description', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
         $this->hasChanges = true;
