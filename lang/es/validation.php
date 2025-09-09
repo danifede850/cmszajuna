@@ -223,6 +223,7 @@ return [
         'last_name' => 'apellido',
         'terms' => 'términos y condiciones',
         'privacy' => 'política de privacidad',
+        'number' => 'número',
     ],
 
 ];

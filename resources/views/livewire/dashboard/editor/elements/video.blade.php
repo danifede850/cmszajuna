@@ -43,6 +43,7 @@
                                     controls 
                                     controlsList="nodownload" 
                                     preload="metadata"
+                                    @if(isset($video['autoplay']) && $video['autoplay']) autoplay muted @endif
                                     @if($previewStyle) style="{{ $previewStyle }}" @endif
                                     @if(!empty($video['altText'])) aria-label="{{ e($video['altText']) }}" @endif
                                     @if(!empty($video['title'])) title="{{ e($video['title']) }}" @endif
@@ -150,6 +151,14 @@
                                                     @if(!empty($video['width']) || !empty($video['height']))
                                                         <p class="text-xs text-gray-400 dark:text-zinc-500">
                                                             Tamaño: {{ $video['width'] ?? 'auto' }}{{ $video['widthUnit'] ?? '' }} × {{ $video['height'] ?? 'auto' }}{{ $video['heightUnit'] ?? '' }}
+                                                        </p>
+                                                    @endif
+                                                    @if(isset($video['autoplay']) && $video['autoplay'])
+                                                        <p class="text-xs text-green-600 dark:text-green-400 mt-1">
+                                                            <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                            </svg>
+                                                            Reproducción automática activada
                                                         </p>
                                                     @endif
                                                 </div>
@@ -444,6 +453,31 @@
                                                     <option value="bottom">Debajo del video</option>
                                                 </flux:select>
                                             </flux:field>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <!-- Configuración de autoplay -->
+                                <div class="space-y-3">
+                                    <div class="flex items-center gap-2">
+                                        <flux:checkbox wire:model.live="autoplay" label="Reproducción automática" />
+                                        <x-help-tooltip content="Activa esta opción para que el video se reproduzca automáticamente al cargar. Nota: algunos navegadores bloquean la reproducción automática." />
+                                    </div>
+                                    
+                                    @if($autoplay)
+                                        <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3">
+                                            <div class="flex items-start">
+                                                <svg class="w-5 h-5 text-amber-500 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                                                </svg>
+                                                <div>
+                                                    <p class="text-sm text-amber-700 dark:text-amber-300 font-medium">Advertencia sobre reproducción automática</p>
+                                                    <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                                        Los navegadores modernos pueden bloquear la reproducción automática de videos con sonido. 
+                                                        Para mejor compatibilidad, considera usar videos sin sonido o con muted.
+                                                    </p>
+                                                </div>
+                                            </div>
                                         </div>
                                     @endif
                                 </div>

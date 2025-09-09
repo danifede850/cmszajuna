@@ -2,6 +2,7 @@
     'videoUrl' => '',
     'videoTitle' => 'Video',
     'altText' => '',
+    'autoplay' => false,
     'class' => 'relative w-full h-0 pb-[56.25%] rounded-lg overflow-hidden shadow-lg'
 ])
 
@@ -43,6 +44,7 @@
                 class="absolute top-0 left-0 w-full h-full object-cover"
                 controls
                 preload="metadata"
+                @if($autoplay) autoplay muted @endif
                 title="{{ $videoTitle }}"
                 @if(!empty($altText)) aria-label="{{ e($altText) }}" @endif>
                 <source src="{{ $embedUrl }}" type="{{ \App\Helpers\VideoHelper::getMimeType($cleanVideoUrl) }}">

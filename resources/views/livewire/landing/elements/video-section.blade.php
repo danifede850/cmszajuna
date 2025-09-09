@@ -62,6 +62,7 @@
                         :videoUrl="$content['videoUrl'] ?? ''" 
                         :videoTitle="stripslashes($content['videoTitle'] ?? 'Video')" 
                         :altText="stripslashes($content['videoAltText'] ?? '')"
+                        :autoplay="$content['autoplay'] ?? false"
                     />
                 </div>
             </div>
@@ -75,6 +76,7 @@
                         :videoUrl="$content['videoUrl'] ?? ''" 
                         :videoTitle="stripslashes($content['videoTitle'] ?? 'Video')" 
                         :altText="stripslashes($content['videoAltText'] ?? '')"
+                        :autoplay="$content['autoplay'] ?? false"
                     />
                 </div>
 

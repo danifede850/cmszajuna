@@ -240,6 +240,21 @@ return [
         'mute' => 'Silenciar el video por defecto. Útil cuando se usa reproducción automática.',
     ],
 
+    'video' => [
+        'src' => 'URL del archivo de video local o externo. Soporta formatos MP4, WebM, OGG, AVI, MOV, WMV, FLV, M4V.',
+        'title' => 'Título del video que se mostrará al usuario.',
+        'altText' => 'Descripción del video para accesibilidad. Explica de qué trata el contenido del video.',
+        'autoplay' => 'Reproducir automáticamente cuando se carga la página. Nota: algunos navegadores bloquean la reproducción automática. Se aplica muted automáticamente para mejor compatibilidad.',
+        'backgroundColor' => 'Color de fondo del contenedor del video. Útil para videos que no llenan completamente el espacio.',
+        'showTitle' => 'Mostrar u ocultar el título del video.',
+        'titlePosition' => 'Posición del título: arriba o abajo del video.',
+        'useCustomSize' => 'Activar tamaño personalizado para el video en lugar del tamaño automático.',
+        'width' => 'Ancho personalizado del video cuando useCustomSize está activado.',
+        'height' => 'Altura personalizada del video cuando useCustomSize está activado.',
+        'widthUnit' => 'Unidad de medida para el ancho: px, %, rem, em, vw, vh.',
+        'heightUnit' => 'Unidad de medida para la altura: px, %, rem, em, vw, vh.',
+    ],
+
     'twitter' => [
         'src' => 'URL del tweet o hilo de Twitter que deseas embeber en la página.',
         'theme' => 'Tema del widget: claro u oscuro. Se adaptará al diseño de tu página.',

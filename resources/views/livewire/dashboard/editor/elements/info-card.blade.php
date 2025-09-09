@@ -7,7 +7,7 @@
                      style="background-color: {{ $item['backgroundColor'] ?? '#f3f4f6' }}; padding-left: 2rem;">
                     
                     <!-- Círculo con número -->
-                    <div class="flex-shrink-0 absolute left-[-10px] top-4">
+                    <div class="flex-shrink-0 absolute left-[-17px] ">
                         <div class="w-12 h-12 rounded-full font-bold text-lg shadow-lg flex items-center justify-center border-4"
                              style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10;">
                             @if(!empty($item['number']))

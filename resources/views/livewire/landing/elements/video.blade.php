@@ -20,6 +20,7 @@
                     'widthUnit' => $content['widthUnit'] ?? 'px',
                     'height' => $content['height'] ?? '',
                     'heightUnit' => $content['heightUnit'] ?? 'px',
+                    'autoplay' => $content['autoplay'] ?? false,
                 ]
             ];
         }
@@ -66,6 +67,7 @@
                                 controls 
                                 controlsList="nodownload" 
                                 preload="metadata"
+                                @if(isset($video['autoplay']) && $video['autoplay']) autoplay muted @endif
                                 @if($style) style="{{ $style }}" @endif
                                 @if(!empty($video['altText'])) aria-label="{{ e($video['altText']) }}" @endif
                                 @if(!empty($video['title'])) title="{{ e($video['title']) }}" @endif

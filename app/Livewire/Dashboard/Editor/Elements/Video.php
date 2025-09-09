@@ -43,6 +43,9 @@ class Video extends Component
     public $showTitle;
     public $titlePosition;
     
+    // Propiedades para autoplay
+    public $autoplay;
+    
     // Propiedades para texto alternativo/accesibilidad
     public $altText;
     public $ariaLabel;
@@ -81,6 +84,7 @@ class Video extends Component
                         'backgroundColor' => $this->content['backgroundColor'] ?? '#000000',
                         'showTitle' => $this->content['showTitle'] ?? true,
                         'titlePosition' => $this->content['titlePosition'] ?? 'top',
+                        'autoplay' => $this->content['autoplay'] ?? false,
                     ]
                 ];
             } else {
@@ -114,6 +118,7 @@ class Video extends Component
         $this->backgroundColor = '#000000';
         $this->showTitle = true;
         $this->titlePosition = 'top';
+        $this->autoplay = false;
         
         // Inicializar propiedades de accesibilidad (valores por defecto para nuevos videos)
         $this->altText = '';
@@ -391,6 +396,7 @@ class Video extends Component
             'backgroundColor' => $this->backgroundColor,
             'showTitle' => $this->showTitle,
             'titlePosition' => $this->titlePosition,
+            'autoplay' => $this->autoplay,
         ];
 
         // Limpiar formulario
@@ -416,6 +422,7 @@ class Video extends Component
         $this->backgroundColor = $video['backgroundColor'] ?? '#000000';
         $this->showTitle = $video['showTitle'] ?? true;
         $this->titlePosition = $video['titlePosition'] ?? 'top';
+        $this->autoplay = $video['autoplay'] ?? false;
     }
 
     public function updateVideo()
@@ -474,6 +481,7 @@ class Video extends Component
         $video['backgroundColor'] = $this->backgroundColor;
         $video['showTitle'] = $this->showTitle;
         $video['titlePosition'] = $this->titlePosition;
+        $video['autoplay'] = $this->autoplay;
 
         $this->cancelEditVideo();
         $this->editVideoFile = null;
