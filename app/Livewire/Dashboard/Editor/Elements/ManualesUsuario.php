@@ -12,6 +12,8 @@ class ManualesUsuario extends Component
     use WithFileUploads;
     
     public $content;
+    public $parentId;
+    public $pageId;
     public $colspan;
     public $hasChanges = false;
     public $activeTab = 0;

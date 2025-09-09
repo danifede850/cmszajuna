@@ -13,6 +13,8 @@ class Niveles extends Component
     use WithFileUploads;
     
     public $content;
+    public $parentId;
+    public $pageId;
     public $image;
     public $name;
     public $description;

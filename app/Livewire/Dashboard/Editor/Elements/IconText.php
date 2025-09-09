@@ -13,6 +13,8 @@ class IconText extends Component
     use WithFileUploads;
 
     public $content;
+    public $parentId;
+    public $pageId;
     
     // Propiedades para edición
     public $description;

@@ -377,11 +377,62 @@
                 @endif
 
                 <!-- Colspan configuración -->
-                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
-                    <flux:heading size="sm">Configuración del layout</flux:heading>
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700"                 x-data="{
+                    parentColumns: 12,
+                    currentColspan: {{ $colspan ?? 1 }},
+                    init() {
+                        this.getParentColumns();
+                    },
+                    getParentColumns() {
+                        try {
+                            const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
+                            const parentSection = this.findParentSection(editorPage, {{ $parentId ?? 'null' }});
+                            if (parentSection && parentSection.columns) {
+                                this.parentColumns = parentSection.columns;
+                            }
+                        } catch (e) {
+                            console.log('Error obteniendo columnas padre:', e);
+                        }
+                    },
+                    findParentSection(content, parentId) {
+                        if (!parentId) return null;
+                        for (let item of content) {
+                            if (item.id == parentId && item.type === 'section') {
+                                return item;
+                            }
+                            if (item.data && item.data.length > 0) {
+                                const found = this.findParentSection(item.data, parentId);
+                                if (found) return found;
+                            }
+                        }
+                        return null;
+                    },
+                    validateColspan() {
+                        if (this.currentColspan > this.parentColumns) {
+                            this.currentColspan = this.parentColumns;
+                            alert(`El ancho se ha limitado a ${this.parentColumns} columnas para evitar desbordamiento en la sección padre.`);
+                        }
+                        $wire.set('colspan', this.currentColspan);
+                    }
+                 }">
+                <flux:heading size="sm">Configuración del layout</flux:heading>
                     <div class="mt-4">
-                        <flux:input wire:model="colspan" label="Ancho (1-12)" type="number" min="1" max="12" />
-                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">Define cuántas columnas ocupa el componente (1 = estrecho, 12 = ancho completo)</flux:text>
+                                            <flux:input 
+                        x-model="currentColspan" 
+                        @change="validateColspan()"
+                        label="Ancho (1-12)" 
+                        type="number" 
+                        min="1" 
+                        x-bind:max="parentColumns" />
+                                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        Define cuántas columnas ocupa el componente. 
+                        <span x-show="parentColumns < 12">
+                            Máximo: <span x-text="parentColumns"></span> columnas (según la sección padre).
+                        </span>
+                        <span x-show="parentColumns >= 12">
+                            Máximo: 12 columnas.
+                        </span>
+                    </flux:text>
                         <div class="mt-2">
                             <flux:button wire:click="updateColspan" variant="ghost" size="sm">
                                 Actualizar ancho

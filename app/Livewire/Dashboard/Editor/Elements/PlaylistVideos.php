@@ -8,6 +8,8 @@ use Livewire\Attributes\On;
 class PlaylistVideos extends Component
 {
     public $content;
+    public $parentId;
+    public $pageId;
     public $colspan;
     public $hasChanges = false;
     

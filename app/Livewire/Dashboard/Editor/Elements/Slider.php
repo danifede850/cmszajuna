@@ -13,6 +13,8 @@ class Slider extends Component
     use WithFileUploads;
     
     public $content;
+    public $parentId;
+    public $pageId;
     public $image;
     public $alt;
     public $redirect;

@@ -11,6 +11,8 @@ class CampesenaDesplegable extends Component
     use WithFileUploads;
     
     public $content;
+    public $parentId;
+    public $pageId;
     public $hasChanges = false;
     public $colspan;
     

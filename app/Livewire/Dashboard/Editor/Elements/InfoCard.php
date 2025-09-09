@@ -7,6 +7,8 @@ use Livewire\Component;
 class InfoCard extends Component
 {
     public $content;
+    public $parentId;
+    public $pageId;
     
     // Propiedades para edición
     public $number;
