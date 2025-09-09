@@ -68,10 +68,11 @@ class User extends Authenticatable
     public function getFormattedDocumentTypeAttribute(): string
     {
         return match($this->document_type) {
-            'cedula' => 'Cédula de Ciudadanía',
-            'cedula_extranjeria' => 'Cédula de Extranjería',
-            'pasaporte' => 'Pasaporte',
-            'tarjeta_identidad' => 'Tarjeta de Identidad',
+            'CC' => 'Cédula de Ciudadanía',
+            'TI' => 'Tarjeta de Identidad',
+            'CE' => 'Cédula de Extranjería',
+            'PEP' => 'PEP',
+            'PPT' => 'Permiso por Protección Temporal',
             default => 'No especificado'
         };
     }

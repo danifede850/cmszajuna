@@ -49,10 +49,11 @@
                     <label class="block text-sm font-semibold mb-1">Tipo de Documento</label>
                     <select wire:model.defer="document_type" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
                         <option value="">Seleccionar tipo</option>
-                        <option value="cedula">Cédula de Ciudadanía</option>
-                        <option value="cedula_extranjeria">Cédula de Extranjería</option>
-                        <option value="pasaporte">Pasaporte</option>
-                        <option value="tarjeta_identidad">Tarjeta de Identidad</option>
+                        <option value="CC">Cédula de Ciudadanía</option>
+                        <option value="TI">Tarjeta de Identidad</option>
+                        <option value="CE">Cédula de Extranjería</option>
+                        <option value="PEP">PEP</option>
+                        <option value="PPT">Permiso por Protección Temporal</option>
                     </select>
                     @error('document_type') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                 </div>
@@ -63,13 +64,8 @@
                 </div>
             </div>
 
-            <!-- Teléfono y Seguridad -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-sm font-semibold mb-1">Teléfono</label>
-                    <input type="tel" wire:model.defer="phone" placeholder="+57 300 123 4567" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
-                    @error('phone') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                </div>
+            <!-- Seguridad -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-semibold mb-1">Contraseña</label>
                     <input type="password" wire:model.defer="password" placeholder="{{ $isEditing ? 'Dejar vacío para no cambiar' : 'Contraseña segura' }}" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
@@ -130,7 +126,6 @@
                     <th class="py-2 px-4 border-b text-left">Nombre</th>
                     <th class="py-2 px-4 border-b text-left">Correo</th>
                     <th class="py-2 px-4 border-b text-left">Documento</th>
-                    <th class="py-2 px-4 border-b text-left">Teléfono</th>
                     <th class="py-2 px-4 border-b text-left">Rol</th>
                     <th class="py-2 px-4 border-b text-left">Acciones</th>
                 </tr>
@@ -146,13 +141,6 @@
                                     <span class="font-medium">{{ $user->formatted_document_type }}</span><br>
                                     <span class="text-gray-600">{{ $user->document_number }}</span>
                                 </div>
-                            @else
-                                <span class="text-gray-500 text-xs">No especificado</span>
-                            @endif
-                        </td>
-                        <td class="py-2 px-4 border-b">
-                            @if($user->phone)
-                                <span class="text-sm">{{ $user->phone }}</span>
                             @else
                                 <span class="text-gray-500 text-xs">No especificado</span>
                             @endif
@@ -180,7 +168,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="py-8 text-center text-gray-500">
+                        <td colspan="5" class="py-8 text-center text-gray-500">
                             No se encontraron usuarios
                         </td>
                     </tr>
@@ -267,39 +255,10 @@
             });
         }
 
-        // Función para campos de teléfono (permite números, espacios, guiones, paréntesis y +)
-        function makePhoneOnly(selector) {
-            const inputs = document.querySelectorAll(selector);
-            inputs.forEach(input => {
-                // Prevenir teclas no válidas para teléfono
-                input.addEventListener('keypress', function(e) {
-                    const char = String.fromCharCode(e.charCode);
-                    const allowedChars = /[0-9\s\-()+ ]/;
-                    if (!allowedChars.test(char)) {
-                        e.preventDefault();
-                    }
-                });
-                
-                // Limpiar caracteres no válidos al escribir
-                input.addEventListener('input', function() {
-                    this.value = this.value.replace(/[^0-9\s\-()+ ]/g, '');
-                });
-                
-                // Prevenir pegar texto no válido
-                input.addEventListener('paste', function(e) {
-                    e.preventDefault();
-                    const pastedText = (e.clipboardData || window.clipboardData).getData('text');
-                    const phoneOnly = pastedText.replace(/[^0-9\s\-()+ ]/g, '');
-                    this.value = phoneOnly;
-                });
-            });
-        }
 
         document.addEventListener('livewire:init', () => {
             // Aplicar validación numérica
             makeNumericOnly('input[name="document_number"]');
-            // Aplicar validación de teléfono
-            makePhoneOnly('input[type="tel"]');
             
             // Scroll suave al formulario
             Livewire.on('scroll-to-form', () => {
@@ -313,7 +272,6 @@
         // Aplicar cuando se carga la página
         document.addEventListener('DOMContentLoaded', function() {
             makeNumericOnly('input[name="document_number"]');
-            makePhoneOnly('input[type="tel"]');
         });
     </script>
 </div> 

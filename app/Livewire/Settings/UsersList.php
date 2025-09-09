@@ -11,7 +11,7 @@ class UsersList extends Component
 {
     use WithPagination;
     public $name, $email, $user_id, $isEditing = false, $password;
-    public $document_type, $document_number, $phone;
+    public $document_type, $document_number;
     public $selectedRole = '';
     public $roles = [];
     public $search = '';
@@ -26,15 +26,13 @@ class UsersList extends Component
         'email' => 'required|email|unique:users,email',
         'password' => 'nullable|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
         'selectedRole' => 'required|exists:roles,name',
-        'document_type' => 'nullable|string|in:cedula,cedula_extranjeria,pasaporte,tarjeta_identidad',
+        'document_type' => 'nullable|string|in:CC,TI,CE,PEP,PPT',
         'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/',
-        'phone' => 'nullable|string|max:15|regex:/^[+]?[0-9\s\-()]+$/',
     ];
 
     protected $messages = [
         'password.regex' => 'La contraseña debe contener al menos una mayúscula, una minúscula y un número.',
         'selectedRole.required' => 'Debes seleccionar un rol para el usuario.',
-        'phone.regex' => 'El teléfono debe contener solo números, espacios, guiones y paréntesis.',
         'document_number.regex' => 'El número de documento debe contener solo números.',
     ];
 
@@ -53,7 +51,6 @@ class UsersList extends Component
         $this->password = '';
         $this->document_type = '';
         $this->document_number = '';
-        $this->phone = '';
         $this->user_id = null;
         $this->isEditing = false;
         $this->resetErrorBag();
@@ -68,7 +65,6 @@ class UsersList extends Component
             'password' => bcrypt($this->password ?: 'password'),
             'document_type' => $this->document_type ?: null,
             'document_number' => $this->document_number ?: null,
-            'phone' => $this->phone ?: null,
         ]);
         
         if ($this->selectedRole) {
@@ -89,7 +85,6 @@ class UsersList extends Component
         $this->password = '';
         $this->document_type = $user->document_type ?? '';
         $this->document_number = $user->document_number ?? '';
-        $this->phone = $user->phone ?? '';
         $this->selectedRole = $user->roles->first() ? $user->roles->first()->name : '';
         $this->isEditing = true;
         
@@ -104,9 +99,8 @@ class UsersList extends Component
             'email' => 'required|email|unique:users,email,' . $this->user_id,
             'password' => 'nullable|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
             'selectedRole' => 'required|exists:roles,name',
-            'document_type' => 'nullable|string|in:cedula,cedula_extranjeria,pasaporte,tarjeta_identidad',
+            'document_type' => 'nullable|string|in:CC,TI,CE,PEP,PPT',
             'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/',
-            'phone' => 'nullable|string|max:15|regex:/^[+]?[0-9\s\-()]+$/',
         ]);
         $user = User::findOrFail($this->user_id);
         $data = [
@@ -114,7 +108,6 @@ class UsersList extends Component
             'email' => $this->email,
             'document_type' => $this->document_type ?: null,
             'document_number' => $this->document_number ?: null,
-            'phone' => $this->phone ?: null,
         ];
         if ($this->password) {
             $data['password'] = bcrypt($this->password);

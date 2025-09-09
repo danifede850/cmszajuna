@@ -15,6 +15,10 @@ new #[Layout('components.layouts.auth')] class extends Component {
     public string $password_confirmation = '';
     public string $role = 'user';
     
+    // Campos de documento
+    public string $documentType = '';
+    public string $document = '';
+    
     // Nuevas propiedades para validación de admin
     public string $adminPassword = '';
     public bool $adminPasswordValidated = false;
@@ -43,7 +47,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
     public function backToAdminValidation(): void
     {
         $this->adminPasswordValidated = false;
-        $this->reset(['name', 'email', 'password', 'password_confirmation', 'role']);
+        $this->reset(['name', 'email', 'password', 'password_confirmation', 'role', 'documentType', 'document']);
     }
 
     /**
@@ -55,7 +59,9 @@ new #[Layout('components.layouts.auth')] class extends Component {
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'string', 'in:user,admin'],
+            'role' => ['required', 'string', 'in:user,admin,editor'],
+            'documentType' => ['required', 'string', 'in:CC,TI,CE,PEP,PPT'],
+            'document' => ['required', 'string', 'max:20'],
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
@@ -64,6 +70,11 @@ new #[Layout('components.layouts.auth')] class extends Component {
         $userData = $validated;
         $selectedRole = $userData['role'];
         unset($userData['role']);
+
+        // Mapear los nombres de campos para que coincidan con el modelo
+        $userData['document_type'] = $userData['documentType'];
+        $userData['document_number'] = $userData['document'];
+        unset($userData['documentType'], $userData['document']);
 
         event(new Registered(($user = User::create($userData))));
 
@@ -127,6 +138,31 @@ new #[Layout('components.layouts.auth')] class extends Component {
                 placeholder="Nombre completo"
             />
 
+            <!-- Tipo de Documento -->
+            <flux:select 
+                wire:model="documentType" 
+                label="Tipo de Documento"
+                name="documentType"
+                required
+            >
+                <option value="">Seleccione su documento</option>
+                <option value="CC">Cédula de Ciudadanía</option>
+                <option value="TI">Tarjeta de Identidad</option>
+                <option value="CE">Cédula de Extranjería</option>
+                <option value="PEP">PEP</option>
+                <option value="PPT">Permiso por Protección Temporal</option>
+            </flux:select>
+
+            <!-- Número de Documento -->
+            <flux:input
+                wire:model="document"
+                label="Número de Documento"
+                type="text"
+                name="document"
+                required
+                placeholder="Escriba su número de documento"
+            />
+
             <!-- Email Address -->
             <flux:input
                 wire:model="email"
@@ -169,6 +205,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             >
                 <option value="user">Usuario</option>
                 <option value="admin">Administrador</option>
+                <option value="editor">Editor</option>
             </flux:select>
 
             <div class="flex items-center justify-end gap-3">
