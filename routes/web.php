@@ -153,6 +153,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Configuraciones personalizadas de Livewire comentadas temporalmente
+// Estas rutas causan conflicto con las rutas por defecto de Livewire
+/*
 Livewire::setUpdateRoute(function ($handle) {
     return Route::post('/cms/livewire/update', $handle);
 });
@@ -160,6 +162,7 @@ Livewire::setUpdateRoute(function ($handle) {
 Livewire::setScriptRoute(function ($handle) {
     return Route::get('/cms/livewire/livewire.js', $handle);
 });
+*/
 
 require __DIR__ . '/auth.php';
 
