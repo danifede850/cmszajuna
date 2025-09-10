@@ -24,7 +24,21 @@ use Livewire\Livewire;
 
 // Dashboard principal - redirige según permisos
 Route::get('dashboard', function () {
-    if (auth()->user()->can('view_dashboard')) {
+    $user = auth()->user();
+    
+    // Refrescar el usuario y sus relaciones para asegurar que los permisos estén actualizados
+    $user->refresh();
+    $user->load('roles', 'permissions');
+    
+    // Log para debug
+    \Log::info('Dashboard access attempt', [
+        'user' => $user->email,
+        'roles' => $user->roles->pluck('name')->toArray(),
+        'can_view_dashboard' => $user->can('view_dashboard'),
+        'can_edit_content' => $user->can('edit_content')
+    ]);
+    
+    if ($user->can('view_dashboard') || $user->can('edit_content')) {
         return redirect()->route('dashboard.editor');
     } else {
         return redirect()->route('user.welcome');

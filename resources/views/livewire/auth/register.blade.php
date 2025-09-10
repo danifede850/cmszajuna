@@ -81,14 +81,23 @@ new #[Layout('components.layouts.auth')] class extends Component {
         // Asignar el rol seleccionado (si las tablas existen)
         try {
             $user->assignRole($selectedRole);
+            
+            // Refrescar el usuario para que los permisos se carguen correctamente
+            $user->refresh();
+            $user->load('roles', 'permissions');
+            
         } catch (\Exception $e) {
             // Si las tablas de roles no existen, asignar rol por defecto
             \Log::warning('No se pudo asignar rol: ' . $e->getMessage());
         }
 
         Auth::login($user);
+        
+        // Regenerar la sesión para asegurar que los permisos se carguen
+        request()->session()->regenerate();
 
-        $this->redirect(route('dashboard.editor', absolute: false), navigate: true);
+        // Redirigir al dashboard principal que maneja la lógica de permisos
+        $this->redirect(route('dashboard', absolute: false), navigate: true);
     }
 }; ?>
 
