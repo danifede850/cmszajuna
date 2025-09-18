@@ -22,18 +22,20 @@ class UsersList extends Component
     public $messageType = '';
 
     protected $rules = [
-        'name' => 'required|string|max:255',
+        'name' => 'required|string|max:255|regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\']+$/u',
         'email' => 'required|email|unique:users,email',
         'password' => 'nullable|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
         'selectedRole' => 'required|exists:roles,name',
         'document_type' => 'nullable|string|in:CC,TI,CE,PEP,PPT',
-        'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/',
+        'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/|min:6',
     ];
 
     protected $messages = [
+        'name.regex' => 'El nombre solo puede contener letras (incluye tildes), espacios, puntos, guiones y apostrofes.',
         'password.regex' => 'La contraseña debe contener al menos una mayúscula, una minúscula y un número.',
         'selectedRole.required' => 'Debes seleccionar un rol para el usuario.',
         'document_number.regex' => 'El número de documento debe contener solo números.',
+        'document_number.min' => 'El número de documento debe tener al menos 6 dígitos.',
     ];
 
     public function mount()
@@ -95,12 +97,12 @@ class UsersList extends Component
     public function updateUser()
     {
         $this->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255|regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\']+$/u',
             'email' => 'required|email|unique:users,email,' . $this->user_id,
             'password' => 'nullable|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
             'selectedRole' => 'required|exists:roles,name',
             'document_type' => 'nullable|string|in:CC,TI,CE,PEP,PPT',
-            'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/',
+            'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/|min:6',
         ]);
         $user = User::findOrFail($this->user_id);
         $data = [

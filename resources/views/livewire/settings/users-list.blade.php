@@ -33,8 +33,24 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-semibold mb-1">Nombre</label>
-                    <input type="text" wire:model.defer="name" placeholder="Nombre completo" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
-                    @error('name') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                    <input 
+                        type="text" 
+                        wire:model.live="name" 
+                        placeholder="Nombre completo (solo letras)" 
+                        class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200 @error('name') border-red-500 @enderror"
+                        pattern="[a-zA-ZáéíóúÁÉÍÓÚàèìòùÀÈÌÒÙâêîôûÂÊÎÔÛäëïöüÄËÏÖÜñÑçÇ\s\.\-\']*"
+                        title="Solo se permiten letras, espacios, puntos, guiones y apostrofes"
+                        oninput="validateNameInput(this)"
+                    >
+                    @error('name') 
+                        <span class="text-red-500 text-xs flex items-center mt-1">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                            {{ $message }}
+                        </span> 
+                    @enderror
+                    <small class="text-gray-500 text-xs mt-1 block">Solo se permiten letras, espacios, puntos, guiones y apostrofes</small>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-1">Correo electrónico</label>
@@ -59,8 +75,27 @@
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-1">Número de Documento</label>
-                    <input type="text" wire:model.defer="document_number" name="document_number" placeholder="Número de documento" inputmode="numeric" class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200">
-                    @error('document_number') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                    <input 
+                        type="text" 
+                        wire:model.live="document_number" 
+                        name="document_number" 
+                        placeholder="Solo números (ej: 12345678)" 
+                        inputmode="numeric" 
+                        pattern="[0-9]*"
+                        class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200 @error('document_number') border-red-500 @enderror"
+                        oninput="validateDocumentNumber(this)"
+                        title="Solo se permiten números"
+                        maxlength="20"
+                    >
+                    @error('document_number') 
+                        <span class="text-red-500 text-xs flex items-center mt-1">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                            {{ $message }}
+                        </span> 
+                    @enderror
+                    <small class="text-gray-500 text-xs mt-1 block">Solo se permiten números (máximo 20 dígitos)</small>
                 </div>
             </div>
 
@@ -273,5 +308,70 @@
         document.addEventListener('DOMContentLoaded', function() {
             makeNumericOnly('input[name="document_number"]');
         });
+
+        // Función para validar el input del nombre
+        function validateNameInput(input) {
+            // Permitir solo letras (incluyendo tildes), espacios, puntos, guiones y apostrofes
+            const validPattern = /[^a-zA-ZáéíóúÁÉÍÓÚàèìòùÀÈÌÒÙâêîôûÂÊÎÔÛäëïöüÄËÏÖÜñÑçÇ\s\.\-\']/g;
+            const originalValue = input.value;
+            const cleanedValue = originalValue.replace(validPattern, '');
+            
+            if (originalValue !== cleanedValue) {
+                input.value = cleanedValue;
+                
+                // Mostrar feedback visual temporal
+                input.style.borderColor = '#f59e0b';
+                input.style.boxShadow = '0 0 0 2px rgba(245, 158, 11, 0.2)';
+                
+                setTimeout(() => {
+                    input.style.borderColor = '';
+                    input.style.boxShadow = '';
+                }, 1000);
+            }
+            
+            // Prevenir espacios múltiples
+            input.value = input.value.replace(/\s{2,}/g, ' ');
+            
+            // Capitalizar primera letra de cada palabra
+            input.value = input.value.replace(/\b\w/g, function(l) { 
+                return l.toUpperCase(); 
+            });
+        }
+
+        // Función para validar el número de documento
+        function validateDocumentNumber(input) {
+            // Permitir solo números
+            const originalValue = input.value;
+            const cleanedValue = originalValue.replace(/[^0-9]/g, '');
+            
+            if (originalValue !== cleanedValue) {
+                input.value = cleanedValue;
+                
+                // Mostrar feedback visual temporal
+                input.style.borderColor = '#f59e0b';
+                input.style.boxShadow = '0 0 0 2px rgba(245, 158, 11, 0.2)';
+                
+                setTimeout(() => {
+                    input.style.borderColor = '';
+                    input.style.boxShadow = '';
+                }, 1000);
+            }
+            
+            // Limitar a 20 dígitos
+            if (input.value.length > 20) {
+                input.value = input.value.substring(0, 20);
+            }
+            
+            // Agregar feedback visual para números válidos
+            if (input.value.length > 0) {
+                input.style.borderColor = '#10b981';
+                input.style.boxShadow = '0 0 0 2px rgba(16, 185, 129, 0.2)';
+                
+                setTimeout(() => {
+                    input.style.borderColor = '';
+                    input.style.boxShadow = '';
+                }, 2000);
+            }
+        }
     </script>
 </div> 
