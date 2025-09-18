@@ -485,7 +485,7 @@
                         </div>
 
                         <!-- Botones de acción -->
-                        <div class="flex justify-end space-x-3">
+                        <div class="flex justify-end space-x-3 pt-4">
                             @if($editingVideoIndex !== null)
                                 <flux:button wire:click="cancelEditVideo" variant="ghost">
                                     Cancelar
