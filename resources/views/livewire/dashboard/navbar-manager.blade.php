@@ -1,4 +1,22 @@
-<div class="container mx-auto p-6 space-y-8">
+<div class="container mx-auto p-6 space-y-8" 
+     x-data="{
+        init() {
+            // Debug: Escuchar eventos de edición de páginas
+            $wire.on('page-edit-started', (data) => {
+                console.log('Página en edición:', data);
+            });
+            
+            // Manejar el éxito de actualización
+            $wire.on('page-updated-successfully', () => {
+                // Cerrar todos los modales de edición abiertos
+                document.querySelectorAll('[x-ref^=\"edit-page-\"]').forEach(modal => {
+                    if (modal._x_dataStack) {
+                        modal._x_dataStack[0].show = false;
+                    }
+                });
+            });
+        }
+     }">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Panel de gestión -->
         <div class="lg:col-span-2 space-y-6">
@@ -857,7 +875,7 @@
                                                     
                                                     <flux:modal.trigger name="edit-page-{{ $page['id'] }}">
                                                         <button 
-                                                            wire:click="editPage({{ $page['id'] }})" 
+                                                            wire:click="editPage({{ $page['id'] }})"
                                                             class="text-yellow-600 hover:text-yellow-800 dark:text-yellow-400 dark:hover:text-yellow-300"
                                                             title="Editar página"
                                                         >
@@ -884,30 +902,49 @@
                                         <!-- Modal de Edición de Página -->
                                         <flux:modal name="edit-page-{{ $page['id'] }}" class="md:max-w-lg">
                                             <div class="p-6 space-y-4">
-                                                <flux:heading size="lg">Editar página</flux:heading>
+                                                <div class="flex items-center justify-between">
+                                                    <flux:heading size="lg">Editar página</flux:heading>
+                                                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                                                        ID: {{ $page['id'] }}
+                                                    </div>
+                                                </div>
+                                                
+                                                @if (session()->has('error'))
+                                                    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded">
+                                                        {{ session('error') }}
+                                                    </div>
+                                                @endif
                                                 
                                                 <form wire:submit.prevent="updatePage" class="space-y-4">
                                                     <div class="grid grid-cols-1 gap-4">
                                                         <div>
                                                             <flux:input 
                                                                 label="Nombre de la página" 
-                                                                wire:model="editPageName" 
+                                                                wire:model.live="editPageName" 
                                                                 required
+                                                                placeholder="Ingrese el nombre de la página"
                                                             />
                                                             @error('editPageName') 
                                                                 <span class="text-red-500 text-sm">{{ $message }}</span> 
                                                             @enderror
+                                                            <div class="text-xs text-gray-500 mt-1">
+                                                                Valor actual: "{{ $editPageName }}"
+                                                            </div>
                                                         </div>
                                                         
                                                         <div>
                                                             <flux:input 
                                                                 label="Slug (URL)" 
-                                                                wire:model="editPageSlug" 
+                                                                wire:model.live="editPageSlug" 
                                                                 required
+                                                                placeholder="slug-de-la-pagina"
                                                             />
                                                             @error('editPageSlug') 
                                                                 <span class="text-red-500 text-sm">{{ $message }}</span> 
                                                             @enderror
+                                                            <div class="text-xs text-gray-500 mt-1">
+                                                                URL será: /{{ $editPageSlug }}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     
@@ -922,23 +959,34 @@
                                                     </div>
                                                     
                                                     <div class="flex justify-end space-x-2">
-                                                        <flux:modal.close>
-                                                            <flux:button 
-                                                                wire:click="cancelEditPage"
-                                                                variant="ghost"
-                                                            >
-                                                                Cancelar
-                                                            </flux:button>
-                                                        </flux:modal.close>
+                                                        <flux:button 
+                                                            wire:click="cancelEditPage"
+                                                            variant="ghost"
+                                                            x-on:click="$flux.modal('edit-page-{{ $page['id'] }}').close()"
+                                                        >
+                                                            Cancelar
+                                                        </flux:button>
                                                         
-                                                        <flux:modal.close>
-                                                            <flux:button 
-                                                                type="submit"
-                                                                variant="primary"
-                                                            >
-                                                                Guardar cambios
-                                                            </flux:button>
-                                                        </flux:modal.close>
+                                                        <flux:button 
+                                                            type="submit"
+                                                            variant="primary"
+                                                            wire:loading.attr="disabled"
+                                                            wire:loading.class="opacity-50"
+                                                            x-on:click="
+                                                                $wire.updatePage().then(() => {
+                                                                    $flux.modal('edit-page-{{ $page['id'] }}').close();
+                                                                });
+                                                            "
+                                                        >
+                                                            <span wire:loading.remove wire:target="updatePage">Guardar cambios</span>
+                                                            <span wire:loading wire:target="updatePage" class="flex items-center">
+                                                                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                                </svg>
+                                                                Guardando...
+                                                            </span>
+                                                        </flux:button>
                                                     </div>
                                                 </form>
                                             </div>

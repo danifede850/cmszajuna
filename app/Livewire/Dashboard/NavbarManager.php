@@ -380,7 +380,7 @@ class NavbarManager extends Component
             }
             
             // Registrar actividad si es una página
-            if ($item->page_id) {
+            if ($item->page_id && Auth::id()) {
                 $newStatus = $item->active ? 'publicada' : 'borrador';
                 $oldStatusText = $oldStatus ? 'publicada' : 'borrador';
                 
@@ -554,8 +554,9 @@ class NavbarManager extends Component
         ]);
         
         // Registrar actividad de creación de página
-        PageActivity::create([
-            'user_id' => Auth::id(),
+        if (Auth::id()) {
+            PageActivity::create([
+                'user_id' => Auth::id(),
             'page_id' => $page->id,
             'action_type' => 'created',
             'section_name' => null,
@@ -567,6 +568,7 @@ class NavbarManager extends Component
                 'page_type' => 'new_page'
             ]
         ]);
+        }
         
         $this->reset(['newPageName', 'newPageSlug', 'newPageIsHomepage']);
         $this->loadPages();
@@ -583,12 +585,26 @@ class NavbarManager extends Component
     
     public function editPage($pageId)
     {
-        $page = Page::find($pageId);
-        if ($page) {
+        try {
+            $page = Page::find($pageId);
+            if (!$page) {
+                session()->flash('error', 'Página no encontrada.');
+                return;
+            }
+            
             $this->editingPage = $pageId;
             $this->editPageName = $page->name;
             $this->editPageSlug = $page->slug;
             $this->editPageIsHomepage = $page->is_homepage;
+            
+            // Limpiar errores previos
+            $this->resetErrorBag();
+            
+            // Opcional: Emitir evento para debug
+            $this->dispatch('page-edit-started', ['pageId' => $pageId, 'pageName' => $page->name]);
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'Error al cargar la página: ' . $e->getMessage());
         }
     }
     
@@ -635,7 +651,7 @@ class NavbarManager extends Component
             $changes[] = $this->editPageIsHomepage ? "estableció como página principal" : "removió como página principal";
         }
         
-        if (!empty($changes)) {
+        if (!empty($changes) && Auth::id()) {
             PageActivity::create([
                 'user_id' => Auth::id(),
                 'page_id' => $page->id,
@@ -671,6 +687,7 @@ class NavbarManager extends Component
         
         // Emitir evento global para que otros componentes actualicen sus listas de páginas
         $this->dispatch('pages-updated');
+        $this->dispatch('page-updated-successfully');
         
         // Marcar que las páginas han sido actualizadas para sincronizar con el editor
         $this->js('localStorage.setItem("pages-last-updated", Date.now())');
@@ -681,6 +698,7 @@ class NavbarManager extends Component
     public function cancelEditPage()
     {
         $this->reset(['editingPage', 'editPageName', 'editPageSlug', 'editPageIsHomepage']);
+        $this->resetErrorBag();
     }
     
     public function deletePage($pageId)
@@ -701,8 +719,9 @@ class NavbarManager extends Component
         }
         
         // Registrar actividad de eliminación de página antes de eliminar
-        PageActivity::create([
-            'user_id' => Auth::id(),
+        if (Auth::id()) {
+            PageActivity::create([
+                'user_id' => Auth::id(),
             'page_id' => $page->id,
             'action_type' => 'deleted',
             'section_name' => null,
@@ -715,6 +734,7 @@ class NavbarManager extends Component
                 'page_type' => 'deleted_page'
             ]
         ]);
+        }
         
         // Los enlaces de navegación relacionados se eliminarán automáticamente 
         // por la restricción de clave foránea CASCADE
