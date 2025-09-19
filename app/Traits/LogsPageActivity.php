@@ -90,7 +90,7 @@ trait LogsPageActivity
             'separator' => 'un separador',
             'menu' => 'un menú',
             'youtube' => 'un video de YouTube',
-            'twitter' => 'un widget de Twitter',
+            'sena-tv' => 'un programa de SENA TV',
             'login' => 'un formulario de login',
             'video-section' => 'una sección de video',
             'playlist-videos' => 'una playlist de videos',

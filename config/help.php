@@ -189,7 +189,7 @@ return [
         'image' => 'Añade imágenes con opciones de redimensionado, enlaces y texto alternativo para accesibilidad.',
         'video' => 'Integra videos locales con controles personalizables y reproducción manual.',
         'youtube' => 'Inserta videos de YouTube de forma optimizada, responsive y con carga diferida.',
-        'twitter' => 'Embebe contenido de Twitter (posts, hilos) de forma nativa en tu página.',
+        'sena-tv' => 'Embebe contenido educativo de SENA TV con diseño especializado y branding oficial.',
         
         // Elementos de navegación y estructura
         'separator' => 'Crea divisiones visuales entre secciones con líneas, iconos personalizados o texto.',
@@ -255,12 +255,16 @@ return [
         'heightUnit' => 'Unidad de medida para la altura: px, %, rem, em, vw, vh.',
     ],
 
-    'twitter' => [
-        'src' => 'URL del tweet o hilo de Twitter que deseas embeber en la página.',
-        'theme' => 'Tema del widget: claro u oscuro. Se adaptará al diseño de tu página.',
-        'width' => 'Ancho del widget de Twitter. Puede ser automático o un valor específico.',
-        'height' => 'Altura máxima del widget. Útil para controlar el espacio que ocupa.',
+    'sena-tv' => [
+        'src' => 'URL del programa de SENA TV. Puede ser un video de YouTube o un archivo local.',
+        'title' => 'Título del programa educativo de SENA TV.',
+        'description' => 'Descripción del contenido educativo que se presenta en el programa.',
+        'videoType' => 'Tipo de fuente: YouTube para videos en línea o Local para archivos subidos.',
+        'showEpisodes' => 'Mostrar u ocultar la lista de episodios debajo del video principal.',
+        'episodes' => 'Lista de episodios con título, descripción, URL y duración de cada programa.',
+        'theme' => 'El componente incluye branding oficial de SENA TV con colores institucionales y lista de episodios.',
     ],
+
 
     'sliders' => [
         'slides' => 'Lista de imágenes que conformarán el carrusel. Puedes agregar, eliminar y reordenar.',

@@ -1,0 +1,526 @@
+<?php
+
+namespace App\Livewire\Dashboard\Editor\Elements;
+
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use App\Helpers\FileUpload;
+use App\Helpers\VideoHelper;
+
+class SenaTv extends Component
+{
+    use WithFileUploads;
+    
+    public $content;
+    
+    // Propiedades para edición
+    public $src;
+    public $videoType = 'youtube'; // 'youtube' o 'local'
+    public $localVideoFile;
+    public $title;
+    public $description;
+    public $showEpisodes = true;
+    public $episodes = [];
+    public $colspan;
+    public $hasChanges = false;
+    
+    // Propiedades para vista previa dinámica
+    public $currentVideo;
+    public $currentTitle;
+    public $currentDescription;
+    
+    // Propiedades para el gestor de archivos
+    public $showFileManager = false;
+    public $fileManagerType = 'video'; // solo 'video'
+    public $selectedVideoFromManager = null;
+    public $files = [];
+    public $directories = [];
+    public $currentPath = '';
+    public $disk = 'public';
+    
+    public function mount()
+    {
+        // Valores por defecto
+        $this->src = $this->content['src'] ?? '';
+        $this->videoType = $this->content['videoType'] ?? 'youtube';
+        $this->title = $this->content['title'] ?? 'Programa SENA TV';
+        $this->description = $this->content['description'] ?? 'Contenido educativo del SENA';
+        $this->showEpisodes = $this->content['showEpisodes'] ?? true;
+        $this->episodes = $this->content['episodes'] ?? $this->getDefaultEpisodes();
+        $this->colspan = $this->content['colspan'] ?? 12;
+        
+        // Inicializar video actual para vista previa
+        $this->currentVideo = $this->getYouTubeEmbedUrl($this->src);
+        $this->currentTitle = $this->title;
+        $this->currentDescription = $this->description;
+        
+        // Si hay un src pero no es una URL de YouTube, probablemente es un video local
+        if (!empty($this->src) && !$this->isValidYouTubeUrl($this->src)) {
+            $this->videoType = 'local';
+        }
+        
+        // Añadir el video principal a la lista de episodios
+        $this->updateMainVideoInEpisodes();
+        
+        $this->refreshFiles();
+    }
+    
+    private function getDefaultEpisodes()
+    {
+        return [
+            [
+                'id' => 1,
+                'title' => 'SENA TV Episodio 115',
+                'description' => 'En esta emisión tendremos crónicas e historias de vida que inspiran para aprender, emprender y disfrutar del talento que tenemos cada uno de los colombianos.',
+                'thumbnail' => '',
+                'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                'duration' => '30:00',
+                'date' => now()->format('Y-m-d')
+            ],
+            [
+                'id' => 2,
+                'title' => 'SENA TV Episodio 114',
+                'description' => 'En esta emisión tendremos crónicas e historias de vida que inspiran para aprender, emprender y disfrutar del talento que tenemos cada uno de los colombianos.',
+                'thumbnail' => '',
+                'url' => 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
+                'duration' => '30:00',
+                'date' => now()->subDay()->format('Y-m-d')
+            ],
+            [
+                'id' => 3,
+                'title' => 'SENA TV Episodio 113',
+                'description' => 'En esta emisión tendremos crónicas e historias de vida que inspiran para aprender, emprender y disfrutar del talento que tenemos cada uno de los colombianos.',
+                'thumbnail' => '',
+                'url' => 'https://www.youtube.com/watch?v=9bZkp7q19f0',
+                'duration' => '30:00',
+                'date' => now()->subDays(2)->format('Y-m-d')
+            ]
+        ];
+    }
+    
+    public function refreshFiles()
+    {
+        $this->files = [];
+        $this->directories = [];
+        
+        try {
+            $contents = Storage::disk($this->disk)->files($this->currentPath);
+            $directories = Storage::disk($this->disk)->directories($this->currentPath);
+            
+            // Procesar archivos (videos)
+            foreach ($contents as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                try {
+                    $extension = pathinfo($path, PATHINFO_EXTENSION);
+                    $extension = strtolower($extension);
+                    
+                    $validExtensions = ['mp4', 'webm', 'ogg', 'avi', 'mov', 'wmv', 'flv', 'm4v'];
+                    
+                    if (!in_array($extension, $validExtensions)) {
+                        continue;
+                    }
+                    
+                    $fileUrl = '';
+                    // Solo generar URL si el disco es público
+                    if ($this->disk === 'public') {
+                        $fileUrl = VideoHelper::optimizedUrl($path, $this->disk);
+                    }
+                    
+                    $this->files[] = [
+                        'name' => basename($path),
+                        'path' => $path,
+                        'url' => $fileUrl,
+                        'type' => 'video',
+                        'extension' => $extension,
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+            
+            // Procesar directorios
+            foreach ($directories as $path) {
+                if (!Storage::disk($this->disk)->exists($path)) {
+                    continue;
+                }
+                
+                $this->directories[] = [
+                    'name' => basename($path),
+                    'path' => $path,
+                ];
+            }
+        } catch (\Exception $e) {
+            if (!empty($this->currentPath)) {
+                $this->currentPath = '';
+                $this->refreshFiles();
+            }
+        }
+    }
+    
+    public function navigateTo($path)
+    {
+        $this->currentPath = $path;
+        $this->refreshFiles();
+    }
+    
+    public function goToParentDirectory()
+    {
+        if (empty($this->currentPath)) {
+            return;
+        }
+        
+        $parentPath = Str::beforeLast($this->currentPath, '/');
+        $this->navigateTo($parentPath);
+    }
+    
+    public function selectVideoFromManager($url)
+    {
+        $this->selectedVideoFromManager = $url;
+        $this->src = $url;
+        $this->videoType = 'local';
+        $this->showFileManager = false;
+        $this->hasChanges = true;
+    }
+    
+    public function openFileManager($type = 'video')
+    {
+        $this->fileManagerType = $type;
+        $this->showFileManager = true;
+        $this->refreshFiles();
+    }
+    
+    public function updatedLocalVideoFile()
+    {
+        $this->validate([
+            'localVideoFile' => 'file|mimes:mp4,webm,ogg,avi,mov,wmv,flv,m4v|max:102400', // 100MB
+        ]);
+
+        if ($this->localVideoFile) {
+            try {
+                $path = FileUpload::storeWithOriginalName($this->localVideoFile, 'videos/sena-tv', 'public');
+                
+                if (!$path) {
+                    throw new \Exception('Error al guardar el archivo');
+                }
+                
+                // Convertir el path relativo a URL completa
+                $this->src = Storage::disk('public')->url($path);
+                $this->videoType = 'local';
+                $this->hasChanges = true;
+                
+                // Limpiar el archivo temporal
+                $this->localVideoFile = null;
+                
+                session()->flash('video-success', 'Video de SENA TV subido correctamente');
+                
+            } catch (\Exception $e) {
+                $this->addError('localVideoFile', 'Error al subir el video: ' . $e->getMessage());
+            }
+        }
+    }
+    
+    public function removeVideo()
+    {
+        $this->src = '';
+        $this->selectedVideoFromManager = null;
+        $this->localVideoFile = null;
+        $this->hasChanges = true;
+    }
+    
+    public function updateContent()
+    {
+        $this->hasChanges = true;
+        $this->updatePreview();
+    }
+    
+    public function updatePreview()
+    {
+        // Si estamos viendo el video principal, actualizar la vista previa
+        $mainVideoUrl = $this->getYouTubeEmbedUrl($this->src);
+        if ($this->currentVideo === $this->getYouTubeEmbedUrl($this->content['src'] ?? '') || 
+            $this->currentVideo === $mainVideoUrl || 
+            empty($this->currentVideo)) {
+            $this->currentVideo = $mainVideoUrl;
+            $this->currentTitle = $this->title;
+            $this->currentDescription = $this->description;
+        }
+        
+        // Actualizar el video principal en la lista de episodios
+        $this->updateMainVideoInEpisodes();
+    }
+    
+    private function updateMainVideoInEpisodes()
+    {
+        if (empty($this->src) || empty($this->title)) {
+            return;
+        }
+        
+        // Buscar si ya existe un episodio marcado como principal
+        $mainEpisodeIndex = null;
+        foreach ($this->episodes as $index => $episode) {
+            if (isset($episode['isMain']) && $episode['isMain']) {
+                $mainEpisodeIndex = $index;
+                break;
+            }
+        }
+        
+        // Crear o actualizar el episodio principal
+        $mainEpisode = [
+            'id' => 'main',
+            'title' => $this->title,
+            'description' => $this->description,
+            'url' => $this->src,
+            'duration' => '30:00', // Duración por defecto
+            'date' => now()->format('Y-m-d'),
+            'isMain' => true, // Marcador para identificar el video principal
+        ];
+        
+        if ($mainEpisodeIndex !== null) {
+            // Actualizar el episodio principal existente
+            $this->episodes[$mainEpisodeIndex] = $mainEpisode;
+        } else {
+            // Añadir el episodio principal al inicio de la lista
+            array_unshift($this->episodes, $mainEpisode);
+        }
+        
+        $this->hasChanges = true;
+    }
+    
+    // Listeners para actualizar vista previa en tiempo real
+    public function updatedSrc()
+    {
+        $this->updatePreview();
+    }
+    
+    public function updatedTitle()
+    {
+        $this->updatePreview();
+    }
+    
+    public function updatedDescription()
+    {
+        $this->updatePreview();
+    }
+    
+    // Listeners adicionales para tiempo real (mientras escribes)
+    public function updating($property, $value)
+    {
+        // Actualizar en tiempo real mientras se escribe
+        if (in_array($property, ['src', 'title', 'description'])) {
+            // Temporalmente actualizar las propiedades para la vista previa
+            $tempSrc = $property === 'src' ? $value : $this->src;
+            $tempTitle = $property === 'title' ? $value : $this->title;
+            $tempDescription = $property === 'description' ? $value : $this->description;
+            
+            // Actualizar vista previa con valores temporales
+            $this->updatePreviewWithValues($tempSrc, $tempTitle, $tempDescription);
+        }
+    }
+    
+    private function updatePreviewWithValues($src, $title, $description)
+    {
+        // Si estamos viendo el video principal, actualizar la vista previa
+        $mainVideoUrl = $this->getYouTubeEmbedUrl($src);
+        if ($this->currentVideo === $this->getYouTubeEmbedUrl($this->content['src'] ?? '') || 
+            $this->currentVideo === $this->getYouTubeEmbedUrl($this->src) || 
+            empty($this->currentVideo)) {
+            $this->currentVideo = $mainVideoUrl;
+            $this->currentTitle = $title;
+            $this->currentDescription = $description;
+        }
+        
+        // Actualizar el video principal en la lista de episodios con valores temporales
+        $this->updateMainVideoInEpisodesWithValues($src, $title, $description);
+    }
+    
+    private function updateMainVideoInEpisodesWithValues($src, $title, $description)
+    {
+        if (empty($src) || empty($title)) {
+            return;
+        }
+        
+        // Buscar si ya existe un episodio marcado como principal
+        $mainEpisodeIndex = null;
+        foreach ($this->episodes as $index => $episode) {
+            if (isset($episode['isMain']) && $episode['isMain']) {
+                $mainEpisodeIndex = $index;
+                break;
+            }
+        }
+        
+        // Crear o actualizar el episodio principal
+        $mainEpisode = [
+            'id' => 'main',
+            'title' => $title,
+            'description' => $description,
+            'url' => $src,
+            'duration' => '30:00',
+            'date' => now()->format('Y-m-d'),
+            'isMain' => true,
+        ];
+        
+        if ($mainEpisodeIndex !== null) {
+            // Actualizar el episodio principal existente
+            $this->episodes[$mainEpisodeIndex] = $mainEpisode;
+        } else {
+            // Añadir el episodio principal al inicio de la lista
+            array_unshift($this->episodes, $mainEpisode);
+        }
+    }
+    
+    public function getYouTubeEmbedUrl($url)
+    {
+        if (empty($url)) return '';
+        
+        // Si ya es una URL de embed, devolverla tal cual
+        if (strpos($url, 'youtube.com/embed/') !== false) {
+            return $url;
+        }
+        
+        // Convertir URL de watch a embed
+        if (strpos($url, 'youtube.com/watch') !== false) {
+            $videoId = str_replace(['https://www.youtube.com/watch?v=', 'http://www.youtube.com/watch?v='], '', $url);
+            $videoId = explode('&', $videoId)[0];
+            return "https://www.youtube.com/embed/" . $videoId;
+        }
+        
+        // Convertir URL corta de YouTube
+        if (strpos($url, 'youtu.be') !== false) {
+            $videoId = str_replace(['https://youtu.be/', 'http://youtu.be/'], '', $url);
+            $videoId = explode('?', $videoId)[0];
+            return "https://www.youtube.com/embed/" . $videoId;
+        }
+        
+        return $url;
+    }
+    
+    private function isValidYouTubeUrl($url)
+    {
+        return preg_match('/^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)[\w-]+/', $url);
+    }
+    
+    public function saveChanges()
+    {
+        // Validación base
+        $this->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string|max:500',
+            'colspan' => 'required|integer|min:1|max:12',
+            'videoType' => 'required|in:youtube,local',
+        ]);
+        
+        // Validación específica según tipo de video
+        if ($this->videoType === 'youtube') {
+            $this->validate([
+                'src' => 'required|string',
+            ]);
+            
+            // Validar que sea una URL válida de YouTube
+            if (!$this->isValidYouTubeUrl($this->src)) {
+                $this->addError('src', 'Por favor, ingresa una URL válida de YouTube.');
+                return;
+            }
+            
+            // Convertir a URL de embed
+            $finalSrc = $this->getYouTubeEmbedUrl($this->src);
+        } else {
+            // Para video local
+            $this->validate([
+                'src' => 'required|string',
+            ]);
+            
+            $finalSrc = $this->src;
+        }
+        
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'type' => 'sena-tv',
+            'src' => $finalSrc,
+            'title' => $this->title,
+            'description' => $this->description,
+            'showEpisodes' => $this->showEpisodes,
+            'episodes' => $this->episodes,
+            'colspan' => $this->colspan,
+            'videoType' => $this->videoType
+        ]);
+        
+        $this->hasChanges = false;
+    }
+    
+    public function changeVideoType($type)
+    {
+        $this->videoType = $type;
+        if ($type === 'youtube') {
+            $this->selectedVideoFromManager = null;
+        }
+        $this->hasChanges = true;
+    }
+    
+    public function addEpisode()
+    {
+        $newEpisode = [
+            'id' => count($this->episodes) + 1,
+            'title' => 'SENA TV Episodio ' . (count($this->episodes) + 1),
+            'description' => 'Descripción del episodio...',
+            'thumbnail' => '',
+            'url' => '',
+            'duration' => '30:00',
+            'date' => now()->format('Y-m-d')
+        ];
+        
+        $this->episodes[] = $newEpisode;
+        $this->hasChanges = true;
+    }
+    
+    public function removeEpisode($index)
+    {
+        if (isset($this->episodes[$index])) {
+            unset($this->episodes[$index]);
+            $this->episodes = array_values($this->episodes); // Reindexar el array
+            $this->hasChanges = true;
+        }
+    }
+    
+    public function updateEpisode($index, $field, $value)
+    {
+        if (isset($this->episodes[$index])) {
+            $this->episodes[$index][$field] = $value;
+            $this->hasChanges = true;
+        }
+    }
+    
+    public function toggleShowEpisodes()
+    {
+        $this->showEpisodes = !$this->showEpisodes;
+        $this->hasChanges = true;
+    }
+    
+    public function selectEpisode($episodeIndex)
+    {
+        if (isset($this->episodes[$episodeIndex])) {
+            $episode = $this->episodes[$episodeIndex];
+            
+            if (!empty($episode['url'])) {
+                $this->currentVideo = $this->getYouTubeEmbedUrl($episode['url']);
+                $this->currentTitle = $episode['title'];
+                $this->currentDescription = $episode['description'];
+            }
+        }
+    }
+    
+    public function resetToMainVideo()
+    {
+        $this->currentVideo = $this->getYouTubeEmbedUrl($this->src);
+        $this->currentTitle = $this->title;
+        $this->currentDescription = $this->description;
+    }
+    
+    public function render()
+    {
+        return view('livewire.dashboard.editor.elements.sena-tv');
+    }
+}

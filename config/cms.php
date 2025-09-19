@@ -65,9 +65,9 @@ return [
         'landing' => [
             'max_components_per_page' => 50,
             'allowed_types' => [
-                'section', 'image', 'video', 'youtube', 'slider',
+                'section', 'image', 'video', 'youtube', 'sena-tv', 'slider',
                 'menu', 'info', 'desplegable', 'niveles', 'separator',
-                'login', 'twitter', 'info-card', 'video-section', 'campesena-desplegable'
+                'login', 'info-card', 'video-section', 'campesena-desplegable'
             ],
         ],
     ],

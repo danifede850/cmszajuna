@@ -399,7 +399,7 @@ class Header extends Component
             'Separador' => 'un separador',
             'Menú' => 'un menú',
             'YouTube' => 'un video de YouTube',
-            'Twitter' => 'un widget de Twitter',
+            'SENA TV' => 'un programa de SENA TV',
             'Login' => 'un formulario de login',
             'Sección de video' => 'una sección de video',
             'Playlist de videos' => 'una playlist de videos',
