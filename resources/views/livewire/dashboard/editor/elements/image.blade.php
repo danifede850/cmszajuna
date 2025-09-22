@@ -46,12 +46,93 @@
                 };
             }
         @endphp
-        <img 
-            src="{{ $content['src'] }}" 
-            alt="{{ $content['alt'] }}" 
-            class="{{ $previewClasses }}"
-            @if($previewStyle) style="{{ $previewStyle }}" @endif
+        <div 
+            x-data="{
+                scheduleEnabled: {{ isset($content['scheduleEnabled']) && $content['scheduleEnabled'] ? 'true' : 'false' }},
+                startAt: '{{ $content['startAt'] ?? '' }}',
+                endAt: '{{ $content['endAt'] ?? '' }}',
+                isVisible: true,
+                parseDate(dateStr) {
+                    if (!dateStr) return null;
+                    
+                    // Intentar formato ISO primero
+                    let date = new Date(dateStr);
+                    if (!isNaN(date.getTime())) return date;
+                    
+                    // Intentar formato español DD/MM/YYYY, HH:MM
+                    const match = dateStr.match(/(\d{2})\/(\d{2})\/(\d{4}),?\s*(\d{1,2}):(\d{2})\s*(a\.m\.|p\.m\.)?/i);
+                    if (match) {
+                        let [, day, month, year, hour, minute, period] = match;
+                        hour = parseInt(hour);
+                        minute = parseInt(minute);
+                        
+                        // Convertir AM/PM a 24h
+                        if (period && period.toLowerCase().includes('p') && hour !== 12) {
+                            hour += 12;
+                        } else if (period && period.toLowerCase().includes('a') && hour === 12) {
+                            hour = 0;
+                        }
+                        
+                        return new Date(year, month - 1, day, hour, minute);
+                    }
+                    
+                    return null;
+                },
+                computeVisibility() {
+                    console.log('Schedule enabled:', this.scheduleEnabled);
+                    console.log('Start at:', this.startAt);
+                    console.log('End at:', this.endAt);
+                    
+                    if (!this.scheduleEnabled) { 
+                        this.isVisible = true; 
+                        console.log('Schedule disabled, visible');
+                        return; 
+                    }
+                    
+                    const now = new Date();
+                    console.log('Current time:', now.toISOString());
+                    
+                    let startOk = true;
+                    let endOk = true;
+                    
+                    if (this.startAt) {
+                        const startDate = this.parseDate(this.startAt);
+                        console.log('Parsed start:', startDate ? startDate.toISOString() : 'null');
+                        if (startDate) {
+                            startOk = now >= startDate;
+                            console.log('Start OK:', startOk);
+                        }
+                    }
+                    
+                    if (this.endAt) {
+                        const endDate = this.parseDate(this.endAt);
+                        console.log('Parsed end:', endDate ? endDate.toISOString() : 'null');
+                        if (endDate) {
+                            endOk = now <= endDate;
+                            console.log('End OK:', endOk);
+                        }
+                    }
+                    
+                    this.isVisible = startOk && endOk;
+                    console.log('Final visibility:', this.isVisible);
+                }
+            }"
+            x-init="computeVisibility(); setInterval(() => computeVisibility(), 5000);"
         >
+            <template x-if="isVisible">
+                <img 
+                    src="{{ $content['src'] }}" 
+                    alt="{{ $content['alt'] }}" 
+                    class="{{ $previewClasses }}"
+                    @if($previewStyle) style="{{ $previewStyle }}" @endif
+                >
+            </template>
+            <template x-if="!isVisible">
+                <div class="w-full h-full flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded">
+                    <flux:text class="text-xs text-zinc-500">Programado: no visible ahora</flux:text>
+                </div>
+            </template>
+        </div>
         
         <!-- Título de la imagen en vista previa -->
         @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']))
@@ -619,6 +700,33 @@
                                         </ul>
                                     </div>
                                 </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Programación de visibilidad -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <flux:heading size="sm">Programar visibilidad</flux:heading>
+                    <div class="mt-4 grid grid-cols-12 gap-3">
+                        <div class="col-span-12">
+                            <div class="flex items-center gap-2">
+                                <flux:checkbox wire:model.live="scheduleEnabled" wire:change="updateSchedule" label="Activar programación de visibilidad" />
+                                <x-help-tooltip content="Permite mostrar la imagen sólo entre una fecha/hora de inicio y fin." />
+                            </div>
+                        </div>
+                        @if($scheduleEnabled)
+                            <div class="col-span-6">
+                                <flux:field>
+                                    <flux:label>Inicio</flux:label>
+                                    <flux:input type="datetime-local" wire:model.live="startAt" wire:change="updateSchedule" />
+                                </flux:field>
+                            </div>
+                            <div class="col-span-6">
+                                <flux:field>
+                                    <flux:label>Fin</flux:label>
+                                    <flux:input type="datetime-local" wire:model.live="endAt" wire:change="updateSchedule" />
+                                </flux:field>
                             </div>
                         @endif
                     </div>

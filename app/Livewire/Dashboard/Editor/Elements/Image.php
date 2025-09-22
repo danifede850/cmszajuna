@@ -23,6 +23,11 @@ class Image extends Component
     public $selectedImageFromManager = null;
     public $hasChanges = false;
     
+    // Programación de visibilidad
+    public $scheduleEnabled;
+    public $startAt; // string fecha-hora
+    public $endAt;   // string fecha-hora
+    
     // Propiedades para el tamaño personalizado
     public $width;
     public $widthUnit;
@@ -76,6 +81,11 @@ class Image extends Component
         $this->alt = $this->content['alt'] ?? '';
         $this->redirect = $this->content['redirect'] ?? '';
         $this->colspan = $this->content['colspan'] ?? 12;
+        
+        // Inicializar programación de visibilidad
+        $this->scheduleEnabled = $this->content['scheduleEnabled'] ?? false;
+        $this->startAt = $this->content['startAt'] ?? null;
+        $this->endAt = $this->content['endAt'] ?? null;
         
         // Inicializar propiedades de tamaño
         $this->width = $this->content['width'] ?? '';
@@ -327,6 +337,11 @@ class Image extends Component
     {
         $this->hasChanges = true;
     }
+    
+    public function updateSchedule()
+    {
+        $this->hasChanges = true;
+    }
 
     public function saveChanges()
     {
@@ -352,6 +367,9 @@ class Image extends Component
             'showAltText' => 'boolean',
             'imageDescription' => 'nullable|string|max:1000',
             'showDescription' => 'boolean',
+            'scheduleEnabled' => 'boolean',
+            'startAt' => 'nullable|date',
+            'endAt' => 'nullable|date|after_or_equal:startAt',
             'titleFontSize' => 'nullable|string',
             'titleFontWeight' => 'nullable|string',
             'titleTextAlign' => 'nullable|string',
@@ -372,6 +390,7 @@ class Image extends Component
             'alt.required' => 'El texto alternativo es obligatorio para la accesibilidad.',
             'alt.min' => 'El texto alternativo debe tener al menos 5 caracteres.',
             'alt.max' => 'El texto alternativo no puede exceder los 500 caracteres.',
+            'endAt.after_or_equal' => 'La fecha/hora de fin debe ser posterior o igual al inicio.',
         ]);
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -392,6 +411,9 @@ class Image extends Component
             'showAltText' => $this->showAltText,
             'imageDescription' => $this->imageDescription,
             'showDescription' => $this->showDescription,
+            'scheduleEnabled' => $this->scheduleEnabled,
+            'startAt' => $this->startAt,
+            'endAt' => $this->endAt,
             'titleFontSize' => $this->titleFontSize,
             'titleFontWeight' => $this->titleFontWeight,
             'titleTextAlign' => $this->titleTextAlign,
