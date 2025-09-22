@@ -272,39 +272,36 @@ class SenaTv extends Component
             return;
         }
         
-        // Buscar si ya existe un episodio marcado como principal
-        $mainEpisodeIndex = null;
-        foreach ($this->episodes as $index => $episode) {
-            if (isset($episode['isMain']) && $episode['isMain']) {
-                $mainEpisodeIndex = $index;
-                break;
+        // Construir una lista limpia SIN duplicar el principal ni mantener banderas antiguas
+        $cleanEpisodes = [];
+        $currentMainUrl = $this->src;
+        
+        foreach ($this->episodes as $episode) {
+            $episodeUrl = $episode['url'] ?? '';
+            // Descartar entradas que sean el mismo URL del principal o que estén marcadas como isMain
+            if (!empty($episode['isMain']) || ($episodeUrl !== '' && $episodeUrl === $currentMainUrl)) {
+                continue;
             }
+            // Asegurarse que ninguna entrada subsista con isMain=true
+            if (isset($episode['isMain'])) {
+                $episode['isMain'] = false;
+            }
+            $cleanEpisodes[] = $episode;
         }
         
-        // Crear o actualizar el episodio principal
+        // Crear el episodio principal única vez
         $mainEpisode = [
             'id' => 'main',
             'title' => $this->title,
             'description' => $this->description,
             'url' => $this->src,
-            'duration' => '30:00', // Duración por defecto
+            'duration' => '30:00',
             'date' => now()->format('Y-m-d'),
-            'isMain' => true, // Marcador para identificar el video principal
+            'isMain' => true,
         ];
         
-        if ($mainEpisodeIndex !== null) {
-            // Degradar el episodio principal anterior a episodio normal
-            $previousMain = $this->episodes[$mainEpisodeIndex];
-            $previousMain['isMain'] = false;
-            // Mantener el anterior principal en su posición
-            $this->episodes[$mainEpisodeIndex] = $previousMain;
-            // Insertar el nuevo principal al inicio
-            array_unshift($this->episodes, $mainEpisode);
-        } else {
-            // Añadir el episodio principal al inicio de la lista
-            array_unshift($this->episodes, $mainEpisode);
-        }
-        
+        // Reemplazar la lista: principal primero y luego el resto
+        $this->episodes = array_merge([$mainEpisode], $cleanEpisodes);
         $this->hasChanges = true;
     }
     

@@ -376,6 +376,9 @@
                         <div class="space-y-4 max-h-96 pr-2" 
                              style="scrollbar-width: thin; scrollbar-color: #10b981 #f3f4f6; overflow-y: auto;">
                             @foreach($episodes as $index => $episode)
+                                @if(isset($episode['isMain']) && $episode['isMain'])
+                                    @continue
+                                @endif
                                 <div class="bg-white dark:bg-zinc-700 border border-zinc-200 dark:border-zinc-600 rounded-lg p-4">
                                     <div class="flex items-start justify-between mb-3">
                                         <div class="flex-1">
