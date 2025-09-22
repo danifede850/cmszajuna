@@ -47,14 +47,7 @@
                                  wire:click="selectEpisode({{ $index }})"
                                  wire:key="episode-{{ $index }}">
                                 <div class="flex gap-3 p-3">
-                                    <!-- Badge PRINCIPAL -->
-                                    @if(isset($episode['isMain']) && $episode['isMain'])
-                                        <div class="absolute top-2 left-2 z-10">
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100">
-                                                PRINCIPAL
-                                            </span>
-                                        </div>
-                                    @endif
+                                    
                                     
                                     <!-- Thumbnail del episodio -->
                                     <div class="flex-shrink-0 relative">
@@ -141,9 +134,7 @@
                                                 </svg>
                                                 SENA
                                             </span>
-                                            @if(!empty($episode['date']))
-                                                <span>{{ \Carbon\Carbon::parse($episode['date'])->diffForHumans() }}</span>
-                                            @endif
+                                            
                                         </div>
                                     </div>
                                 </div>
