@@ -252,6 +252,18 @@ class SenaTv extends Component
         
         // Actualizar el video principal en la lista de episodios
         $this->updateMainVideoInEpisodes();
+
+        // Sincronizar con la vista previa global (editor/page) en tiempo real
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'type' => 'sena-tv',
+            'src' => $this->videoType === 'youtube' ? $this->getYouTubeEmbedUrl($this->src) : $this->src,
+            'title' => $this->title,
+            'description' => $this->description,
+            'showEpisodes' => $this->showEpisodes,
+            'episodes' => $this->episodes,
+            'colspan' => $this->colspan,
+            'videoType' => $this->videoType,
+        ]);
     }
     
     private function updateMainVideoInEpisodes()
@@ -281,8 +293,13 @@ class SenaTv extends Component
         ];
         
         if ($mainEpisodeIndex !== null) {
-            // Actualizar el episodio principal existente
-            $this->episodes[$mainEpisodeIndex] = $mainEpisode;
+            // Degradar el episodio principal anterior a episodio normal
+            $previousMain = $this->episodes[$mainEpisodeIndex];
+            $previousMain['isMain'] = false;
+            // Mantener el anterior principal en su posición
+            $this->episodes[$mainEpisodeIndex] = $previousMain;
+            // Insertar el nuevo principal al inicio
+            array_unshift($this->episodes, $mainEpisode);
         } else {
             // Añadir el episodio principal al inicio de la lista
             array_unshift($this->episodes, $mainEpisode);
@@ -336,6 +353,18 @@ class SenaTv extends Component
         
         // Actualizar el video principal en la lista de episodios con valores temporales
         $this->updateMainVideoInEpisodesWithValues($src, $title, $description);
+
+        // Sincronizar con la vista previa global (editor/page) en tiempo real
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'type' => 'sena-tv',
+            'src' => $this->videoType === 'youtube' ? $this->getYouTubeEmbedUrl($src) : $src,
+            'title' => $title,
+            'description' => $description,
+            'showEpisodes' => $this->showEpisodes,
+            'episodes' => $this->episodes,
+            'colspan' => $this->colspan,
+            'videoType' => $this->videoType,
+        ]);
     }
     
     private function updateMainVideoInEpisodesWithValues($src, $title, $description)
@@ -437,6 +466,9 @@ class SenaTv extends Component
             $finalSrc = $this->src;
         }
         
+        // Asegurar que el video principal está reflejado en la lista de episodios
+        $this->updateMainVideoInEpisodes();
+
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'type' => 'sena-tv',
             'src' => $finalSrc,
@@ -501,15 +533,74 @@ class SenaTv extends Component
     
     public function selectEpisode($episodeIndex)
     {
-        if (isset($this->episodes[$episodeIndex])) {
-            $episode = $this->episodes[$episodeIndex];
-            
-            if (!empty($episode['url'])) {
-                $this->currentVideo = $this->getYouTubeEmbedUrl($episode['url']);
-                $this->currentTitle = $episode['title'];
-                $this->currentDescription = $episode['description'];
-            }
+        if (!isset($this->episodes[$episodeIndex])) {
+            return;
         }
+
+        $selectedEpisode = $this->episodes[$episodeIndex];
+        $selectedUrl = $selectedEpisode['url'] ?? '';
+        if (empty($selectedUrl)) {
+            return;
+        }
+
+        $previousMainUrl = $this->src;
+        $previousMain = null;
+        if (!empty($previousMainUrl) && !empty($this->title)) {
+            $previousMain = [
+                'id' => uniqid('prev_'),
+                'title' => $this->title,
+                'description' => $this->description,
+                'url' => $previousMainUrl,
+                'duration' => '30:00',
+                'date' => now()->format('Y-m-d'),
+                'isMain' => false,
+            ];
+        }
+
+        // Actualizar los campos principales al seleccionado
+        $this->src = $selectedUrl;
+        $this->title = $selectedEpisode['title'] ?? '';
+        $this->description = $selectedEpisode['description'] ?? '';
+
+        // Reconstruir lista de episodios:
+        // 1) Nuevo principal al inicio
+        // 2) Anterior principal (si existe y no es el mismo URL) como episodio normal
+        // 3) Resto de episodios sin el seleccionado, sin duplicar el anterior principal y sin el marcador isMain previo
+        $remaining = [];
+        foreach ($this->episodes as $i => $ep) {
+            if ($i === $episodeIndex) {
+                continue; // omitir el seleccionado, se recrea como principal
+            }
+            $epUrl = $ep['url'] ?? '';
+            if (!empty($ep['isMain'])) {
+                $ep['isMain'] = false; // degradar cualquier marca de principal residual
+            }
+            // Evitar duplicar el anterior principal
+            if ($previousMainUrl && $epUrl === $previousMainUrl) {
+                continue;
+            }
+            $remaining[] = $ep;
+        }
+
+        $mainEpisode = [
+            'id' => 'main',
+            'title' => $this->title,
+            'description' => $this->description,
+            'url' => $this->src,
+            'duration' => '30:00',
+            'date' => now()->format('Y-m-d'),
+            'isMain' => true,
+        ];
+
+        $this->episodes = array_merge(
+            [$mainEpisode],
+            ($previousMain && $previousMainUrl !== $selectedUrl) ? [$previousMain] : [],
+            $remaining
+        );
+
+        // Sincronizar vista previa inmediata
+        $this->updatePreview();
+        $this->hasChanges = true;
     }
     
     public function resetToMainVideo()

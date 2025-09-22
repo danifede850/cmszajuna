@@ -14,9 +14,11 @@ class SenaTv extends Component
     public function mount($content)
     {
         $this->content = $content;
-        $this->currentVideo = $content['src'] ?? '';
-        $this->currentTitle = $content['title'] ?? 'SENA TV';
-        $this->currentDescription = $content['description'] ?? '';
+        // Asegurar consistencia: colocar el principal al inicio de episodios
+        $this->normalizeEpisodes();
+        $this->currentVideo = $this->getYouTubeEmbedUrl($this->content['src'] ?? '');
+        $this->currentTitle = $this->content['title'] ?? 'SENA TV';
+        $this->currentDescription = $this->content['description'] ?? '';
     }
     
     public function selectEpisode($episodeIndex)
@@ -30,6 +32,72 @@ class SenaTv extends Component
                 $this->currentDescription = $episode['description'];
             }
         }
+    }
+    
+    // Método para actualizar el contenido cuando llegan cambios desde el editor
+    public function updateContent($newContent)
+    {
+        $this->content = $newContent;
+        // Normalizar episodios con el nuevo principal
+        $this->normalizeEpisodes();
+        
+        // Si estamos mostrando el video principal, actualizarlo
+        $mainVideoUrl = $this->getYouTubeEmbedUrl($newContent['src'] ?? '');
+        if ($this->currentVideo === $this->getYouTubeEmbedUrl($this->content['src'] ?? '') || 
+            empty($this->currentVideo) || 
+            $this->isMainVideo()) {
+            $this->currentVideo = $mainVideoUrl;
+            $this->currentTitle = $newContent['title'] ?? 'SENA TV';
+            $this->currentDescription = $newContent['description'] ?? '';
+        }
+    }
+    
+    // Verificar si estamos mostrando el video principal
+    private function isMainVideo()
+    {
+        $mainVideoUrl = $this->getYouTubeEmbedUrl($this->content['src'] ?? '');
+        return $this->currentVideo === $mainVideoUrl;
+    }
+
+    // Reconstruye la lista de episodios poniendo el principal primero y evitando duplicados
+    private function normalizeEpisodes(): void
+    {
+        $episodes = $this->content['episodes'] ?? [];
+        $src = $this->content['src'] ?? '';
+        $title = $this->content['title'] ?? '';
+        $description = $this->content['description'] ?? '';
+
+        if (empty($src) || empty($title)) {
+            $this->content['episodes'] = $episodes;
+            return;
+        }
+
+        $mainUrl = $src;
+
+        // Filtrar duplicados del principal y limpiar banderas antiguas
+        $remaining = [];
+        foreach ($episodes as $ep) {
+            $epUrl = $ep['url'] ?? '';
+            if ($epUrl === $mainUrl) {
+                continue; // evitar duplicar principal
+            }
+            if (!empty($ep['isMain'])) {
+                $ep['isMain'] = false; // degradar marcas antiguas
+            }
+            $remaining[] = $ep;
+        }
+
+        $mainEpisode = [
+            'id' => 'main',
+            'title' => $title,
+            'description' => $description,
+            'url' => $mainUrl,
+            'duration' => '30:00',
+            'date' => now()->format('Y-m-d'),
+            'isMain' => true,
+        ];
+
+        $this->content['episodes'] = array_merge([$mainEpisode], $remaining);
     }
     
     public function getYouTubeEmbedUrl($url)

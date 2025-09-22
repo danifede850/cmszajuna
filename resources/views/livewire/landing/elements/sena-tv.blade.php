@@ -43,12 +43,21 @@
                 @if(($content['showEpisodes'] ?? true) && !empty($content['episodes']))
                     <div class="space-y-3" style="scrollbar-width: thin; scrollbar-color: #10b981 #f3f4f6; overflow-y: auto; max-height: 400px;">
                         @foreach($content['episodes'] as $index => $episode)
-                            <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer" 
+                            <div class="bg-white dark:bg-gray-800 rounded-lg border {{ isset($episode['isMain']) && $episode['isMain'] ? 'border-green-500' : 'border-gray-200 dark:border-gray-700' }} hover:shadow-md transition-shadow cursor-pointer relative" 
                                  wire:click="selectEpisode({{ $index }})"
                                  wire:key="episode-{{ $index }}">
                                 <div class="flex gap-3 p-3">
+                                    <!-- Badge PRINCIPAL -->
+                                    @if(isset($episode['isMain']) && $episode['isMain'])
+                                        <div class="absolute top-2 left-2 z-10">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100">
+                                                PRINCIPAL
+                                            </span>
+                                        </div>
+                                    @endif
+                                    
                                     <!-- Thumbnail del episodio -->
-                                    <div class="flex-shrink-0">
+                                    <div class="flex-shrink-0 relative">
                                         <div class="w-32 h-20 rounded-lg overflow-hidden relative bg-gray-200 dark:bg-gray-700">
                                             @php
                                                 $thumbnailUrl = '';
@@ -105,6 +114,15 @@
                                             <div class="absolute bottom-1 right-1 bg-black bg-opacity-80 text-white text-xs px-2 py-0.5 rounded">
                                                 {{ $episode['duration'] ?? '30:00' }}
                                             </div>
+                                            
+                                            <!-- Indicador de video actual -->
+                                            @if($currentVideo === $this->getYouTubeEmbedUrl($episode['url']))
+                                                <div class="absolute -top-1 -right-1">
+                                                    <div class="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center animate-pulse">
+                                                        <div class="w-2 h-2 bg-white rounded-full"></div>
+                                                    </div>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                     

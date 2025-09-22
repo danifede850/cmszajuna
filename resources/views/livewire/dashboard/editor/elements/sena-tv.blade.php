@@ -1,7 +1,7 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'tv'">
     @if (!empty($content['src']))
         <!-- Layout de dos columnas igual que en landing -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <!-- Columna izquierda: Video principal -->
             <div class="relative">
                 @if(!empty($currentVideo))
@@ -52,7 +52,7 @@
             <!-- Columna derecha: Lista de episodios -->
             <div>
                 @if($showEpisodes && !empty($episodes))
-                    <div class="space-y-2" style="scrollbar-width: thin; scrollbar-color: #10b981 #f3f4f6; overflow-y: auto; max-height: 300px; padding:10px;">
+                    <div class="space-y-2" style="scrollbar-width: thin; scrollbar-color: #10b981 #f3f4f6; overflow-y: auto; max-height: 300px;">
                         @foreach($episodes as $index => $episode)
                             <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-all cursor-pointer relative {{ ($currentVideo === $this->getYouTubeEmbedUrl($episode['url'] ?? '')) ? 'ring-2 ring-green-500 bg-green-50 dark:bg-green-900/20' : '' }} {{ isset($episode['isMain']) && $episode['isMain'] ? 'border-blue-300 dark:border-blue-600' : '' }}"
                                  wire:click="selectEpisode({{ $index }})"
