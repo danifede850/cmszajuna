@@ -182,7 +182,10 @@
                                         <!-- Tamaño del título -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Tamaño</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Tamaño</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.title_size') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="titleSize">
                                                     <option value="xs">Extra pequeño</option>
                                                     <option value="sm">Pequeño</option>
@@ -198,7 +201,10 @@
                                         <!-- Peso del título -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Peso</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Peso</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.title_weight') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="titleWeight">
                                                     <option value="normal">Normal</option>
                                                     <option value="medium">Medio</option>
@@ -212,7 +218,10 @@
                                         <!-- Alineación del título -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Alineación</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Alineación</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.title_align') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="titleAlign">
                                                     <option value="left">Izquierda</option>
                                                     <option value="center">Centro</option>
@@ -225,7 +234,10 @@
                                         <!-- Estilo del título -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Estilo</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Estilo</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.title_style') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="titleStyle">
                                                     <option value="normal">Normal</option>
                                                     <option value="italic">Cursiva</option>
@@ -236,7 +248,10 @@
                                         <!-- Decoración del título -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Decoración</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Decoración</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.title_decoration') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="titleDecoration">
                                                     <option value="none">Ninguna</option>
                                                     <option value="underline">Subrayado</option>
@@ -249,7 +264,10 @@
                                         <!-- Color del título -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Color del título</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Color del título</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.title_color') }}" />
+                                                </div>
                                                 <div class="flex gap-2 items-center">
                                                     <input type="color" wire:model.live="titleColor" class="w-10 h-8 border rounded cursor-pointer">
                                                     <flux:input wire:model.live="titleColor" placeholder="#04324d" class="flex-1 text-xs" />
@@ -267,7 +285,10 @@
                                         <!-- URL del título -->
                                         <div class="col-span-4">
                                             <flux:field>
-                                                <flux:label>URL (opcional)</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>URL (opcional)</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.title_url') }}" />
+                                                </div>
                                                 <flux:input wire:model.live="titleLink" 
                                                            placeholder="https://ejemplo.com o /ruta/interna" 
                                                            class="text-sm" />
@@ -280,7 +301,10 @@
                                         <!-- Target del título -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Abrir en</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Abrir en</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.title_target') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="titleLinkTarget">
                                                     <option value="_self">Misma ventana</option>
                                                     <option value="_blank">Nueva ventana</option>
@@ -298,7 +322,10 @@
                                         <!-- Tamaño de la descripción -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Tamaño</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Tamaño</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.description_size') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="descriptionSize">
                                                     <option value="xs">Extra pequeño</option>
                                                     <option value="sm">Pequeño</option>
@@ -312,7 +339,10 @@
                                         <!-- Peso de la descripción -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Peso</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Peso</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.description_weight') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="descriptionWeight">
                                                     <option value="normal">Normal</option>
                                                     <option value="medium">Medio</option>
@@ -325,7 +355,10 @@
                                         <!-- Alineación de la descripción -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Alineación</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Alineación</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.description_align') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="descriptionAlign">
                                                     <option value="left">Izquierda</option>
                                                     <option value="center">Centro</option>
@@ -338,7 +371,10 @@
                                         <!-- Estilo de la descripción -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Estilo</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Estilo</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.description_style') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="descriptionStyle">
                                                     <option value="normal">Normal</option>
                                                     <option value="italic">Cursiva</option>
@@ -349,7 +385,10 @@
                                         <!-- Altura de línea de la descripción -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Altura de línea</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Altura de línea</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.description_line_height') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="descriptionLineHeight">
                                                     <option value="tight">Compacta</option>
                                                     <option value="snug">Ajustada</option>
@@ -363,7 +402,10 @@
                                         <!-- Color de la descripción -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Color de la descripción</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Color de la descripción</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.description_color') }}" />
+                                                </div>
                                                 <div class="flex gap-2 items-center">
                                                     <input type="color" wire:model.live="descriptionColor" class="w-10 h-8 border rounded cursor-pointer">
                                                     <flux:input wire:model.live="descriptionColor" placeholder="#374151" class="flex-1 text-xs" />
@@ -381,7 +423,10 @@
                                         <!-- URL de la descripción -->
                                         <div class="col-span-4">
                                             <flux:field>
-                                                <flux:label>URL (opcional)</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>URL (opcional)</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.description_url') }}" />
+                                                </div>
                                                 <flux:input wire:model.live="descriptionLink" 
                                                            placeholder="https://ejemplo.com o /ruta/interna" 
                                                            class="text-sm" />
@@ -394,7 +439,10 @@
                                         <!-- Target de la descripción -->
                                         <div class="col-span-2">
                                             <flux:field>
-                                                <flux:label>Abrir en</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Abrir en</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.info_cards.description_target') }}" />
+                                                </div>
                                                 <flux:select wire:model.live="descriptionLinkTarget">
                                                     <option value="_self">Misma ventana</option>
                                                     <option value="_blank">Nueva ventana</option>
@@ -479,9 +527,12 @@
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                                 <!-- Color del círculo -->
                                 <div class="flex flex-col items-center text-center space-y-3">
-                                    <flux:label class="text-sm font-medium text-gray-700 dark:text-gray-300 min-h-[20px] flex items-center">
-                                        Color del círculo
-                                    </flux:label>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label class="text-sm font-medium text-gray-700 dark:text-gray-300 min-h-[20px] flex items-center">
+                                            Color del círculo
+                                        </flux:label>
+                                        <x-help.tooltip content="{{ config('help.info_cards.bg_color') }}" />
+                                    </div>
                                     <div class="w-full max-w-[140px]">
                                         <div class="flex flex-col items-center space-y-2">
                                             <input type="color" wire:model="bgColor" 
@@ -494,9 +545,12 @@
                                 
                                 <!-- Color del texto -->
                                 <div class="flex flex-col items-center text-center space-y-3">
-                                    <flux:label class="text-sm font-medium text-gray-700 dark:text-gray-300 min-h-[20px] flex items-center">
-                                        Color del texto
-                                    </flux:label>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label class="text-sm font-medium text-gray-700 dark:text-gray-300 min-h-[20px] flex items-center">
+                                            Color del texto
+                                        </flux:label>
+                                        <x-help.tooltip content="{{ config('help.info_cards.text_color') }}" />
+                                    </div>
                                     <div class="w-full max-w-[140px]">
                                         <div class="flex flex-col items-center space-y-2">
                                             <input type="color" wire:model="textColor" 
@@ -509,9 +563,12 @@
                                 
                                 <!-- Color de fondo -->
                                 <div class="flex flex-col items-center text-center space-y-3">
-                                    <flux:label class="text-sm font-medium text-gray-700 dark:text-gray-300 min-h-[20px] flex items-center">
-                                        Color de fondo
-                                    </flux:label>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label class="text-sm font-medium text-gray-700 dark:text-gray-300 min-h-[20px] flex items-center">
+                                            Color de fondo
+                                        </flux:label>
+                                        <x-help.tooltip content="{{ config('help.info_cards.background_color') }}" />
+                                    </div>
                                     <div class="w-full max-w-[140px]">
                                         <div class="flex flex-col items-center space-y-2">
                                             <input type="color" wire:model="backgroundColor" 
@@ -595,13 +652,18 @@
                  }">
                 <flux:heading size="sm">Configuración del layout</flux:heading>
                 <div class="mt-4">
-                                        <flux:input 
-                        x-model="currentColspan" 
-                        @change="validateColspan()"
-                        label="Ancho (1-12)" 
-                        type="number" 
-                        min="1" 
-                        x-bind:max="parentColumns" />
+                                        <flux:field>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Ancho (1-12)</flux:label>
+                                                <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+                                            </div>
+                                            <flux:input 
+                                                x-model="currentColspan" 
+                                                @change="validateColspan()"
+                                                type="number" 
+                                                min="1" 
+                                                x-bind:max="parentColumns" />
+                                        </flux:field>
                                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         Define cuántas columnas ocupa el componente. 
                         <span x-show="parentColumns < 12">

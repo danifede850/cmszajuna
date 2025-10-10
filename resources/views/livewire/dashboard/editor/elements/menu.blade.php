@@ -312,7 +312,10 @@
                             </div>
                             
                             @if($redirectType === 'url')
-                                <flux:input wire:model="redirect" label="URL de redirección" placeholder="https://ejemplo.com" />
+                                <div class="flex items-center gap-2">
+                                    <flux:input wire:model="redirect" label="URL de redirección" placeholder="https://ejemplo.com" class="flex-1" />
+                                    <x-help.tooltip content="{{ config('help.menus.item_url') }}" />
+                                </div>
                                 @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La URL no es válida' }}</span> @enderror
                                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                                     💡 Ingresa una URL completa (ej: https://google.com) o relativa (ej: /contacto)
@@ -433,7 +436,10 @@
                         </div>
                         
                         <div class="col-span-4">
-                            <label for="hover-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Color al pasar el cursor</label>
+                            <div class="flex items-center gap-2 mb-1">
+                                <label for="hover-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Color al pasar el cursor</label>
+                                <x-help.tooltip content="{{ config('help.menus.hover_color') }}" />
+                            </div>
                             <div class="flex items-center gap-2">
                                 <input type="color" id="hover-color" wire:model.live="hoverColor" wire:change="updateHoverColor" class="h-10 w-full rounded border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 shadow-sm cursor-pointer" />
                                 <div class="text-xs text-zinc-600 dark:text-zinc-400 font-mono">{{ $hoverColor }}</div>
@@ -444,7 +450,10 @@
                         </div>
                         
                         <div class="col-span-4">
-                            <label for="bar-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Color de la barra</label>
+                            <div class="flex items-center gap-2 mb-1">
+                                <label for="bar-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Color de la barra</label>
+                                <x-help.tooltip content="{{ config('help.menus.bar_color') }}" />
+                            </div>
                             <div class="flex items-center gap-2">
                                 <input type="color" id="bar-color" wire:model.live="barColor" wire:change="updateBarColor" class="h-10 w-full rounded border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 shadow-sm cursor-pointer" />
                                 <div class="text-xs text-zinc-600 dark:text-zinc-400 font-mono">{{ $barColor }}</div>
@@ -455,7 +464,10 @@
                         </div>
                         
                         <div class="col-span-4">
-                            <label for="circle-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Color del círculo</label>
+                            <div class="flex items-center gap-2 mb-1">
+                                <label for="circle-color" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Color del círculo</label>
+                                <x-help.tooltip content="{{ config('help.menus.circle_color') }}" />
+                            </div>
                             <div class="flex items-center gap-2">
                                 <input type="color" id="circle-color" wire:model.live="circleColor" wire:change="updateCircleColor" class="h-10 w-full rounded border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700 shadow-sm cursor-pointer" />
                                 <div class="text-xs text-zinc-600 dark:text-zinc-400 font-mono">{{ $circleColor }}</div>
@@ -541,7 +553,10 @@
                             @endif
                             
                             <div class="col-span-12">
-                                <flux:input wire:model="title" label="Título" />
+                                <div class="flex items-center gap-2">
+                                    <flux:input wire:model="title" label="Título" class="flex-1" />
+                                    <x-help.tooltip content="{{ config('help.menus.item_text') }}" />
+                                </div>
                                 @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El título es obligatorio' }}</span> @enderror
                             </div>
                             
@@ -559,7 +574,10 @@
                                 </div>
                                 
                                 @if($redirectType === 'url')
-                                    <flux:input wire:model="redirect" label="URL de redirección" />
+                                    <div class="flex items-center gap-2">
+                                        <flux:input wire:model="redirect" label="URL de redirección" class="flex-1" />
+                                        <x-help.tooltip content="{{ config('help.menus.item_url') }}" />
+                                    </div>
                                     @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La URL no es válida' }}</span> @enderror
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                                         💡 Ingresa una URL completa (ej: https://google.com) o relativa (ej: /contacto)

@@ -156,12 +156,24 @@
                         
                                 <div class="grid grid-cols-12 gap-3 mt-3">
                             <div class="col-span-12">
-                                        <flux:textarea wire:model="newElementText" label="Texto del elemento" placeholder="• Escriba aquí el texto que acompañará a la imagen..." rows="2" />
+                                        <flux:field>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Texto del elemento</flux:label>
+                                                <x-help.tooltip content="{{ config('help.info.element_text') }}" />
+                                            </div>
+                                            <flux:textarea wire:model="newElementText" placeholder="• Escriba aquí el texto que acompañará a la imagen..." rows="2" />
+                                        </flux:field>
                                         @error('newElementText') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                     </div>
 
                                     <div class="col-span-6">
-                                        <flux:input type="file" wire:model="newElementImage" label="Imagen (opcional)" accept="image/*" />
+                                        <flux:field>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Imagen (opcional)</flux:label>
+                                                <x-help.tooltip content="{{ config('help.info.element_image') }}" />
+                                            </div>
+                                            <flux:input type="file" wire:model="newElementImage" accept="image/*" />
+                                        </flux:field>
                                         @error('newElementImage') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </div>
                                 
@@ -299,12 +311,24 @@
                         
                         <div class="grid grid-cols-12 gap-4 mt-4">
                             <div class="col-span-12">
-                                <flux:textarea wire:model="editElementText" label="Texto del elemento" rows="3" />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Texto del elemento</flux:label>
+                                        <x-help.tooltip content="{{ config('help.info.element_text') }}" />
+                                    </div>
+                                    <flux:textarea wire:model="editElementText" rows="3" />
+                                </flux:field>
                                 @error('editElementText') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="col-span-6">
-                                <flux:input type="file" wire:model="editElementImage" label="Nueva imagen (opcional)" accept="image/*" />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Nueva imagen (opcional)</flux:label>
+                                        <x-help.tooltip content="{{ config('help.info.element_image') }}" />
+                                    </div>
+                                    <flux:input type="file" wire:model="editElementImage" accept="image/*" />
+                                </flux:field>
                                 @error('editElementImage') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
 
@@ -359,7 +383,13 @@
                         
                         <div class="grid grid-cols-12 gap-4 mt-4">
                             <div class="col-span-12">
-                                <flux:input wire:model="title" label="Título del bloque" />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Título del bloque</flux:label>
+                                        <x-help.tooltip content="{{ config('help.info.title') }}" />
+                                    </div>
+                                    <flux:input wire:model="title" />
+                                </flux:field>
                                 @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
 

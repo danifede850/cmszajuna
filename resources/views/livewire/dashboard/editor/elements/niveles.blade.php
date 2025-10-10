@@ -87,20 +87,44 @@
                         @endif
                         
                         <div class="col-span-12">
-                            <flux:input wire:model="name" label="Nombre del nivel" placeholder="Ej: Nivel Básico, Nivel Intermedio..." />
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Nombre del nivel</flux:label>
+                                    <x-help.tooltip content="{{ config('help.niveles.name') }}" />
+                                </div>
+                                <flux:input wire:model="name" placeholder="Ej: Nivel Básico, Nivel Intermedio..." />
+                            </flux:field>
                             @error('name') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El nombre del nivel es obligatorio' }}</span> @enderror
                         </div>
                         
                         <div class="col-span-12">
-                            <flux:textarea wire:model="description" label="Descripción" placeholder="Descripción del nivel" rows="3" />
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Descripción</flux:label>
+                                    <x-help.tooltip content="{{ config('help.niveles.description') }}" />
+                                </div>
+                                <flux:textarea wire:model="description" placeholder="Descripción del nivel" rows="3" />
+                            </flux:field>
                             @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La descripción es obligatoria' }}</span> @enderror
                         </div>
 
                         <div class="col-span-12">
-                            <flux:input wire:model="pdf_url" label="URL del PDF (opcional)" placeholder="https://ejemplo.com/archivo.pdf" />
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>URL del PDF (opcional)</flux:label>
+                                    <x-help.tooltip content="{{ config('help.niveles.pdf_url') }}" />
+                                </div>
+                                <flux:input wire:model="pdf_url" placeholder="https://ejemplo.com/archivo.pdf" />
+                            </flux:field>
                         </div>
                         <div class="col-span-12">
-                            <flux:input wire:model="inscripcion_url" label="URL de inscripción (opcional)" placeholder="https://ejemplo.com/inscribete" />
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>URL de inscripción (opcional)</flux:label>
+                                    <x-help.tooltip content="{{ config('help.niveles.inscripcion_url') }}" />
+                                </div>
+                                <flux:input wire:model="inscripcion_url" placeholder="https://ejemplo.com/inscribete" />
+                            </flux:field>
                         </div>
 
                         <div class="col-span-12">
@@ -340,20 +364,44 @@
                             </div>
                             
                             <div class="col-span-12">
-                                <flux:input wire:model="name" label="Nombre del nivel" placeholder="Ej: Nivel Básico, Nivel Intermedio..." />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Nombre del nivel</flux:label>
+                                        <x-help.tooltip content="{{ config('help.niveles.name') }}" />
+                                    </div>
+                                    <flux:input wire:model="name" placeholder="Ej: Nivel Básico, Nivel Intermedio..." />
+                                </flux:field>
                                 @error('name') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El nombre del nivel es obligatorio' }}</span> @enderror
                             </div>
                             
                             <div class="col-span-12">
-                                <flux:textarea wire:model="description" label="Descripción" rows="3" />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Descripción</flux:label>
+                                        <x-help.tooltip content="{{ config('help.niveles.description') }}" />
+                                    </div>
+                                    <flux:textarea wire:model="description" rows="3" />
+                                </flux:field>
                                 @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La descripción es obligatoria' }}</span> @enderror
                             </div>
 
                             <div class="col-span-12">
-                                <flux:input wire:model="pdf_url" label="URL del PDF (opcional)" placeholder="https://ejemplo.com/archivo.pdf" />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>URL del PDF (opcional)</flux:label>
+                                        <x-help.tooltip content="{{ config('help.niveles.pdf_url') }}" />
+                                    </div>
+                                    <flux:input wire:model="pdf_url" placeholder="https://ejemplo.com/archivo.pdf" />
+                                </flux:field>
                             </div>
                             <div class="col-span-12">
-                                <flux:input wire:model="inscripcion_url" label="URL de inscripción (opcional)" placeholder="https://ejemplo.com/inscribete" />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>URL de inscripción (opcional)</flux:label>
+                                        <x-help.tooltip content="{{ config('help.niveles.inscripcion_url') }}" />
+                                    </div>
+                                    <flux:input wire:model="inscripcion_url" placeholder="https://ejemplo.com/inscribete" />
+                                </flux:field>
                             </div>
 
                             <div class="col-span-12 flex space-x-2">

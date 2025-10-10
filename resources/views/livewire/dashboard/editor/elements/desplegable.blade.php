@@ -236,7 +236,10 @@
                                     <!-- Código del programa -->
                                     <div class="col-span-6">
                                         <flux:field>
-                                            <flux:label>Código del programa</flux:label>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Código del programa</flux:label>
+                                                <x-help.tooltip content="{{ config('help.desplegables.codigo_programa') }}" />
+                                            </div>
                                             <flux:input wire:model.live="codigoPrograma" placeholder="Ej: ESP-MKT-001, DIP-GES-2024" />
                                             <flux:text class="text-xs text-gray-500 mt-1">
                                                 Código interno del programa (opcional)
@@ -247,7 +250,10 @@
                                     <!-- Requisitos de ingreso -->
                                     <div class="col-span-12">
                                         <flux:field>
-                                            <flux:label>Requisitos de ingreso</flux:label>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Requisitos de ingreso</flux:label>
+                                                <x-help.tooltip content="{{ config('help.desplegables.requisitos') }}" />
+                                            </div>
                                             <flux:textarea wire:model.live="requisitosIngreso" placeholder="Ej: Título de pregrado, experiencia laboral mínima, etc." rows="3" />
                                             <flux:text class="text-xs text-gray-500 mt-1">
                                                 Describe los requisitos necesarios para ingresar al programa
@@ -258,7 +264,10 @@
                                     <!-- Objetivos del programa -->
                                     <div class="col-span-12">
                                         <flux:field>
-                                            <flux:label>Objetivos del programa</flux:label>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Objetivos del programa</flux:label>
+                                                <x-help.tooltip content="{{ config('help.desplegables.objetivos') }}" />
+                                            </div>
                                             <flux:textarea wire:model.live="objetivosPrograma" placeholder="Ej: Formar profesionales capaces de..." rows="3" />
                                             <flux:text class="text-xs text-gray-500 mt-1">
                                                 Describe los objetivos principales del programa
@@ -269,7 +278,10 @@
                                     <!-- Campo adicional para URL de información -->
                                     <div class="col-span-12">
                                         <flux:field>
-                                            <flux:label>URL de información adicional</flux:label>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>URL de información adicional</flux:label>
+                                                <x-help.tooltip content="{{ config('help.desplegables.info_url') }}" />
+                                            </div>
                                             <flux:input wire:model.live="urlInformacionAdicional" placeholder="https://ejemplo.com/informacion-programa" />
                                             <flux:text class="text-xs text-gray-500 mt-1">
                                                 Enlace a página con información detallada del programa
@@ -456,7 +468,10 @@
                                 <!-- Colores -->
                                 <div class="col-span-4">
                                     <flux:field>
-                                        <flux:label>Color de fondo (hover)</flux:label>
+                                        <div class="flex items-center gap-2">
+                                            <flux:label>Color de fondo (hover)</flux:label>
+                                            <x-help.tooltip content="{{ config('help.desplegables.hover_bg_color') }}" />
+                                        </div>
                                         <div class="flex items-center gap-2">
                                             <input type="color" wire:model.live="hoverBackgroundColor" class="w-8 h-8 rounded border cursor-pointer">
                                             <flux:input wire:model="hoverBackgroundColor" placeholder="#39a900" class="flex-1" />
@@ -467,7 +482,10 @@
 
                                 <div class="col-span-4">
                                     <flux:field>
-                                        <flux:label>Color de texto (hover)</flux:label>
+                                        <div class="flex items-center gap-2">
+                                            <flux:label>Color de texto (hover)</flux:label>
+                                            <x-help.tooltip content="{{ config('help.desplegables.hover_text_color') }}" />
+                                        </div>
                                         <div class="flex items-center gap-2">
                                             <input type="color" wire:model.live="hoverTextColor" class="w-8 h-8 rounded border cursor-pointer">
                                             <flux:input wire:model="hoverTextColor" placeholder="#ffffff" class="flex-1" />
@@ -478,7 +496,10 @@
 
                                 <div class="col-span-4">
                                     <flux:field>
-                                        <flux:label>Color de borde (hover)</flux:label>
+                                        <div class="flex items-center gap-2">
+                                            <flux:label>Color de borde (hover)</flux:label>
+                                            <x-help.tooltip content="{{ config('help.desplegables.hover_border_color') }}" />
+                                        </div>
                                         <div class="flex items-center gap-2">
                                             <input type="color" wire:model.live="hoverBorderColor" class="w-8 h-8 rounded border cursor-pointer">
                                             <flux:input wire:model="hoverBorderColor" placeholder="#39a900" class="flex-1" />

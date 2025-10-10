@@ -64,29 +64,41 @@
                 <flux:heading size="sm">Configuración del componente</flux:heading>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                    <flux:input 
-                        wire:model.live="componentTitle" 
-                        wire:change="updateComponentTitle"
-                        label="Título del componente" 
-                        placeholder="Lista de Reproducción" 
-                    />
+                    <div>
+                        <flux:field>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Título del componente</flux:label>
+                                <x-help.tooltip content="{{ config('help.playlist_videos.component_title') }}" />
+                            </div>
+                            <flux:input 
+                                wire:model.live="componentTitle" 
+                                wire:change="updateComponentTitle"
+                                placeholder="Lista de Reproducción" 
+                            />
+                        </flux:field>
+                    </div>
                     
-                    <flux:field>
-                        <flux:label>Categoría por defecto (opcional)</flux:label>
-                        <flux:select wire:model.live="defaultUserType" wire:change="updateDefaultUserType">
-                            @if(count($availableUserTypes) > 0)
-                                <option value="">Sin categoría por defecto</option>
-                                @foreach($availableUserTypes as $type)
-                                    <option value="{{ $type['value'] }}">{{ $type['label'] }}</option>
-                                @endforeach
-                            @else
-                                <option value="">Sin categoría (las categorías son opcionales)</option>
-                            @endif
-                        </flux:select>
-                        <flux:text class="text-xs text-gray-500">
-                            Las categorías son completamente opcionales. Los videos pueden funcionar sin ninguna categoría.
-                        </flux:text>
-                    </flux:field>
+                    <div>
+                        <flux:field>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Categoría por defecto (opcional)</flux:label>
+                                <x-help.tooltip content="{{ config('help.playlist_videos.default_category') }}" />
+                            </div>
+                            <flux:select wire:model.live="defaultUserType" wire:change="updateDefaultUserType">
+                                @if(count($availableUserTypes) > 0)
+                                    <option value="">Sin categoría por defecto</option>
+                                    @foreach($availableUserTypes as $type)
+                                        <option value="{{ $type['value'] }}">{{ $type['label'] }}</option>
+                                    @endforeach
+                                @else
+                                    <option value="">Sin categoría (las categorías son opcionales)</option>
+                                @endif
+                            </flux:select>
+                            <flux:text class="text-xs text-gray-500">
+                                Las categorías son completamente opcionales. Los videos pueden funcionar sin ninguna categoría.
+                            </flux:text>
+                        </flux:field>
+                    </div>
                     
                     <div x-data="{
                         parentColumns: 12,
@@ -126,14 +138,19 @@
                             $wire.set('colspan', this.currentColspan);
                         }
                      }">
-                        <flux:input 
-                            x-model="currentColspan" 
-                            @change="validateColspan()"
-                            label="Ancho (1-12)" 
-                            type="number" 
-                            min="1" 
-                            x-bind:max="parentColumns" 
-                        />
+                        <flux:field>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Ancho (1-12)</flux:label>
+                                <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+                            </div>
+                            <flux:input 
+                                x-model="currentColspan" 
+                                @change="validateColspan()"
+                                type="number" 
+                                min="1" 
+                                x-bind:max="parentColumns" 
+                            />
+                        </flux:field>
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             Define cuántas columnas ocupa el componente. 
                             <span x-show="parentColumns < 12">
@@ -753,30 +770,41 @@
                 
                 <div class="mt-4 space-y-4 w-full">
                     <div class="w-full">
-                        <flux:input 
-                            wire:model="title" 
-                            label="Título del video" 
-                            placeholder="Ej: Conozca el CMS de Zajuna"
-                            required 
-                            class="w-full"
-                        />
+                        <flux:field>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Título del video</flux:label>
+                                <x-help.tooltip content="{{ config('help.playlist_videos.video_title') }}" />
+                            </div>
+                            <flux:input 
+                                wire:model="title" 
+                                placeholder="Ej: Conozca el CMS de Zajuna"
+                                required 
+                            />
+                        </flux:field>
                         @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
                     
                     <div class="w-full">
-                        <flux:input 
-                            wire:model="url" 
-                            label="URL del video (YouTube)" 
-                            placeholder="https://www.youtube.com/watch?v=..."
-                            required 
-                            class="w-full"
-                        />
+                        <flux:field>
+                            <div class="flex items-center gap-2">
+                                <flux:label>URL del video (YouTube)</flux:label>
+                                <x-help.tooltip content="{{ config('help.playlist_videos.video_url') }}" />
+                            </div>
+                            <flux:input 
+                                wire:model="url" 
+                                placeholder="https://www.youtube.com/watch?v=..."
+                                required 
+                            />
+                        </flux:field>
                         @error('url') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
                     
                     <div class="w-full">
                         <flux:field>
-                            <flux:label>Descripción del video</flux:label>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Descripción del video</flux:label>
+                                <x-help.tooltip content="{{ config('help.playlist_videos.video_description') }}" />
+                            </div>
                             <flux:textarea 
                                 wire:model="description" 
                                 placeholder="Descripción breve del contenido del video..."
@@ -791,7 +819,10 @@
                     @if(count($availableUserTypes) > 0)
                         <div class="w-full">
                             <flux:field>
-                                <flux:label>Categoría (opcional)</flux:label>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Categoría (opcional)</flux:label>
+                                    <x-help.tooltip content="{{ config('help.playlist_videos.video_category') }}" />
+                                </div>
                                 <flux:select wire:model="userType" class="w-full">
                                     <option value="">Sin categoría</option>
                                     @foreach($availableUserTypes as $type)

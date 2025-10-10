@@ -108,13 +108,17 @@
                  }">
                 <flux:heading size="sm">Configuración del bloque</flux:heading>
                 <div class="mt-4">
-                    <flux:input 
-                        x-model="currentColspan" 
-                        @change="validateColspan()"
-                        label="Ancho (1-12)" 
-                        type="number" 
-                        min="1" 
-                        x-bind:max="parentColumns" />
+                    <div class="flex items-center gap-2">
+                        <flux:input 
+                            x-model="currentColspan" 
+                            @change="validateColspan()"
+                            label="Ancho (1-12)" 
+                            type="number" 
+                            min="1" 
+                            x-bind:max="parentColumns" 
+                            class="flex-1" />
+                        <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+                    </div>
                     <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         Define cuántas columnas ocupa el componente. 
                         <span x-show="parentColumns < 12">
@@ -200,7 +204,10 @@
                     
                     <div class="flex flex-col gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Imagen del manual</label>
+                            <div class="flex items-center gap-2 mb-2">
+                                <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Imagen del manual</label>
+                                <x-help.tooltip content="{{ config('help.manuales_usuario.tab_image') }}" />
+                            </div>
                             <div class="flex space-x-2">
                                 <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -232,7 +239,10 @@
                         </div>
                         
                         <div>
-                            <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Archivo PDF</label>
+                            <div class="flex items-center gap-2 mb-2">
+                                <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Archivo PDF</label>
+                                <x-help.tooltip content="{{ config('help.manuales_usuario.tab_pdf') }}" />
+                            </div>
                             <div class="flex space-x-2">
                                 <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">

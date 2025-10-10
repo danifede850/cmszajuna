@@ -126,9 +126,12 @@
                             <!-- Personalización de colores -->
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                        Color del título
-                                    </label>
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                            Color del título
+                                        </label>
+                                        <x-help.tooltip content="{{ config('help.campesena_desplegable.title_background_color') }}" />
+                                    </div>
                                     <input 
                                         type="color" 
                                         wire:model.live="titleBackgroundColor"
@@ -141,9 +144,12 @@
                                 </div>
                                 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                        Color de fondo
-                                    </label>
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                            Color de fondo
+                                        </label>
+                                        <x-help.tooltip content="{{ config('help.campesena_desplegable.icon_background_color') }}" />
+                                    </div>
                                     <input 
                                         type="color" 
                                         wire:model.live="iconBackgroundColor"
@@ -156,9 +162,12 @@
                                 </div>
                                 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                        Color de la barra
-                                    </label>
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                            Color de la barra
+                                        </label>
+                                        <x-help.tooltip content="{{ config('help.campesena_desplegable.bar_background_color') }}" />
+                                    </div>
                                     <input 
                                         type="color" 
                                         wire:model.live="barBackgroundColor"
@@ -180,11 +189,16 @@
                         <div class="mt-4 space-y-3">
                             
                             <div class="grid grid-cols-1 gap-3">
-                                <flux:input 
-                                    wire:model="newDesplegableTitle" 
-                                    label="Título del desplegable" 
-                                    placeholder="Ej: Ambiental"
-                                />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Título del desplegable</flux:label>
+                                        <x-help.tooltip content="{{ config('help.campesena_desplegable.desplegable_title') }}" />
+                                    </div>
+                                    <flux:input 
+                                        wire:model="newDesplegableTitle" 
+                                        placeholder="Ej: Ambiental"
+                                    />
+                                </flux:field>
                                 @error('newDesplegableTitle') 
                                     <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                                 @enderror
@@ -248,6 +262,7 @@
                                         <div class="flex flex-col space-y-1">
                                             <button wire:click="moveDesplegableUp({{ $desplegableIndex }})" 
                                                     class="text-zinc-500 hover:text-zinc-700 p-1" 
+                                                    title="Mover arriba"
                                                     @if($desplegableIndex === 0) disabled @endif>
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
@@ -256,6 +271,7 @@
                                             
                                             <button wire:click="moveDesplegableDown({{ $desplegableIndex }})" 
                                                     class="text-zinc-500 hover:text-zinc-700 p-1" 
+                                                    title="Mover abajo"
                                                     @if($desplegableIndex === count($desplegables) - 1) disabled @endif>
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -272,13 +288,17 @@
                                                 </svg>
                                             </button>
                                             
-                                            <button wire:click="editDesplegable({{ $desplegableIndex }})" class="text-blue-600 hover:text-blue-800 p-1">
+                                            <button wire:click="editDesplegable({{ $desplegableIndex }})" 
+                                                    class="text-blue-600 hover:text-blue-800 p-1"
+                                                    title="Editar desplegable">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                 </svg>
                                             </button>
                                             
-                                            <button wire:click="removeDesplegable({{ $desplegableIndex }})" class="text-red-600 hover:text-red-800 p-1">
+                                            <button wire:click="removeDesplegable({{ $desplegableIndex }})" 
+                                                    class="text-red-600 hover:text-red-800 p-1"
+                                                    title="Eliminar desplegable">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                 </svg>
@@ -296,10 +316,15 @@
                             <flux:heading size="sm">Editando desplegable</flux:heading>
                             
                             <div class="grid grid-cols-1 gap-3 mt-4">
-                                <flux:input 
-                                    wire:model="editDesplegableTitle" 
-                                    label="Título del desplegable"
-                                />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Título del desplegable</flux:label>
+                                        <x-help.tooltip content="{{ config('help.campesena_desplegable.desplegable_title') }}" />
+                                    </div>
+                                    <flux:input 
+                                        wire:model="editDesplegableTitle"
+                                    />
+                                </flux:field>
                                 @error('editDesplegableTitle') 
                                     <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                                 @enderror
@@ -356,36 +381,61 @@
                                 <flux:heading size="xs">Añadir nuevo elemento</flux:heading>
                                 
                                 <div class="grid grid-cols-1 gap-3">
-                                    <flux:input 
-                                        wire:model="newElementName" 
-                                        label="Nombre del elemento" 
-                                        placeholder="Ej: Medición de la huella hídrica"
-                                    />
+                                    <flux:field>
+                                        <div class="flex items-center gap-2">
+                                            <flux:label>Nombre del elemento</flux:label>
+                                            <x-help.tooltip content="{{ config('help.campesena_desplegable.element_name') }}" />
+                                        </div>
+                                        <flux:input 
+                                            wire:model="newElementName" 
+                                            placeholder="Ej: Medición de la huella hídrica"
+                                        />
+                                    </flux:field>
                                     @error('newElementName') 
                                         <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                                     @enderror
                                     
                                     <div class="grid grid-cols-2 gap-2">
-                                        <flux:input 
-                                            wire:model="newElementInfoPrograma" 
-                                            label="Info. Programa (URL)" 
-                                            placeholder="https://..."
-                                        />
-                                        <flux:input 
-                                            wire:model="newElementVerVideo" 
-                                            label="Ver Video (URL)" 
-                                            placeholder="https://..."
-                                        />
-                                        <flux:input 
-                                            wire:model="newElementDescargarApp" 
-                                            label="Descargar APP (URL)" 
-                                            placeholder="https://..."
-                                        />
-                                        <flux:input 
-                                            wire:model="newElementCartilla" 
-                                            label="Cartilla (URL)" 
-                                            placeholder="https://..."
-                                        />
+                                        <flux:field>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Info. Programa (URL)</flux:label>
+                                                <x-help.tooltip content="{{ config('help.campesena_desplegable.info_programa_url') }}" />
+                                            </div>
+                                            <flux:input 
+                                                wire:model="newElementInfoPrograma" 
+                                                placeholder="https://..."
+                                            />
+                                        </flux:field>
+                                        <flux:field>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Ver Video (URL)</flux:label>
+                                                <x-help.tooltip content="{{ config('help.campesena_desplegable.ver_video_url') }}" />
+                                            </div>
+                                            <flux:input 
+                                                wire:model="newElementVerVideo" 
+                                                placeholder="https://..."
+                                            />
+                                        </flux:field>
+                                        <flux:field>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Descargar APP (URL)</flux:label>
+                                                <x-help.tooltip content="{{ config('help.campesena_desplegable.descargar_app_url') }}" />
+                                            </div>
+                                            <flux:input 
+                                                wire:model="newElementDescargarApp" 
+                                                placeholder="https://..."
+                                            />
+                                        </flux:field>
+                                        <flux:field>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Cartilla (URL)</flux:label>
+                                                <x-help.tooltip content="{{ config('help.campesena_desplegable.cartilla_url') }}" />
+                                            </div>
+                                            <flux:input 
+                                                wire:model="newElementCartilla" 
+                                                placeholder="https://..."
+                                            />
+                                        </flux:field>
                                     </div>
                                     
                                     <flux:button wire:click="addElement" variant="primary" class="w-full">
@@ -426,6 +476,7 @@
                                             <div class="flex flex-col space-y-1">
                                                 <button wire:click="moveElementUp({{ $elementIndex }})" 
                                                         class="text-zinc-500 hover:text-zinc-700 p-1" 
+                                                        title="Mover arriba"
                                                         @if($elementIndex === 0) disabled @endif>
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
@@ -434,6 +485,7 @@
                                                 
                                                 <button wire:click="moveElementDown({{ $elementIndex }})" 
                                                         class="text-zinc-500 hover:text-zinc-700 p-1" 
+                                                        title="Mover abajo"
                                                         @if($elementIndex === count($desplegables[$selectedDesplegableIndex]['elements']) - 1) disabled @endif>
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -442,13 +494,17 @@
                                             </div>
                                             
                                             <div class="flex space-x-1">
-                                                <button wire:click="editElement({{ $elementIndex }})" class="text-blue-600 hover:text-blue-800 p-1">
+                                                <button wire:click="editElement({{ $elementIndex }})" 
+                                                        class="text-blue-600 hover:text-blue-800 p-1"
+                                                        title="Editar elemento">
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                     </svg>
                                                 </button>
                                                 
-                                                <button wire:click="removeElement({{ $elementIndex }})" class="text-red-600 hover:text-red-800 p-1">
+                                                <button wire:click="removeElement({{ $elementIndex }})" 
+                                                        class="text-red-600 hover:text-red-800 p-1"
+                                                        title="Eliminar elemento">
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                     </svg>
@@ -465,31 +521,56 @@
                                     <flux:heading size="sm">Editando elemento</flux:heading>
                                     
                                     <div class="grid grid-cols-1 gap-3 mt-4">
-                                        <flux:input 
-                                            wire:model="editElementName" 
-                                            label="Nombre del elemento"
-                                        />
+                                        <flux:field>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Nombre del elemento</flux:label>
+                                                <x-help.tooltip content="{{ config('help.campesena_desplegable.element_name') }}" />
+                                            </div>
+                                            <flux:input 
+                                                wire:model="editElementName"
+                                            />
+                                        </flux:field>
                                         @error('editElementName') 
                                             <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                                         @enderror
                                         
                                         <div class="grid grid-cols-2 gap-2">
-                                            <flux:input 
-                                                wire:model="editElementInfoPrograma" 
-                                                label="Info. Programa (URL)"
-                                            />
-                                            <flux:input 
-                                                wire:model="editElementVerVideo" 
-                                                label="Ver Video (URL)"
-                                            />
-                                            <flux:input 
-                                                wire:model="editElementDescargarApp" 
-                                                label="Descargar APP (URL)"
-                                            />
-                                            <flux:input 
-                                                wire:model="editElementCartilla" 
-                                                label="Cartilla (URL)"
-                                            />
+                                            <flux:field>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Info. Programa (URL)</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.campesena_desplegable.info_programa_url') }}" />
+                                                </div>
+                                                <flux:input 
+                                                    wire:model="editElementInfoPrograma"
+                                                />
+                                            </flux:field>
+                                            <flux:field>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Ver Video (URL)</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.campesena_desplegable.ver_video_url') }}" />
+                                                </div>
+                                                <flux:input 
+                                                    wire:model="editElementVerVideo"
+                                                />
+                                            </flux:field>
+                                            <flux:field>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Descargar APP (URL)</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.campesena_desplegable.descargar_app_url') }}" />
+                                                </div>
+                                                <flux:input 
+                                                    wire:model="editElementDescargarApp"
+                                                />
+                                            </flux:field>
+                                            <flux:field>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Cartilla (URL)</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.campesena_desplegable.cartilla_url') }}" />
+                                                </div>
+                                                <flux:input 
+                                                    wire:model="editElementCartilla"
+                                                />
+                                            </flux:field>
                                         </div>
                                         
                                         <div class="flex space-x-2">
@@ -546,14 +627,19 @@
                             $wire.set('colspan', this.currentColspan);
                         }
                      }">
-                        <flux:input 
-                            x-model="currentColspan" 
-                            @change="validateColspan()"
-                            label="Ancho (1-12)" 
-                            type="number" 
-                            min="1" 
-                            x-bind:max="parentColumns" 
-                        />
+                        <flux:field>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Ancho (1-12)</flux:label>
+                                <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+                            </div>
+                            <flux:input 
+                                x-model="currentColspan" 
+                                @change="validateColspan()"
+                                type="number" 
+                                min="1" 
+                                x-bind:max="parentColumns" 
+                            />
+                        </flux:field>
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             Define cuántas columnas ocupa el componente. 
                             <span x-show="parentColumns < 12">
