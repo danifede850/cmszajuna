@@ -52,7 +52,7 @@
             <!-- Columna derecha: Lista de episodios -->
             <div>
                 @if($showEpisodes && !empty($episodes))
-                    <div class="space-y-2" style="scrollbar-width: thin; scrollbar-color: #10b981 #f3f4f6; overflow-y: auto; max-height: 300px;">
+                    <div class="space-y-2 p-2" style=" scrollbar-width: thin; scrollbar-color: #10b981 #f3f4f6; overflow-y: auto; max-height: 300px;">
                         @foreach($episodes as $index => $episode)
                             <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-all cursor-pointer relative {{ ($currentVideo === $this->getYouTubeEmbedUrl($episode['url'] ?? '')) ? 'ring-2 ring-green-500 bg-green-50 dark:bg-green-900/20' : '' }} {{ isset($episode['isMain']) && $episode['isMain'] ? 'border-blue-300 dark:border-blue-600' : '' }}"
                                  wire:click="selectEpisode({{ $index }})"
@@ -240,7 +240,7 @@
                                             Acepta URLs de YouTube en formato: youtube.com/watch?v=ID, youtu.be/ID o youtube.com/embed/ID
                                         </flux:text>
                                     </flux:field>
-                                    <x-help.tooltip content="{{ config('help.sena-tv.src') }}" color="green" />
+                                    <x-help.tooltip content="{{ config('help.sena-tv.src') }}" />
                                 </div>
                                 @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
@@ -383,7 +383,10 @@
                                     <div class="flex items-start justify-between mb-3">
                                         <div class="flex-1">
                                             <flux:field>
-                                                <flux:label class="text-sm">Título del episodio</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label class="text-sm">Título del episodio</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.sena-tv.episode_title') }}" />
+                                                </div>
                                                 <flux:input 
                                                     wire:model.live="episodes.{{ $index }}.title" 
                                                     wire:change="updateContent"
@@ -406,7 +409,10 @@
                                     <div class="grid grid-cols-12 gap-3">
                                         <div class="col-span-12">
                                             <flux:field>
-                                                <flux:label class="text-sm">Descripción</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label class="text-sm">Descripción</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.sena-tv.episode_description') }}" />
+                                                </div>
                                                 <flux:textarea 
                                                     wire:model.live="episodes.{{ $index }}.description" 
                                                     wire:change="updateContent"
@@ -418,7 +424,10 @@
                                         
                                         <div class="col-span-6">
                                             <flux:field>
-                                                <flux:label class="text-sm">URL del episodio</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label class="text-sm">URL del episodio</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.sena-tv.episode_url') }}" />
+                                                </div>
                                                 <flux:input 
                                                     wire:model.live="episodes.{{ $index }}.url" 
                                                     wire:change="updateContent"
@@ -429,7 +438,10 @@
                                         
                                         <div class="col-span-3">
                                             <flux:field>
-                                                <flux:label class="text-sm">Duración</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label class="text-sm">Duración</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.sena-tv.episode_duration') }}" />
+                                                </div>
                                                 <flux:input 
                                                     wire:model.blur="episodes.{{ $index }}.duration" 
                                                     wire:change="updateContent"
@@ -440,7 +452,10 @@
                                         
                                         <div class="col-span-3">
                                             <flux:field>
-                                                <flux:label class="text-sm">Fecha</flux:label>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label class="text-sm">Fecha</flux:label>
+                                                    <x-help.tooltip content="{{ config('help.sena-tv.episode_date') }}" />
+                                                </div>
                                                 <flux:input 
                                                     wire:model.blur="episodes.{{ $index }}.date" 
                                                     wire:change="updateContent"

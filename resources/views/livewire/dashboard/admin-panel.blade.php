@@ -185,7 +185,7 @@
                 </div>
                 <div class="p-3 grid grid-cols-2 gap-3">
                     <flux:button 
-                        class="flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition"
+                        class="flex items-center gap-3 pr-[17px] p-3 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition"
                         href="{{ route('dashboard.editor') }}" 
                         wire:navigate>
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -194,7 +194,7 @@
                         <span>Editar Páginas</span>
                     </flux:button>
                     <flux:button 
-                        class="flex items-center gap-3 p-3 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition"
+                        class="flex items-center gap-3 pr-[17px] p-3 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition"
                         href="{{ route('dashboard.navbar') }}" 
                         wire:navigate>
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -203,7 +203,7 @@
                         <span>Gestionar Navegación</span>
                     </flux:button>
                     <flux:button 
-                        class="flex items-center gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/30 transition col-span-2"
+                        class="flex items-center gap-3 pr-[17px] p-3 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/30 transition col-span-2"
                         href="{{ route('dashboard.file-manager') }}" 
                         wire:navigate>
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

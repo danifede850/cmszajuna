@@ -22,7 +22,7 @@
 
     <!-- Modal de edición -->
     <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[1000px] max-h-[90vh]">
-        <div class="space-y-6  max-h-[80vh] p-1 " style="overflow-y: auto;" wire:key="separator-edit-{{ $content['id'] }}">
+        <div class="space-y-6 pr-4" style="overflow-y: auto;" wire:key="separator-edit-{{ $content['id'] }}">
             <div class="flex items-center justify-between">
             <div>
                 <flux:heading size="lg">Editar Separador</flux:heading>
@@ -30,7 +30,7 @@
                 </div>
                 
                 <!-- Botón de guardar prominente -->
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 pr-[17px]">
                     @if($hasChanges)
                         <div class="text-sm text-blue-600 dark:text-blue-400 flex items-center">
                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -55,14 +55,14 @@
                 <div class="mt-4 space-y-4">
                     <div class="flex items-center gap-2">
                         <flux:input wire:model.live="text" label="Texto del separador" placeholder="Separador" class="flex-1" />
-                        <x-help-tooltip content="{{ config('help.separators.text') }}" />
+                        <x-help.tooltip content="{{ config('help.separators.text') }}" />
                     </div>
                     
                     <div>
                         <flux:field>
                             <div class="flex items-center gap-2">
                                 <flux:label>Alineación del texto</flux:label>
-                                <x-help-tooltip content="{{ config('help.separators.text_align') }}" />
+                                <x-help.tooltip content="{{ config('help.separators.text_align') }}" />
                             </div>
                             <flux:select wire:model.live="textAlign" placeholder="Selecciona la alineación">
                                 <option value="left">Izquierda</option>
@@ -80,7 +80,10 @@
                 
                 <!-- Control para mostrar/ocultar icono -->
                 <div class="mt-4 mb-4">
-                    <flux:checkbox wire:model.live="showIcon" label="Mostrar icono en el separador" />
+                    <div class="flex items-center gap-2">
+                        <flux:checkbox wire:model.live="showIcon" label="Mostrar icono en el separador" />
+                        <x-help.tooltip content="{{ config('help.separators.show_icon') }}" />
+                    </div>
                     <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         Desactiva esta opción si quieres un separador solo con texto
                     </flux:text>
@@ -90,7 +93,7 @@
                 <div class="mt-4">
                     @if(!empty($selectedZajunaIcon))
                         <div class="mt-2 mb-3">
-                            <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
+                            <div class="flex items-center gap-3 pr-[17px] p-3 bg-white dark:bg-zinc-900 border rounded-lg">
                                 <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #39a900;">
                                     <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                                 </div>
@@ -105,7 +108,7 @@
                         </div>
                     @elseif(!empty($separatorIcon))
                         <div class="mt-2 mb-3">
-                            <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
+                            <div class="flex items-center gap-3 pr-[17px] p-3 bg-white dark:bg-zinc-900 border rounded-lg">
                                 <div class="w-10 h-10 bg-[#04324d] rounded-full flex items-center justify-center">
                                     <img src="{{ $separatorIcon }}" alt="Icono actual" class="w-6 h-6 object-contain">
                                 </div>
@@ -229,13 +232,17 @@
                  }">
                 <flux:heading size="sm">Configuración del layout</flux:heading>
                 <div class="mt-4">
-                    <flux:input 
-                        x-model="currentColspan" 
-                        @change="validateColspan()"
-                        label="Ancho (1-12)" 
-                        type="number" 
-                        min="1" 
-                        x-bind:max="parentColumns" />
+                    <div class="flex items-center gap-2">
+                        <flux:input 
+                            x-model="currentColspan" 
+                            @change="validateColspan()"
+                            label="Ancho (1-12)" 
+                            type="number" 
+                            min="1" 
+                            x-bind:max="parentColumns" 
+                            class="flex-1" />
+                        <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+                    </div>
                     <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         Define cuántas columnas ocupa el componente. 
                         <span x-show="parentColumns < 12">
@@ -375,7 +382,7 @@
                     
                     @if($selectedZajunaIcon)
                         <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-3 pr-[17px]">
                                 <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #39a900;">
                                     <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                                 </div>
@@ -409,7 +416,7 @@
                     Restaurar valores
                 </flux:button>
                 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 pr-[17px]">
                     @if($hasChanges)
                         <span class="text-sm text-amber-600 dark:text-amber-400">
                             ⚠️ Tienes cambios sin guardar

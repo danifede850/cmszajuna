@@ -150,12 +150,18 @@
                         @endif
                         
                         <div class="col-span-12 md:col-span-6">
-                            <flux:input wire:model="alt" label="Texto alternativo" placeholder="Descripción de la imagen" />
+                            <div class="flex items-center gap-2">
+                                <flux:input wire:model="alt" label="Texto alternativo" placeholder="Descripción de la imagen" class="flex-1" />
+                                <x-help.tooltip content="{{ config('help.images.alt') }}" />
+                            </div>
                             @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                         
                         <div class="col-span-12 md:col-span-6">
-                            <flux:input wire:model="redirect" label="URL de redirección" placeholder="https://ejemplo.com" />
+                            <div class="flex items-center gap-2">
+                                <flux:input wire:model="redirect" label="URL de redirección" placeholder="https://ejemplo.com" class="flex-1" />
+                                <x-help.tooltip content="{{ config('help.images.redirect') }}" />
+                            </div>
                             @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
 
@@ -297,11 +303,17 @@
                             @endif
                                 
                             <div class="col-span-12 md:col-span-6">
-                                <flux:input wire:model="alt" label="Texto alternativo" />
+                                <div class="flex items-center gap-2">
+                                    <flux:input wire:model="alt" label="Texto alternativo" class="flex-1" />
+                                    <x-help.tooltip content="{{ config('help.images.alt') }}" />
+                                </div>
                             </div>
                                 
                             <div class="col-span-12 md:col-span-6">
-                                <flux:input wire:model="redirect" label="URL de redirección" />
+                                <div class="flex items-center gap-2">
+                                    <flux:input wire:model="redirect" label="URL de redirección" class="flex-1" />
+                                    <x-help.tooltip content="{{ config('help.images.redirect') }}" />
+                                </div>
                             </div>
 
                             <div class="col-span-12 flex space-x-2">

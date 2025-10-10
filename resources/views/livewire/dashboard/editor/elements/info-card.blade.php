@@ -92,7 +92,7 @@
                                 <flux:label>Número</flux:label>
                                 <flux:input wire:model="number" placeholder="1" maxlength="3" />
                             </flux:field>
-                            <x-help.tooltip content="{{ config('help.info_cards.number') }}" color="purple" :bounce="true" />
+                            <x-help.tooltip content="{{ config('help.info_cards.number') }}" />
                         </div>
                         @error('number') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
@@ -104,7 +104,7 @@
                             
                             <!-- Vista previa del ícono seleccionado -->
                             @if($selectedZajunaIcon)
-                                <div class="flex items-center gap-3 mt-3">
+                                <div class="flex items-center gap-3 pr-[17px] mt-3">
                                     <div class="flex-shrink-0">
                                         <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
                                             <i class="{{ $selectedZajunaIcon }} text-white" 
@@ -136,12 +136,24 @@
 
                     
                     <div class="col-span-12">
-                        <flux:input wire:model="title" label="Título" placeholder="Material de apoyo" />
+                        <flux:field>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Título</flux:label>
+                                <x-help.tooltip content="{{ config('help.info_cards.title') }}" />
+                            </div>
+                            <flux:input wire:model="title" placeholder="Material de apoyo" />
+                        </flux:field>
                         @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
                     
                     <div class="col-span-12">
-                        <flux:textarea wire:model="description" label="Descripción" placeholder="Descripción del elemento..." rows="3" />
+                        <flux:field>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Descripción</flux:label>
+                                <x-help.tooltip content="{{ config('help.info_cards.description') }}" />
+                            </div>
+                            <flux:textarea wire:model="description" placeholder="Descripción del elemento..." rows="3" />
+                        </flux:field>
                         @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
 

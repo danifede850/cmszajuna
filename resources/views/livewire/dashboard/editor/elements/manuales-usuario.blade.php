@@ -146,7 +146,7 @@
                     <div class="mt-4 space-y-3">
                         @foreach ($content['tabs'] as $index => $tab)
                             <div class="flex items-center justify-between p-3 bg-white dark:bg-zinc-700 rounded-lg border">
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-3 pr-[17px]">
                                     @if (isset($tab['img']) && $tab['img'])
                                         <img src="{{ $tab['img'] }}" alt="{{ $tab['label'] ?? 'Manual' }}" class="w-12 h-12 object-cover rounded">
                                     @else

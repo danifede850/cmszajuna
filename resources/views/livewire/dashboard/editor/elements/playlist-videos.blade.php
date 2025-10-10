@@ -583,7 +583,7 @@
                             <div class="bg-white dark:bg-zinc-700 rounded-lg border overflow-hidden">
                                 <!-- Header con título y badge -->
                                 <div class="flex items-start justify-between p-3 border-b border-gray-100 dark:border-zinc-600">
-                                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                                    <div class="flex items-center gap-3 pr-[17px] flex-1 min-w-0">
                                         <!-- Miniatura -->
                                         <div class="w-16 h-12 bg-gray-200 rounded overflow-hidden flex-shrink-0">
                                             @php
@@ -822,7 +822,7 @@
                     @if($url && $this->getThumbnail($url))
                         <div class="p-3 bg-white dark:bg-zinc-900 rounded border">
                             <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Vista previa:</p>
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-3 pr-[17px]">
                                 <img src="{{ $this->getThumbnail($url) }}" alt="Preview" class="w-20 h-12 object-cover rounded">
                                 <div>
                                     <p class="text-sm font-medium">{{ $title ?: 'Título del video' }}</p>

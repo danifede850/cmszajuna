@@ -117,7 +117,7 @@
                                 <flux:label>Descripción</flux:label>
                                 <flux:textarea wire:model="description" placeholder="Descripción del contenido..." rows="3" />
                             </flux:field>
-                            <x-help.tooltip content="{{ config('help.cards.description') }}" color="emerald" />
+                            <x-help.tooltip content="{{ config('help.cards.description') }}" />
                         </div>
                         @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
@@ -166,38 +166,47 @@
                     
                     <!-- Peso del texto -->
                     <div class="col-span-6">
-                        <flux:field>
-                            <flux:label>Peso del texto</flux:label>
-                            <flux:select wire:model="textWeight">
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Peso del texto</flux:label>
+                                <flux:select wire:model="textWeight">
                                 <option value="normal">Normal</option>
                                 <option value="medium">Medio</option>
                                 <option value="semibold">Semi-negrilla</option>
                                 <option value="bold">Negrilla</option>
                             </flux:select>
-                        </flux:field>
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.cards.text_weight') }}" />
+                        </div>
                     </div>
                     
                     <!-- Estilo del texto -->
                     <div class="col-span-6">
-                        <flux:field>
-                            <flux:label>Estilo</flux:label>
-                            <flux:select wire:model="textStyle">
-                                <option value="normal">Normal</option>
-                                <option value="italic">Cursiva</option>
-                            </flux:select>
-                        </flux:field>
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Estilo</flux:label>
+                                <flux:select wire:model="textStyle">
+                                    <option value="normal">Normal</option>
+                                    <option value="italic">Cursiva</option>
+                                </flux:select>
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.cards.text_style') }}" />
+                        </div>
                     </div>
                     
                     <!-- Color del texto -->
                     <div class="col-span-12">
-                        <flux:field>
-                            <flux:label>Color del texto</flux:label>
-                            <div class="flex items-center space-x-3">
-                                <flux:input type="color" wire:model="textColor" class="w-16 h-10" />
-                                <flux:input wire:model="textColor" placeholder="#374151" class="flex-grow" />
-                            </div>
-                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">Selecciona un color o introduce un código hexadecimal</flux:text>
-                        </flux:field>
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Color del texto</flux:label>
+                                <div class="flex items-center space-x-3">
+                                    <flux:input type="color" wire:model="textColor" class="w-16 h-10" />
+                                    <flux:input wire:model="textColor" placeholder="#374151" class="flex-grow" />
+                                </div>
+                                <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">Selecciona un color o introduce un código hexadecimal</flux:text>
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.cards.text_color') }}" />
+                        </div>
                     </div>
                 </div>
                 
@@ -290,27 +299,33 @@
                 
                 <div class="grid grid-cols-12 gap-4 mt-4">
                     <div class="col-span-6">
-                        <flux:field>
-                            <flux:label>Altura de imagen</flux:label>
-                            <flux:select wire:model="imageHeight">
-                                <option value="auto">Automática</option>
-                                <option value="small">Pequeña (8rem)</option>
-                                <option value="medium">Mediana (12rem)</option>
-                                <option value="large">Grande (16rem)</option>
-                                <option value="full">Extra grande (24rem)</option>
-                            </flux:select>
-                        </flux:field>
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Altura de imagen</flux:label>
+                                <flux:select wire:model="imageHeight">
+                                    <option value="auto">Automática</option>
+                                    <option value="small">Pequeña (8rem)</option>
+                                    <option value="medium">Mediana (12rem)</option>
+                                    <option value="large">Grande (16rem)</option>
+                                    <option value="full">Extra grande (24rem)</option>
+                                </flux:select>
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.cards.image_height') }}" />
+                        </div>
                     </div>
                     
                     <div class="col-span-6">
-                        <flux:field>
-                            <flux:label>Ajuste de imagen</flux:label>
-                            <flux:select wire:model="imageObjectFit">
-                                <option value="contain">Contener (mantener proporción)</option>
-                                <option value="cover">Cubrir (llenar espacio)</option>
-                                <option value="fill">Rellenar (estirar)</option>
-                            </flux:select>
-                        </flux:field>
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Ajuste de imagen</flux:label>
+                                <flux:select wire:model="imageObjectFit">
+                                    <option value="contain">Contener (mantener proporción)</option>
+                                    <option value="cover">Cubrir (llenar espacio)</option>
+                                    <option value="fill">Rellenar (estirar)</option>
+                                </flux:select>
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.cards.image_object_fit') }}" />
+                        </div>
                     </div>
                     
                     <div class="col-span-12">

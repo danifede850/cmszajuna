@@ -219,12 +219,17 @@
                     <div class="mt-4 space-y-4">
                         <!-- Título del video -->
                         <div>
-                            <flux:input 
-                                wire:model="{{ $editingVideoIndex !== null ? 'editVideoTitle' : 'newVideoTitle' }}" 
-                                label="Título del video" 
-                                placeholder="Ej: Video promocional del curso" 
-                                required
-                            />
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Título del video</flux:label>
+                                    <x-help.tooltip content="{{ config('help.video.title') }}" />
+                                </div>
+                                <flux:input 
+                                    wire:model="{{ $editingVideoIndex !== null ? 'editVideoTitle' : 'newVideoTitle' }}" 
+                                    placeholder="Ej: Video promocional del curso" 
+                                    required
+                                />
+                            </flux:field>
                             @error($editingVideoIndex !== null ? 'editVideoTitle' : 'newVideoTitle') 
                                 <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                             @enderror
@@ -232,12 +237,17 @@
 
                         <!-- Texto alternativo para accesibilidad -->
                         <div>
-                            <flux:textarea 
-                                wire:model="{{ $editingVideoIndex !== null ? 'editVideoAltText' : 'newVideoAltText' }}" 
-                                label="Texto alternativo (accesibilidad)" 
-                                placeholder="Describe brevemente el contenido del video para usuarios con discapacidad visual..."
-                                rows="3"
-                            />
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Texto alternativo (accesibilidad)</flux:label>
+                                    <x-help.tooltip content="{{ config('help.video.altText') }}" />
+                                </div>
+                                <flux:textarea 
+                                    wire:model="{{ $editingVideoIndex !== null ? 'editVideoAltText' : 'newVideoAltText' }}" 
+                                    placeholder="Describe brevemente el contenido del video para usuarios con discapacidad visual..."
+                                    rows="3"
+                                />
+                            </flux:field>
                             <div class="mt-1">
                                 <p class="text-xs text-gray-500 dark:text-zinc-400">
                                     <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -357,7 +367,7 @@
                                 <div>
                                     <div class="flex items-center gap-2 mb-3">
                                         <flux:checkbox wire:model.live="useCustomSize" label="Usar tamaño personalizado" />
-                                        <x-help-tooltip content="Activa esta opción para definir un tamaño específico para el video" />
+                                        <x-help.tooltip content="Activa esta opción para definir un tamaño específico para el video" />
                                     </div>
                                     
                                     @if($useCustomSize)
@@ -420,7 +430,10 @@
                                 <!-- Color de fondo -->
                                 <div>
                                     <flux:field>
-                                        <flux:label>Color de fondo</flux:label>
+                                        <div class="flex items-center gap-2">
+                                            <flux:label>Color de fondo</flux:label>
+                                            <x-help.tooltip content="{{ config('help.video.backgroundColor') }}" />
+                                        </div>
                                         <div class="flex items-center gap-2">
                                             <flux:input 
                                                 wire:model.live="backgroundColor" 
@@ -441,18 +454,21 @@
                                 <div class="space-y-3">
                                     <div class="flex items-center gap-2">
                                         <flux:checkbox wire:model.live="showTitle" label="Mostrar título" />
-                                        <x-help-tooltip content="Activa esta opción para mostrar el título del video" />
+                                        <x-help.tooltip content="Activa esta opción para mostrar el título del video" />
                                     </div>
                                     
                                     @if($showTitle)
                                         <div>
-                                            <flux:field>
-                                                <flux:label>Posición del título</flux:label>
-                                                <flux:select wire:model.live="titlePosition">
-                                                    <option value="top">Encima del video</option>
-                                                    <option value="bottom">Debajo del video</option>
-                                                </flux:select>
-                                            </flux:field>
+                                            <div class="flex items-center gap-2">
+                                                <flux:field class="flex-1">
+                                                    <flux:label>Posición del título</flux:label>
+                                                    <flux:select wire:model.live="titlePosition">
+                                                        <option value="top">Encima del video</option>
+                                                        <option value="bottom">Debajo del video</option>
+                                                    </flux:select>
+                                                </flux:field>
+                                                <x-help.tooltip content="{{ config('help.video.titlePosition') }}" />
+                                            </div>
                                         </div>
                                     @endif
                                 </div>
@@ -461,7 +477,7 @@
                                 <div class="space-y-3">
                                     <div class="flex items-center gap-2">
                                         <flux:checkbox wire:model.live="autoplay" label="Reproducción automática" />
-                                        <x-help-tooltip content="Activa esta opción para que el video se reproduzca automáticamente al cargar. Nota: algunos navegadores bloquean la reproducción automática." />
+                                        <x-help.tooltip content="Activa esta opción para que el video se reproduzca automáticamente al cargar. Nota: algunos navegadores bloquean la reproducción automática." />
                                     </div>
                                     
                                     @if($autoplay)
@@ -522,7 +538,10 @@
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Configuración del bloque</flux:heading>
                     <div class="mt-4">
-                        <flux:input wire:model="colspan" label="Ancho del componente (1-12)" type="number" min="1" max="12" />
+                        <div class="flex items-center gap-2">
+                            <flux:input wire:model="colspan" label="Ancho del componente (1-12)" type="number" min="1" max="12" class="flex-1" />
+                            <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+                        </div>
                         @error('colspan') 
                             <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                         @enderror

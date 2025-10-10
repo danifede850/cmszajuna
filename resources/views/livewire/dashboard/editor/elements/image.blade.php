@@ -273,14 +273,14 @@
                         <div class="col-span-12">
                             <div class="flex items-center gap-2 mb-2">
                                 <flux:checkbox wire:model.live="showTitle" wire:change="updateTitle" label="Mostrar título de la imagen" />
-                                <x-help-tooltip content="{{ config('help.images.show_title') }}" />
+                                <x-help.tooltip content="{{ config('help.images.show_title') }}" />
                             </div>
                             
                             @if($showTitle)
                                 <div class="space-y-4">
                                     <div class="flex items-center gap-2">
                                         <flux:input wire:model.live="imageTitle" wire:change="updateTitle" label="Título de la imagen" placeholder="Descripción o título de la imagen" class="flex-1" />
-                                        <x-help-tooltip content="{{ config('help.images.image_title') }}" />
+                                        <x-help.tooltip content="{{ config('help.images.image_title') }}" />
                                     </div>
                                     @error('imageTitle') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                     
@@ -303,7 +303,7 @@
                                                             <option value="text-2xl">Extra grande</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="{{ config('help.images.title_font_size') }}" />
+                                                    <x-help.tooltip content="{{ config('help.images.title_font_size') }}" />
                                                 </div>
                                             </div>
                                             
@@ -319,7 +319,7 @@
                                                             <option value="font-bold">Negrita</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="{{ config('help.images.title_font_weight') }}" />
+                                                    <x-help.tooltip content="{{ config('help.images.title_font_weight') }}" />
                                                 </div>
                                             </div>
                                             
@@ -334,7 +334,7 @@
                                                             <option value="text-right">Derecha</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="{{ config('help.images.title_text_align') }}" />
+                                                    <x-help.tooltip content="{{ config('help.images.title_text_align') }}" />
                                                 </div>
                                             </div>
                                             
@@ -345,7 +345,7 @@
                                                         <flux:label>Color de texto</flux:label>
                                                         <flux:input wire:model.live="titleColor" wire:change="updateTitleStyles" type="color" class="w-full h-10" />
                                                     </flux:field>
-                                                    <x-help-tooltip content="{{ config('help.images.title_color') }}" />
+                                                    <x-help.tooltip content="{{ config('help.images.title_color') }}" />
                                                 </div>
                                             </div>
                                             
@@ -356,7 +356,7 @@
                                                         <flux:label>Color de fondo</flux:label>
                                                         <flux:input wire:model.live="titleBackgroundColor" wire:change="updateTitleStyles" type="color" class="w-full h-10" />
                                                     </flux:field>
-                                                    <x-help-tooltip content="{{ config('help.images.title_background_color') }}" />
+                                                    <x-help.tooltip content="{{ config('help.images.title_background_color') }}" />
                                                 </div>
                                             </div>
                                             
@@ -372,7 +372,7 @@
                                                             <option value="p-4">Grande</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="{{ config('help.images.title_padding') }}" />
+                                                    <x-help.tooltip content="{{ config('help.images.title_padding') }}" />
                                                 </div>
                                             </div>
                                             
@@ -389,7 +389,7 @@
                                                             <option value="rounded-full">Completo</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="{{ config('help.images.title_border_radius') }}" />
+                                                    <x-help.tooltip content="{{ config('help.images.title_border_radius') }}" />
                                                 </div>
                                             </div>
                                             
@@ -397,7 +397,7 @@
                                             <div class="col-span-2">
                                                 <div class="flex items-center gap-2">
                                                     <flux:checkbox wire:model.live="titleShadow" wire:change="updateTitleStyles" label="Agregar sombra al texto" />
-                                                    <x-help-tooltip content="{{ config('help.images.title_shadow') }}" />
+                                                    <x-help.tooltip content="{{ config('help.images.title_shadow') }}" />
                                                 </div>
                                             </div>
                                         </div>
@@ -410,7 +410,7 @@
                         <div class="col-span-12">
                             <div class="flex items-center gap-2 mb-2">
                                 <flux:checkbox wire:model.live="showDescription" wire:change="updateDescription" label="Mostrar descripción de la imagen" />
-                                <x-help-tooltip content="La descripción aparecerá debajo del título como texto visible para todos los usuarios." />
+                                <x-help.tooltip content="La descripción aparecerá debajo del título como texto visible para todos los usuarios." />
                             </div>
                             
                             @if($showDescription)
@@ -435,7 +435,7 @@
                                                 </flux:text>
                                             </div>
                                         </flux:field>
-                                        <x-help-tooltip content="Descripción visible que aparecerá debajo del título de la imagen para todos los usuarios." />
+                                        <x-help.tooltip content="Descripción visible que aparecerá debajo del título de la imagen para todos los usuarios." />
                                     </div>
                                     @error('imageDescription') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
 
@@ -456,7 +456,7 @@
                                                             <option value="text-xl">Muy grande</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="Tamaño del texto de la descripción" />
+                                                    <x-help.tooltip content="Tamaño del texto de la descripción" />
                                                 </div>
                                             </div>
 
@@ -473,7 +473,7 @@
                                                             <option value="font-bold">Negrita</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="Grosor del texto de la descripción" />
+                                                    <x-help.tooltip content="Grosor del texto de la descripción" />
                                                 </div>
                                             </div>
 
@@ -488,7 +488,7 @@
                                                             <option value="text-right">Derecha</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="Alineación del texto de la descripción" />
+                                                    <x-help.tooltip content="Alineación del texto de la descripción" />
                                                 </div>
                                             </div>
 
@@ -499,7 +499,7 @@
                                                         <flux:label>Color de texto</flux:label>
                                                         <flux:input wire:model.live="descriptionColor" wire:change="updateDescriptionStyles" type="color" class="w-full h-10" />
                                                     </flux:field>
-                                                    <x-help-tooltip content="Color del texto de la descripción" />
+                                                    <x-help.tooltip content="Color del texto de la descripción" />
                                                 </div>
                                             </div>
 
@@ -510,7 +510,7 @@
                                                         <flux:label>Color de fondo</flux:label>
                                                         <flux:input wire:model.live="descriptionBackgroundColor" wire:change="updateDescriptionStyles" type="color" class="w-full h-10" />
                                                     </flux:field>
-                                                    <x-help-tooltip content="Color de fondo de la descripción" />
+                                                    <x-help.tooltip content="Color de fondo de la descripción" />
                                                 </div>
                                             </div>
 
@@ -526,7 +526,7 @@
                                                             <option value="p-4">Grande</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="Espaciado interno de la descripción" />
+                                                    <x-help.tooltip content="Espaciado interno de la descripción" />
                                                 </div>
                                             </div>
 
@@ -542,7 +542,7 @@
                                                             <option value="rounded-xl">Grande</option>
                                                         </flux:select>
                                                     </flux:field>
-                                                    <x-help-tooltip content="Bordes redondeados de la descripción" />
+                                                    <x-help.tooltip content="Bordes redondeados de la descripción" />
                                                 </div>
                                             </div>
 
@@ -550,7 +550,7 @@
                                             <div class="col-span-2">
                                                 <div class="flex items-center gap-2">
                                                     <flux:checkbox wire:model.live="descriptionShadow" wire:change="updateDescriptionStyles" label="Agregar sombra al texto" />
-                                                    <x-help-tooltip content="Agregar sombra sutil a la descripción" />
+                                                    <x-help.tooltip content="Agregar sombra sutil a la descripción" />
                                                 </div>
                                             </div>
                                         </div>
@@ -598,7 +598,7 @@
                                         </flux:text>
                                     </div>
                                 </flux:field>
-                                <x-help-tooltip content="{{ config('help.images.alt') }}" />
+                                <x-help.tooltip content="{{ config('help.images.alt') }}" />
                             </div>
                             @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
@@ -606,7 +606,7 @@
                         <div class="col-span-12">
                             <div class="flex items-center gap-2">
                                 <flux:input wire:model="redirect" label="URL de redirección (opcional)" placeholder="https://ejemplo.com" class="flex-1" />
-                                <x-help-tooltip content="{{ config('help.images.redirect') }}" />
+                                <x-help.tooltip content="{{ config('help.images.redirect') }}" />
                             </div>
                             @error('redirect') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
@@ -622,7 +622,7 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <flux:checkbox wire:model.live="useCustomSize" wire:change="updateSize" label="Usar tamaño personalizado" />
-                                <x-help-tooltip content="{{ config('help.images.use_custom_size') }}" />
+                                <x-help.tooltip content="{{ config('help.images.use_custom_size') }}" />
                             </div>
                         </div>
                         
@@ -712,7 +712,7 @@
                         <div class="col-span-12">
                             <div class="flex items-center gap-2">
                                 <flux:checkbox wire:model.live="scheduleEnabled" wire:change="updateSchedule" label="Activar programación de visibilidad" />
-                                <x-help-tooltip content="Permite mostrar la imagen sólo entre una fecha/hora de inicio y fin." />
+                                <x-help.tooltip content="Permite mostrar la imagen sólo entre una fecha/hora de inicio y fin." />
                             </div>
                         </div>
                         @if($scheduleEnabled)
@@ -843,13 +843,17 @@
                      }">
                     <flux:heading size="sm">Configuración del bloque</flux:heading>
                     <div class="mt-4">
-                        <flux:input 
-                            x-model="currentColspan" 
-                            @change="validateColspan()"
-                            label="Ancho (1-12)" 
-                            type="number" 
-                            min="1" 
-                            x-bind:max="parentColumns" />
+                        <div class="flex items-center gap-2">
+                            <flux:input 
+                                x-model="currentColspan" 
+                                @change="validateColspan()"
+                                label="Ancho (1-12)" 
+                                type="number" 
+                                min="1" 
+                                x-bind:max="parentColumns" 
+                                class="flex-1" />
+                            <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+                        </div>
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             Define cuántas columnas ocupa el componente. 
                             <span x-show="parentColumns < 12">

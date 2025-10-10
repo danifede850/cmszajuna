@@ -65,7 +65,10 @@
             <!-- Selector de tipo: Imagen o Icono -->
             <div class="space-y-4">
                 <flux:field>
-                    <flux:label>Tipo de elemento visual</flux:label>
+                    <div class="flex items-center gap-2">
+                        <flux:label>Tipo de elemento visual</flux:label>
+                        <x-help.tooltip content="{{ config('help.icon_text.visual_type') }}" />
+                    </div>
                     <div class="flex space-x-4">
                         <label class="flex items-center">
                             <input type="radio" wire:model.live="useZajunaIcon" value="false" class="mr-2">
@@ -133,7 +136,10 @@
             <!-- Color del texto -->
             <div class="space-y-4">
                 <flux:field>
-                    <flux:label>Color del texto</flux:label>
+                    <div class="flex items-center gap-2">
+                        <flux:label>Color del texto</flux:label>
+                        <x-help.tooltip content="{{ config('help.icon_text.text_color') }}" />
+                    </div>
                     <div class="flex items-center space-x-2">
                         <input type="color" wire:model.live="textColor" class="w-full h-10 rounded border">
                         <flux:input wire:model.live="textColor" placeholder="#374151" class="w-24" />

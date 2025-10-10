@@ -7,10 +7,10 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
-                    <!-- Botón informativo posicionado en el centro -->
-                    <div class="flex items-center" style="fixed; top: -17px; left: 45%; z-index: 20;">
+                    <!-- Botón informativo -->
+                    <div class="flex items-center">
                         <!-- Círculo verde con icono -->
-                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center absolute left-[13px]">
+                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center mr-2">
                             @if(!empty($selectedZajunaIcon))
                                 <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                             @elseif(!empty($buttonIcon))
@@ -22,8 +22,8 @@
                             @endif
                         </div>
                         <!-- Texto del botón -->
-                        <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl ml-0"
-                             style="background-color: #04324d; color: white; padding-left: 27px;">
+                        <div class="px-4 py-1.5 text-sm font-medium rounded-lg"
+                             style="background-color: #04324d; color: white;">
                             {{ $buttonText }}
                         </div>
                     </div>
@@ -143,10 +143,10 @@
 
                 <!-- Contenido de texto -->
                 <div class="space-y-4">
-                    <!-- Botón informativo posicionado en el centro -->
-                    <div class="flex items-center" style="position: fixed;top: 20%;left: 45%;z-index: 20;">
+                    <!-- Botón informativo -->
+                    <div class="flex items-center">
                         <!-- Círculo verde con icono -->
-                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center">
+                        <div class="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center mr-2">
                             @if(!empty($selectedZajunaIcon))
                                 <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 20px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                             @elseif(!empty($buttonIcon))
@@ -158,7 +158,7 @@
                             @endif
                         </div>
                         <!-- Texto del botón -->
-                        <div class="px-3 py-1.5 text-sm font-medium rounded-r-xl ml-0"
+                        <div class="px-4 py-1.5 text-sm font-medium rounded-lg"
                              style="background-color: #04324d; color: white;">
                             {{ $buttonText }}
                         </div>
@@ -199,7 +199,7 @@
                 </div>
                 
                 <!-- Botón de guardar prominente -->
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 pr-[17px]">
                     @if($hasChanges)
                         <div class="text-sm text-blue-600 dark:text-blue-400 flex items-center">
                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -232,7 +232,7 @@
                                     maxlength="50"
                                     x-on:input="$wire.buttonText = $event.target.value" />
                             </flux:field>
-                            <x-help.tooltip content="{{ config('help.video_section.button_text') }}" color="amber" />
+                            <x-help.tooltip content="{{ config('help.video_section.button_text') }}" />
                         </div>
                         <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
                             <span>Máximo 50 caracteres</span>
@@ -244,7 +244,7 @@
                     <!-- Vista previa del icono seleccionado -->
                     @if($selectedZajunaIcon)
                         <div class="p-3 bg-white dark:bg-zinc-900 border rounded-lg">
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-3 pr-[17px]">
                                 <div class="flex-shrink-0">
                                     <i class="{{ $selectedZajunaIcon }} text-gray-700 dark:text-gray-300" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                                 </div>
@@ -261,7 +261,7 @@
                         </div>
                     @elseif(!empty($buttonIcon))
                         <div class="p-3 bg-white dark:bg-zinc-900 border rounded-lg">
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-3 pr-[17px]">
                                 <div class="flex-shrink-0">
                                     <img src="{{ $buttonIcon }}" alt="Icono actual" class="w-10 h-10 object-contain rounded border">
                                 </div>
@@ -442,28 +442,34 @@
                     </div>
                     
                     <div class="col-span-4">
-                        <flux:field>
-                            <flux:label>Posición del video</flux:label>
-                            <flux:select wire:model.live="videoPosition">
-                                <option value="right">Derecha</option>
-                                <option value="left">Izquierda</option>
-                            </flux:select>
-                        </flux:field>
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Posición del video</flux:label>
+                                <flux:select wire:model.live="videoPosition">
+                                    <option value="right">Derecha</option>
+                                    <option value="left">Izquierda</option>
+                                </flux:select>
+                            </flux:field>
+                            <x-help.tooltip content="{{ config('help.video_section.video_position') }}" />
+                        </div>
                     </div>
                 </div>
 
                 <!-- Campo para subir archivo de video -->
                 <div class="mt-4">
-                    <flux:field>
-                        <flux:label>Subir archivo de video</flux:label>
-                        <flux:input wire:model="videoFile" type="file" accept="video/*" class="w-full" />
+                    <div class="flex items-center gap-2">
+                        <flux:field class="flex-1">
+                            <flux:label>Subir archivo de video</flux:label>
+                            <flux:input wire:model="videoFile" type="file" accept="video/*" class="w-full" />
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             Formatos soportados: MP4, WebM, OGG, AVI, MOV, MKV, FLV, WMV (máx. 100MB)
                         </flux:text>
-                        @error('videoFile')
-                            <flux:text class="text-xs text-red-500 mt-1">{{ $message }}</flux:text>
-                        @enderror
-                    </flux:field>
+                            @error('videoFile')
+                                <flux:text class="text-xs text-red-500 mt-1">{{ $message }}</flux:text>
+                            @enderror
+                        </flux:field>
+                        <x-help.tooltip content="{{ config('help.video_section.video_file') }}" />
+                    </div>
                 </div>
 
                 <!-- Botón para abrir gestor de archivos de video -->
@@ -662,14 +668,18 @@
                                 <flux:input wire:model.live="textSize" label="Tamaño (px)" type="number" min="10" max="48" />
                             </div>
                             <div>
-                                <flux:field>
-                                    <flux:label>Color del texto</flux:label>
-                                    <flux:input wire:model.live="textColor" type="color" />
-                                </flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:field class="flex-1">
+                                        <flux:label>Color del texto</flux:label>
+                                        <flux:input wire:model.live="textColor" type="color" />
+                                    </flux:field>
+                                    <x-help.tooltip content="{{ config('help.video_section.text_color') }}" />
+                                </div>
                             </div>
                             <div>
-                                <flux:field>
-                                    <flux:label>Tipo de letra</flux:label>
+                                <div class="flex items-center gap-2">
+                                    <flux:field class="flex-1">
+                                        <flux:label>Tipo de letra</flux:label>
                                     <flux:select wire:model.live="fontFamily">
                                         <option value="system">Sistema</option>
                                         <option value="serif">Serif</option>
@@ -678,22 +688,28 @@
                                         <option value="cursive">Cursiva</option>
                                         <option value="fantasy">Fantasía</option>
                                     </flux:select>
-                                </flux:field>
+                                    </flux:field>
+                                    <x-help.tooltip content="{{ config('help.video_section.font_family') }}" />
+                                </div>
                             </div>
                             <div>
-                                <flux:field>
-                                    <flux:label>Alineación</flux:label>
+                                <div class="flex items-center gap-2">
+                                    <flux:field class="flex-1">
+                                        <flux:label>Alineación</flux:label>
                                     <flux:select wire:model.live="textAlign">
                                         <option value="left">Izquierda</option>
                                         <option value="center">Centro</option>
                                         <option value="right">Derecha</option>
                                         <option value="justify">Justificado</option>
                                     </flux:select>
-                                </flux:field>
+                                    </flux:field>
+                                    <x-help.tooltip content="{{ config('help.video_section.text_align') }}" />
+                                </div>
                             </div>
                             <div>
-                                <flux:field>
-                                    <flux:label>Peso de letra</flux:label>
+                                <div class="flex items-center gap-2">
+                                    <flux:field class="flex-1">
+                                        <flux:label>Peso de letra</flux:label>
                                     <flux:select wire:model.live="fontWeight">
                                         <option value="300">Ligera</option>
                                         <option value="normal">Normal</option>
@@ -702,11 +718,14 @@
                                         <option value="bold">Negrita</option>
                                         <option value="800">Extra negrita</option>
                                     </flux:select>
-                                </flux:field>
+                                    </flux:field>
+                                    <x-help.tooltip content="{{ config('help.video_section.font_weight') }}" />
+                                </div>
                             </div>
                             <div>
-                                <flux:field>
-                                    <flux:label>Altura de línea</flux:label>
+                                <div class="flex items-center gap-2">
+                                    <flux:field class="flex-1">
+                                        <flux:label>Altura de línea</flux:label>
                                     <flux:select wire:model.live="lineHeight">
                                         <option value="1">Compacto (1.0)</option>
                                         <option value="1.25">Estrecho (1.25)</option>
@@ -714,7 +733,9 @@
                                         <option value="1.75">Cómodo (1.75)</option>
                                         <option value="2">Espacioso (2.0)</option>
                                     </flux:select>
-                                </flux:field>
+                                    </flux:field>
+                                    <x-help.tooltip content="{{ config('help.video_section.line_height') }}" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -728,10 +749,13 @@
                                 <flux:input wire:model.live="additionalTextSize" label="Tamaño (px)" type="number" min="8" max="32" />
                             </div>
                             <div>
-                                <flux:field>
-                                    <flux:label>Color del texto</flux:label>
-                                    <flux:input wire:model.live="additionalTextColor" type="color" />
-                                </flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:field class="flex-1">
+                                        <flux:label>Color del texto</flux:label>
+                                        <flux:input wire:model.live="additionalTextColor" type="color" />
+                                    </flux:field>
+                                    <x-help.tooltip content="{{ config('help.video_section.additional_text_color') }}" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -859,7 +883,7 @@
 
             <!-- Acciones del footer -->
             <div class="flex justify-end pt-4 border-t border-gray-200 dark:border-gray-700">
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 pr-[17px]">
                     @if($hasChanges)
                         <span class="text-sm text-amber-600 dark:text-amber-400">
                             ⚠️ Tienes cambios sin guardar

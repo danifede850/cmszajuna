@@ -90,7 +90,7 @@
                                             Acepta URLs de YouTube en formato: youtube.com/watch?v=ID, youtu.be/ID o youtube.com/embed/ID
                                         </flux:text>
                                     </flux:field>
-                                    <x-help.tooltip content="{{ config('help.youtube.src') }}" color="pink" />
+                                    <x-help.tooltip content="{{ config('help.youtube.src') }}" />
                                 </div>
                                 @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>

@@ -184,7 +184,7 @@
                             <!-- Vista previa del icono seleccionado -->
                             @if($selectedZajunaIcon)
                                 <div class="mb-3">
-                                    <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 border rounded-lg">
+                                    <div class="flex items-center gap-3 pr-[17px] p-3 bg-white dark:bg-zinc-900 border rounded-lg">
                                         <i class="{{ $selectedZajunaIcon }} text-white" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                                         <div class="flex-1">
                                             <p class="text-sm font-medium text-zinc-900 dark:text-white">Icono Zajuna: {{ $selectedZajunaIcon }}</p>

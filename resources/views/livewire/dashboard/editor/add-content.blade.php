@@ -7,7 +7,7 @@
         'image': '{{ config('help.add_content.image') }}',
         'video': '{{ config('help.add_content.video') }}',
         'youtube': '{{ config('help.add_content.youtube') }}',
-        'twitter': '{{ config('help.add_content.twitter') }}',
+        'sena-tv': '{{ config('help.add_content.sena-tv') }}',
         'separator': '{{ config('help.add_content.separator') }}',
         'login': '{{ config('help.add_content.login') }}',
         'slider': '{{ config('help.add_content.slider') }}',
@@ -61,11 +61,15 @@
             alt: '',
         },
         {
-            type: 'twitter',
-            icon: 'x',
+            type: 'sena-tv',
+            icon: 'tv',
             colspan: 1,
             src: '',
-            alt: '',
+            title: 'Programa SENA TV',
+            description: 'Contenido educativo del SENA',
+            videoType: 'youtube',
+            showEpisodes: true,
+            episodes: []
         },
         {
             type: 'separator',
@@ -323,7 +327,7 @@
                         x-bind:variant="activeTab === 'section' ? 'primary' : 'ghost'" 
                         @click="changeTab('section')"
                     >
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3 pr-[17px]">
                             <div class="w-6 h-6 bg-slate-100 dark:bg-slate-700 rounded flex items-center justify-center">
                                 <svg class="w-4 h-4 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
@@ -338,7 +342,6 @@
                             content="{{ config('help.add_content.section_tab') }}"
                             position="top"
                             size="xs"
-                            color="blue"
                             @click="showHelp('Secciones', '{{ config('help.add_content.section_tab') }}')"
                         />
                     </div>
@@ -349,7 +352,7 @@
                         x-bind:variant="activeTab === 'elements' ? 'primary' : 'ghost'" 
                         @click="changeTab('elements')"
                     >
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3 pr-[17px]">
                             <div class="w-6 h-6 bg-slate-100 dark:bg-slate-700 rounded flex items-center justify-center">
                                 <svg class="w-4 h-4 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
@@ -364,8 +367,6 @@
                             content="{{ config('help.add_content.elements_tab') }}"
                             position="top"
                             size="xs"
-                            color="blue"
-                            :highlight="true"
                             @click="showHelp('Elementos', '{{ config('help.add_content.elements_tab') }}')"
                         />
                     </div>
@@ -418,8 +419,6 @@
                                 content="{{ config('help.add_content.one_column') }}"
                                 position="top"
                                 size="xs"
-                                color="blue"
-                                :highlight="true"
                                 @click="showHelp('Una Columna', '{{ config('help.add_content.one_column') }}')"
                             />
                         </div>
@@ -455,8 +454,6 @@
                                 content="{{ config('help.add_content.two_columns') }}"
                                 position="top"
                                 size="xs"
-                                color="blue"
-                                :highlight="true"
                                 @click="showHelp('Dos Columnas', '{{ config('help.add_content.two_columns') }}')"
                             />
                         </div>
@@ -493,8 +490,6 @@
                                 content="{{ config('help.add_content.three_columns') }}"
                                 position="top"
                                 size="xs"
-                                color="blue"
-                                :highlight="true"
                                 @click="showHelp('Tres Columnas', '{{ config('help.add_content.three_columns') }}')"
                             />
                         </div>
@@ -532,8 +527,6 @@
                                 content="{{ config('help.add_content.four_columns') }}"
                                 position="top"
                                 size="xs"
-                                color="blue"
-                                :highlight="true"
                                 @click="showHelp('Cuatro Columnas', '{{ config('help.add_content.four_columns') }}')"
                             />
                         </div>
@@ -588,8 +581,6 @@
                                     content="{{ config('help.add_content.elements_description') }}"
                                     position="top"
                                     size="xs"
-                                    color="blue"
-                                    :highlight="true"
                                     @click="showHelp(element.type.charAt(0).toUpperCase() + element.type.slice(1), helpTexts[element.type] || 'Elemento de contenido personalizable para tu página.')"
                                 />
                             </div>

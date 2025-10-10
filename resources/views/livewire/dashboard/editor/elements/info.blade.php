@@ -198,7 +198,7 @@
                                             <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
                                                 <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Icono Zajuna seleccionado:</p>
                                                 <div class="flex items-center justify-between">
-                                                    <div class="flex items-center gap-3">
+                                                    <div class="flex items-center gap-3 pr-[17px]">
                                                         <i class="{{ $selectedZajunaIcon }} text-gray-700 dark:text-gray-300" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                                                         <span class="text-sm text-gray-700 dark:text-gray-300">{{ $selectedZajunaIcon }}</span>
                                                     </div>
@@ -227,7 +227,7 @@
                                     <flux:heading size="xs">Elementos ({{ count($item['elements']) }})</flux:heading>
                                     
                                     @foreach($item['elements'] as $elementIndex => $element)
-                                        <div class="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 rounded border">
+                                        <div class="flex items-center gap-3 pr-[17px] p-3 bg-white dark:bg-zinc-900 rounded border">
                                             <!-- Imagen o Icono -->
                                             <div class="w-12 h-12 flex-shrink-0">
                                                 @if(isset($element['zajunaIcon']) && !empty($element['zajunaIcon']))
@@ -325,7 +325,7 @@
                                     <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
                                         <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Icono Zajuna seleccionado:</p>
                                         <div class="flex items-center justify-between">
-                                            <div class="flex items-center gap-3">
+                                            <div class="flex items-center gap-3 pr-[17px]">
                                                 <i class="{{ $editingSelectedZajunaIcon }} text-gray-700 dark:text-gray-300" style="font-size: 24px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                                                 <span class="text-sm text-gray-700 dark:text-gray-300">{{ $editingSelectedZajunaIcon }}</span>
                                             </div>

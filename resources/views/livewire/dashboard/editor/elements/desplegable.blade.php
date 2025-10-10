@@ -44,9 +44,9 @@
                             <!-- Enlaces en la parte inferior -->
                             <div class="space-y-3 mt-2">
                                 @if(!empty($item['pdfUrl']))
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-3 pr-[17px]">
                                     <a href="{{ $item['pdfUrl'] }}" target="_blank"
-                                        class="text-[#04324d] hover:text-primary-800 dark:text-primary-400 hover:underline font-medium flex items-center gap-3">
+                                        class="text-[#04324d] hover:text-primary-800 dark:text-primary-400 hover:underline font-medium flex items-center gap-3 pr-[17px]">
                                         Ver PDF
                                         @if(!empty($item['pdfImage']))
                                             <img src="{{ $item['pdfImage'] }}" alt="Icono PDF" class="w-5 h-5 object-cover rounded">
@@ -60,9 +60,9 @@
                                 @endif
 
                                 @if(!empty($item['videoUrl']))
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-3 pr-[17px]">
                                     <a href="{{ $item['videoUrl'] }}" target="_blank"
-                                        class="text-[#04324d] hover:text-primary-800 dark:text-primary-400 hover:underline font-medium flex items-center gap-3">
+                                        class="text-[#04324d] hover:text-primary-800 dark:text-primary-400 hover:underline font-medium flex items-center gap-3 pr-[17px]">
                                         Ver Video
                                         @if(!empty($item['videoImage']))
                                             <img src="{{ $item['videoImage'] }}" alt="Icono Video" class="w-5 h-5 object-cover rounded">
@@ -76,9 +76,9 @@
                                 @endif
 
                                 @if(isset($item['showOfferButton']) && $item['showOfferButton'])
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-3 pr-[17px]">
                                     <a href="{{ $item['offerUrl'] ?? '#' }}" target="_blank"
-                                        class="text-[#04324d] hover:text-primary-800 dark:text-primary-400 hover:underline font-medium flex items-center gap-3">
+                                        class="text-[#04324d] hover:text-primary-800 dark:text-primary-400 hover:underline font-medium flex items-center gap-3 pr-[17px]">
                                         {{ $item['offerText'] ?? 'Ver oferta' }}
                                         @if(!empty($item['offerImage']))
                                             <img src="{{ $item['offerImage'] }}" alt="Icono Oferta" class="w-5 h-5 object-cover rounded">
@@ -149,7 +149,10 @@
 
                         <div class="col-span-12">
                             <flux:field>
-                                <flux:label>Tipo de Formación</flux:label>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Tipo de Formación</flux:label>
+                                    <x-help.tooltip content="{{ config('help.desplegables.tipo_formacion') }}" />
+                                </div>
                                 <flux:select wire:model.live="tipoFormacion">
                                     <option value="">Seleccionar tipo</option>
                                     <option value="tecnólogo">Tecnólogo</option>
@@ -160,13 +163,16 @@
 
                             <div class="col-span-12">
                                 <flux:field>
-                                <flux:label>Especialización Personalizada (Opcional)</flux:label>
-                                <flux:input wire:model.live="especializacionPersonalizada" placeholder="Ej: Especialización en Marketing Digital, Diplomado en Gestión, etc." />
-                                <flux:text class="text-xs text-gray-500 mt-1">
-                                    Si necesitas un tipo de formación diferente, escríbelo aquí. Se mostrará en lugar del tipo seleccionado arriba.
-                                </flux:text>
-                            </flux:field>
-                        </div>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Especialización Personalizada (Opcional)</flux:label>
+                                        <x-help.tooltip content="{{ config('help.desplegables.especializacion') }}" />
+                                    </div>
+                                    <flux:input wire:model.live="especializacionPersonalizada" placeholder="Ej: Especialización en Marketing Digital, Diplomado en Gestión, etc." />
+                                    <flux:text class="text-xs text-gray-500 mt-1">
+                                        Si necesitas un tipo de formación diferente, escríbelo aquí. Se mostrará en lugar del tipo seleccionado arriba.
+                                    </flux:text>
+                                </flux:field>
+                            </div>
 
                         <!-- Campos adicionales para especializaciones personalizadas -->
                         @if(!empty($especializacionPersonalizada))
@@ -179,7 +185,10 @@
                                     <!-- Duración del programa -->
                                     <div class="col-span-6">
                                         <flux:field>
-                                            <flux:label>Duración del programa</flux:label>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Duración del programa</flux:label>
+                                                <x-help.tooltip content="{{ config('help.desplegables.duracion') }}" />
+                                            </div>
                                             <flux:input wire:model.live="duracionPrograma" placeholder="Ej: 6 meses, 1 año, 2 semestres" />
                                             <flux:text class="text-xs text-gray-500 mt-1">
                                                 Duración total del programa de formación
@@ -190,7 +199,10 @@
                                     <!-- Modalidad -->
                                     <div class="col-span-6">
                                         <flux:field>
-                                            <flux:label>Modalidad</flux:label>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Modalidad</flux:label>
+                                                <x-help.tooltip content="{{ config('help.desplegables.modalidad') }}" />
+                                            </div>
                                             <flux:select wire:model.live="modalidad">
                                                 <option value="">Seleccionar modalidad</option>
                                                 <option value="presencial">Presencial</option>
@@ -204,7 +216,10 @@
                                     <!-- Nivel académico -->
                                     <div class="col-span-6">
                                         <flux:field>
-                                            <flux:label>Nivel académico</flux:label>
+                                            <div class="flex items-center gap-2">
+                                                <flux:label>Nivel académico</flux:label>
+                                                <x-help.tooltip content="{{ config('help.desplegables.nivel_academico') }}" />
+                                            </div>
                                             <flux:select wire:model.live="nivelAcademico">
                                                 <option value="">Seleccionar nivel</option>
                                                 <option value="pregrado">Pregrado</option>
@@ -268,7 +283,11 @@
                         @if($tipoFormacion === 'tecnólogo')
                             <div class="col-span-12">
                                 <flux:field>
-                                    <flux:input label="Código SNIES (Sistema Nacional de Información de la Educación Superior)" placeholder="Ej: 110731" wire:model="sniesCode" />
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Código SNIES (Sistema Nacional de Información de la Educación Superior)</flux:label>
+                                        <x-help.tooltip content="{{ config('help.desplegables.codigo_programa') }}" />
+                                    </div>
+                                    <flux:input placeholder="Ej: 110731" wire:model="sniesCode" />
                                     <flux:text class="text-xs text-gray-500 mt-1">
                                         Código único que identifica el programa en el sistema nacional de educación superior
                                     </flux:text>
@@ -277,12 +296,24 @@
                         @endif
 
                         <div class="col-span-12">
-                            <flux:input wire:model="pdfUrl" label="URL del PDF" placeholder="URL o ruta al archivo PDF" />
-                            <flux:text class="text-xs text-gray-500">Introduce la URL o ruta al archivo PDF desde el gestor de archivos</flux:text>
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>URL del PDF</flux:label>
+                                    <x-help.tooltip content="URL o ruta del archivo PDF con información del programa" />
+                                </div>
+                                <flux:input wire:model="pdfUrl" placeholder="URL o ruta al archivo PDF" />
+                                <flux:text class="text-xs text-gray-500">Introduce la URL o ruta al archivo PDF desde el gestor de archivos</flux:text>
+                            </flux:field>
                         </div>
 
                         <div class="col-span-12">
-                            <flux:input wire:model="videoUrl" label="URL del Video" placeholder="URL al video" />
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>URL del Video</flux:label>
+                                    <x-help.tooltip content="URL del video informativo sobre el programa" />
+                                </div>
+                                <flux:input wire:model="videoUrl" placeholder="URL al video" />
+                            </flux:field>
                         </div>
 
                         <!-- Selección de iconos personalizados -->
@@ -501,19 +532,37 @@
 
                         <div class="col-span-12 border-t pt-4">
                             <flux:field>
-                                <flux:label>Botón de oferta</flux:label>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Botón de oferta</flux:label>
+                                    <x-help.tooltip content="{{ config('help.desplegables.show_offer_button') }}" />
+                                </div>
                                 <flux:checkbox label="Mostrar botón de oferta" wire:model="showOfferButton" />
                             </flux:field>
 
                             <div class="space-y-4 mt-4" x-show="$wire.showOfferButton">
-                                <flux:input wire:model="offerText" label="Texto del botón" placeholder="Por ejemplo: Ver oferta" />
-                                <flux:input wire:model="offerUrl" label="URL del enlace" placeholder="URL de destino al hacer clic" />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Texto del botón</flux:label>
+                                        <x-help.tooltip content="Texto que aparecerá en el botón de oferta" />
+                                    </div>
+                                    <flux:input wire:model="offerText" placeholder="Por ejemplo: Ver oferta" />
+                                </flux:field>
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>URL del enlace</flux:label>
+                                        <x-help.tooltip content="{{ config('help.desplegables.info_url') }}" />
+                                    </div>
+                                    <flux:input wire:model="offerUrl" placeholder="URL de destino al hacer clic" />
+                                </flux:field>
                             </div>
                         </div>
 
                         <div class="col-span-12 border-t pt-4">
                             <flux:field>
-                                <flux:label>Visibilidad</flux:label>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Visibilidad</flux:label>
+                                    <x-help.tooltip content="{{ config('help.desplegables.visibility') }}" />
+                                </div>
                                 <flux:checkbox label="Mostrar este elemento al público" wire:model="visible" />
                                 <flux:text class="text-xs text-gray-500 mt-1">Si está desactivado, el elemento estará oculto pero se mantendrá guardado para reactivarlo más tarde</flux:text>
                             </flux:field>
@@ -570,13 +619,17 @@
                      }">
                     <flux:heading size="sm">Configuración del bloque</flux:heading>
                     <div class="mt-4">
-                        <flux:input 
-                            x-model="currentColspan" 
-                            @change="validateColspan()"
-                            label="Ancho (1-12)" 
-                            type="number" 
-                            min="1" 
-                            x-bind:max="parentColumns" />
+                        <div class="flex items-center gap-2">
+                            <flux:input 
+                                x-model="currentColspan" 
+                                @change="validateColspan()"
+                                label="Ancho (1-12)" 
+                                type="number" 
+                                min="1" 
+                                x-bind:max="parentColumns" 
+                                class="flex-1" />
+                            <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
+                        </div>
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             Define cuántas columnas ocupa el componente. 
                             <span x-show="parentColumns < 12">
@@ -615,13 +668,22 @@
                         
                         <div class="grid grid-cols-12 gap-4 mt-4">
                             <div class="col-span-12">
-                                <flux:input wire:model="title" label="Título" placeholder="Título del desplegable" />
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Título</flux:label>
+                                        <x-help.tooltip content="{{ config('help.desplegables.item_title') }}" />
+                                    </div>
+                                    <flux:input wire:model="title" placeholder="Título del desplegable" />
+                                </flux:field>
                                 @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El título es obligatorio' }}</span> @enderror
                             </div>
 
                             <div class="col-span-12">
                                 <flux:field>
-                                    <flux:label>Tipo de Formación</flux:label>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Tipo de Formación</flux:label>
+                                        <x-help.tooltip content="{{ config('help.desplegables.tipo_formacion') }}" />
+                                    </div>
                                     <flux:select wire:model.live="tipoFormacion">
                                         <option value="">Seleccionar tipo</option>
                                         <option value="tecnólogo">Tecnólogo</option>
