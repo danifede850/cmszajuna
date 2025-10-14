@@ -63,7 +63,7 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Añadir nuevo elemento</flux:heading>
                 
-                <div class="grid grid-cols-12 gap-4 mt-4">
+                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                     <!-- Selector: Número o Icono -->
                     <div class="col-span-12">
                         <flux:field>
@@ -87,7 +87,7 @@
                     
                     <!-- Campo de número (solo se muestra si se selecciona número) -->
                     <div class="col-span-3" x-show="!$wire.selectedZajunaIcon" x-transition>
-                        <div class="flex items-start gap-2">
+                        <div class="flex items-start gap-2 p-4">
                             <flux:field class="flex-1">
                                 <flux:label>Número</flux:label>
                                 <flux:input wire:model="number" placeholder="1" maxlength="3" />
@@ -524,7 +524,7 @@
                     <div class="col-span-12">
                         <div class="border rounded-lg p-4 bg-gray-50 dark:bg-zinc-700">
                             <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">🎨 Configuración de colores</h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 p-4">
                                 <!-- Color del círculo -->
                                 <div class="flex flex-col items-center text-center space-y-3">
                                     <div class="flex items-center gap-2">

@@ -232,7 +232,7 @@
                         @if($videoType === 'youtube')
                             <!-- Configuración para YouTube -->
                             <div class="col-span-12">
-                                <div class="flex items-start gap-2">
+                                <div class="flex items-start gap-2 p-4">
                                     <flux:field class="flex-1">
                                         <flux:label>URL del programa de SENA TV en YouTube</flux:label>
                                         <flux:input wire:model.live="src" wire:change="updateContent" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/..." />
@@ -311,7 +311,7 @@
                     
                     <div class="grid grid-cols-12 gap-4">
                         <div class="col-span-12">
-                            <div class="flex items-start gap-2">
+                            <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Título del programa</flux:label>
                                     <flux:input wire:model.live="title" wire:change="updateContent" placeholder="Ej: Aprendiendo con SENA TV - Tecnología Agropecuaria" />
@@ -322,7 +322,7 @@
                         </div>
                         
                         <div class="col-span-12">
-                            <div class="flex items-start gap-2">
+                            <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Descripción del contenido</flux:label>
                                     <flux:textarea wire:model.live="description" wire:change="updateContent" placeholder="Describe brevemente el contenido educativo del programa..." rows="3" />
@@ -333,7 +333,7 @@
                         </div>
                         
                         <div class="col-span-6">
-                            <div class="flex items-start gap-2">
+                            <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Colspan</flux:label>
                                     <flux:input wire:model.blur="colspan" wire:change="updateContent" type="number" max="12" min="1" />

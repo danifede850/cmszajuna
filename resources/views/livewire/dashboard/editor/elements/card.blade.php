@@ -99,7 +99,7 @@
     </div>
 
     <!-- Modal de edición -->
-    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] overflow-y-auto max-h-[90vh]">
+    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] overflow-y-auto max-h-[90vh]">
         <div class="space-y-6" wire:key="card-edit-{{ $content['id'] }}">
             <div>
                 <flux:heading size="lg">Editar Card</flux:heading>
@@ -110,9 +110,9 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Contenido</flux:heading>
                 
-                <div class="grid grid-cols-12 gap-4 mt-4">
+                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                     <div class="col-span-12">
-                        <div class="flex items-start gap-2">
+                        <div class="flex items-start gap-2 p-4">
                             <flux:field class="flex-1">
                                 <flux:label>Descripción</flux:label>
                                 <flux:textarea wire:model="description" placeholder="Descripción del contenido..." rows="3" />
@@ -128,10 +128,10 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Formato de texto</flux:heading>
                 
-                <div class="grid grid-cols-12 gap-4 mt-4">
+                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                     <!-- Tamaño de texto -->
                     <div class="col-span-6">
-                        <div class="flex items-start gap-2">
+                        <div class="flex items-start gap-2 p-4">
                             <flux:field class="flex-1">
                                 <flux:label>Tamaño de texto</flux:label>
                                 <flux:select wire:model="textSize">
@@ -150,7 +150,7 @@
                     
                     <!-- Alineación de texto -->
                     <div class="col-span-6">
-                        <div class="flex items-start gap-2">
+                        <div class="flex items-start gap-2 p-4">
                             <flux:field class="flex-1">
                                 <flux:label>Alineación</flux:label>
                                 <flux:select wire:model="textAlign">
@@ -257,7 +257,7 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Imagen</flux:heading>
                 
-                <div class="grid grid-cols-12 gap-4 mt-4">
+                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                     <div class="col-span-12">
                         <flux:input wire:model.live="image" label="URL de imagen o ruta" placeholder="https://ejemplo.com/imagen.jpg" />
                         @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
@@ -297,7 +297,7 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Configuración de imagen</flux:heading>
                 
-                <div class="grid grid-cols-12 gap-4 mt-4">
+                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                     <div class="col-span-6">
                         <div class="flex items-center gap-2">
                             <flux:field class="flex-1">

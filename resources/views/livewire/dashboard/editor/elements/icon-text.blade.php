@@ -38,7 +38,7 @@
     </div>
 
     <!-- Modal de edición -->
-    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] max-h-[90vh] overflow-y-auto">
+    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] max-h-[90vh] overflow-y-auto">
         <div class="space-y-6">
             <div>
                 <flux:heading size="lg">Editar Imagen con Texto</flux:heading>
@@ -47,7 +47,7 @@
             
             <!-- Descripción -->
             <div class="space-y-4">
-                <div class="flex items-start gap-2">
+                <div class="flex items-start gap-2 p-4">
                     <flux:field class="flex-1">
                         <flux:label>Descripción</flux:label>
                         <flux:textarea 

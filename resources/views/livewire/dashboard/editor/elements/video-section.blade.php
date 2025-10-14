@@ -190,7 +190,7 @@
     </div>
 
     <!-- Modal de edición -->
-    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[1000px] overflow-y-auto max-h-[90vh]">
+    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] overflow-y-auto max-h-[90vh]">
         <div class="space-y-6" wire:key="video-section-edit-{{ $content['id'] }}">
             <div class="flex items-center justify-between">
                 <div>
@@ -223,7 +223,7 @@
                 
                 <div class="space-y-4 mt-4">
                     <div x-data="{ maxLength: 50 }">
-                        <div class="flex items-start gap-2">
+                        <div class="flex items-start gap-2 p-4">
                             <flux:field class="flex-1">
                                 <flux:label>Texto del botón</flux:label>
                                 <flux:input 
@@ -433,7 +433,7 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Video</flux:heading>
                 
-                <div class="grid grid-cols-12 gap-4 mt-4">
+                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                     <div class="col-span-8">
                         <flux:input wire:model.live="videoUrl" label="URL del video" placeholder="https://www.youtube.com/watch?v=... o archivo local..." />
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -663,7 +663,7 @@
                     <div class="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                         <flux:heading size="xs" class="text-blue-700 dark:text-blue-300 mb-3">📝 Párrafos principales</flux:heading>
                         
-                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 p-5">
                             <div>
                                 <flux:input wire:model.live="textSize" label="Tamaño (px)" type="number" min="10" max="48" />
                             </div>
@@ -744,7 +744,7 @@
                     <div class="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
                         <flux:heading size="xs" class="text-green-700 dark:text-green-300 mb-3">➕ Texto adicional</flux:heading>
                         
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-2 gap-4 p-4">
                             <div>
                                 <flux:input wire:model.live="additionalTextSize" label="Tamaño (px)" type="number" min="8" max="32" />
                             </div>

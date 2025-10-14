@@ -283,14 +283,8 @@
     <flux:modal.trigger name="add-content-{{ $contentId }}">
         <flux:button icon="plus" :size="$size" :variant="$variant">{{ !$size ? "Añadir contenido" : "" }}</flux:button>
     </flux:modal.trigger>
-    <flux:modal name="add-content-{{ $contentId }}" class="md:w-1/2 max-h-[85vh] overflow-hidden">
-        <div class="space-y-6 overflow-y-auto max-h-[75vh]" 
-             style="scrollbar-width: none; -ms-overflow-style: none;"
-             x-init="$el.style.setProperty('overflow', 'auto'); 
-                     const style = document.createElement('style'); 
-                     style.textContent = '.modal-content::-webkit-scrollbar { display: none; }'; 
-                     document.head.appendChild(style); 
-                     $el.classList.add('modal-content');"
+    <flux:modal name="add-content-{{ $contentId }}" class="md:w-3/4 lg:w-2/3">
+        <div class="space-y-6" 
              x-data="{ 
             showHelpModal: false, 
             currentHelp: { 
@@ -303,7 +297,7 @@
             }
         }">
             <!-- Header con botón de ayuda -->
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between pr-10">
                 <div>
                     <flux:heading size="lg">Añadir contenido</flux:heading>
                     <flux:text class="mt-2">Selecciona el tipo de contenido que deseas añadir.</flux:text>
@@ -320,8 +314,8 @@
                 </button>
             </div>
             <!-- Pestañas mejoradas -->
-            <div class="grid grid-cols-2 gap-4">
-                <div class="relative">
+            <div class="flex flex-wrap gap-4">
+                <div class="relative flex-1">
                     <flux:button 
                         class="w-full relative" 
                         x-bind:variant="activeTab === 'section' ? 'primary' : 'ghost'" 
@@ -346,7 +340,7 @@
                         />
                     </div>
                 </div>
-                <div class="relative">
+                <div class="relative flex-1">
                     <flux:button 
                         class="w-full relative" 
                         x-bind:variant="activeTab === 'elements' ? 'primary' : 'ghost'" 
@@ -389,9 +383,9 @@
                         </svg>
                     </button>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-wrap gap-4">
                     <!-- Una columna -->
-                    <div class="relative">
+                    <div class="relative flex-1 min-w-[calc(50%-0.5rem)]">
                         <button 
                             class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                             x-on:click="addSection(1, parentId)"
@@ -425,7 +419,7 @@
                     </div>
                     
                     <!-- Dos columnas -->
-                    <div class="relative">
+                    <div class="relative flex-1 min-w-[calc(50%-0.5rem)]">
                         <button 
                             class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                             x-on:click="addSection(2, parentId)"
@@ -460,7 +454,7 @@
                     </div>
                     
                     <!-- Tres columnas -->
-                    <div class="relative">
+                    <div class="relative flex-1 min-w-[calc(50%-0.5rem)]">
                         <button 
                             class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                             x-on:click="addSection(3, parentId)"
@@ -496,7 +490,7 @@
                     </div>
                     
                     <!-- Cuatro columnas -->
-                    <div class="relative">
+                    <div class="relative flex-1 min-w-[calc(50%-0.5rem)]">
                         <button 
                             class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                             x-on:click="addSection(4, parentId)"
@@ -549,9 +543,9 @@
                         </svg>
                     </button>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-wrap gap-4">
                     <template x-for="element in elements.filter(el => el.type !== 'section')" :key="element.type">
-                        <div class="relative">
+                        <div class="relative flex-1 min-w-[calc(50%-0.5rem)]">
                             <button 
                                 class="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg p-4 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md group" 
                                 x-on:click="addElement(element.type, parentId)"

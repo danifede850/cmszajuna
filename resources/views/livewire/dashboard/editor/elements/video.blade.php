@@ -216,7 +216,7 @@
                         {{ $editingVideoIndex !== null ? 'Editar video' : 'Añadir nuevo video' }}
                     </flux:heading>
                     
-                    <div class="mt-4 space-y-4">
+                    <div class="mt-4 space-y-4 p-5">
                         <!-- Título del video -->
                         <div>
                             <flux:field>
@@ -362,7 +362,7 @@
                                 </svg>
                             </button>
 
-                            <div x-show="showAdvanced" x-transition class="mt-4 space-y-4">
+                            <div x-show="showAdvanced" x-transition class="mt-4 space-y-4 p-5">
                                 <!-- Tamaño personalizado -->
                                 <div>
                                     <div class="flex items-center gap-2 mb-3">
@@ -533,7 +533,7 @@
                         </div>
                     </div>
                 @endif
-                                    
+                    <br>
                 <!-- Configuración del bloque -->
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Configuración del bloque</flux:heading>
@@ -639,7 +639,7 @@
                         </div>
                     </div>
                 @endif
-
+                <br>
                 <div class="flex justify-end space-x-3">
                     <flux:button @click="$flux.modal('edit-element-{{ $content['id'] }}').close()" variant="ghost">
                         Cerrar

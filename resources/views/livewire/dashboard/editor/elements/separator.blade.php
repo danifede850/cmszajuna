@@ -21,7 +21,7 @@
     </x-dashboard.editor.card-elements>
 
     <!-- Modal de edición -->
-    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[1000px] max-h-[90vh]">
+    <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] max-h-[90vh]">
         <div class="space-y-6 pr-4" style="overflow-y: auto;" wire:key="separator-edit-{{ $content['id'] }}">
             <div class="flex items-center justify-between">
             <div>
@@ -52,7 +52,7 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Configuración del texto</flux:heading>
                 
-                <div class="mt-4 space-y-4">
+                <div class="mt-4 space-y-4 p-4">
                     <div class="flex items-center gap-2">
                         <flux:input wire:model.live="text" label="Texto del separador" placeholder="Separador" class="flex-1" />
                         <x-help.tooltip content="{{ config('help.separators.text') }}" />

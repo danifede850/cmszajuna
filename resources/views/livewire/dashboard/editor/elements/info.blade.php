@@ -111,9 +111,9 @@
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Añadir nuevo bloque</flux:heading>
                     
-                    <div class="grid grid-cols-12 gap-4 mt-4">
+                    <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                         <div class="col-span-12">
-                            <div class="flex items-start gap-2">
+                            <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Título del bloque</flux:label>
                                     <flux:input wire:model="title" placeholder="Ej: ¿Cuáles son las ventajas?" />
@@ -154,7 +154,7 @@
                             <div class="mb-4 p-3 bg-white dark:bg-zinc-900 rounded border">
                                 <flux:heading size="xs">Añadir elemento imagen + texto</flux:heading>
                         
-                                <div class="grid grid-cols-12 gap-3 mt-3">
+                                <div class="grid grid-cols-1 gap-3 mt-3 p-4" >
                             <div class="col-span-12">
                                         <flux:field>
                                             <div class="flex items-center gap-2">
@@ -309,7 +309,7 @@
                     <div class="border rounded-lg p-4 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700">
                         <flux:heading size="sm">Editando elemento</flux:heading>
                         
-                        <div class="grid grid-cols-12 gap-4 mt-4">
+                        <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                             <div class="col-span-12">
                                 <flux:field>
                                     <div class="flex items-center gap-2">
@@ -381,7 +381,7 @@
                     <div class="border rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-700">
                         <flux:heading size="sm">Editando bloque</flux:heading>
                         
-                        <div class="grid grid-cols-12 gap-4 mt-4">
+                        <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                             <div class="col-span-12">
                                 <flux:field>
                                     <div class="flex items-center gap-2">

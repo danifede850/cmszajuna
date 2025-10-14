@@ -106,7 +106,7 @@
                     <div class="border rounded-lg p-4 bg-purple-50 dark:bg-purple-900/20 dark:border-purple-700">
                         <flux:heading size="sm">Configuración General</flux:heading>
                         <div class="mt-4 space-y-4">
-                            <div class="flex items-start gap-2">
+                            <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Título principal del componente</flux:label>
                                     <flux:input 
@@ -188,7 +188,7 @@
                         <!-- Añadir nuevo desplegable -->
                         <div class="mt-4 space-y-3">
                             
-                            <div class="grid grid-cols-1 gap-3">
+                            <div class="grid grid-cols-1 gap-3 p-4">
                                 <flux:field>
                                     <div class="flex items-center gap-2">
                                         <flux:label>Título del desplegable</flux:label>
@@ -380,7 +380,7 @@
                             <div class="mt-4 space-y-3">
                                 <flux:heading size="xs">Añadir nuevo elemento</flux:heading>
                                 
-                                <div class="grid grid-cols-1 gap-3">
+                                <div class="grid grid-cols-1 gap-3 p-4">
                                     <flux:field>
                                         <div class="flex items-center gap-2">
                                             <flux:label>Nombre del elemento</flux:label>
@@ -395,7 +395,7 @@
                                         <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> 
                                     @enderror
                                     
-                                    <div class="grid grid-cols-2 gap-2">
+                                    <div class="grid grid-cols-2 gap-2 p-4">
                                         <flux:field>
                                             <div class="flex items-center gap-2">
                                                 <flux:label>Info. Programa (URL)</flux:label>

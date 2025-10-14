@@ -82,7 +82,7 @@
                         @if($videoType === 'youtube')
                             <!-- Configuración para YouTube -->
                             <div class="col-span-12">
-                                <div class="flex items-start gap-2">
+                                <div class="flex items-start gap-2 p-4">
                                     <flux:field class="flex-1">
                                         <flux:label>URL del video de YouTube</flux:label>
                                         <flux:input wire:model.blur="src" wire:change="updateContent" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/..." />
@@ -144,7 +144,7 @@
                         @endif
 
                         <div class="col-span-12">
-                            <div class="flex items-start gap-2">
+                            <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Título del video (opcional)</flux:label>
                                     <flux:input wire:model.blur="title" wire:change="updateContent" placeholder="Título que aparecerá sobre el video" />

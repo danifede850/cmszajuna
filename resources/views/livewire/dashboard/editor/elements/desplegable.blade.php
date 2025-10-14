@@ -124,7 +124,7 @@
         }"
         @close-modal.window="closeModal($event.detail.name)"
     >
-        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] overflow-y-auto max-h-[90vh]">
+        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] overflow-y-auto max-h-[90vh]">
             <div class="space-y-6" wire:key="desplegable-edit-{{ $content['id'] }}">
                 <div>
                     <flux:heading size="lg">Editar Desplegables</flux:heading>
@@ -135,9 +135,9 @@
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Añadir nuevo desplegable</flux:heading>
                     
-                    <div class="grid grid-cols-12 gap-4 mt-4">
+                    <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                         <div class="col-span-12">
-                            <div class="flex items-start gap-2">
+                            <div class="flex items-start gap-2 ">
                                 <flux:field class="flex-1">
                                     <flux:label>Título</flux:label>
                                     <flux:input wire:model="title" placeholder="Título del desplegable" />
@@ -464,7 +464,7 @@
                             <flux:heading size="xs">Colores del Hover</flux:heading>
                             <flux:text class="text-xs text-gray-500 mt-1">Personaliza los colores del hover de los botones desplegables</flux:text>
                             
-                            <div class="grid grid-cols-12 gap-4 mt-4">
+                            <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                                 <!-- Colores -->
                                 <div class="col-span-4">
                                     <flux:field>
@@ -687,7 +687,7 @@
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                         <flux:heading size="sm">Editando desplegable #{{ $editingIndex + 1 }}</flux:heading>
                         
-                        <div class="grid grid-cols-12 gap-4 mt-4">
+                        <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                             <div class="col-span-12">
                                 <flux:field>
                                     <div class="flex items-center gap-2">

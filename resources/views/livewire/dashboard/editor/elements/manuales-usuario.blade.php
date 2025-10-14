@@ -194,7 +194,7 @@
                 </flux:heading>
                 
                 <div class="mt-4 space-y-4">
-                    <div class="flex items-start gap-2">
+                    <div class="flex items-start gap-2 p-4">
                         <flux:field class="flex-1">
                             <flux:label>Nombre de la pestaña</flux:label>
                             <flux:input wire:model="label" placeholder="Ej: Manual Instructor" />

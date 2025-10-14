@@ -39,7 +39,7 @@
         }"
         @close-modal.window="closeModal($event.detail.name)"
     >
-        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] overflow-y-auto max-h-[90vh]">
+        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] overflow-y-auto max-h-[90vh]">
             <div class="space-y-6" wire:key="image-selector-edit-{{ $content['id'] }}">
                 <div>
                     <flux:heading size="lg">Gestor de Imágenes</flux:heading>
@@ -50,7 +50,7 @@
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Añadir nueva imagen</flux:heading>
                     
-                    <div class="grid grid-cols-12 gap-4 mt-4">
+                    <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                         <div class="col-span-12">
                             <div class="flex space-x-2">
                                 <flux:button wire:click="$toggle('showFileManager')" variant="secondary" class="flex-grow">
@@ -104,7 +104,7 @@
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                         <flux:heading size="sm">Editando imagen #{{ $editingIndex + 1 }}</flux:heading>
                         
-                        <div class="grid grid-cols-12 gap-4 mt-4">
+                        <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                             <div class="col-span-12">
                                 <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900 mb-2">
                                     <img src="{{ $content['images'][$editingIndex]['src'] }}" alt="Imagen actual" class="h-32 w-auto object-contain mx-auto">

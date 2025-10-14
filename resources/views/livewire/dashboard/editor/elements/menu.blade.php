@@ -116,7 +116,7 @@
         @close-modal.window="closeModal($event.detail.name)"
         x-init="setInterval(() => checkForPageUpdates(), 2000)"
     >
-        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] overflow-y-auto max-h-[90vh]">
+        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] overflow-y-auto max-h-[90vh]">
             <div class="space-y-6" wire:key="menu-edit-{{ $content['id'] }}">
                 <div>
                     <flux:heading size="lg">Editar Menú</flux:heading>
@@ -179,7 +179,7 @@
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Añadir nuevo elemento</flux:heading>
                     
-                    <div class="grid grid-cols-12 gap-4 mt-4">
+                    <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                         <div class="col-span-12">
                             <!-- Vista previa del icono seleccionado -->
                             @if($selectedZajunaIcon)
@@ -288,7 +288,7 @@
                         @endif
                         
                         <div class="col-span-12">
-                            <div class="flex items-start gap-2">
+                            <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Título</flux:label>
                                     <flux:input wire:model="title" placeholder="Título del elemento" />
@@ -300,7 +300,7 @@
                         
                         <div class="col-span-12">
                             <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Tipo de enlace</label>
-                            <div class="grid grid-cols-2 gap-2 mb-4">
+                            <div class="grid grid-cols-2 gap-2 mb-4 p-4">
                                 <label class="flex items-center space-x-2 p-3 border rounded-lg cursor-pointer {{ $redirectType === 'url' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-300 dark:border-gray-600' }}">
                                     <input type="radio" wire:model.live="redirectType" wire:change="updateRedirectType" value="url" class="text-blue-600">
                                     <span class="text-sm">URL Externa</span>
@@ -405,7 +405,7 @@
                         }
                      }">
                     <flux:heading size="sm">Configuración del menú</flux:heading>
-                    <div class="grid grid-cols-12 gap-4 mt-4">
+                    <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                         <div class="col-span-4">
                             <flux:input 
                                 x-model="currentColspan" 
@@ -484,7 +484,7 @@
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                         <flux:heading size="sm">Editando elemento #{{ $editingIndex + 1 }}</flux:heading>
                         
-                        <div class="grid grid-cols-12 gap-4 mt-4">
+                        <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                             <div class="col-span-12">
                                 <div class="flex space-x-2">
                                     <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
@@ -647,7 +647,7 @@
                                     <div class="ml-4 flex-grow min-w-0 menu-item-content">
                                         <p class="text-sm font-medium text-zinc-900 dark:text-white truncate">{{ $item['title'] }}</p>
                                         @if(!empty($item['redirect']))
-                                            <div class="flex items-start gap-2 mt-1">
+                                            <div class="flex items-start gap-2 p-4 mt-1">
                                                 @if(isset($item['redirectType']) && $item['redirectType'] === 'page')
                                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 flex-shrink-0">
                                                         📄 Página

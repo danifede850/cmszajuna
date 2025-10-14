@@ -43,7 +43,7 @@
         }"
         @close-modal.window="closeModal($event.detail.name)"
     >
-        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[600px] overflow-y-auto max-h-[90vh]">
+        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] overflow-y-auto max-h-[90vh]">
             <div class="space-y-6" wire:key="niveles-edit-{{ $content['id'] }}">
                 <div>
                     <flux:heading size="lg">Editar Niveles</flux:heading>
@@ -54,7 +54,7 @@
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Añadir nuevo nivel</flux:heading>
                     
-                    <div class="grid grid-cols-12 gap-4 mt-4">
+                    <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                         <div class="col-span-12">
                             <div class="flex space-x-2">
                                 <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
@@ -217,7 +217,7 @@
                 <!-- Configuración de colores de botones -->
                 <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                     <flux:heading size="sm">Colores de botones</flux:heading>
-                    <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div class="grid grid-cols-2 gap-4 mt-4 p-4">
                         <div class="col-span-2">
                             <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">Personaliza los colores de los botones "Ver PDF" e "Inscríbete"</p>
                         </div>
@@ -342,7 +342,7 @@
                             </div>
                         @endif
                         
-                        <div class="grid grid-cols-12 gap-4 mt-4">
+                        <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                             <div class="col-span-12">
                                 <div class="flex space-x-2">
                                     <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
