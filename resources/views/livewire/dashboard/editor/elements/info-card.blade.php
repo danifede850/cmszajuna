@@ -747,24 +747,26 @@
             @endif
 
             <!-- Acciones -->
-            <div class="flex justify-between">
+            <div class="flex justify-between items-center">
                 <flux:button wire:click="resetToDefaults" variant="ghost" size="sm">
                     Restaurar valores por defecto
                 </flux:button>
-                
-                @if($hasChanges)
-                    <div class="flex gap-2 items-center">
+                <div class="flex items-center gap-2">
+                    @if($hasChanges)
                         <div class="text-sm text-blue-600 dark:text-blue-400 flex items-center">
                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                             </svg>
                             Hay cambios pendientes
                         </div>
-                        <flux:button wire:click="saveChanges" variant="primary" size="sm">
-                            Guardar cambios
-                        </flux:button>
-                    </div>
-                @endif
+                    @endif
+                    <flux:modal.close>
+                        <flux:button variant="ghost" size="sm">Cerrar</flux:button>
+                    </flux:modal.close>
+                    <flux:button wire:click="saveChanges" variant="primary" size="sm" :disabled="!$hasChanges" wire:loading.attr="disabled">
+                        Guardar cambios
+                    </flux:button>
+                </div>
             </div>
             
             <!-- Selector de íconos Zajuna -->

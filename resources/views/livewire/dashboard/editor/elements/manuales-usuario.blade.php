@@ -399,16 +399,13 @@
                 </div>
             @endif
 
-            <div class="flex justify-end">
-                @if($hasChanges)
-                    <flux:button wire:click="saveChanges" variant="primary">
-                        Guardar cambios
-                    </flux:button>
-                @else
-                    <flux:modal.close>
-                        <flux:button variant="ghost">Cerrar</flux:button>
-                    </flux:modal.close>
-                @endif
+            <div class="flex justify-end gap-2">
+                <flux:modal.close>
+                    <flux:button variant="ghost">Cerrar</flux:button>
+                </flux:modal.close>
+                <flux:button wire:click="saveChanges" variant="primary" :disabled="!$hasChanges" wire:loading.attr="disabled">
+                    Guardar cambios
+                </flux:button>
             </div>
         </div>
     </flux:modal>
