@@ -456,18 +456,29 @@ class Menu extends Component
     
     public function saveChanges()
     {
-        // Enviar todos los cambios de una sola vez
-        // Los cambios se guardarán manualmente con el botón "Guardar cambios"
-        
-        // Reiniciar estado de cambios
+        // Enviar todos los cambios de este elemento al editor contenedor para persistencia
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'] ?? [],
+            'hoverColor' => $this->hoverColor,
+            'barColor' => $this->barColor,
+            'circleColor' => $this->circleColor,
+            'colspan' => $this->colspan,
+        ]);
+
+        // Reiniciar estado de cambios local
         $this->hasChanges = false;
+        
+        // Cerrar el modal automáticamente después de guardar
+        $this->dispatch('close-modal', name: 'edit-element-' . $this->content['id']);
     }
     
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()

@@ -120,12 +120,45 @@
             x-init="computeVisibility(); setInterval(() => computeVisibility(), 5000);"
         >
             <template x-if="isVisible">
-                <img 
-                    src="{{ $content['src'] }}" 
-                    alt="{{ $content['alt'] }}" 
-                    class="{{ $previewClasses }}"
-                    @if($previewStyle) style="{{ $previewStyle }}" @endif
-                >
+                @php
+                    // Configuración del fondo y título para la vista previa
+                    $previewBackgroundColor = $content['backgroundColor'] ?? '#000000';
+                    $previewShowTitle = $content['showTitle'] ?? false;
+                    $previewShowDescription = $content['showDescription'] ?? false;
+                    $previewTitlePosition = $content['titlePosition'] ?? 'top';
+                @endphp
+                
+                <div class="w-full rounded-2xl overflow-hidden shadow-lg" style="background-color: {{ $previewBackgroundColor }};">
+                    <!-- Título encima de la imagen -->
+                    @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']) && isset($content['titlePosition']) && $content['titlePosition'] === 'top')
+                        <div class="px-6 py-4 text-center">
+                            <h3 class="text-xl font-bold text-white drop-shadow-lg">{{ $content['imageTitle'] }}</h3>
+                        </div>
+                    @endif
+                    
+                    <div class="relative">
+                        <img 
+                            src="{{ $content['src'] }}" 
+                            alt="{{ $content['alt'] }}" 
+                            class="{{ $previewClasses }}"
+                            @if($previewStyle) style="{{ $previewStyle }}" @endif
+                        >
+                        
+                        <!-- Descripción superpuesta sobre la imagen -->
+                        @if(isset($content['showDescription']) && $content['showDescription'] && !empty($content['imageDescription']))
+                            <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-75 text-white p-4">
+                                <p class="text-sm">{{ $content['imageDescription'] }}</p>
+                            </div>
+                        @endif
+                    </div>
+                    
+                    <!-- Título debajo de la imagen -->
+                    @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']) && isset($content['titlePosition']) && $content['titlePosition'] === 'bottom')
+                        <div class="px-6 py-4 text-center">
+                            <h3 class="text-xl font-bold text-white drop-shadow-lg">{{ $content['imageTitle'] }}</h3>
+                        </div>
+                    @endif
+                </div>
             </template>
             <template x-if="!isVisible">
                 <div class="w-full h-full flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded">
@@ -133,64 +166,6 @@
                 </div>
             </template>
         </div>
-        
-        <!-- Título de la imagen en vista previa -->
-        @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']))
-            @php
-                $titleClasses = [];
-                $titleClasses[] = $content['titleFontSize'] ?? 'text-xs';
-                $titleClasses[] = $content['titleFontWeight'] ?? 'font-medium';
-                $titleClasses[] = $content['titleTextAlign'] ?? 'text-center';
-                $titleClasses[] = $content['titlePadding'] ?? 'p-2';
-                $titleClasses[] = $content['titleBorderRadius'] ?? 'rounded';
-                if (isset($content['titleShadow']) && $content['titleShadow']) {
-                    $titleClasses[] = 'drop-shadow-sm';
-                }
-                $titleClasses = implode(' ', $titleClasses);
-                
-                $titleStyle = '';
-                if (!empty($content['titleColor'])) {
-                    $titleStyle .= 'color: ' . $content['titleColor'] . ';';
-                }
-                if (!empty($content['titleBackgroundColor']) && $content['titleBackgroundColor'] !== 'transparent') {
-                    $titleStyle .= 'background-color: ' . $content['titleBackgroundColor'] . ';';
-                }
-            @endphp
-            <div class="mt-2">
-                <p class="{{ $titleClasses }}" @if($titleStyle) style="{{ $titleStyle }}" @endif>
-                    {{ $content['imageTitle'] }}
-                </p>
-            </div>
-        @endif
-
-        <!-- Descripción visible en vista previa -->
-        @if(isset($content['showDescription']) && $content['showDescription'] && !empty($content['imageDescription']))
-            @php
-                $descClasses = [];
-                $descClasses[] = $content['descriptionFontSize'] ?? 'text-xs';
-                $descClasses[] = $content['descriptionFontWeight'] ?? 'font-normal';
-                $descClasses[] = $content['descriptionTextAlign'] ?? 'text-left';
-                $descClasses[] = $content['descriptionPadding'] ?? 'p-2';
-                $descClasses[] = $content['descriptionBorderRadius'] ?? 'rounded';
-                if (isset($content['descriptionShadow']) && $content['descriptionShadow']) {
-                    $descClasses[] = 'drop-shadow-sm';
-                }
-                $descClasses = implode(' ', $descClasses);
-
-                $descStyle = '';
-                if (!empty($content['descriptionColor'])) {
-                    $descStyle .= 'color: ' . $content['descriptionColor'] . ';';
-                }
-                if (!empty($content['descriptionBackgroundColor']) && $content['descriptionBackgroundColor'] !== 'transparent') {
-                    $descStyle .= 'background-color: ' . $content['descriptionBackgroundColor'] . ';';
-                }
-            @endphp
-            <div class="mt-1">
-                <p class="{{ $descClasses }}" @if($descStyle) style="{{ $descStyle }}" @endif>
-                    {{ $content['imageDescription'] }}
-                </p>
-            </div>
-        @endif
     @else
         <div
             class="w-full aspect-video flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
@@ -283,6 +258,18 @@
                                         <x-help.tooltip content="{{ config('help.images.image_title') }}" />
                                     </div>
                                     @error('imageTitle') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                    
+                                    <!-- Posición del título -->
+                                    <div class="flex items-center gap-2">
+                                        <flux:field class="flex-1">
+                                            <flux:label>Posición del título</flux:label>
+                                            <flux:select wire:model.live="titlePosition" wire:change="updateTitle">
+                                                <option value="top">Encima de la imagen</option>
+                                                <option value="bottom">Debajo de la imagen</option>
+                                            </flux:select>
+                                        </flux:field>
+                                        <x-help.tooltip content="Selecciona si el título aparece encima o debajo de la imagen" />
+                                    </div>
                                     
                                     <!-- Estilos del título -->
                                     <div class="border-t pt-4">
@@ -559,6 +546,29 @@
                             @endif
                         </div>
                         
+                        <!-- Configuración del fondo -->
+                        <div class="col-span-12">
+                            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                                <flux:heading size="sm" class="mb-3">Configuración del fondo</flux:heading>
+                                
+                                <div class="flex items-center gap-2">
+                                    <flux:field class="flex-1">
+                                        <flux:label>Color de fondo</flux:label>
+                                        <flux:input 
+                                            type="color" 
+                                            wire:model.live="backgroundColor" 
+                                            wire:change="updateBackground"
+                                            class="w-full"
+                                        />
+                                    </flux:field>
+                                    <x-help.tooltip content="Color de fondo que aparecerá detrás de la imagen" />
+                                </div>
+                                <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    Este color aparecerá como fondo del contenedor de la imagen
+                                </flux:text>
+                            </div>
+                        </div>
+                        
                         @if($content['src'])
                             <div class="col-span-12">
                                 <div class="border rounded-lg p-3 bg-white dark:bg-zinc-900">
@@ -582,7 +592,7 @@
                             <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Alt (texto alternativo) - OBLIGATORIO</flux:label>
-                                    <flux:input 
+                                    <flux:textarea 
                                         wire:model="alt" 
                                         placeholder="Descripción breve para accesibilidad (no visible al usuario)"
                                         type="text"

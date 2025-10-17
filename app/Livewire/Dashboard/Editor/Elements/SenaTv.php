@@ -21,9 +21,11 @@ class SenaTv extends Component
     public $localVideoFile;
     public $title;
     public $description;
+    public $altText; // Texto alternativo para accesibilidad
     public $showEpisodes = true;
     public $episodes = [];
     public $colspan;
+    public $autoplay; // Propiedad para reproducción automática
     public $hasChanges = false;
     
     // Propiedades para vista previa dinámica
@@ -47,9 +49,11 @@ class SenaTv extends Component
         $this->videoType = $this->content['videoType'] ?? 'youtube';
         $this->title = $this->content['title'] ?? 'Programa SENA TV';
         $this->description = $this->content['description'] ?? 'Contenido educativo del SENA';
+        $this->altText = $this->content['altText'] ?? '';
         $this->showEpisodes = $this->content['showEpisodes'] ?? true;
         $this->episodes = $this->content['episodes'] ?? $this->getDefaultEpisodes();
         $this->colspan = $this->content['colspan'] ?? 12;
+        $this->autoplay = $this->content['autoplay'] ?? false;
         
         // Inicializar video actual para vista previa
         $this->currentVideo = $this->getYouTubeEmbedUrl($this->src);
@@ -74,6 +78,7 @@ class SenaTv extends Component
                 'id' => 1,
                 'title' => 'SENA TV Episodio 115',
                 'description' => 'En esta emisión tendremos crónicas e historias de vida que inspiran para aprender, emprender y disfrutar del talento que tenemos cada uno de los colombianos.',
+                'altText' => '',
                 'thumbnail' => '',
                 'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
                 'duration' => '30:00',
@@ -83,6 +88,7 @@ class SenaTv extends Component
                 'id' => 2,
                 'title' => 'SENA TV Episodio 114',
                 'description' => 'En esta emisión tendremos crónicas e historias de vida que inspiran para aprender, emprender y disfrutar del talento que tenemos cada uno de los colombianos.',
+                'altText' => '',
                 'thumbnail' => '',
                 'url' => 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
                 'duration' => '30:00',
@@ -92,6 +98,7 @@ class SenaTv extends Component
                 'id' => 3,
                 'title' => 'SENA TV Episodio 113',
                 'description' => 'En esta emisión tendremos crónicas e historias de vida que inspiran para aprender, emprender y disfrutar del talento que tenemos cada uno de los colombianos.',
+                'altText' => '',
                 'thumbnail' => '',
                 'url' => 'https://www.youtube.com/watch?v=9bZkp7q19f0',
                 'duration' => '30:00',
@@ -259,10 +266,12 @@ class SenaTv extends Component
             'src' => $this->videoType === 'youtube' ? $this->getYouTubeEmbedUrl($this->src) : $this->src,
             'title' => $this->title,
             'description' => $this->description,
+            'altText' => $this->altText ?? '',
             'showEpisodes' => $this->showEpisodes,
             'episodes' => $this->episodes,
             'colspan' => $this->colspan,
             'videoType' => $this->videoType,
+            'autoplay' => $this->autoplay,
         ]);
     }
     
@@ -361,6 +370,7 @@ class SenaTv extends Component
             'episodes' => $this->episodes,
             'colspan' => $this->colspan,
             'videoType' => $this->videoType,
+            'autoplay' => $this->autoplay,
         ]);
     }
     
@@ -474,7 +484,8 @@ class SenaTv extends Component
             'showEpisodes' => $this->showEpisodes,
             'episodes' => $this->episodes,
             'colspan' => $this->colspan,
-            'videoType' => $this->videoType
+            'videoType' => $this->videoType,
+            'autoplay' => $this->autoplay
         ]);
         
         $this->hasChanges = false;

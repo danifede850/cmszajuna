@@ -74,8 +74,10 @@ class Login extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()

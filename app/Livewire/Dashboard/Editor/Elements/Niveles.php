@@ -17,6 +17,7 @@ class Niveles extends Component
     public $parentId;
     public $pageId;
     public $image;
+    public $alt; // Texto alternativo para accesibilidad
     public $name;
     public $description;
     public $colspan;
@@ -158,6 +159,7 @@ class Niveles extends Component
         
         $this->content['items'][] = [
             'image' => $imagePath,
+            'alt' => $this->alt ?? '',
             'name' => $this->name,
             'description' => $this->description,
             'pdf_url' => $this->pdf_url ?? null,
@@ -179,7 +181,7 @@ class Niveles extends Component
             );
         }
         
-        $this->reset(['image', 'name', 'description', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
+        $this->reset(['image', 'name', 'alt', 'description', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
         $this->hasChanges = true;
     }
     
@@ -188,6 +190,7 @@ class Niveles extends Component
         $this->editingIndex = $index;
         $item = $this->content['items'][$index];
         $this->name = $item['name'] ?? '';
+        $this->alt = $item['alt'] ?? '';
         $this->description = $item['description'] ?? '';
         $this->pdf_url = $item['pdf_url'] ?? '';
         $this->inscripcion_url = $item['inscripcion_url'] ?? '';
@@ -213,11 +216,12 @@ class Niveles extends Component
         }
         
         $item['name'] = $this->name;
+        $item['alt'] = $this->alt ?? '';
         $item['description'] = $this->description;
         $item['pdf_url'] = $this->pdf_url ?? null;
         $item['inscripcion_url'] = $this->inscripcion_url ?? null;
         
-        $this->reset(['image', 'name', 'description', 'editingIndex', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
+        $this->reset(['image', 'name', 'alt', 'description', 'editingIndex', 'selectedImageFromManager', 'pdf_url', 'inscripcion_url']);
         $this->hasChanges = true;
     }
     
@@ -310,8 +314,10 @@ class Niveles extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()

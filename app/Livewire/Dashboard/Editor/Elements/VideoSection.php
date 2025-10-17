@@ -22,11 +22,13 @@ class VideoSection extends Component
     public $buttonTextColor;
     public $videoUrl;
     public $videoTitle;
+    public $videoAltText; // Texto alternativo para accesibilidad
     public $videoPosition;
     public $paragraphs = [];
     public $newParagraph = '';
     public $additionalText;
     public $colspan;
+    public $autoplay; // Propiedad para reproducción automática
     public $hasChanges = false;
     public $buttonIcon;
     public $iconFile;
@@ -66,6 +68,7 @@ class VideoSection extends Component
         $this->buttonTextColor = $this->content['buttonTextColor'] ?? '#ffffff';
         $this->videoUrl = $this->content['videoUrl'] ?? '';
         $this->videoTitle = $this->content['videoTitle'] ?? 'Video Informativo';
+        $this->videoAltText = $this->content['videoAltText'] ?? '';
         $this->videoPosition = $this->content['videoPosition'] ?? 'right';
         $this->buttonIcon = $this->content['buttonIcon'] ?? '';
         $this->paragraphs = $this->content['paragraphs'] ?? [
@@ -74,6 +77,7 @@ class VideoSection extends Component
         ];
         $this->additionalText = $this->content['additionalText'] ?? '';
         $this->colspan = $this->content['colspan'] ?? 1;
+        $this->autoplay = $this->content['autoplay'] ?? false;
         $this->selectedZajunaIcon = $this->content['selectedZajunaIcon'] ?? null;
         
         // Inicializar propiedades de estilo de texto
@@ -341,10 +345,12 @@ class VideoSection extends Component
             'buttonTextColor' => $this->buttonTextColor,
             'videoUrl' => $this->videoUrl,
             'videoTitle' => $this->videoTitle,
+            'videoAltText' => $this->videoAltText ?? '',
             'videoPosition' => $this->videoPosition,
             'paragraphs' => $this->paragraphs,
             'additionalText' => $this->additionalText,
             'colspan' => $this->colspan,
+            'autoplay' => $this->autoplay,
             'buttonIcon' => $this->buttonIcon,
             'selectedZajunaIcon' => $this->selectedZajunaIcon,
             'textColor' => $this->textColor,
@@ -358,6 +364,9 @@ class VideoSection extends Component
         ]);
         
         $this->hasChanges = false;
+        
+        // Cerrar el modal automáticamente después de guardar
+        $this->dispatch('close-modal', name: 'edit-element-' . $this->content['id']);
     }
     
     private function getVideoEmbedUrl($url)
@@ -383,8 +392,10 @@ class VideoSection extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()

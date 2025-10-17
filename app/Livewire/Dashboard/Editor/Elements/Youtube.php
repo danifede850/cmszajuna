@@ -20,7 +20,9 @@ class Youtube extends Component
     public $videoType = 'youtube'; // 'youtube' o 'local'
     public $localVideoFile;
     public $title;
+    public $altText; // Texto alternativo para accesibilidad
     public $colspan;
+    public $autoplay; // Propiedad para reproducción automática
     public $hasChanges = false;
     
     // Propiedades para el gestor de archivos
@@ -38,7 +40,9 @@ class Youtube extends Component
         $this->src = $this->content['src'] ?? '';
         $this->videoType = $this->content['videoType'] ?? 'youtube';
         $this->title = $this->content['title'] ?? '';
+        $this->altText = $this->content['altText'] ?? '';
         $this->colspan = $this->content['colspan'] ?? 12;
+        $this->autoplay = $this->content['autoplay'] ?? false;
         
         // Si hay un src pero no es una URL de YouTube, probablemente es un video local
         if (!empty($this->src) && !$this->isValidYouTubeUrl($this->src)) {
@@ -260,8 +264,10 @@ class Youtube extends Component
             'type' => 'youtube', // Siempre mantener como youtube
             'src' => $finalSrc,
             'title' => $this->title,
+            'altText' => $this->altText ?? '',
             'colspan' => $this->colspan,
-            'videoType' => $this->videoType
+            'videoType' => $this->videoType,
+            'autoplay' => $this->autoplay
         ]);
         
         $this->hasChanges = false;

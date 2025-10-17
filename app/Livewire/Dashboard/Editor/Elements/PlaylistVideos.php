@@ -11,12 +11,14 @@ class PlaylistVideos extends Component
     public $parentId;
     public $pageId;
     public $colspan;
+    public $autoplay; // Propiedad para reproducción automática
     public $hasChanges = false;
     
     // Propiedades para gestión de videos
     public $title = '';
     public $url = '';
     public $description = '';
+    public $altText = ''; // Texto alternativo para accesibilidad
     public $userType = '';
     public $editingIndex = null;
     
@@ -37,6 +39,9 @@ class PlaylistVideos extends Component
     // Propiedades para filtrado de videos
     public $selectedCategoryFilter = 'all';
     public $filteredVideosForEditing = [];
+    
+    // Modo de sincronización (true = automático, false = manual)
+    public $syncModeAuto = false;
 
     public function mount()
     {
@@ -46,11 +51,15 @@ class PlaylistVideos extends Component
         }
         
         $this->colspan = $this->content['colspan'] ?? 12;
+        $this->autoplay = $this->content['autoplay'] ?? false;
         $this->componentTitle = $this->content['title'] ?? 'Lista de Reproducción';
         $this->defaultUserType = $this->content['userType'] ?? '';
         
         // Inicializar tipos de usuario disponibles desde el contenido si existen
         $this->availableUserTypes = $this->content['availableUserTypes'] ?? [];
+        
+        // Modo de sincronización (desactivado por defecto)
+        $this->syncModeAuto = $this->content['syncModeAuto'] ?? false;
         
         // El componente funciona sin categorías por defecto
         // Solo crear categorías si no existen Y si hay videos que las necesiten
@@ -70,7 +79,9 @@ class PlaylistVideos extends Component
         $this->reset(['title', 'url', 'description']);
         
         // Solicitar las pestañas del manual si hay uno en la página
-        $this->dispatch('request-manual-tabs');
+        if ($this->syncModeAuto) {
+            $this->dispatch('request-manual-tabs');
+        }
         
         // Inicializar filtrado de videos
         $this->filterVideosForEditing();
@@ -150,12 +161,30 @@ class PlaylistVideos extends Component
     }
     
     /**
+     * Actualizar modo de sincronización
+     */
+    public function updateSyncMode()
+    {
+        $this->content['syncModeAuto'] = (bool) $this->syncModeAuto;
+        $this->hasChanges = true;
+        
+        $this->dispatch('showToastMessage', [
+            'text' => $this->syncModeAuto ? 'Sincronización automática activada' : 'Sincronización manual activada',
+            'variant' => $this->syncModeAuto ? 'success' : 'info',
+            'duration' => 2500,
+        ]);
+    }
+    
+    /**
      * Recibir datos de la página desde JavaScript y sincronizar
      */
     public function receivePageData($pageData)
     {
         try {
             $foundManual = false;
+            if (!$this->syncModeAuto) {
+                return;
+            }
             
             if (isset($pageData['sections'])) {
                 foreach ($pageData['sections'] as $section) {
@@ -242,6 +271,9 @@ class PlaylistVideos extends Component
     #[On('manual-tab-changed')]
     public function handleManualTabChange($activeTabIndex = null, $activeTabLabel = null, $activeTabValue = null, $availableTabs = [])
     {
+        if (!$this->syncModeAuto) {
+            return;
+        }
         // Actualizar las pestañas disponibles dinámicamente
         if (is_array($availableTabs) && !empty($availableTabs)) {
             $this->availableUserTypes = $availableTabs;
@@ -280,6 +312,9 @@ class PlaylistVideos extends Component
     {
         // Agregar debugging
         error_log("PlaylistVideos recibió manual-tabs-updated: " . json_encode($availableTabs));
+        if (!$this->syncModeAuto) {
+            return;
+        }
         
         $this->receiveManualTabs($availableTabs);
     }
@@ -311,6 +346,7 @@ class PlaylistVideos extends Component
             'title' => $this->title,
             'url' => $this->url,
             'description' => $this->description,
+            'altText' => $this->altText ?? '',
             'userType' => $this->userType ?? '', // Permite categoría vacía
             'created_at' => now()->toISOString()
         ];
@@ -335,6 +371,7 @@ class PlaylistVideos extends Component
         $this->title = $video['title'] ?? '';
         $this->url = $video['url'] ?? '';
         $this->description = $video['description'] ?? '';
+        $this->altText = $video['altText'] ?? '';
         // Mantener la categoría actual del video, o vacío si no tiene o no hay categorías disponibles
         $this->userType = $video['userType'] ?? '';
     }
@@ -360,6 +397,7 @@ class PlaylistVideos extends Component
         $video['title'] = $this->title;
         $video['url'] = $this->url;
         $video['description'] = $this->description;
+        $video['altText'] = $this->altText ?? '';
         $video['userType'] = $this->userType ?? ''; // Permite categoría vacía
         $video['updated_at'] = now()->toISOString();
         
@@ -631,7 +669,7 @@ class PlaylistVideos extends Component
     public function cancelEdit()
     {
         $this->editingIndex = null;
-        $this->reset(['title', 'url', 'description']);
+        $this->reset(['title', 'url', 'description', 'altText']);
         // Mantener el tipo seleccionado
     }
     
@@ -639,7 +677,7 @@ class PlaylistVideos extends Component
     {
         // Método para limpiar el estado cuando se abre el modal
         $this->editingIndex = null;
-        $this->reset(['title', 'url', 'description']);
+        $this->reset(['title', 'url', 'description', 'altText']);
     }
     
         public function updateColspan()
@@ -675,7 +713,9 @@ class PlaylistVideos extends Component
             'title' => $this->componentTitle,
             'userType' => $this->defaultUserType,
             'availableUserTypes' => $this->availableUserTypes,
-            'colspan' => $this->colspan
+            'colspan' => $this->colspan,
+            'autoplay' => $this->autoplay,
+            'syncModeAuto' => (bool) $this->syncModeAuto
         ]);
         
         $this->hasChanges = false;
@@ -746,6 +786,9 @@ class PlaylistVideos extends Component
     public function receiveManualTabs($tabs)
     {
         try {
+            if (!$this->syncModeAuto) {
+                return;
+            }
             if (is_array($tabs) && !empty($tabs)) {
                 $this->availableUserTypes = $tabs;
                 $this->content['availableUserTypes'] = $this->availableUserTypes;
@@ -1111,8 +1154,10 @@ class PlaylistVideos extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()

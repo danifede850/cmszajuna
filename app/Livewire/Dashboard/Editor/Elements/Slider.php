@@ -122,9 +122,16 @@ class Slider extends Component
     public function addSlide()
     {
         $this->validate([
-            'image' => 'nullable|image|max:2048',
-            'alt' => 'nullable|string',
+            'image' => 'required_without:selectedImageFromManager|nullable|image|max:5120',
+            'selectedImageFromManager' => 'required_without:image|nullable|string',
+            'alt' => 'required|string|min:5|max:500',
             'redirect' => 'nullable|string',
+        ], [
+            'image.required_without' => 'Debes subir una imagen o seleccionar una del gestor.',
+            'selectedImageFromManager.required_without' => 'Debes seleccionar una imagen del gestor o subir una nueva.',
+            'alt.required' => 'El texto alternativo es obligatorio para accesibilidad.',
+            'alt.min' => 'El texto alternativo debe tener al menos 5 caracteres.',
+            'alt.max' => 'El texto alternativo no puede exceder los 500 caracteres.'
         ]);
         
         $imagePath = null;
@@ -134,11 +141,6 @@ class Slider extends Component
             $imagePath = Storage::url($storedPath);
         } elseif ($this->selectedImageFromManager) {
             $imagePath = $this->selectedImageFromManager;
-        }
-        
-        if (!$imagePath) {
-            session()->flash('error', 'Debes seleccionar una imagen para el slider');
-            return;
         }
         
         $this->content['slides'][] = [
@@ -165,9 +167,13 @@ class Slider extends Component
         if ($this->editingIndex === null) return;
         
         $this->validate([
-            'image' => 'nullable|image|max:2048',
-            'alt' => 'nullable|string',
+            'image' => 'nullable|image|max:5120',
+            'alt' => 'required|string|min:5|max:500',
             'redirect' => 'nullable|string',
+        ], [
+            'alt.required' => 'El texto alternativo es obligatorio para accesibilidad.',
+            'alt.min' => 'El texto alternativo debe tener al menos 5 caracteres.',
+            'alt.max' => 'El texto alternativo no puede exceder los 500 caracteres.'
         ]);
         
         $slide = &$this->content['slides'][$this->editingIndex];
@@ -239,13 +245,17 @@ class Slider extends Component
         // Reiniciar estado de cambios
         $this->hasChanges = false;
         
+        // Cerrar el modal automáticamente después de guardar
+        $this->dispatch('close-modal', name: 'edit-element-' . $this->content['id']);
     }
     
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()

@@ -131,7 +131,8 @@
                                 
                                 <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
                             </div>
-                            @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 2MB)' }}</span> @enderror
+                            @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 5MB)' }}</span> @enderror
+                            @error('selectedImageFromManager') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             <div wire:loading wire:target="image" class="text-sm text-blue-500 mt-1">
                                 Subiendo imagen...
                             </div>
@@ -149,10 +150,21 @@
                             </div>
                         @endif
                         
-                        <div class="col-span-12 md:col-span-6">
+                        <div class="col-span-12">
                             <div class="flex items-center gap-2">
-                                <flux:input wire:model="alt" label="Texto alternativo" placeholder="Descripción de la imagen" class="flex-1" />
-                                <x-help.tooltip content="{{ config('help.images.alt') }}" />
+                                <flux:field class="flex-1">
+                                    <flux:label>Texto alternativo (accesibilidad)</flux:label>
+                                    <flux:textarea wire:model.live="alt" rows="3" placeholder="Describe la imagen para usuarios con discapacidades visuales y lectores de pantalla..." />
+                                    <div class="flex justify-between items-center mt-1">
+                                        <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                            Describe el contenido de la imagen para accesibilidad
+                                        </flux:text>
+                                        <span class="text-xs {{ strlen($alt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                            {{ strlen($alt ?? '') }}/500 caracteres
+                                        </span>
+                                    </div>
+                                </flux:field>
+                                <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla. Sé específico sobre el contenido, colores, personas, acciones y contexto de la imagen." />
                             </div>
                             @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
@@ -302,11 +314,23 @@
                                 </div>
                             @endif
                                 
-                            <div class="col-span-12 md:col-span-6">
+                            <div class="col-span-12">
                                 <div class="flex items-center gap-2">
-                                    <flux:input wire:model="alt" label="Texto alternativo" class="flex-1" />
-                                    <x-help.tooltip content="{{ config('help.images.alt') }}" />
+                                    <flux:field class="flex-1">
+                                        <flux:label>Texto alternativo (accesibilidad)</flux:label>
+                                        <flux:textarea wire:model.live="alt" rows="3" placeholder="Describe la imagen para usuarios con discapacidades visuales y lectores de pantalla..." />
+                                        <div class="flex justify-between items-center mt-1">
+                                            <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                                Describe el contenido de la imagen para accesibilidad
+                                            </flux:text>
+                                            <span class="text-xs {{ strlen($alt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                                {{ strlen($alt ?? '') }}/500 caracteres
+                                            </span>
+                                        </div>
+                                    </flux:field>
+                                    <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla. Sé específico sobre el contenido, colores, personas, acciones y contexto de la imagen." />
                                 </div>
+                                @error('alt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
                                 
                             <div class="col-span-12 md:col-span-6">

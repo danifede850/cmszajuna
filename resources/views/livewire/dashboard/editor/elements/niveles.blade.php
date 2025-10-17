@@ -107,6 +107,25 @@
                             </flux:field>
                             @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La descripción es obligatoria' }}</span> @enderror
                         </div>
+                        
+                        <!-- Texto Alternativo (Accesibilidad) -->
+                        <div class="col-span-12">
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Texto alternativo de la imagen (accesibilidad)</flux:label>
+                                    <flux:textarea wire:model.live="alt" rows="3" placeholder="Describe la imagen del nivel para usuarios con discapacidades visuales..." />
+                                    <div class="flex justify-between items-center mt-1">
+                                        <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                            Describe el contenido de la imagen para accesibilidad
+                                        </flux:text>
+                                        <span class="text-xs {{ strlen($alt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                            {{ strlen($alt ?? '') }}/500 caracteres
+                                        </span>
+                                    </div>
+                                </flux:field>
+                                <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla." />
+                            </div>
+                        </div>
 
                         <div class="col-span-12">
                             <flux:field>

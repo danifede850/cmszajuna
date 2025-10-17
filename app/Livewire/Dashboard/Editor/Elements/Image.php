@@ -71,6 +71,10 @@ class Image extends Component
     public $descriptionBorderRadius;
     public $descriptionShadow;
     
+    // Propiedades para fondo y posición del título
+    public $backgroundColor;
+    public $titlePosition;
+    
     public $files = [];
     public $directories = [];
     public $currentPath = '';
@@ -102,6 +106,18 @@ class Image extends Component
         // Inicializar propiedades de título
         $this->showTitle = $this->content['showTitle'] ?? false;
         $this->imageTitle = $this->content['imageTitle'] ?? '';
+        
+        // Inicializar propiedades de fondo y posición
+        $this->backgroundColor = $this->content['backgroundColor'] ?? '#000000';
+        $this->titlePosition = $this->content['titlePosition'] ?? 'top';
+        
+        // Asegurar que las nuevas propiedades existan en el contenido
+        if (!isset($this->content['backgroundColor'])) {
+            $this->content['backgroundColor'] = '#000000';
+        }
+        if (!isset($this->content['titlePosition'])) {
+            $this->content['titlePosition'] = 'top';
+        }
         
         // Inicializar propiedades de texto alternativo visible
         $this->showAltText = $this->content['showAltText'] ?? true;
@@ -293,8 +309,10 @@ class Image extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()
@@ -329,6 +347,11 @@ class Image extends Component
     }
     
     public function updateDescriptionStyles()
+    {
+        $this->hasChanges = true;
+    }
+    
+    public function updateBackground()
     {
         $this->hasChanges = true;
     }
@@ -386,6 +409,8 @@ class Image extends Component
             'descriptionPadding' => 'nullable|string',
             'descriptionBorderRadius' => 'nullable|string',
             'descriptionShadow' => 'boolean',
+            'backgroundColor' => 'nullable|string',
+            'titlePosition' => 'nullable|string|in:top,bottom',
         ], [
             'alt.required' => 'El texto alternativo es obligatorio para la accesibilidad.',
             'alt.min' => 'El texto alternativo debe tener al menos 5 caracteres.',
@@ -430,6 +455,8 @@ class Image extends Component
             'descriptionPadding' => $this->descriptionPadding,
             'descriptionBorderRadius' => $this->descriptionBorderRadius,
             'descriptionShadow' => $this->descriptionShadow,
+            'backgroundColor' => $this->backgroundColor,
+            'titlePosition' => $this->titlePosition,
         ]);
         
         $this->hasChanges = false;

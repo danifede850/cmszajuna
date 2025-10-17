@@ -25,7 +25,7 @@
                     <a href="{{ $content['imageUrl'] }}" target="_blank" rel="noopener noreferrer">
                         <img 
                             src="{{ $content['image'] }}" 
-                            alt="Imagen del card" 
+                            alt="{{ $content['alt'] ?? 'Imagen del card' }}" 
                             class="w-full {{ $heightClass }} {{ $objectFitClass }}"
                             @if($content['imageHeight'] === 'auto')
                                 style="max-height: 400px;"
@@ -35,7 +35,7 @@
                 @else
                     <img 
                         src="{{ $content['image'] }}" 
-                        alt="Imagen del card" 
+                        alt="{{ $content['alt'] ?? 'Imagen del card' }}" 
                         class="w-full {{ $heightClass }} {{ $objectFitClass }}"
                         @if($content['imageHeight'] === 'auto')
                             style="max-height: 400px;"
@@ -325,6 +325,25 @@
                                 </flux:select>
                             </flux:field>
                             <x-help.tooltip content="{{ config('help.cards.image_object_fit') }}" />
+                        </div>
+                    </div>
+                    
+                    <!-- Texto Alternativo (Accesibilidad) -->
+                    <div class="col-span-12">
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Texto alternativo (accesibilidad)</flux:label>
+                                <flux:textarea wire:model.live="alt" rows="3" placeholder="Describe la imagen para usuarios con discapacidades visuales y lectores de pantalla..." />
+                                <div class="flex justify-between items-center mt-1">
+                                    <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                        Describe el contenido de la imagen para accesibilidad
+                                    </flux:text>
+                                    <span class="text-xs {{ strlen($alt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                        {{ strlen($alt ?? '') }}/500 caracteres
+                                    </span>
+                                </div>
+                            </flux:field>
+                            <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla. Sé específico sobre el contenido, colores, personas, acciones y contexto de la imagen." />
                         </div>
                     </div>
                     

@@ -62,6 +62,23 @@
     };
 @endphp
 
+    @php
+        // Configuración del fondo y título para la imagen
+        $backgroundColor = $content['backgroundColor'] ?? '#000000';
+        $showTitle = $content['showTitle'] ?? false;
+        $showDescription = $content['showDescription'] ?? false;
+        $titlePosition = $content['titlePosition'] ?? 'top';
+        
+        // Debug: verificar valores
+        // dd([
+        //     'showTitle' => $showTitle,
+        //     'imageTitle' => $content['imageTitle'] ?? '',
+        //     'titlePosition' => $titlePosition,
+        //     'showDescription' => $showDescription,
+        //     'imageDescription' => $content['imageDescription'] ?? ''
+        // ]);
+    @endphp
+
     <div class="{{ $widthClass }} overflow-hidden" 
          x-data="{
              scheduleEnabled: {{ isset($content['scheduleEnabled']) && $content['scheduleEnabled'] ? 'true' : 'false' }},
@@ -124,85 +141,45 @@
          x-init="computeVisibility(); setInterval(() => computeVisibility(), 10000);"
     >
         <template x-if="isVisible">
-            <div>
-                @if(!empty($content['redirect']))
-                    <a href="{{ $content['redirect'] }}" target="_blank" class="block">
+            <div class="w-full rounded-2xl overflow-hidden shadow-lg" style="background-color: {{ $backgroundColor }};">
+                <!-- Título encima de la imagen -->
+                @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']) && isset($content['titlePosition']) && $content['titlePosition'] === 'top')
+                    <div class="px-6 py-4 text-center">
+                        <h3 class="text-xl font-bold text-white drop-shadow-lg">{{ $content['imageTitle'] }}</h3>
+                    </div>
+                @endif
+                
+                <div class="relative">
+                    @if(!empty($content['redirect']))
+                        <a href="{{ $content['redirect'] }}" target="_blank" class="block">
+                            <img 
+                                src="{{ $content['src'] }}" 
+                                alt="{{ $content['alt'] }}" 
+                                class="{{ $classes }}"
+                                @if($style) style="{{ $style }}" @endif
+                            >
+                        </a>
+                    @else
                         <img 
                             src="{{ $content['src'] }}" 
                             alt="{{ $content['alt'] }}" 
                             class="{{ $classes }}"
                             @if($style) style="{{ $style }}" @endif
                         >
-                    </a>
-                @else
-                    <img 
-                        src="{{ $content['src'] }}" 
-                        alt="{{ $content['alt'] }}" 
-                        class="{{ $classes }}"
-                        @if($style) style="{{ $style }}" @endif
-                    >
-                @endif
-                
-                <!-- Título de la imagen -->
-                @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']))
-                    @php
-                        $titleClasses = [];
-                        $titleClasses[] = $content['titleFontSize'] ?? 'text-sm';
-                        $titleClasses[] = $content['titleFontWeight'] ?? 'font-medium';
-                        $titleClasses[] = $content['titleTextAlign'] ?? 'text-center';
-                        $titleClasses[] = $content['titlePadding'] ?? 'p-2';
-                        $titleClasses[] = $content['titleBorderRadius'] ?? 'rounded';
-                        if (isset($content['titleShadow']) && $content['titleShadow']) {
-                            $titleClasses[] = 'drop-shadow-sm';
-                        }
-                        $titleClasses = implode(' ', $titleClasses);
-                        
-                        $titleStyle = '';
-                        if (!empty($content['titleColor'])) {
-                            $titleStyle .= 'color: ' . $content['titleColor'] . ';';
-                        }
-                        if (!empty($content['titleBackgroundColor']) && $content['titleBackgroundColor'] !== 'transparent') {
-                            $titleStyle .= 'background-color: ' . $content['titleBackgroundColor'] . ';';
-                        }
-                    @endphp
-                    <div class="mt-2">
-                        <p class="{{ $titleClasses }}" @if($titleStyle) style="{{ $titleStyle }}" @endif>
-                            {{ $content['imageTitle'] }}
-                        </p>
-                    </div>
-                @endif
-                
-                <!-- Descripción visible para el usuario (debajo del título) -->
-                @if(isset($content['showDescription']) && $content['showDescription'] && !empty($content['imageDescription']))
-                    @php
-                        $descriptionClasses = [];
-                        $descriptionClasses[] = $content['descriptionFontSize'] ?? 'text-sm';
-                        $descriptionClasses[] = $content['descriptionFontWeight'] ?? 'font-normal';
-                        $descriptionClasses[] = $content['descriptionTextAlign'] ?? 'text-left';
-                        $descriptionClasses[] = $content['descriptionPadding'] ?? 'p-3';
-                        $descriptionClasses[] = $content['descriptionBorderRadius'] ?? 'rounded-lg';
-                        if (isset($content['descriptionShadow']) && $content['descriptionShadow']) {
-                            $descriptionClasses[] = 'drop-shadow-sm';
-                        }
-                        $descriptionClasses = implode(' ', $descriptionClasses);
-                        
-                        $descriptionStyle = '';
-                        if (!empty($content['descriptionColor'])) {
-                            $descriptionStyle .= 'color: ' . $content['descriptionColor'] . ';';
-                        } else {
-                            $descriptionStyle .= 'color: #4b5563;'; // gray-600 por defecto
-                        }
-                        
-                        if (!empty($content['descriptionBackgroundColor']) && $content['descriptionBackgroundColor'] !== 'transparent') {
-                            $descriptionStyle .= 'background-color: ' . $content['descriptionBackgroundColor'] . ';';
-                        } else {
-                            $descriptionStyle .= 'background-color: #f8fafc;'; // slate-50 por defecto
-                        }
-                    @endphp
-                    <div class="mt-2">
-                        <div class="{{ $descriptionClasses }} border-l-4 border-blue-500" style="{{ $descriptionStyle }}">
-                            {{ $content['imageDescription'] }}
+                    @endif
+                    
+                    <!-- Descripción superpuesta sobre la imagen -->
+                    @if(isset($content['showDescription']) && $content['showDescription'] && !empty($content['imageDescription']))
+                        <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-75 text-white p-4">
+                            <p class="text-sm">{{ $content['imageDescription'] }}</p>
                         </div>
+                    @endif
+                </div>
+                
+                <!-- Título debajo de la imagen -->
+                @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']) && isset($content['titlePosition']) && $content['titlePosition'] === 'bottom')
+                    <div class="px-6 py-4 text-center">
+                        <h3 class="text-xl font-bold text-white drop-shadow-lg">{{ $content['imageTitle'] }}</h3>
                     </div>
                 @endif
             </div>

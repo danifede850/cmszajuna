@@ -11,7 +11,7 @@
                     </div>
                 @elseif($content['image'])
                     <img src="{{ $content['image'] }}" 
-                         alt="Imagen" 
+                         alt="{{ $content['alt'] ?? 'Imagen' }}" 
                          class="w-16 h-16 object-cover rounded-lg">
                 @else
                     <div class="w-16 h-16 bg-gray-200 dark:bg-zinc-700 rounded-lg flex items-center justify-center">
@@ -111,6 +111,25 @@
                             <img src="{{ $content['image'] }}" alt="Vista previa" class="h-16 w-auto object-contain">
                         </div>
                     @endif
+                    
+                    <!-- Texto Alternativo (Accesibilidad) -->
+                    <div class="mt-4">
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Texto alternativo (accesibilidad)</flux:label>
+                                <flux:textarea wire:model.live="alt" rows="3" placeholder="Describe la imagen para usuarios con discapacidades visuales y lectores de pantalla..." />
+                                <div class="flex justify-between items-center mt-1">
+                                    <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                        Describe el contenido de la imagen para accesibilidad
+                                    </flux:text>
+                                    <span class="text-xs {{ strlen($alt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                        {{ strlen($alt ?? '') }}/500 caracteres
+                                    </span>
+                                </div>
+                            </flux:field>
+                            <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla." />
+                        </div>
+                    </div>
                 </div>
             @else
                 <!-- Iconos Zajuna -->

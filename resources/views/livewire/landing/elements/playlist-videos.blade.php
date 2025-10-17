@@ -108,11 +108,14 @@
 
                             <!-- Iframe del video (mostrar cuando está reproduciendo) -->
                             <div x-show="playing" class="relative aspect-video bg-black">
+                                @php
+                                    $autoplayParam = (isset($content['autoplay']) && $content['autoplay']) ? '&autoplay=1&mute=1' : '';
+                                @endphp
                                 <iframe 
-                                    :src="'https://www.youtube.com/embed/' + videoId + '?rel=0'"
+                                    :src="'https://www.youtube.com/embed/' + videoId + '?rel=0{{ $autoplayParam }}'"
                                     class="w-full h-full"
                                     frameborder="0" 
-                                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
                                     allowfullscreen
                                 ></iframe>
                                 

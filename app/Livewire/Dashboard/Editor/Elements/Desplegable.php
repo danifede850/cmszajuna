@@ -341,14 +341,10 @@ class Desplegable extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Si no tenemos parentId, usar valor por defecto
-        if (!$this->parentId) {
-            return 12;
-        }
-        
-        // Por ahora, usar un valor conservador para evitar desbordamiento
-        // En el futuro se puede mejorar para obtener las columnas reales de la sección padre
-        return 6; // Valor conservador que funciona bien en la mayoría de casos
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()

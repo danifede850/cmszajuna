@@ -19,6 +19,7 @@ class IconText extends Component
     // Propiedades para edición
     public $description;
     public $image;
+    public $alt; // Texto alternativo para accesibilidad
     public $textColor;
     public $colspan;
     public $hasChanges = false;
@@ -88,6 +89,7 @@ class IconText extends Component
         // Inicializar valores por defecto
         $this->content['description'] = $this->content['description'] ?? '';
         $this->content['image'] = $this->content['image'] ?? '';
+        $this->content['alt'] = $this->content['alt'] ?? '';
         $this->content['textColor'] = $this->content['textColor'] ?? '#374151';
         $this->content['colspan'] = $this->content['colspan'] ?? 1;
         $this->content['zajunaIcon'] = $this->content['zajunaIcon'] ?? '';
@@ -96,6 +98,7 @@ class IconText extends Component
         // Cargar valores en las propiedades de edición
         $this->description = $this->content['description'];
         $this->image = $this->content['image'];
+        $this->alt = $this->content['alt'];
         $this->textColor = $this->content['textColor'];
         $this->colspan = $this->content['colspan'];
         $this->selectedZajunaIcon = $this->content['zajunaIcon'];
@@ -108,6 +111,12 @@ class IconText extends Component
     public function updatedDescription()
     {
         $this->content['description'] = $this->description;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedAlt()
+    {
+        $this->content['alt'] = $this->alt;
         $this->hasChanges = true;
     }
     
@@ -272,11 +281,13 @@ class IconText extends Component
     {
         $this->validate([
             'description' => 'required|string',
+            'alt' => 'nullable|string|max:500',
             'textColor' => 'required|string',
         ]);
         
         // Actualizar el contenido local
         $this->content['description'] = $this->description;
+        $this->content['alt'] = $this->alt;
         $this->content['textColor'] = $this->textColor;
         $this->content['colspan'] = $this->colspan;
         $this->content['zajunaIcon'] = $this->selectedZajunaIcon;
@@ -285,6 +296,7 @@ class IconText extends Component
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'description' => $this->description,
             'image' => $this->content['image'],
+            'alt' => $this->alt,
             'textColor' => $this->textColor,
             'colspan' => $this->colspan,
             'zajunaIcon' => $this->selectedZajunaIcon,
@@ -297,8 +309,10 @@ class IconText extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()

@@ -81,7 +81,21 @@
                         @endif
                         
                         <div class="col-span-12">
-                            <flux:input wire:model="imageAlt" label="Texto alternativo" placeholder="Descripción de la imagen" />
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Texto alternativo (accesibilidad)</flux:label>
+                                    <flux:textarea wire:model.live="imageAlt" rows="3" placeholder="Describe la imagen para usuarios con discapacidades visuales..." />
+                                    <div class="flex justify-between items-center mt-1">
+                                        <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                            Describe el contenido de la imagen para accesibilidad
+                                        </flux:text>
+                                        <span class="text-xs {{ strlen($imageAlt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                            {{ strlen($imageAlt ?? '') }}/500 caracteres
+                                        </span>
+                                    </div>
+                                </flux:field>
+                                <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla." />
+                            </div>
                             @error('imageAlt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                         
@@ -127,7 +141,21 @@
                             </div>
                             
                             <div class="col-span-12">
-                                <flux:input wire:model="imageAlt" label="Texto alternativo" />
+                                <div class="flex items-center gap-2">
+                                    <flux:field class="flex-1">
+                                        <flux:label>Texto alternativo (accesibilidad)</flux:label>
+                                        <flux:textarea wire:model.live="imageAlt" rows="3" placeholder="Describe la imagen para usuarios con discapacidades visuales..." />
+                                        <div class="flex justify-between items-center mt-1">
+                                            <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                                Describe el contenido de la imagen para accesibilidad
+                                            </flux:text>
+                                            <span class="text-xs {{ strlen($imageAlt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                                {{ strlen($imageAlt ?? '') }}/500 caracteres
+                                            </span>
+                                        </div>
+                                    </flux:field>
+                                    <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla." />
+                                </div>
                                 @error('imageAlt') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
                             

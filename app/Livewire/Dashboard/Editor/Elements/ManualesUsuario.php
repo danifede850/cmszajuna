@@ -37,13 +37,7 @@ class ManualesUsuario extends Component
             $this->content['tabs'] = [];
         }
         
-        // Agregar pestañas de ejemplo si no existen
-        if (empty($this->content['tabs'])) {
-            $this->content['tabs'] = [
-                ['label' => 'Instructor'],
-                ['label' => 'Aprendiz']
-            ];
-        }
+        // No agregar pestañas por defecto: iniciar limpio
         
         $this->colspan = $this->content['colspan'] ?? 1;
         
@@ -237,8 +231,10 @@ class ManualesUsuario extends Component
             'tabs' => $this->content['tabs'], 
             'colspan' => $this->colspan
         ]);
-        
         $this->hasChanges = false;
+        
+        // Cerrar el modal automáticamente después de guardar
+        $this->dispatch('close-modal', name: 'edit-element-' . $this->content['id']);
     }
 
     public function selectImageFromManager($url)
@@ -288,8 +284,10 @@ class ManualesUsuario extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()

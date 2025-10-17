@@ -100,6 +100,59 @@
                         </flux:field>
                     </div>
                     
+                    <!-- Configuración de autoplay -->
+                    <div>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2">
+                                <flux:checkbox wire:model.live="autoplay" label="Reproducción automática" />
+                                <x-help.tooltip content="Activa esta opción para que los videos se reproduzcan automáticamente al seleccionarlos. Nota: algunos navegadores bloquean la reproducción automática." />
+                            </div>
+                            
+                            @if($autoplay)
+                                <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3">
+                                    <div class="flex items-start">
+                                        <svg class="w-5 h-5 text-amber-500 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                        </svg>
+                                        <div>
+                                            <p class="text-sm text-amber-700 dark:text-amber-300 font-medium">Advertencia sobre reproducción automática</p>
+                                            <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                                Los navegadores modernos pueden bloquear la reproducción automática de videos con sonido. 
+                                                Para mejor compatibilidad, considera usar videos sin sonido o con muted.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                    
+                    <!-- Modo de sincronización -->
+                    <div>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Sincronización con Manuales de Usuario</flux:label>
+                                    <x-help.tooltip content="Controla si las categorías se sincronizan automáticamente desde el componente Manuales de Usuario o si deseas hacerlo manualmente." />
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs {{ $syncModeAuto ? 'text-green-700 dark:text-green-300' : 'text-gray-600 dark:text-gray-300' }}">
+                                        {{ $syncModeAuto ? 'Automática' : 'Manual' }}
+                                    </span>
+                                    <flux:switch wire:model.live="syncModeAuto" wire:change="updateSyncMode" />
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <flux:button size="sm" variant="ghost" icon="arrow-path" wire:click="syncWithManual">
+                                    Sincronizar ahora
+                                </flux:button>
+                                <flux:text class="text-xs text-gray-600 dark:text-gray-400">
+                                    {{ $syncModeAuto ? 'Se intentará sincronizar automáticamente cuando el Manual cambie.' : 'La sincronización automática está desactivada. Usa "Sincronizar ahora" cuando lo necesites.' }}
+                                </flux:text>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <div x-data="{
                         parentColumns: 12,
                         currentColspan: {{ $colspan ?? 1 }},
@@ -813,6 +866,30 @@
                             />
                         </flux:field>
                         @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                    </div>
+                    
+                    <!-- Texto Alternativo (Accesibilidad) -->
+                    <div class="w-full">
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Texto alternativo del video (accesibilidad)</flux:label>
+                                <flux:textarea 
+                                    wire:model.live="altText" 
+                                    rows="3" 
+                                    placeholder="Describe el contenido del video para usuarios con discapacidades visuales..."
+                                    class="w-full resize-none"
+                                />
+                                <div class="flex justify-between items-center mt-1">
+                                    <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                        Describe el contenido del video para accesibilidad
+                                    </flux:text>
+                                    <span class="text-xs {{ strlen($altText ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                        {{ strlen($altText ?? '') }}/500 caracteres
+                                    </span>
+                                </div>
+                            </flux:field>
+                            <x-help.tooltip content="Texto alternativo para accesibilidad. Describe el contenido del video para usuarios con discapacidades visuales y lectores de pantalla." />
+                        </div>
                     </div>
                     
                     <!-- Categoría (opcional) -->

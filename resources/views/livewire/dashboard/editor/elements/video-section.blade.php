@@ -68,6 +68,12 @@
                                 $videoId = str_replace(['https://vimeo.com/', 'http://vimeo.com/'], '', $videoUrl);
                                 $embedUrl = "https://player.vimeo.com/video/" . $videoId;
                             }
+                            
+                            // Agregar autoplay si está activado
+                            if (isset($content['autoplay']) && $content['autoplay']) {
+                                $separator = strpos($embedUrl, '?') !== false ? '&' : '?';
+                                $embedUrl .= $separator . 'autoplay=1&mute=1';
+                            }
                         @endphp
                         
                         <div class="relative w-full h-0 pb-[56.25%] rounded-lg overflow-hidden shadow-lg">
@@ -114,6 +120,12 @@
                             if (strpos($videoUrl, 'vimeo.com') !== false) {
                                 $videoId = str_replace(['https://vimeo.com/', 'http://vimeo.com/'], '', $videoUrl);
                                 $embedUrl = "https://player.vimeo.com/video/" . $videoId;
+                            }
+                            
+                            // Agregar autoplay si está activado
+                            if (isset($content['autoplay']) && $content['autoplay']) {
+                                $separator = strpos($embedUrl, '?') !== false ? '&' : '?';
+                                $embedUrl .= $separator . 'autoplay=1&mute=1';
                             }
                         @endphp
                         
@@ -448,6 +460,25 @@
                             <x-help.tooltip content="{{ config('help.video_section.video_position') }}" />
                         </div>
                     </div>
+                    
+                    <!-- Texto Alternativo (Accesibilidad) -->
+                    <div class="col-span-12">
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Texto alternativo del video (accesibilidad)</flux:label>
+                                <flux:textarea wire:model.live="videoAltText" rows="3" placeholder="Describe el contenido del video para usuarios con discapacidades visuales..." />
+                                <div class="flex justify-between items-center mt-1">
+                                    <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                        Describe el contenido del video para accesibilidad
+                                    </flux:text>
+                                    <span class="text-xs {{ strlen($videoAltText ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                        {{ strlen($videoAltText ?? '') }}/500 caracteres
+                                    </span>
+                                </div>
+                            </flux:field>
+                            <x-help.tooltip content="Texto alternativo para accesibilidad. Describe el contenido del video para usuarios con discapacidades visuales y lectores de pantalla." />
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Campo para subir archivo de video -->
@@ -472,6 +503,33 @@
                     <flux:button wire:click="$toggle('showVideoFileManager')" variant="ghost" class="w-full">
                         📁 Seleccionar del gestor
                     </flux:button>
+                </div>
+
+                <!-- Configuración de autoplay -->
+                <div class="mt-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <flux:checkbox wire:model.live="autoplay" label="Reproducción automática" />
+                            <x-help.tooltip content="Activa esta opción para que el video se reproduzca automáticamente al cargar. Nota: algunos navegadores bloquean la reproducción automática." />
+                        </div>
+                        
+                        @if($autoplay)
+                            <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3">
+                                <div class="flex items-start">
+                                    <svg class="w-5 h-5 text-amber-500 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                    </svg>
+                                    <div>
+                                        <p class="text-sm text-amber-700 dark:text-amber-300 font-medium">Advertencia sobre reproducción automática</p>
+                                        <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                            Los navegadores modernos pueden bloquear la reproducción automática de videos con sonido. 
+                                            Para mejor compatibilidad, considera usar videos sin sonido o con muted.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
                 </div>
 
                 @if(!empty($videoUrl))

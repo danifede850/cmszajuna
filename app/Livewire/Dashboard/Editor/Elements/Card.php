@@ -19,6 +19,7 @@ class Card extends Component
     // Propiedades para edición
     public $description;
     public $image;
+    public $alt; // Texto alternativo para accesibilidad
     public $imageUrl; // URL de redirección al hacer clic en la imagen
     public $colspan;
     public $imageHeight = 'auto'; // auto, small, medium, large, full
@@ -58,6 +59,7 @@ class Card extends Component
         // Inicializar valores por defecto si no existen
         $this->content['description'] = $this->content['description'] ?? '';
         $this->content['image'] = $this->content['image'] ?? '';
+        $this->content['alt'] = $this->content['alt'] ?? '';
         $this->content['imageUrl'] = $this->content['imageUrl'] ?? '';
         $this->content['icon'] = $this->content['icon'] ?? 'identification';
         $this->content['imageHeight'] = $this->content['imageHeight'] ?? 'auto';
@@ -72,6 +74,7 @@ class Card extends Component
         // Cargar valores en las propiedades de edición
         $this->description = $this->content['description'];
         $this->image = $this->content['image'];
+        $this->alt = $this->content['alt'];
         $this->imageUrl = $this->content['imageUrl'];
         $this->imageHeight = $this->content['imageHeight'];
         $this->imageObjectFit = $this->content['imageObjectFit'];
@@ -243,6 +246,12 @@ class Card extends Component
         $this->hasChanges = true;
     }
     
+    public function updatedAlt()
+    {
+        $this->content['alt'] = $this->alt;
+        $this->hasChanges = true;
+    }
+    
     public function updatedTextSize()
     {
         $this->content['textSize'] = $this->textSize;
@@ -289,8 +298,10 @@ class Card extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()
@@ -304,12 +315,14 @@ class Card extends Component
         $this->validate([
             'description' => 'nullable|string',
             'image' => 'nullable|string',
+            'alt' => 'nullable|string|max:500',
             'imageUrl' => 'nullable|url',
         ]);
         
         // Actualizar el contenido local también
         $this->content['description'] = $this->description ?? '';
         $this->content['image'] = $this->image ?? '';
+        $this->content['alt'] = $this->alt ?? '';
         $this->content['imageUrl'] = $this->imageUrl ?? '';
         $this->content['imageHeight'] = $this->imageHeight;
         $this->content['imageObjectFit'] = $this->imageObjectFit;
@@ -323,6 +336,7 @@ class Card extends Component
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'description' => $this->description ?? '',
             'image' => $this->image ?? '',
+            'alt' => $this->alt ?? '',
             'imageUrl' => $this->imageUrl ?? '',
             'imageHeight' => $this->imageHeight,
             'imageObjectFit' => $this->imageObjectFit,

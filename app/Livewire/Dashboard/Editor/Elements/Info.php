@@ -37,9 +37,11 @@ class Info extends Component
     // Nuevas propiedades para elementos imagen-texto individuales
     public $newElementText = '';
     public $newElementImage;
+    public $newElementAlt = ''; // Texto alternativo para nuevo elemento
     public $editingElementIndex = null;
     public $editElementText = '';
     public $editElementImage;
+    public $editElementAlt = ''; // Texto alternativo para elemento en edición
     
     // Propiedades para iconos Zajuna
     public $selectedZajunaIcon = '';
@@ -92,6 +94,7 @@ class Info extends Component
                                 'id' => uniqid(),
                                 'text' => $this->content['description'] ?? 'Es el programa de formación de inglés virtual que ofrece el SENA, una alternativa en línea cuyo, objetivo principal es llegar a todas las regiones del país y fortalecer las habilidades lingüísticas y comunicativas en inglés de los colombianos.',
                         'imageUrl' => $this->content['imageUrl'] ?? '',
+                                'alt' => $this->content['alt'] ?? '',
                                 'zajunaIcon' => $this->content['zajunaIcon'] ?? '',
                             ]
                         ]
@@ -115,6 +118,7 @@ class Info extends Component
                                 'id' => uniqid(),
                                 'text' => $item['description'],
                                 'imageUrl' => $item['imageUrl'] ?? '',
+                                'alt' => $item['alt'] ?? '',
                                 'zajunaIcon' => $item['zajunaIcon'] ?? '',
                             ];
                     }
@@ -126,6 +130,7 @@ class Info extends Component
                                 'id' => uniqid(),
                                 'text' => ($imgIndex === 0 && !empty($item['additionalText'])) ? $item['additionalText'] : 'Información adicional.',
                                 'imageUrl' => $additionalImage,
+                                'alt' => '',
                                 'zajunaIcon' => '',
                             ];
                         }
@@ -134,6 +139,7 @@ class Info extends Component
                             'id' => uniqid(),
                             'text' => $item['additionalText'],
                             'imageUrl' => '',
+                            'alt' => '',
                             'zajunaIcon' => '',
                         ];
                     }
@@ -263,6 +269,7 @@ class Info extends Component
                 'id' => uniqid(),
                 'text' => $this->newElementText,
                 'imageUrl' => $imageUrl,
+                'alt' => $this->newElementAlt ?? '', // Texto alternativo para accesibilidad
                 'zajunaIcon' => $zajunaIcon,
             ];
             
@@ -287,7 +294,7 @@ class Info extends Component
             }
         }
         
-        $this->reset(['newElementText', 'newElementImage', 'selectedImageFromManager', 'selectedZajunaIcon']);
+        $this->reset(['newElementText', 'newElementImage', 'newElementAlt', 'selectedImageFromManager', 'selectedZajunaIcon']);
         $this->hasChanges = true;
     }
     
@@ -301,6 +308,7 @@ class Info extends Component
         $element = $this->content['items'][$itemIndex]['elements'][$elementIndex];
         $this->editElementText = $element['text'];
         $this->selectedImageFromManager = $element['imageUrl'] ?? '';
+        $this->editElementAlt = $element['alt'] ?? '';
         $this->editingSelectedZajunaIcon = $element['zajunaIcon'] ?? '';
     }
     
@@ -332,6 +340,7 @@ class Info extends Component
         }
         
         $element['text'] = $this->editElementText;
+        $element['alt'] = $this->editElementAlt ?? '';
         
         // Registrar actividad granular
         if ($this->pageId) {
@@ -497,8 +506,10 @@ class Info extends Component
     
     public function getMaxColspanFromParent()
     {
-        // Valor conservador para evitar desbordamiento
-        return 6;
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function getValidColspan()
@@ -542,7 +553,7 @@ class Info extends Component
     
     public function resetElementForm()
     {
-        $this->reset(['newElementText', 'newElementImage', 'selectedImageFromManager', 'editElementText', 'editElementImage', 'editingElementIndex', 'selectedZajunaIcon', 'editingSelectedZajunaIcon']);
+        $this->reset(['newElementText', 'newElementImage', 'newElementAlt', 'selectedImageFromManager', 'editElementText', 'editElementImage', 'editElementAlt', 'editingElementIndex', 'selectedZajunaIcon', 'editingSelectedZajunaIcon']);
     }
     
     public function render()
