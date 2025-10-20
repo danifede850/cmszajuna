@@ -1,4 +1,4 @@
-<div class="col-span-{{ $this->getValidColspan() }}">
+<div class="col-span-{{ $content['colspan'] ?? 1 }}">
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'chevron-down'" :noColspan="true">
     @if (count($content['items'] ?? []) > 0)
         <div class="space-y-2">
@@ -181,7 +181,7 @@
                                     📚 Configuración adicional para "{{ $especializacionPersonalizada }}"
                                 </flux:heading>
                                 
-                                <div class="grid grid-cols-12 gap-4">
+                                <div class="grid grid-cols-4 gap-4 p-4">
                                     <!-- Duración del programa -->
                                     <div class="col-span-6">
                                         <flux:field>
@@ -207,7 +207,6 @@
                                                 <option value="">Seleccionar modalidad</option>
                                                 <option value="presencial">Presencial</option>
                                                 <option value="virtual">Virtual</option>
-                                                <option value="mixta">Mixta (Presencial + Virtual)</option>
                                                 <option value="distancia">A Distancia</option>
                                             </flux:select>
                                         </flux:field>
@@ -222,13 +221,10 @@
                                             </div>
                                             <flux:select wire:model.live="nivelAcademico">
                                                 <option value="">Seleccionar nivel</option>
-                                                <option value="pregrado">Pregrado</option>
-                                                <option value="posgrado">Posgrado</option>
-                                                <option value="especializacion">Especialización</option>
-                                                <option value="maestria">Maestría</option>
-                                                <option value="doctorado">Doctorado</option>
-                                                <option value="diplomado">Diplomado</option>
-                                                <option value="certificacion">Certificación</option>
+                                                <option value="pregrado">Complementaria Virtual</option>
+                                                <option value="posgrado">Operario</option>
+                                                <option value="especializacion">Profundización Técnica</option>
+                                                <option value="maestria">Auxiliar</option>
                                             </flux:select>
                                         </flux:field>
                                     </div>
@@ -551,6 +547,175 @@
                             </div>
                         </div>
 
+                        <!-- Personalización de Especialización Personalizada -->
+                        <div class="col-span-12 border-t pt-4">
+                            <flux:heading size="xs">Personalización de Especialización</flux:heading>
+                            <flux:text class="text-xs text-gray-500 mt-1">Personaliza los colores y títulos del banner de especialización personalizada</flux:text>
+                            
+                            <div class="grid grid-cols-1 gap-4 mt-4 p-4">
+                                <!-- Colores de especialización -->
+                                <div class="col-span-12">
+                                    <flux:heading size="xs">Colores del Banner</flux:heading>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
+                                        <div>
+                                            <flux:field>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Color de borde</flux:label>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <input type="color" wire:model.live="especializacionBorderColor" class="w-8 h-8 rounded border cursor-pointer">
+                                                    <flux:input wire:model="especializacionBorderColor" placeholder="#3b82f6" class="flex-1" />
+                                                </div>
+                                                @error('especializacionBorderColor') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <div>
+                                            <flux:field>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Color de fondo</flux:label>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <input type="color" wire:model.live="especializacionBackgroundColor" class="w-8 h-8 rounded border cursor-pointer">
+                                                    <flux:input wire:model="especializacionBackgroundColor" placeholder="#eff6ff" class="flex-1" />
+                                                </div>
+                                                @error('especializacionBackgroundColor') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <div>
+                                            <flux:field>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Color de texto</flux:label>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <input type="color" wire:model.live="especializacionTextColor" class="w-8 h-8 rounded border cursor-pointer">
+                                                    <flux:input wire:model="especializacionTextColor" placeholder="#1e40af" class="flex-1" />
+                                                </div>
+                                                @error('especializacionTextColor') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <div>
+                                            <flux:field>
+                                                <div class="flex items-center gap-2">
+                                                    <flux:label>Color de iconos</flux:label>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <input type="color" wire:model.live="especializacionIconColor" class="w-8 h-8 rounded border cursor-pointer">
+                                                    <flux:input wire:model="especializacionIconColor" placeholder="#2563eb" class="flex-1" />
+                                                </div>
+                                                @error('especializacionIconColor') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Títulos personalizables -->
+                                <div class="col-span-12">
+                                    <flux:heading size="xs">Títulos de Campos</flux:heading>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                        <div>
+                                            <flux:field>
+                                                <flux:label>Título "Duración"</flux:label>
+                                                <flux:input wire:model="tituloDuracion" placeholder="Duración" />
+                                                @error('tituloDuracion') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <div>
+                                            <flux:field>
+                                                <flux:label>Título "Modalidad"</flux:label>
+                                                <flux:input wire:model="tituloModalidad" placeholder="Modalidad" />
+                                                @error('tituloModalidad') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <div>
+                                            <flux:field>
+                                                <flux:label>Título "Nivel"</flux:label>
+                                                <flux:input wire:model="tituloNivel" placeholder="Nivel" />
+                                                @error('tituloNivel') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <div>
+                                            <flux:field>
+                                                <flux:label>Título "Código"</flux:label>
+                                                <flux:input wire:model="tituloCodigo" placeholder="Código" />
+                                                @error('tituloCodigo') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <div>
+                                            <flux:field>
+                                                <flux:label>Título "Requisitos de ingreso"</flux:label>
+                                                <flux:input wire:model="tituloRequisitos" placeholder="Requisitos de ingreso" />
+                                                @error('tituloRequisitos') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <div>
+                                            <flux:field>
+                                                <flux:label>Título "Objetivos del programa"</flux:label>
+                                                <flux:input wire:model="tituloObjetivos" placeholder="Objetivos del programa" />
+                                                @error('tituloObjetivos') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+
+                                        <div class="md:col-span-2">
+                                            <flux:field>
+                                                <flux:label>Título "Más información"</flux:label>
+                                                <flux:input wire:model="tituloMasInformacion" placeholder="Más información" />
+                                                @error('tituloMasInformacion') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                                            </flux:field>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Botones de acción -->
+                                <div class="col-span-6 flex items-end gap-2">
+                                    <flux:button wire:click="updateEspecializacionSettings" variant="primary" size="sm" class="flex-1">
+                                        <div wire:loading.remove wire:target="updateEspecializacionSettings">Aplicar cambios</div>
+                                        <div wire:loading wire:target="updateEspecializacionSettings">Aplicando...</div>
+                                    </flux:button>
+                                    <flux:button wire:click="resetEspecializacionSettings" variant="outline" size="sm">
+                                        Reset
+                                    </flux:button>
+                                </div>
+
+                                <!-- Vista previa de especialización -->
+                                <div class="col-span-12">
+                                    <flux:heading size="xs">Vista previa del banner</flux:heading>
+                                    <div class="mt-2 p-4 bg-gray-50 rounded-lg">
+                                        <div class="p-3 border rounded-lg" 
+                                             style="
+                                                background-color: {{ $especializacionBackgroundColor }};
+                                                border-color: {{ $especializacionBorderColor }};
+                                             ">
+                                            <p class="font-medium text-center text-lg" style="color: {{ $especializacionTextColor }};">Especialización Personalizada</p>
+                                            
+                                            <div class="mt-3 space-y-2">
+                                                <div class="flex items-center justify-center text-sm">
+                                                    <svg class="w-4 h-4 mr-2" style="color: {{ $especializacionIconColor }};" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                    </svg>
+                                                    <span class="font-medium" style="color: {{ $especializacionTextColor }};">{{ $tituloDuracion }}: 6 meses</span>
+                                                </div>
+                                                
+                                                <div class="flex items-center justify-center text-sm">
+                                                    <svg class="w-4 h-4 mr-2" style="color: {{ $especializacionIconColor }};" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                                    </svg>
+                                                    <span class="font-medium" style="color: {{ $especializacionTextColor }};">{{ $tituloModalidad }}: Virtual</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="col-span-12 border-t pt-4">
                             <flux:field>
                                 <div class="flex items-center gap-2">
@@ -687,7 +852,7 @@
                     <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                         <flux:heading size="sm">Editando desplegable #{{ $editingIndex + 1 }}</flux:heading>
                         
-                        <div class="grid grid-cols-1 gap-4 mt-4 p-4">
+                        <div class="">
                             <div class="col-span-12">
                                 <flux:field>
                                     <div class="flex items-center gap-2">
@@ -725,12 +890,12 @@
 
                             <!-- Campos adicionales para especializaciones personalizadas en edición -->
                             @if(!empty($especializacionPersonalizada))
-                                <div class="col-span-12 border-t pt-4 mt-4">
+                                <div class=" border-t pt-4 mt-4">
                                     <flux:heading size="sm" class="text-blue-600 dark:text-blue-400 mb-4">
                                         📚 Configuración adicional para "{{ $especializacionPersonalizada }}"
                                     </flux:heading>
                                     
-                                    <div class="grid grid-cols-12 gap-4">
+                                    <div class="grid grid-cols-1 gap-4 p-4">
                                         <!-- Duración del programa -->
                                         <div class="col-span-6">
                                             <flux:field>
@@ -750,7 +915,6 @@
                                                     <option value="">Seleccionar modalidad</option>
                                                     <option value="presencial">Presencial</option>
                                                     <option value="virtual">Virtual</option>
-                                                    <option value="mixta">Mixta (Presencial + Virtual)</option>
                                                     <option value="distancia">A Distancia</option>
                                                 </flux:select>
                                             </flux:field>
@@ -762,13 +926,10 @@
                                                 <flux:label>Nivel académico</flux:label>
                                                 <flux:select wire:model.live="nivelAcademico">
                                                     <option value="">Seleccionar nivel</option>
-                                                    <option value="pregrado">Pregrado</option>
-                                                    <option value="posgrado">Posgrado</option>
-                                                    <option value="especializacion">Especialización</option>
-                                                    <option value="maestria">Maestría</option>
-                                                    <option value="doctorado">Doctorado</option>
-                                                    <option value="diplomado">Diplomado</option>
-                                                    <option value="certificacion">Certificación</option>
+                                                    <option value="pregrado">Complementaria Virtual</option>
+                                                    <option value="posgrado">Operario</option>
+                                                    <option value="especializacion">Profundización Técnica</option>
+                                                    <option value="maestria">Auxiliar</option>
                                                 </flux:select>
                                             </flux:field>
                                         </div>
@@ -990,6 +1151,156 @@
                                     <flux:text class="text-xs text-gray-500 mt-1">Si está desactivado, el elemento estará oculto pero se mantendrá guardado para reactivarlo más tarde</flux:text>
                                 </flux:field>
                             </div>
+
+                            <!-- Personalización de colores y títulos para especialización -->
+                            @if(!empty($especializacionPersonalizada))
+                                <div class="col-span-12 border-t pt-4 mt-4">
+                                    <flux:heading size="sm" class="text-purple-600 dark:text-purple-400 mb-4">
+                                        🎨 Personalización de colores y títulos
+                                    </flux:heading>
+                                    
+                                    <div class="grid grid-cols-1 gap-4 p-4 bg-gray-50 rounded-lg">
+                                        <!-- Colores de especialización -->
+                                        <div class="col-span-12">
+                                            <flux:heading size="xs">Colores del Banner</flux:heading>
+                                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
+                                                <div>
+                                                    <flux:field>
+                                                        <div class="flex items-center gap-2">
+                                                            <flux:label>Color de borde</flux:label>
+                                                        </div>
+                                                        <div class="flex items-center gap-2">
+                                                            <input type="color" wire:model.live="especializacionBorderColor" class="w-8 h-8 rounded border cursor-pointer">
+                                                            <flux:input wire:model.live="especializacionBorderColor" placeholder="#3b82f6" class="flex-1" />
+                                                        </div>
+                                                    </flux:field>
+                                                </div>
+
+                                                <div>
+                                                    <flux:field>
+                                                        <div class="flex items-center gap-2">
+                                                            <flux:label>Color de fondo</flux:label>
+                                                        </div>
+                                                        <div class="flex items-center gap-2">
+                                                            <input type="color" wire:model.live="especializacionBackgroundColor" class="w-8 h-8 rounded border cursor-pointer">
+                                                            <flux:input wire:model.live="especializacionBackgroundColor" placeholder="#eff6ff" class="flex-1" />
+                                                        </div>
+                                                    </flux:field>
+                                                </div>
+
+                                                <div>
+                                                    <flux:field>
+                                                        <div class="flex items-center gap-2">
+                                                            <flux:label>Color de texto</flux:label>
+                                                        </div>
+                                                        <div class="flex items-center gap-2">
+                                                            <input type="color" wire:model.live="especializacionTextColor" class="w-8 h-8 rounded border cursor-pointer">
+                                                            <flux:input wire:model.live="especializacionTextColor" placeholder="#1e40af" class="flex-1" />
+                                                        </div>
+                                                    </flux:field>
+                                                </div>
+
+                                                <div>
+                                                    <flux:field>
+                                                        <div class="flex items-center gap-2">
+                                                            <flux:label>Color de iconos</flux:label>
+                                                        </div>
+                                                        <div class="flex items-center gap-2">
+                                                            <input type="color" wire:model.live="especializacionIconColor" class="w-8 h-8 rounded border cursor-pointer">
+                                                            <flux:input wire:model.live="especializacionIconColor" placeholder="#2563eb" class="flex-1" />
+                                                        </div>
+                                                    </flux:field>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Títulos personalizables -->
+                                        <div class="col-span-12">
+                                            <flux:heading size="xs">Títulos de Campos</flux:heading>
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                                <div>
+                                                    <flux:field>
+                                                        <flux:label>Título "Duración"</flux:label>
+                                                        <flux:input wire:model.live="tituloDuracion" placeholder="Duración" />
+                                                    </flux:field>
+                                                </div>
+
+                                                <div>
+                                                    <flux:field>
+                                                        <flux:label>Título "Modalidad"</flux:label>
+                                                        <flux:input wire:model.live="tituloModalidad" placeholder="Modalidad" />
+                                                    </flux:field>
+                                                </div>
+
+                                                <div>
+                                                    <flux:field>
+                                                        <flux:label>Título "Nivel"</flux:label>
+                                                        <flux:input wire:model.live="tituloNivel" placeholder="Nivel" />
+                                                    </flux:field>
+                                                </div>
+
+                                                <div>
+                                                    <flux:field>
+                                                        <flux:label>Título "Código"</flux:label>
+                                                        <flux:input wire:model.live="tituloCodigo" placeholder="Código" />
+                                                    </flux:field>
+                                                </div>
+
+                                                <div>
+                                                    <flux:field>
+                                                        <flux:label>Título "Requisitos de ingreso"</flux:label>
+                                                        <flux:input wire:model.live="tituloRequisitos" placeholder="Requisitos de ingreso" />
+                                                    </flux:field>
+                                                </div>
+
+                                                <div>
+                                                    <flux:field>
+                                                        <flux:label>Título "Objetivos del programa"</flux:label>
+                                                        <flux:input wire:model.live="tituloObjetivos" placeholder="Objetivos del programa" />
+                                                    </flux:field>
+                                                </div>
+
+                                                <div class="md:col-span-2">
+                                                    <flux:field>
+                                                        <flux:label>Título "Más información"</flux:label>
+                                                        <flux:input wire:model.live="tituloMasInformacion" placeholder="Más información" />
+                                                    </flux:field>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Vista previa de especialización -->
+                                        <div class="col-span-12">
+                                            <flux:heading size="xs">Vista previa del banner</flux:heading>
+                                            <div class="mt-2 p-4 bg-white rounded-lg border">
+                                                <div class="p-3 border rounded-lg" 
+                                                     style="
+                                                        background-color: {{ $especializacionBackgroundColor }};
+                                                        border-color: {{ $especializacionBorderColor }};
+                                                     ">
+                                                    <p class="font-medium text-center text-lg" style="color: {{ $especializacionTextColor }};">{{ $especializacionPersonalizada }}</p>
+                                                    
+                                                    <div class="mt-3 space-y-2">
+                                                        <div class="flex items-center justify-center text-sm">
+                                                            <svg class="w-4 h-4 mr-2" style="color: {{ $especializacionIconColor }};" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                            </svg>
+                                                            <span class="font-medium" style="color: {{ $especializacionTextColor }};">{{ $tituloDuracion }}: 6 meses</span>
+                                                        </div>
+                                                        
+                                                        <div class="flex items-center justify-center text-sm">
+                                                            <svg class="w-4 h-4 mr-2" style="color: {{ $especializacionIconColor }};" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                                            </svg>
+                                                            <span class="font-medium" style="color: {{ $especializacionTextColor }};">{{ $tituloModalidad }}: Virtual</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
 
                             <div class="col-span-12 flex space-x-2">
                                 <flux:button wire:click="updateItem" variant="primary">
@@ -1459,7 +1770,7 @@
                         <flux:button @click="$flux.modal('edit-element-{{ $content['id'] }}').close()" variant="ghost">
                             Cancelar
                         </flux:button>
-                        <flux:button wire:click="saveChanges" variant="primary" @class(['opacity-50 cursor-not-allowed' => !$hasChanges])>
+                        <flux:button wire:click="saveChanges" variant="primary">
                             <div wire:loading.remove wire:target="saveChanges">Guardar cambios</div>
                             <div wire:loading wire:target="saveChanges">Guardando...</div>
                         </flux:button>

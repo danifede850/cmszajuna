@@ -10,9 +10,9 @@
             $wire.on('page-updated-successfully', () => {
                 // Cerrar todos los modales de edición abiertos
                 document.querySelectorAll('[x-ref^=\"edit-page-\"]').forEach(modal => {
-                    if (modal._x_dataStack) {
+                    //if (modal._x_dataStack) {
                         modal._x_dataStack[0].show = false;
-                    }
+                    
                 });
             });
         }

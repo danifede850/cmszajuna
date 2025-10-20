@@ -1,6 +1,6 @@
 <div class="w-full col-span-{{ $content['colspan'] ?? 1 }}" style="overflow: visible;">
     @if(isset($content['items']) && count($content['items']) > 0)
-        <div class="space-y-4" style="overflow: visible;">
+        <div class="space-y-4" style="overflow: visible; padding: {{ $content['padding'] ?? '20px' }};">
             @foreach($content['items'] as $item)
                 <div class="flex items-start gap-4 p-4 rounded-lg shadow-sm border border-gray-200 info-card-container relative" 
                      style="background-color: {{ $item['backgroundColor'] ?? '#f3f4f6' }}; padding-left: 2rem; overflow: visible;">
@@ -8,7 +8,7 @@
                     <!-- Círculo con número o ícono (con posicionamiento específico) -->
                     <div class="flex-shrink-0 absolute left-[-10px] top-4">
                         <div class="w-12 h-12 rounded-full font-bold text-lg shadow-lg flex items-center justify-center"
-                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left:-46px; top:-12px;">
+                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left:-46px; top:-4px;">
                             @if(!empty($item['number']))
                                 {{ stripslashes($item['number']) }}
                             @elseif(!empty($item['selectedZajunaIcon']))
@@ -65,13 +65,14 @@
         </div>
     @else
         <!-- Backward compatibility for old format -->
-        <div class="flex items-start gap-4 p-4 rounded-lg shadow-sm border border-gray-200 info-card-container relative" 
-             style="background-color: {{ $content['backgroundColor'] ?? '#f3f4f6' }}; padding-left: 2rem; overflow: visible;">
+        <div style="padding: {{ $content['padding'] ?? '20px' }};">
+            <div class="flex items-start gap-4 p-4 rounded-lg shadow-sm border border-gray-200 info-card-container relative" 
+                 style="background-color: {{ $content['backgroundColor'] ?? '#f3f4f6' }}; padding-left: 2rem; overflow: visible;">
             
             <!-- Círculo con número o icono (con posicionamiento específico) -->
             <div class="flex-shrink-0 absolute left-[-10px] top-4">
                 <div class="w-12 h-12 rounded-full font-bold text-lg shadow-lg flex items-center justify-center"
-                     style="background-color: {{ $content['bgColor'] ?? '#22c55e' }}; color: {{ $content['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left:-46px; top: -12px;">
+                     style="background-color: {{ $content['bgColor'] ?? '#22c55e' }}; color: {{ $content['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left:-46px; top: -4px;">
                     @if(!empty($content['number']))
                         {{ stripslashes($content['number']) }}
                     @elseif(!empty($content['selectedZajunaIcon']))
@@ -123,6 +124,7 @@
                     @endif
                 </p>
             </div>
+        </div>
         </div>
     @endif
 </div>

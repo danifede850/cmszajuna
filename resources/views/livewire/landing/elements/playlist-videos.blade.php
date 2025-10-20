@@ -50,6 +50,49 @@
         @endif
 
         @if (count($paginatedVideos) > 0)
+            <!-- Botón para mostrar videos sin categoría (solo cuando hay categorías con videos) -->
+            @if(!empty($currentUserType) && !empty($availableUserTypes))
+                @php
+                    $hasUncategorizedVideos = collect($content['videos'] ?? [])->where('userType', '')->count() > 0;
+                    $hasCategorizedVideos = collect($content['videos'] ?? [])->where('userType', '!=', '')->count() > 0;
+                @endphp
+                
+                @if($hasUncategorizedVideos && $hasCategorizedVideos)
+                    <div class="mb-4 flex justify-center">
+                        <button 
+                            wire:click="toggleUncategorizedVideos" 
+                            class="px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200 {{ $showUncategorizedVideos ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600' }}"
+                        >
+                            @if($showUncategorizedVideos)
+                                <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                                Ocultar videos sin categoría
+                            @else
+                                <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                                Mostrar videos sin categoría
+                            @endif
+                        </button>
+                    </div>
+                @endif
+            @endif
+            
+            <!-- Mensaje informativo cuando se muestran videos sin categoría -->
+            @if($showUncategorizedVideos && !empty($currentUserType))
+                <div class="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-amber-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p class="text-sm text-amber-800">
+                            Mostrando SOLO videos sin categoría
+                        </p>
+                    </div>
+                </div>
+            @endif
+            
             <!-- Grid de videos (3 por fila) -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 p-4">
                 @foreach ($paginatedVideos as $video)
@@ -270,14 +313,49 @@
                             No hay videos en "{{ ucfirst($currentUserType) }}"
                         </h3>
                         <p class="text-gray-500 mb-4">
-                            Aún no se han agregado videos a esta categoría
+                            Mostrando todos los videos disponibles:
                         </p>
-                        <button 
-                            wire:click="selectCategory('all')" 
-                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[#04324d] hover:bg-[#032a3d]"
-                        >
-                            Ver todos los videos
-                        </button>
+                        <!-- Mostrar automáticamente todos los videos sin botón -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            @foreach($content['videos'] ?? [] as $video)
+                                <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
+                                    <div class="relative aspect-video bg-gray-200">
+                                        @php
+                                            $thumbnail = $this->getThumbnail($video['url'] ?? '');
+                                        @endphp
+                                        
+                                        @if($thumbnail)
+                                            <img src="{{ $thumbnail }}" alt="{{ $video['title'] ?? 'Video' }}" class="w-full h-full object-cover">
+                                        @else
+                                            <div class="w-full h-full bg-gray-300 flex items-center justify-center">
+                                                <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                                </svg>
+                                            </div>
+                                        @endif
+                                        
+                                        <!-- Badge de categoría -->
+                                        <div class="absolute top-2 right-2">
+                                            @if(!empty($video['userType']))
+                                                <span class="px-2 py-1 text-xs font-semibold rounded-full text-white bg-blue-600">
+                                                    {{ $video['userType'] }}
+                                                </span>
+                                            @else
+                                                <span class="px-2 py-1 text-xs font-semibold rounded-full text-gray-700 bg-gray-300">
+                                                    Sin categoría
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <div class="p-3">
+                                        <h4 class="font-medium text-gray-900 text-sm mb-1">{{ $video['title'] ?? 'Sin título' }}</h4>
+                                        @if(!empty($video['description']))
+                                            <p class="text-xs text-gray-600 line-clamp-2">{{ $video['description'] }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
                     @elseif($currentUserType === '')
                         <h3 class="text-lg font-medium text-gray-900 mb-2">
                             No hay videos sin categoría
@@ -285,12 +363,50 @@
                         <p class="text-gray-500 mb-4">
                             Todos los videos tienen una categoría asignada
                         </p>
-                        <button 
-                            wire:click="selectCategory('all')" 
-                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[#04324d] hover:bg-[#032a3d]"
-                        >
-                            Ver todos los videos
-                        </button>
+                        <!-- Mostrar automáticamente todos los videos sin botón -->
+                        <div class="text-center">
+                            <p class="text-sm text-gray-600 mb-2">Mostrando todos los videos disponibles:</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                @foreach($content['videos'] ?? [] as $video)
+                                    <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
+                                        <div class="relative aspect-video bg-gray-200">
+                                            @php
+                                                $thumbnail = $this->getThumbnail($video['url'] ?? '');
+                                            @endphp
+                                            
+                                            @if($thumbnail)
+                                                <img src="{{ $thumbnail }}" alt="{{ $video['title'] ?? 'Video' }}" class="w-full h-full object-cover">
+                                            @else
+                                                <div class="w-full h-full bg-gray-300 flex items-center justify-center">
+                                                    <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                                    </svg>
+                                                </div>
+                                            @endif
+                                            
+                                            <!-- Badge de categoría -->
+                                            <div class="absolute top-2 right-2">
+                                                @if(!empty($video['userType']))
+                                                    <span class="px-2 py-1 text-xs font-semibold rounded-full text-white bg-blue-600">
+                                                        {{ $video['userType'] }}
+                                                    </span>
+                                                @else
+                                                    <span class="px-2 py-1 text-xs font-semibold rounded-full text-gray-700 bg-gray-300">
+                                                        Sin categoría
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <div class="p-3">
+                                            <h4 class="font-medium text-gray-900 text-sm mb-1">{{ $video['title'] ?? 'Sin título' }}</h4>
+                                            @if(!empty($video['description']))
+                                                <p class="text-xs text-gray-600 line-clamp-2">{{ $video['description'] }}</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     @else
                         <h3 class="text-lg font-medium text-gray-900 mb-2">
                             No hay videos disponibles

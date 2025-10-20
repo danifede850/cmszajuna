@@ -29,6 +29,7 @@
         'bottom-0 right-0' => $position === 'bottom-right' || !$position,
         'bottom-0 left-0' => $position === 'bottom-left',
     ])
+    style="z-index: 999999 !important;"
     style="display: none;"
 >
     <div class="flex items-center justify-between font-medium text-sm text-zinc-800 dark:text-white gap-2">

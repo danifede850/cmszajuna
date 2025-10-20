@@ -2,6 +2,17 @@
 
 @import '../../vendor/livewire/flux/dist/flux.css';
 
+/* Definir capas CSS para asegurar que los toasts estén en la capa más alta */
+@layer toast-layer {
+    [data-flux-toast],
+    [data-flux-toast-container],
+    .flux-toast,
+    .flux-toast-container {
+        z-index: 999999 !important;
+        position: fixed !important;
+    }
+}
+
 /* Zajuna Icons Font - Importar al principio para evitar conflictos */
 @import url('/zajunaicons/style-fixed.css');
 
@@ -370,6 +381,81 @@ select:focus[data-flux-control] {
     hyphens: auto;
 }
 
+/* Tamaño mínimo para secciones editables - reducido para evitar superposiciones */
+.card-element-container {
+    min-height: 120px;
+    min-width: 200px;
+}
+
+/* Mejora específica para secciones anidadas */
+.grid[class*="grid-cols-"] .card-element-container {
+    min-height: 100px;
+    min-width: 180px;
+}
+
+/* Asegurar que los botones de edición siempre sean accesibles */
+.card-element-container .flex.justify-between {
+    min-height: 60px;
+}
+
+/* Mejoras para dispositivos móviles - tamaños reducidos */
+@media (max-width: 768px) {
+    .card-element-container {
+        min-height: 100px;
+        min-width: 150px;
+    }
+    
+    .grid[class*="grid-cols-"] .card-element-container {
+        min-height: 80px;
+        min-width: 130px;
+    }
+}
+
+/* Mejoras para tablets - tamaños reducidos */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .card-element-container {
+        min-height: 110px;
+        min-width: 170px;
+    }
+    
+    .grid[class*="grid-cols-"] .card-element-container {
+        min-height: 90px;
+        min-width: 150px;
+    }
+}
+
+/* Asegurar que los botones de edición sean siempre clickeables */
+.card-element-container .flex.gap-1.items-center {
+    min-height: 40px;
+    padding: 4px 0;
+}
+
+/* Mejorar la visibilidad de los elementos en secciones pequeñas */
+.card-element-container:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Evitar superposiciones en el grid */
+.grid[class*="grid-cols-"] {
+    gap: 8px !important;
+}
+
+/* Asegurar que las secciones no se tapen entre sí */
+.card-element-container {
+    position: relative;
+    z-index: 1;
+}
+
+.card-element-container:hover {
+    z-index: 10;
+}
+
+/* Mejorar el espaciado entre elementos */
+.card-element-container .m-2 {
+    margin: 4px !important;
+}
+
 /* Específico para elementos desplegables */
 [class*="col-span-"] .space-y-2,
 [class*="col-span-"] .space-y-4,
@@ -526,6 +612,64 @@ select:focus[data-flux-control] {
     justify-content: center;
     z-index: 9999;
     pointer-events: none;
+}
+
+/* ========================================
+   ESTILOS PARA TOAST NOTIFICATIONS
+   ======================================== */
+
+/* Asegurar que los toasts tengan el z-index más alto posible */
+[data-flux-toast] {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+/* Toast container con z-index ultra alto */
+.flux-toast-container {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+/* Toast individual con z-index ultra alto */
+.flux-toast {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+/* Asegurar que los toasts no se oculten detrás de otros elementos */
+[data-flux-toast],
+[data-flux-toast] * {
+    z-index: 999999 !important;
+}
+
+/* Forzar que todos los elementos de toast estén en el top layer */
+[data-flux-toast] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    pointer-events: none !important;
+}
+
+[data-flux-toast] > * {
+    pointer-events: auto !important;
+    z-index: 999999 !important;
+}
+
+/* Específico para el contenedor de toasts de Flux */
+[data-flux-toast-container] {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+/* Asegurar que los toasts aparezcan por encima de todo */
+.flux-toast,
+.flux-toast-container,
+[data-flux-toast],
+[data-flux-toast-container] {
+    z-index: 999999 !important;
+    position: fixed !important;
 }
 
 .boton-fijo-inferior-mejorado>* {

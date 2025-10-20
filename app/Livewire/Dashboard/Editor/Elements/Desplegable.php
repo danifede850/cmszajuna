@@ -43,6 +43,21 @@ class Desplegable extends Component
     public $hoverTextColor = '#ffffff';
     public $hoverBorderColor = '#39a900';
     
+    // Propiedades para personalización de especialización personalizada
+    public $especializacionBorderColor = '#3b82f6';
+    public $especializacionBackgroundColor = '#eff6ff';
+    public $especializacionTextColor = '#1e40af';
+    public $especializacionIconColor = '#2563eb';
+    
+    // Títulos personalizables para campos de información adicional
+    public $tituloDuracion = 'Duración';
+    public $tituloModalidad = 'Modalidad';
+    public $tituloNivel = 'Nivel';
+    public $tituloCodigo = 'Código';
+    public $tituloRequisitos = 'Requisitos de ingreso';
+    public $tituloObjetivos = 'Objetivos del programa';
+    public $tituloMasInformacion = 'Más información';
+    
     // Iconos personalizados para cada elemento
     public $pdfIcon = '';
     public $videoIcon = '';
@@ -135,10 +150,28 @@ class Desplegable extends Component
         $this->content['icon'] = $this->content['icon'] ?? 'chevron-down';
         $this->colspan = $this->content['colspan'] ?? 1;
         
+        // Asegurar que el contenido tenga el colspan correcto
+        $this->content['colspan'] = $this->colspan;
+        
         // Inicializar propiedades de hover si no existen
         $this->hoverBackgroundColor = $this->content['hoverBackgroundColor'] ?? '#39a900';
         $this->hoverTextColor = $this->content['hoverTextColor'] ?? '#ffffff';
         $this->hoverBorderColor = $this->content['hoverBorderColor'] ?? '#39a900';
+        
+        // Inicializar propiedades de especialización personalizada
+        $this->especializacionBorderColor = $this->content['especializacionBorderColor'] ?? '#3b82f6';
+        $this->especializacionBackgroundColor = $this->content['especializacionBackgroundColor'] ?? '#eff6ff';
+        $this->especializacionTextColor = $this->content['especializacionTextColor'] ?? '#1e40af';
+        $this->especializacionIconColor = $this->content['especializacionIconColor'] ?? '#2563eb';
+        
+        // Inicializar títulos personalizables
+        $this->tituloDuracion = $this->content['tituloDuracion'] ?? 'Duración';
+        $this->tituloModalidad = $this->content['tituloModalidad'] ?? 'Modalidad';
+        $this->tituloNivel = $this->content['tituloNivel'] ?? 'Nivel';
+        $this->tituloCodigo = $this->content['tituloCodigo'] ?? 'Código';
+        $this->tituloRequisitos = $this->content['tituloRequisitos'] ?? 'Requisitos de ingreso';
+        $this->tituloObjetivos = $this->content['tituloObjetivos'] ?? 'Objetivos del programa';
+        $this->tituloMasInformacion = $this->content['tituloMasInformacion'] ?? 'Más información';
     }
     
     public function addItem()
@@ -186,6 +219,18 @@ class Desplegable extends Component
             'pdfImage' => $this->pdfImage,
             'videoImage' => $this->videoImage,
             'offerImage' => $this->offerImage,
+            // Propiedades de personalización por item
+            'especializacionBorderColor' => $this->especializacionBorderColor,
+            'especializacionBackgroundColor' => $this->especializacionBackgroundColor,
+            'especializacionTextColor' => $this->especializacionTextColor,
+            'especializacionIconColor' => $this->especializacionIconColor,
+            'tituloDuracion' => $this->tituloDuracion,
+            'tituloModalidad' => $this->tituloModalidad,
+            'tituloNivel' => $this->tituloNivel,
+            'tituloCodigo' => $this->tituloCodigo,
+            'tituloRequisitos' => $this->tituloRequisitos,
+            'tituloObjetivos' => $this->tituloObjetivos,
+            'tituloMasInformacion' => $this->tituloMasInformacion,
         ];
         
         // Registrar actividad granular
@@ -205,6 +250,9 @@ class Desplegable extends Component
         
         $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'especializacionPersonalizada', 'sniesCode', 'duracionPrograma', 'modalidad', 'nivelAcademico', 'codigoPrograma', 'requisitosIngreso', 'objetivosPrograma', 'urlInformacionAdicional', 'visible', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon']);
         $this->hasChanges = true;
+        
+        // Guardar cambios inmediatamente
+        $this->saveChanges();
     }
     
     public function editItem($index)
@@ -234,6 +282,19 @@ class Desplegable extends Component
         $this->pdfImage = $item['pdfImage'] ?? '';
         $this->videoImage = $item['videoImage'] ?? '';
         $this->offerImage = $item['offerImage'] ?? '';
+        
+        // Cargar propiedades de personalización del item
+        $this->especializacionBorderColor = $item['especializacionBorderColor'] ?? '#3b82f6';
+        $this->especializacionBackgroundColor = $item['especializacionBackgroundColor'] ?? '#eff6ff';
+        $this->especializacionTextColor = $item['especializacionTextColor'] ?? '#1e40af';
+        $this->especializacionIconColor = $item['especializacionIconColor'] ?? '#2563eb';
+        $this->tituloDuracion = $item['tituloDuracion'] ?? 'Duración';
+        $this->tituloModalidad = $item['tituloModalidad'] ?? 'Modalidad';
+        $this->tituloNivel = $item['tituloNivel'] ?? 'Nivel';
+        $this->tituloCodigo = $item['tituloCodigo'] ?? 'Código';
+        $this->tituloRequisitos = $item['tituloRequisitos'] ?? 'Requisitos de ingreso';
+        $this->tituloObjetivos = $item['tituloObjetivos'] ?? 'Objetivos del programa';
+        $this->tituloMasInformacion = $item['tituloMasInformacion'] ?? 'Más información';
     }
     
     public function updateItem()
@@ -284,8 +345,24 @@ class Desplegable extends Component
         $item['videoImage'] = $this->videoImage;
         $item['offerImage'] = $this->offerImage;
         
+        // Guardar propiedades de personalización del item
+        $item['especializacionBorderColor'] = $this->especializacionBorderColor;
+        $item['especializacionBackgroundColor'] = $this->especializacionBackgroundColor;
+        $item['especializacionTextColor'] = $this->especializacionTextColor;
+        $item['especializacionIconColor'] = $this->especializacionIconColor;
+        $item['tituloDuracion'] = $this->tituloDuracion;
+        $item['tituloModalidad'] = $this->tituloModalidad;
+        $item['tituloNivel'] = $this->tituloNivel;
+        $item['tituloCodigo'] = $this->tituloCodigo;
+        $item['tituloRequisitos'] = $this->tituloRequisitos;
+        $item['tituloObjetivos'] = $this->tituloObjetivos;
+        $item['tituloMasInformacion'] = $this->tituloMasInformacion;
+        
         $this->reset(['title', 'pdfUrl', 'videoUrl', 'showOfferButton', 'offerUrl', 'offerText', 'tipoFormacion', 'especializacionPersonalizada', 'sniesCode', 'duracionPrograma', 'modalidad', 'nivelAcademico', 'codigoPrograma', 'requisitosIngreso', 'objetivosPrograma', 'urlInformacionAdicional', 'visible', 'pdfIcon', 'videoIcon', 'offerIcon', 'pdfImage', 'videoImage', 'offerImage', 'uploadingPdfIcon', 'uploadingVideoIcon', 'uploadingOfferIcon', 'editingIndex']);
         $this->hasChanges = true;
+        
+        // Guardar cambios inmediatamente
+        $this->saveChanges();
     }
     
     public function removeItem($index)
@@ -350,7 +427,7 @@ class Desplegable extends Component
     public function getValidColspan()
     {
         $maxColspan = $this->getMaxColspanFromParent();
-        return min($this->content['colspan'] ?? 1, $maxColspan);
+        return min($this->colspan ?? 1, $maxColspan);
     }
     
     private function findParentSection($content, $parentId)
@@ -580,6 +657,67 @@ class Desplegable extends Component
         $this->hasChanges = true;
     }
     
+    // Métodos para personalización de especialización personalizada
+    public function updateEspecializacionSettings()
+    {
+        $this->validate([
+            'especializacionBorderColor' => 'required|string|regex:/^#[0-9A-Fa-f]{6}$/',
+            'especializacionBackgroundColor' => 'required|string|regex:/^#[0-9A-Fa-f]{6}$/',
+            'especializacionTextColor' => 'required|string|regex:/^#[0-9A-Fa-f]{6}$/',
+            'especializacionIconColor' => 'required|string|regex:/^#[0-9A-Fa-f]{6}$/',
+            'tituloDuracion' => 'nullable|string|max:50',
+            'tituloModalidad' => 'nullable|string|max:50',
+            'tituloNivel' => 'nullable|string|max:50',
+            'tituloCodigo' => 'nullable|string|max:50',
+            'tituloRequisitos' => 'nullable|string|max:100',
+            'tituloObjetivos' => 'nullable|string|max:100',
+            'tituloMasInformacion' => 'nullable|string|max:50',
+        ]);
+        
+        $this->content['especializacionBorderColor'] = $this->especializacionBorderColor;
+        $this->content['especializacionBackgroundColor'] = $this->especializacionBackgroundColor;
+        $this->content['especializacionTextColor'] = $this->especializacionTextColor;
+        $this->content['especializacionIconColor'] = $this->especializacionIconColor;
+        $this->content['tituloDuracion'] = $this->tituloDuracion;
+        $this->content['tituloModalidad'] = $this->tituloModalidad;
+        $this->content['tituloNivel'] = $this->tituloNivel;
+        $this->content['tituloCodigo'] = $this->tituloCodigo;
+        $this->content['tituloRequisitos'] = $this->tituloRequisitos;
+        $this->content['tituloObjetivos'] = $this->tituloObjetivos;
+        $this->content['tituloMasInformacion'] = $this->tituloMasInformacion;
+        
+        $this->hasChanges = true;
+    }
+    
+    public function resetEspecializacionSettings()
+    {
+        $this->especializacionBorderColor = '#3b82f6';
+        $this->especializacionBackgroundColor = '#eff6ff';
+        $this->especializacionTextColor = '#1e40af';
+        $this->especializacionIconColor = '#2563eb';
+        $this->tituloDuracion = 'Duración';
+        $this->tituloModalidad = 'Modalidad';
+        $this->tituloNivel = 'Nivel';
+        $this->tituloCodigo = 'Código';
+        $this->tituloRequisitos = 'Requisitos de ingreso';
+        $this->tituloObjetivos = 'Objetivos del programa';
+        $this->tituloMasInformacion = 'Más información';
+        
+        $this->content['especializacionBorderColor'] = $this->especializacionBorderColor;
+        $this->content['especializacionBackgroundColor'] = $this->especializacionBackgroundColor;
+        $this->content['especializacionTextColor'] = $this->especializacionTextColor;
+        $this->content['especializacionIconColor'] = $this->especializacionIconColor;
+        $this->content['tituloDuracion'] = $this->tituloDuracion;
+        $this->content['tituloModalidad'] = $this->tituloModalidad;
+        $this->content['tituloNivel'] = $this->tituloNivel;
+        $this->content['tituloCodigo'] = $this->tituloCodigo;
+        $this->content['tituloRequisitos'] = $this->tituloRequisitos;
+        $this->content['tituloObjetivos'] = $this->tituloObjetivos;
+        $this->content['tituloMasInformacion'] = $this->tituloMasInformacion;
+        
+        $this->hasChanges = true;
+    }
+    
     public function saveChanges()
     {
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -590,11 +728,153 @@ class Desplegable extends Component
             'hoverBackgroundColor' => $this->hoverBackgroundColor,
             'hoverTextColor' => $this->hoverTextColor,
             'hoverBorderColor' => $this->hoverBorderColor,
+            'especializacionBorderColor' => $this->especializacionBorderColor,
+            'especializacionBackgroundColor' => $this->especializacionBackgroundColor,
+            'especializacionTextColor' => $this->especializacionTextColor,
+            'especializacionIconColor' => $this->especializacionIconColor,
+            'tituloDuracion' => $this->tituloDuracion,
+            'tituloModalidad' => $this->tituloModalidad,
+            'tituloNivel' => $this->tituloNivel,
+            'tituloCodigo' => $this->tituloCodigo,
+            'tituloRequisitos' => $this->tituloRequisitos,
+            'tituloObjetivos' => $this->tituloObjetivos,
+            'tituloMasInformacion' => $this->tituloMasInformacion,
         ]);
         
         $this->hasChanges = false;
     }
     
+    public function updatedColspan()
+    {
+        $this->content['colspan'] = $this->colspan;
+        $this->hasChanges = true;
+        
+        // Actualizar inmediatamente
+        $this->dispatch('edit-element', id: $this->content['id'], object: [
+            'items' => $this->content['items'], 
+            'colspan' => $this->colspan,
+            'icon' => $this->content['icon'],
+            'type' => $this->content['type'] ?? 'desplegable',
+            'hoverBackgroundColor' => $this->hoverBackgroundColor,
+            'hoverTextColor' => $this->hoverTextColor,
+            'hoverBorderColor' => $this->hoverBorderColor,
+            'especializacionBorderColor' => $this->especializacionBorderColor,
+            'especializacionBackgroundColor' => $this->especializacionBackgroundColor,
+            'especializacionTextColor' => $this->especializacionTextColor,
+            'especializacionIconColor' => $this->especializacionIconColor,
+            'tituloDuracion' => $this->tituloDuracion,
+            'tituloModalidad' => $this->tituloModalidad,
+            'tituloNivel' => $this->tituloNivel,
+            'tituloCodigo' => $this->tituloCodigo,
+            'tituloRequisitos' => $this->tituloRequisitos,
+            'tituloObjetivos' => $this->tituloObjetivos,
+            'tituloMasInformacion' => $this->tituloMasInformacion,
+        ]);
+        
+        // Forzar actualización del componente
+        $this->dispatch('$refresh');
+    }
+    
+    // Métodos para actualizar propiedades de personalización en tiempo real
+    public function updatedEspecializacionBorderColor()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['especializacionBorderColor'] = $this->especializacionBorderColor;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedEspecializacionBackgroundColor()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['especializacionBackgroundColor'] = $this->especializacionBackgroundColor;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedEspecializacionTextColor()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['especializacionTextColor'] = $this->especializacionTextColor;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedEspecializacionIconColor()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['especializacionIconColor'] = $this->especializacionIconColor;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedTituloDuracion()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['tituloDuracion'] = $this->tituloDuracion;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedTituloModalidad()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['tituloModalidad'] = $this->tituloModalidad;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedTituloNivel()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['tituloNivel'] = $this->tituloNivel;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedTituloCodigo()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['tituloCodigo'] = $this->tituloCodigo;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedTituloRequisitos()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['tituloRequisitos'] = $this->tituloRequisitos;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedTituloObjetivos()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['tituloObjetivos'] = $this->tituloObjetivos;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+    
+    public function updatedTituloMasInformacion()
+    {
+        if ($this->editingIndex !== null) {
+            $this->content['items'][$this->editingIndex]['tituloMasInformacion'] = $this->tituloMasInformacion;
+            $this->hasChanges = true;
+            $this->saveChanges();
+        }
+    }
+
     public function render()
     {
         return view('livewire.dashboard.editor.elements.desplegable');

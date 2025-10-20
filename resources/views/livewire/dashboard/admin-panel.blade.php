@@ -424,10 +424,25 @@
                                 </p>
                                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                                     <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ $activity['user']['name'] }}</span> 
-                                    {{ $activity['action_text'] }} sección 
-                                    <span class="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-mono text-xs">
-                                        {{ $activity['section_name'] }}
-                                    </span>
+                                    
+                                    @if(in_array($activity['action_type'], ['element_added', 'element_edited', 'element_deleted', 'element_moved', 'element_copied']))
+                                        {{-- Actividades granulares - mostrar descripción completa --}}
+                                        <span class="text-zinc-700 dark:text-zinc-300">{{ $activity['description'] }}</span>
+                                    @elseif($activity['action_type'] == 'status_changed' || $activity['action_type'] == 'page_updated')
+                                        {{-- Cambios de estado o actualizaciones de página --}}
+                                        <span class="text-zinc-700 dark:text-zinc-300">{{ $activity['description'] }}</span>
+                                    @else
+                                        {{-- Actividades tradicionales --}}
+                                        {{ $activity['action_text'] }} 
+                                        @if(!empty($activity['section_name']))
+                                        sección 
+                                        <span class="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-mono text-xs">
+                                            {{ $activity['section_name'] }}
+                                        </span>
+                                        @else
+                                        la página
+                                        @endif
+                                    @endif
                                 </p>
                                 
                                 <!-- Mostrar componentes específicos modificados o agregados -->

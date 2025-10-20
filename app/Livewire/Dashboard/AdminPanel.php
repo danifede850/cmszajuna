@@ -176,14 +176,27 @@ class AdminPanel extends Component
                     ->take(5)
                     ->get()
                     ->map(function ($activity) {
-                        $actionText = match ($activity->action_type) {
-                            'created' => 'creó',
-                            'edited' => 'editó',
-                            'deleted' => 'eliminó',
-                            'status_changed' => 'cambió estado de',
-                            'page_updated' => 'actualizó',
-                            default => 'modificó'
-                        };
+                        // Manejar actividades granulares
+                        if (in_array($activity->action_type, ['element_added', 'element_edited', 'element_deleted', 'element_moved', 'element_copied'])) {
+                            $actionText = match ($activity->action_type) {
+                                'element_added' => 'agregó',
+                                'element_edited' => 'modificó',
+                                'element_deleted' => 'eliminó',
+                                'element_moved' => 'movió',
+                                'element_copied' => 'copió',
+                                default => 'modificó'
+                            };
+                        } else {
+                            // Actividades tradicionales y nuevas
+                            $actionText = match ($activity->action_type) {
+                                'created' => 'creó',
+                                'edited' => 'editó',
+                                'deleted' => 'eliminó',
+                                'status_changed' => 'cambió estado de',
+                                'page_updated' => 'actualizó',
+                                default => 'modificó'
+                            };
+                        }
                         
                         // Procesar los detalles de componentes si existen
                         $componentsDetails = [];
@@ -214,6 +227,7 @@ class AdminPanel extends Component
                             'components_used' => $activity->components_used ?? [],
                             'components_details' => $componentsDetails,
                             'is_first_save' => $isFirstSave,
+                            'description' => $activity->description,
                             'created_at' => $activity->created_at,
                             'time_ago' => $activity->created_at->diffForHumans()
                         ];

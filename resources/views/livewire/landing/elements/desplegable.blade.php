@@ -1,4 +1,4 @@
-<x-landing.elements :content="$content" :noColspan="true">
+<x-landing.elements :content="$content">
 @if(isset($content['items']) && count($content['items']) > 0)
     <div class="space-y-3">
         @foreach($content['items'] as $item)
@@ -31,61 +31,105 @@
             <!-- Banner de tipo de formación visible cuando está abierto -->
             <div x-show="open">
                 @if(!empty($item['especializacionPersonalizada']))
-                    <div class="mb-4 mt-4 p-3 border border-blue-500 rounded-lg bg-blue-50">
-                        <p class="text-blue-700 font-medium text-center text-lg">{{ $item['especializacionPersonalizada'] }}</p>
+                    <div class="mb-4 mt-4 p-3 border rounded-lg"
+                         style="
+                            border-color: {{ $item['especializacionBorderColor'] ?? '#3b82f6' }};
+                            background-color: {{ $item['especializacionBackgroundColor'] ?? '#eff6ff' }};
+                         ">
+                        <p class="font-medium text-center text-lg" 
+                           style="color: {{ $item['especializacionTextColor'] ?? '#1e40af' }};">{{ $item['especializacionPersonalizada'] }}</p>
                         
                         <!-- Información adicional para especializaciones personalizadas -->
                         <div class="mt-3 space-y-2">
                             @if(!empty($item['duracionPrograma']))
                                 <div class="flex items-center justify-center text-sm">
-                                    <svg class="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 mr-2" style="color: {{ $item['especializacionIconColor'] ?? '#2563eb' }};" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
-                                    <span class="text-blue-700 font-medium">Duración: {{ $item['duracionPrograma'] }}</span>
+                                    <span class="font-medium" style="color: {{ $item['especializacionTextColor'] ?? '#1e40af' }};">{{ $item['tituloDuracion'] ?? 'Duración' }}: {{ $item['duracionPrograma'] }}</span>
                                 </div>
                             @endif
                             
                             @if(!empty($item['modalidad']))
                                 <div class="flex items-center justify-center text-sm">
-                                    <svg class="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 mr-2" style="color: {{ $item['especializacionIconColor'] ?? '#2563eb' }};" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                     </svg>
-                                    <span class="text-blue-700 font-medium">Modalidad: {{ ucfirst($item['modalidad']) }}</span>
+                                    <span class="font-medium" style="color: {{ $item['especializacionTextColor'] ?? '#1e40af' }};">{{ $item['tituloModalidad'] ?? 'Modalidad' }}: 
+                                        @switch($item['modalidad'])
+                                            @case('presencial')
+                                                Presencial
+                                                @break
+                                            @case('virtual')
+                                                Virtual
+                                                @break
+                                            @case('distancia')
+                                                A Distancia
+                                                @break
+                                            @default
+                                                {{ ucfirst($item['modalidad']) }}
+                                        @endswitch
+                                    </span>
                                 </div>
                             @endif
                             
                             @if(!empty($item['nivelAcademico']))
                                 <div class="flex items-center justify-center text-sm">
-                                    <svg class="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 mr-2" style="color: {{ $item['especializacionIconColor'] ?? '#2563eb' }};" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                                     </svg>
-                                    <span class="text-blue-700 font-medium">Nivel: {{ ucfirst($item['nivelAcademico']) }}</span>
+                                    <span class="font-medium" style="color: {{ $item['especializacionTextColor'] ?? '#1e40af' }};">{{ $item['tituloNivel'] ?? 'Nivel' }}: 
+                                        @switch($item['nivelAcademico'])
+                                            @case('pregrado')
+                                                Complementaria Virtual
+                                                @break
+                                            @case('posgrado')
+                                                Operario
+                                                @break
+                                            @case('especializacion')
+                                                Profundización Técnica
+                                                @break
+                                            @case('maestria')
+                                                Auxiliar
+                                                @break
+                                            @default
+                                                {{ ucfirst($item['nivelAcademico']) }}
+                                        @endswitch
+                                    </span>
                                 </div>
                             @endif
                             
                             @if(!empty($item['codigoPrograma']))
                                 <div class="flex items-center justify-center text-sm">
-                                    <svg class="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 mr-2" style="color: {{ $item['especializacionIconColor'] ?? '#2563eb' }};" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path>
                                     </svg>
-                                    <span class="text-blue-700 font-medium">Código: {{ $item['codigoPrograma'] }}</span>
+                                    <span class="font-medium" style="color: {{ $item['especializacionTextColor'] ?? '#1e40af' }};">{{ $item['tituloCodigo'] ?? 'Código' }}: {{ $item['codigoPrograma'] }}</span>
                                 </div>
                             @endif
                         </div>
                         
                         <!-- Requisitos de ingreso -->
                         @if(!empty($item['requisitosIngreso']))
-                            <div class="mt-3 p-2 bg-blue-100 rounded border-l-4 border-blue-500">
-                                <h4 class="text-blue-800 font-semibold text-sm mb-1">📋 Requisitos de ingreso:</h4>
-                                <p class="text-blue-700 text-sm">{{ $item['requisitosIngreso'] }}</p>
+                            <div class="mt-3 p-2 rounded border-l-4" 
+                                 style="
+                                    background-color: {{ $item['especializacionBackgroundColor'] ?? '#eff6ff' }};
+                                    border-left-color: {{ $item['especializacionBorderColor'] ?? '#3b82f6' }};
+                                 ">
+                                <h4 class="font-semibold text-sm mb-1" style="color: {{ $item['especializacionTextColor'] ?? '#1e40af' }};">📋 {{ $item['tituloRequisitos'] ?? 'Requisitos de ingreso' }}:</h4>
+                                <p class="text-sm" style="color: {{ $item['especializacionTextColor'] ?? '#1e40af' }};">{{ $item['requisitosIngreso'] }}</p>
                             </div>
                         @endif
                         
                         <!-- Objetivos del programa -->
                         @if(!empty($item['objetivosPrograma']))
-                            <div class="mt-3 p-2 bg-blue-100 rounded border-l-4 border-blue-500">
-                                <h4 class="text-blue-800 font-semibold text-sm mb-1">🎯 Objetivos del programa:</h4>
-                                <p class="text-blue-700 text-sm">{{ $item['objetivosPrograma'] }}</p>
+                            <div class="mt-3 p-2 rounded border-l-4" 
+                                 style="
+                                    background-color: {{ $item['especializacionBackgroundColor'] ?? '#eff6ff' }};
+                                    border-left-color: {{ $item['especializacionBorderColor'] ?? '#3b82f6' }};
+                                 ">
+                                <h4 class="font-semibold text-sm mb-1" style="color: {{ $item['especializacionTextColor'] ?? '#1e40af' }};">🎯 {{ $item['tituloObjetivos'] ?? 'Objetivos del programa' }}:</h4>
+                                <p class="text-sm" style="color: {{ $item['especializacionTextColor'] ?? '#1e40af' }};">{{ $item['objetivosPrograma'] }}</p>
                             </div>
                         @endif
                         
@@ -93,11 +137,15 @@
                         @if(!empty($item['urlInformacionAdicional']))
                             <div class="mt-3 text-center">
                                 <a href="{{ $item['urlInformacionAdicional'] }}" target="_blank" 
-                                   class="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-600 bg-blue-100 rounded-lg hover:bg-blue-200 transition-colors">
+                                   class="inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors"
+                                   style="
+                                        color: {{ $item['especializacionIconColor'] ?? '#2563eb' }};
+                                        background-color: {{ $item['especializacionBackgroundColor'] ?? '#eff6ff' }};
+                                   ">
                                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
                                     </svg>
-                                    Más información
+                                    {{ $item['tituloMasInformacion'] ?? 'Más información' }}
                                 </a>
                             </div>
                         @endif

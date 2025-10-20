@@ -77,7 +77,11 @@ class VideoSection extends Component
         ];
         $this->additionalText = $this->content['additionalText'] ?? '';
         $this->colspan = $this->content['colspan'] ?? 1;
-        $this->autoplay = $this->content['autoplay'] ?? false;
+        // Forzar autoplay a false por defecto para evitar reproducción automática no deseada
+        $this->autoplay = false;
+        if (isset($this->content['autoplay']) && $this->content['autoplay'] === true) {
+            $this->autoplay = true;
+        }
         $this->selectedZajunaIcon = $this->content['selectedZajunaIcon'] ?? null;
         
         // Inicializar propiedades de estilo de texto
@@ -203,6 +207,14 @@ class VideoSection extends Component
     public function updatedAdditionalTextSize()
     {
         $this->hasChanges = true;
+    }
+    
+    // Método para forzar autoplay a false (para debugging)
+    public function forceAutoplayOff()
+    {
+        $this->autoplay = false;
+        $this->hasChanges = true;
+        $this->saveChanges();
     }
     
         public function updateColspan()

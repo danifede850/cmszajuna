@@ -271,42 +271,136 @@ class Header extends Component
         
         switch ($type) {
             case 'text':
+            case 'icon-text':
                 // Para componentes de texto, extraer título o las primeras palabras
                 if (isset($component['content']['title'])) {
-                    $details = $component['content']['title'];
+                    $details = ': "' . $component['content']['title'] . '"';
                 } elseif (isset($component['content']['text'])) {
                     // Extraer primeras palabras limitando a 50 caracteres
                     $text = strip_tags($component['content']['text']);
-                    $details = strlen($text) > 50 ? substr($text, 0, 47) . '...' : $text;
+                    $details = ': "' . (strlen($text) > 50 ? substr($text, 0, 47) . '...' : $text) . '"';
                 }
                 break;
                 
-                        case 'image':
+            case 'image':
                 // Para imágenes, incluir la URL o descripción
-                $details = isset($component['content']['alt']) ? $component['content']['alt'] : 'Imagen sin descripción';
+                if (isset($component['content']['alt']) && !empty($component['content']['alt'])) {
+                    $details = ': "' . $component['content']['alt'] . '"';
+                } elseif (isset($component['content']['src'])) {
+                    $details = ': "' . basename($component['content']['src']) . '"';
+                } else {
+                    $details = ' (sin descripción)';
+                }
                 break;
                 
             case 'video':
+            case 'video-section':
                 // Para videos, incluir el título o URL
-                $details = isset($component['content']['title']) ? $component['content']['title'] : 'Video';
+                if (isset($component['content']['title']) && !empty($component['content']['title'])) {
+                    $details = ': "' . $component['content']['title'] . '"';
+                } elseif (isset($component['content']['src'])) {
+                    $details = ': "' . basename($component['content']['src']) . '"';
+                } else {
+                    $details = '';
+                }
+                break;
+                
+            case 'youtube':
+                // Para videos de YouTube, incluir el ID del video
+                if (isset($component['content']['videoId'])) {
+                    $details = ' (ID: ' . $component['content']['videoId'] . ')';
+                } elseif (isset($component['content']['title'])) {
+                    $details = ': "' . $component['content']['title'] . '"';
+                }
+                break;
+                
+            case 'playlist-videos':
+                // Para playlists, incluir título o cantidad de videos
+                if (isset($component['content']['title'])) {
+                    $details = ': "' . $component['content']['title'] . '"';
+                } elseif (isset($component['content']['videos'])) {
+                    $videosCount = count($component['content']['videos']);
+                    $details = ' (' . $videosCount . ' video' . ($videosCount != 1 ? 's' : '') . ')';
+                }
+                break;
+                
+            case 'desplegable':
+            case 'campesena-desplegable':
+                // Para desplegables, incluir el título
+                if (isset($component['content']['title'])) {
+                    $details = ': "' . $component['content']['title'] . '"';
+                } elseif (isset($component['content']['items']) && count($component['content']['items']) > 0) {
+                    $itemsCount = count($component['content']['items']);
+                    $details = ' (' . $itemsCount . ' elemento' . ($itemsCount != 1 ? 's' : '') . ')';
+                }
+                break;
+                
+            case 'card':
+            case 'info-card':
+                // Para tarjetas, incluir el título
+                if (isset($component['content']['title'])) {
+                    $details = ': "' . $component['content']['title'] . '"';
+                } elseif (isset($component['content']['description'])) {
+                    $text = strip_tags($component['content']['description']);
+                    $details = ': "' . (strlen($text) > 40 ? substr($text, 0, 37) . '...' : $text) . '"';
+                }
+                break;
+                
+            case 'slider':
+                // Para sliders, incluir cantidad de slides
+                if (isset($component['content']['slides'])) {
+                    $slidesCount = count($component['content']['slides']);
+                    $details = ' (' . $slidesCount . ' slide' . ($slidesCount != 1 ? 's' : '') . ')';
+                }
+                break;
+                
+            case 'section':
+                // Para secciones, incluir el título
+                if (isset($component['content']['title'])) {
+                    $details = ': "' . $component['content']['title'] . '"';
+                }
+                break;
+                
+            case 'separator':
+                // Para separadores, indicar el tipo
+                if (isset($component['content']['type'])) {
+                    $details = ' (' . $component['content']['type'] . ')';
+                }
+                break;
+                
+            case 'menu':
+                // Para menús, incluir cantidad de items
+                if (isset($component['content']['items'])) {
+                    $itemsCount = count($component['content']['items']);
+                    $details = ' (' . $itemsCount . ' elemento' . ($itemsCount != 1 ? 's' : '') . ')';
+                }
+                break;
+                
+            case 'info':
+            case 'manuales-usuario':
+            case 'niveles':
+                // Para estos componentes, solo incluir el título si existe
+                if (isset($component['content']['title'])) {
+                    $details = ': "' . $component['content']['title'] . '"';
+                }
                 break;
                 
             case 'form':
                 // Para formularios, incluir el tipo
                 $details = 'Formulario';
                 if (isset($component['content']['title'])) {
-                    $details .= ': ' . $component['content']['title'];
+                    $details = ': "' . $component['content']['title'] . '"';
                 }
                 break;
                 
             case 'gallery':
                 // Para galerías, incluir cantidad de imágenes
                 $imagesCount = isset($component['content']['items']) ? count($component['content']['items']) : 0;
-                $details = 'Galería con ' . $imagesCount . ' imagen(es)';
+                $details = ' (' . $imagesCount . ' imagen' . ($imagesCount != 1 ? 'es' : '') . ')';
                 break;
                 
             default:
-                $details = 'Componente ' . ucfirst($type);
+                $details = '';
         }
         
         return $details;
@@ -321,15 +415,29 @@ class Header extends Component
             'text' => 'Texto',
             'image' => 'Imagen',
             'video' => 'Video',
-            'playlist-videos' => 'Lista de Reproducción',
+            'video-section' => 'Sección de Video',
+            'playlist-videos' => 'Playlist de Videos',
             'gallery' => 'Galería',
             'form' => 'Formulario',
             'map' => 'Mapa',
             'tabs' => 'Pestañas',
             'html' => 'HTML',
             'cards' => 'Tarjetas',
-            'slider' => 'Carrusel',
+            'card' => 'Tarjeta',
+            'info-card' => 'Tarjeta Informativa',
+            'slider' => 'Slider',
+            'desplegable' => 'Desplegable',
             'campesena-desplegable' => 'Desplegable Campesena',
+            'icon-text' => 'Icono con Texto',
+            'section' => 'Sección',
+            'info' => 'Información',
+            'separator' => 'Separador',
+            'menu' => 'Menú',
+            'youtube' => 'Video de YouTube',
+            'sena-tv' => 'SENA TV',
+            'login' => 'Formulario de Login',
+            'manuales-usuario' => 'Manuales de Usuario',
+            'niveles' => 'Niveles',
             default => ucfirst($type)
         };
     }
@@ -371,12 +479,13 @@ class Header extends Component
         };
 
         $elementName = $this->getElementDisplayName($elementType);
-        $section = $sectionName ? " en la sección \"$sectionName\"" : "";
+        $section = $sectionName ? " (sección: \"$sectionName\")" : "";
         
         // Detalles específicos según el tipo de elemento
         $details = $detail['details'] ?? '';
         
-        return "{$actionText} {$elementName}{$details}{$section}";
+        // Construir descripción con énfasis en el tipo de componente
+        return "{$actionText} el componente {$elementType}{$details}{$section}";
     }
 
     /**
@@ -389,23 +498,29 @@ class Header extends Component
             'Video' => 'un video',
             'Texto' => 'un texto',
             'Tarjeta' => 'una tarjeta',
+            'Tarjeta Informativa' => 'una tarjeta informativa',
             'Botón' => 'un botón',
             'Desplegable' => 'un desplegable',
-            'Icono con texto' => 'un icono con texto',
+            'Desplegable Campesena' => 'un desplegable campesena',
+            'Icono con Texto' => 'un icono con texto',
             'Slider' => 'un slider',
             'Sección' => 'una sección',
+            'Sección de Video' => 'una sección de video',
             'Información' => 'un bloque de información',
-            'Tarjeta informativa' => 'una tarjeta informativa',
             'Separador' => 'un separador',
             'Menú' => 'un menú',
-            'YouTube' => 'un video de YouTube',
+            'Video de YouTube' => 'un video de YouTube',
             'SENA TV' => 'un programa de SENA TV',
-            'Login' => 'un formulario de login',
-            'Sección de video' => 'una sección de video',
-            'Playlist de videos' => 'una playlist de videos',
-            'Manuales de usuario' => 'manuales de usuario',
+            'Formulario de Login' => 'un formulario de login',
+            'Playlist de Videos' => 'una playlist de videos',
+            'Manuales de Usuario' => 'manuales de usuario',
             'Niveles' => 'niveles',
-            'Desplegable campesino' => 'un desplegable campesino',
+            'Galería' => 'una galería',
+            'Formulario' => 'un formulario',
+            'Mapa' => 'un mapa',
+            'Pestañas' => 'pestañas',
+            'HTML' => 'código HTML',
+            'Tarjetas' => 'tarjetas',
             default => "un elemento ({$elementType})"
         };
     }

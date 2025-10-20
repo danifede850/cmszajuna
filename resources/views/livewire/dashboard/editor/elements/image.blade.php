@@ -208,7 +208,7 @@
                                         Seleccionar del gestor
                                     </flux:button>
                                     
-                                    <div class="text-center flex items-center">ó</div>
+                                    <div class="text-center flex items-center">o</div>
                                     
                                     <flux:input type="file" wire:model="src" accept="image/*,.svg" class="flex-grow" />
                                 </div>
@@ -985,7 +985,7 @@
                             Cancelar
                         </flux:button>
                         
-                        <flux:button wire:click="saveChanges" variant="primary" @class([' cursor-not-allowed' => !$hasChanges])>
+                        <flux:button wire:click="saveChanges" variant="primary" >
                             <div wire:loading.remove wire:target="saveChanges">Guardar cambios</div>
                             <div wire:loading wire:target="saveChanges">Guardando...</div>
                         </flux:button>

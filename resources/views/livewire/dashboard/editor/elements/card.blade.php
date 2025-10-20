@@ -556,7 +556,7 @@
                         Cancelar
                     </flux:button>
                     
-                    <flux:button wire:click="saveChanges" variant="primary" @class(['opacity-50 cursor-not-allowed' => !$hasChanges])>
+                    <flux:button wire:click="saveChanges" variant="primary" >
                         <div wire:loading.remove wire:target="saveChanges">Guardar cambios</div>
                         <div wire:loading wire:target="saveChanges">Guardando...</div>
                     </flux:button>

@@ -1,15 +1,15 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'information-circle'">
     <!-- Vista previa del InfoCard -->
     @if (count($content['items'] ?? []) > 0)
-        <div class="space-y-4 p-4">
+        <div class="space-y-4" style="padding: {{ $content['padding'] ?? '20px' }};">
             @foreach ($content['items'] as $item)
                 <div class="flex items-start gap-4 p-4 rounded-lg shadow-sm border border-gray-200 relative" 
-                     style="background-color: {{ $item['backgroundColor'] ?? '#f3f4f6' }}; padding-left: 2rem;">
+                     style="background-color: {{ $item['backgroundColor'] ?? '#f3f4f6' }};">
                     
                     <!-- Círculo con número -->
-                    <div class="flex-shrink-0 absolute left-[-17px] ">
+                    <div class="flex-shrink-0">
                         <div class="w-12 h-12 rounded-full font-bold text-lg shadow-lg flex items-center justify-center border-4"
-                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10;">
+                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left:-21px; top:29px;">
                             @if(!empty($item['number']))
                                 {{ $item['number'] }}
                             @elseif(!empty($item['selectedZajunaIcon']))
@@ -496,7 +496,7 @@
                                                 </p>
                                                 <p style="font-size: {{ $descriptionSize === 'xs' ? '0.75rem' : ($descriptionSize === 'sm' ? '0.875rem' : ($descriptionSize === 'base' ? '1rem' : ($descriptionSize === 'lg' ? '1.125rem' : '1.25rem'))) }}; 
                                                           font-weight: {{ $descriptionWeight === 'normal' ? '400' : ($descriptionWeight === 'medium' ? '500' : ($descriptionWeight === 'semibold' ? '600' : '700')) }}; 
-                                                          text-align: {{ $descriptionAlign }}; 
+                                                          text-align: Captura de pantalla de 2025-10-20 11-41-45{{ $descriptionAlign }}; 
                                                           font-style: {{ $descriptionStyle }}; 
                                                           color: {{ $descriptionColor }}; 
                                                           line-height: {{ $descriptionLineHeight === 'tight' ? '1.25' : ($descriptionLineHeight === 'snug' ? '1.375' : ($descriptionLineHeight === 'normal' ? '1.5' : ($descriptionLineHeight === 'relaxed' ? '1.625' : '1.75'))) }};">
@@ -673,6 +673,21 @@
                             Máximo: 12 columnas.
                         </span>
                     </flux:text>
+                    <div class="mt-4">
+                        <flux:field>
+                            <div class="flex items-center gap-2">
+                                <flux:label>Padding del contenedor</flux:label>
+                                <x-help.tooltip content="Define el espaciado interno del contenedor de la vista previa" />
+                            </div>
+                            <flux:input 
+                                wire:model.live="content.padding" 
+                                placeholder="10px" 
+                                class="text-sm" />
+                        </flux:field>
+                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Define el espaciado interno del contenedor. Ejemplos: 10px, 1rem, 2em
+                        </flux:text>
+                    </div>
                     <div class="mt-2">
                         <flux:button wire:click="updateColspan" variant="ghost" size="sm">
                             Actualizar ancho
@@ -752,19 +767,17 @@
                     Restaurar valores por defecto
                 </flux:button>
                 
-                @if($hasChanges)
-                    <div class="flex gap-2 items-center">
-                        <div class="text-sm text-blue-600 dark:text-blue-400 flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            Hay cambios pendientes
-                        </div>
-                        <flux:button wire:click="saveChanges" variant="primary" size="sm">
-                            Guardar cambios
-                        </flux:button>
+                <div class="flex gap-2 items-center">
+                    <div class="text-sm flex items-center {{ $hasChanges ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-400 dark:text-zinc-500' }}">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span>{{ $hasChanges ? 'Hay cambios pendientes' : 'Sin cambios' }}</span>
                     </div>
-                @endif
+                    <flux:button wire:click="saveChanges" variant="primary" size="sm" :disabled="!$hasChanges">
+                        Guardar cambios
+                    </flux:button>
+                </div>
             </div>
             
             <!-- Selector de íconos Zajuna -->
@@ -795,11 +808,158 @@
                                                        @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 @endif" 
                                                style="font-size: 28px; font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"></i>
                                         </div>
+                                        @php
+                                            $iconTranslations = [
+                                                '247' => 'Número 247',
+                                                'a' => 'Letra A',
+                                                'a-' => 'Letra A-',
+                                                'add' => 'Agregar',
+                                                'administration-server' => 'Servidor Administración',
+                                                'alert' => 'Alerta',
+                                                'api' => 'API',
+                                                'assitent' => 'Asistente',
+                                                'calendar-check' => 'Calendario Verificado',
+                                                'calendar' => 'Calendario',
+                                                'camp' => 'Campo',
+                                                'campesena' => 'Campesena',
+                                                'cancel' => 'Cancelar',
+                                                'certificated' => 'Certificado',
+                                                'change-image' => 'Cambiar Imagen',
+                                                'change' => 'Cambiar',
+                                                'clock' => 'Reloj',
+                                                'closed-eyes' => 'Ojos Cerrados',
+                                                'color' => 'Color',
+                                                'computer' => 'Computadora',
+                                                'conference' => 'Conferencia',
+                                                'contrast' => 'Contraste',
+                                                'conversation-1' => 'Conversación 1',
+                                                'conversation' => 'Conversación',
+                                                'cv' => 'CV',
+                                                'dashboard' => 'Panel',
+                                                'data-analyze' => 'Análisis Datos',
+                                                'dislexia' => 'Dislexia',
+                                                'document' => 'Documento',
+                                                'down' => 'Abajo',
+                                                'download-1' => 'Descargar 1',
+                                                'download' => 'Descargar',
+                                                'edit-text' => 'Editar Texto',
+                                                'edit' => 'Editar',
+                                                'educate' => 'Educar',
+                                                'email' => 'Correo',
+                                                'employment-sector' => 'Sector Empleo',
+                                                'evidence-a' => 'Evidencia A',
+                                                'evidence' => 'Evidencia',
+                                                'excelent' => 'Excelente',
+                                                'facebook' => 'Facebook',
+                                                'facetime' => 'Facetime',
+                                                'farmer' => 'Agricultor',
+                                                'feedback' => 'Retroalimentación',
+                                                'feel1' => 'Sentir 1',
+                                                'feel' => 'Sentir',
+                                                'field' => 'Campo',
+                                                'folder' => 'Carpeta',
+                                                'graduate' => 'Graduado',
+                                                'hans' => 'Hans',
+                                                'help-world' => 'Ayuda Mundial',
+                                                'help' => 'Ayuda',
+                                                'home' => 'Inicio',
+                                                'id' => 'ID',
+                                                'instagram' => 'Instagram',
+                                                'instruction' => 'Instrucción',
+                                                'instructors' => 'Instructores',
+                                                'integration' => 'Integración',
+                                                'investigation-1' => 'Investigación 1',
+                                                'investigation' => 'Investigación',
+                                                'key' => 'Llave',
+                                                'lawer' => 'Abogado',
+                                                'left' => 'Izquierda',
+                                                'level' => 'Nivel',
+                                                'library' => 'Biblioteca',
+                                                'listen' => 'Escuchar',
+                                                'loading' => 'Cargando',
+                                                'location' => 'Ubicación',
+                                                'locker' => 'Casillero',
+                                                'logo-zajuna' => 'Logo Zajuna',
+                                                'logout-a' => 'Cerrar Sesión A',
+                                                'logout' => 'Cerrar Sesión',
+                                                'math' => 'Matemáticas',
+                                                'meet' => 'Reunión',
+                                                'menu' => 'Menú',
+                                                'message' => 'Mensaje',
+                                                'metadata' => 'Metadatos',
+                                                'name' => 'Nombre',
+                                                'navegation' => 'Navegación',
+                                                'notebook' => 'Cuaderno',
+                                                'notification-c' => 'Notificación C',
+                                                'notification' => 'Notificación',
+                                                'numbers' => 'Números',
+                                                'open-eye' => 'Ojo Abierto',
+                                                'open-eye-2' => 'Ojo Abierto 2',
+                                                'paper' => 'Papel',
+                                                'pdf-download' => 'PDF Descarga',
+                                                'person' => 'Persona',
+                                                'point-refer' => 'Punto Referencia',
+                                                'pqr' => 'PQR',
+                                                'preview-picture' => 'Vista Previa',
+                                                'process' => 'Proceso',
+                                                'profile' => 'Perfil',
+                                                'prosecution' => 'Prosecución',
+                                                'red' => 'Rojo',
+                                                'relation' => 'Relación',
+                                                'relation-1' => 'Relación 1',
+                                                'relation-2' => 'Relación 2',
+                                                'resotore' => 'Restaurar',
+                                                'review' => 'Revisar',
+                                                'review-time' => 'Tiempo Revisión',
+                                                'right' => 'Derecha',
+                                                'search' => 'Buscar',
+                                                'security' => 'Seguridad',
+                                                'seeds' => 'Semillas',
+                                                'send-mensagge' => 'Enviar Mensaje',
+                                                'server-1' => 'Servidor 1',
+                                                'server' => 'Servidor',
+                                                'settings-2' => 'Configuración 2',
+                                                'settings-doc' => 'Configuración Doc',
+                                                'settings-folder' => 'Configuración Carpeta',
+                                                'settings-red' => 'Configuración Roja',
+                                                'settings-world' => 'Configuración Mundial',
+                                                'settings-1' => 'Configuración 1',
+                                                'settings' => 'Configuración',
+                                                'social-media' => 'Redes Sociales',
+                                                'sofia-plus' => 'Sofia Plus',
+                                                'star' => 'Estrella',
+                                                'support-1' => 'Soporte 1',
+                                                'support' => 'Soporte',
+                                                'team' => 'Equipo',
+                                                'teamwork' => 'Trabajo Equipo',
+                                                'test' => 'Prueba',
+                                                'time-line' => 'Línea Tiempo',
+                                                'time' => 'Tiempo',
+                                                'touch' => 'Tocar',
+                                                'training' => 'Entrenamiento',
+                                                'up' => 'Arriba',
+                                                'upgrade' => 'Actualizar',
+                                                'upload' => 'Subir',
+                                                'user-review' => 'Revisión Usuario',
+                                                'user-sena' => 'Usuario SENA',
+                                                'verficated' => 'Verificado',
+                                                'verificate' => 'Verificar',
+                                                'verified' => 'Verificado',
+                                                'video' => 'Video',
+                                                'voice' => 'Voz',
+                                                'voice-assistant' => 'Asistente Voz',
+                                                'win' => 'Ganar',
+                                                'x' => 'X',
+                                                'youtube' => 'YouTube'
+                                            ];
+                                            $iconName = str_replace('zicon-', '', $iconClass);
+                                            $translatedName = $iconTranslations[$iconName] ?? ucwords(str_replace('-', ' ', $iconName));
+                                        @endphp
                                         <span class="text-xs text-center font-medium transition-colors duration-200 leading-tight break-words w-full
                                                      text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 
                                                      @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 @endif"
                                               style="word-break: break-word; hyphens: auto; line-height: 1.2;">
-                                            {{ str_replace('zicon-', '', $iconClass) }}
+                                            {{ $translatedName }}
                                         </span>
                                     </div>
                                 </button>

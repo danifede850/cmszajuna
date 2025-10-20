@@ -99,6 +99,7 @@ class InfoCard extends Component
         
         $this->content['icon'] = $this->content['icon'] ?? 'information-circle';
         $this->colspan = $this->content['colspan'] ?? 1;
+        $this->content['padding'] = $this->content['padding'] ?? '20px';
         
         // Inicializar icono seleccionado de zajuna si es aplicable
         $this->selectedZajunaIcon = $this->content['selectedZajunaIcon'] ?? '';
@@ -282,10 +283,18 @@ class InfoCard extends Component
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'], 
             'colspan' => $this->colspan,
-            'selectedZajunaIcon' => $this->selectedZajunaIcon
+            'selectedZajunaIcon' => $this->selectedZajunaIcon,
+            'padding' => $this->content['padding'] ?? '20px'
         ]);
         
         $this->hasChanges = false;
+    }
+    
+    public function updated($propertyName)
+    {
+        if ($propertyName !== 'showZajunaIcons') {
+            $this->hasChanges = true;
+        }
     }
     
     

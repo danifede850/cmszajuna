@@ -203,6 +203,11 @@ class PlaylistVideos extends Component
                                     }
                                     
                                     if (!empty($availableTabs)) {
+                                        // Verificar si realmente hay cambios antes de establecer hasChanges
+                                        $previousTypes = $this->availableUserTypes ?? [];
+                                        $previousDefaultType = $this->defaultUserType ?? '';
+                                        $previousUserType = $this->userType ?? '';
+                                        
                                         $this->availableUserTypes = $availableTabs;
                                         $this->content['availableUserTypes'] = $this->availableUserTypes;
                                         
@@ -219,7 +224,28 @@ class PlaylistVideos extends Component
                                         }
                                         
                                         $foundManual = true;
-                                        $this->hasChanges = true;
+                                        
+                                        // Solo establecer hasChanges si realmente hay cambios
+                                        $hasRealChanges = false;
+                                        
+                                        // Verificar si las categorías cambiaron
+                                        if (json_encode($previousTypes) !== json_encode($this->availableUserTypes)) {
+                                            $hasRealChanges = true;
+                                        }
+                                        
+                                        // Verificar si el tipo por defecto cambió
+                                        if ($previousDefaultType !== $this->defaultUserType) {
+                                            $hasRealChanges = true;
+                                        }
+                                        
+                                        // Verificar si el tipo de usuario cambió
+                                        if ($previousUserType !== $this->userType) {
+                                            $hasRealChanges = true;
+                                        }
+                                        
+                                        if ($hasRealChanges) {
+                                            $this->hasChanges = true;
+                                        }
                                         
                                         \Log::info('PlaylistVideos Editor: Sincronizado con Manual de Usuario', [
                                             'availableUserTypes' => $this->availableUserTypes
@@ -276,6 +302,11 @@ class PlaylistVideos extends Component
         }
         // Actualizar las pestañas disponibles dinámicamente
         if (is_array($availableTabs) && !empty($availableTabs)) {
+            // Verificar si realmente hay cambios antes de establecer hasChanges
+            $previousTypes = $this->availableUserTypes ?? [];
+            $previousDefaultType = $this->defaultUserType ?? '';
+            $previousUserType = $this->userType ?? '';
+            
             $this->availableUserTypes = $availableTabs;
             
             // Actualizar el contenido para que se guarde
@@ -300,7 +331,27 @@ class PlaylistVideos extends Component
                 }
             }
             
-            $this->hasChanges = true;
+            // Solo establecer hasChanges si realmente hay cambios
+            $hasRealChanges = false;
+            
+            // Verificar si las categorías cambiaron
+            if (json_encode($previousTypes) !== json_encode($this->availableUserTypes)) {
+                $hasRealChanges = true;
+            }
+            
+            // Verificar si el tipo por defecto cambió
+            if ($previousDefaultType !== $this->defaultUserType) {
+                $hasRealChanges = true;
+            }
+            
+            // Verificar si el tipo de usuario cambió
+            if ($previousUserType !== $this->userType) {
+                $hasRealChanges = true;
+            }
+            
+            if ($hasRealChanges) {
+                $this->hasChanges = true;
+            }
         }
     }
     
@@ -790,6 +841,10 @@ class PlaylistVideos extends Component
                 return;
             }
             if (is_array($tabs) && !empty($tabs)) {
+                // Verificar si realmente hay cambios antes de establecer hasChanges
+                $previousTypes = $this->availableUserTypes ?? [];
+                $previousDefaultType = $this->defaultUserType ?? '';
+                
                 $this->availableUserTypes = $tabs;
                 $this->content['availableUserTypes'] = $this->availableUserTypes;
                 
@@ -805,7 +860,22 @@ class PlaylistVideos extends Component
                     $this->userType = $this->availableUserTypes[0]['value'];
                 }
                 
-                $this->hasChanges = true;
+                // Solo establecer hasChanges si realmente hay cambios
+                $hasRealChanges = false;
+                
+                // Verificar si las categorías cambiaron
+                if (json_encode($previousTypes) !== json_encode($this->availableUserTypes)) {
+                    $hasRealChanges = true;
+                }
+                
+                // Verificar si el tipo por defecto cambió
+                if ($previousDefaultType !== $this->defaultUserType) {
+                    $hasRealChanges = true;
+                }
+                
+                if ($hasRealChanges) {
+                    $this->hasChanges = true;
+                }
                 
                 $tabNames = array_column($this->availableUserTypes, 'label');
                 $this->dispatch('showToastMessage', [

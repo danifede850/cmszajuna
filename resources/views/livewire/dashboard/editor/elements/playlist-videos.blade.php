@@ -6,7 +6,39 @@
             
             <!-- Mini cuadrícula de vista previa -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
-                @foreach(array_slice($content['videos'], 0, 6) as $video)
+                @php
+                    // Lógica inteligente para mostrar videos en la vista previa
+                    $allVideos = $content['videos'] ?? [];
+                    $uncategorizedVideos = collect($allVideos)->where('userType', '')->values()->toArray();
+                    $categorizedVideos = collect($allVideos)->where('userType', '!=', '')->values()->toArray();
+                    
+                    $previewVideos = [];
+                    
+                    // PRIORIDAD ABSOLUTA: Videos sin categoría se muestran TODOS primero
+                    if (!empty($uncategorizedVideos)) {
+                        $previewVideos = $uncategorizedVideos; // Mostrar TODOS los videos sin categoría
+                        
+                        // Si hay videos sin categoría Y videos categorizados, mostrar una mezcla
+                        if (!empty($categorizedVideos)) {
+                            $remainingSlots = 6 - count($uncategorizedVideos);
+                            if ($remainingSlots > 0) {
+                                $previewVideos = array_merge($previewVideos, array_slice($categorizedVideos, 0, $remainingSlots));
+                            }
+                        }
+                    } else {
+                        // Si NO hay videos sin categoría, mostrar videos categorizados
+                        $previewVideos = array_slice($categorizedVideos, 0, 6);
+                    }
+                    
+                    // Si no hay videos en absoluto, mostrar los primeros 6 disponibles
+                    if (empty($previewVideos)) {
+                        $previewVideos = array_slice($allVideos, 0, 6);
+                    }
+                    
+                    // Limitar a 6 videos máximo para la vista previa
+                    $previewVideos = array_slice($previewVideos, 0, 6);
+                @endphp
+                @foreach($previewVideos as $video)
                     <div class="bg-gray-50 dark:bg-gray-800 rounded-lg overflow-hidden">
                         <div class="relative aspect-video bg-gray-200">
                             @php
@@ -27,9 +59,15 @@
                             
                             <!-- Badge de tipo de usuario -->
                             <div class="absolute top-2 right-2">
-                                <span class="px-2 py-1 text-xs font-semibold rounded-full text-white bg-blue-600">
-                                    {{ $video['userType'] ?? 'Sin categoría' }}
-                                </span>
+                                @if(!empty($video['userType']))
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full text-white bg-blue-600">
+                                        {{ $video['userType'] }}
+                                    </span>
+                                @else
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full text-gray-700 bg-gray-300 dark:bg-gray-600 dark:text-gray-300">
+                                        Sin categoría
+                                    </span>
+                                @endif
                             </div>
                         </div>
                         <div class="p-2">
@@ -39,8 +77,47 @@
                 @endforeach
             </div>
             
+            @php
+                $uncategorizedCount = collect($content['videos'])->where('userType', '')->count();
+                $categorizedCount = collect($content['videos'])->where('userType', '!=', '')->count();
+            @endphp
+            
             @if(count($content['videos']) > 6)
                 <p class="text-center text-gray-500 text-sm">Y {{ count($content['videos']) - 6 }} videos más...</p>
+            @endif
+            
+            @if(!empty($uncategorizedVideos))
+                <div class="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
+                    <p class="text-center text-amber-700 dark:text-amber-300 text-sm">
+                        📺 Mostrando videos sin categoría ({{ count($uncategorizedVideos) }} video{{ count($uncategorizedVideos) > 1 ? 's' : '' }})
+                    </p>
+                </div>
+            @elseif(!empty($categorizedVideos))
+                <div class="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
+                    <p class="text-center text-blue-700 dark:text-blue-300 text-sm">
+                        🎯 Mostrando videos con categoría ({{ count($categorizedVideos) }} video{{ count($categorizedVideos) > 1 ? 's' : '' }})
+                    </p>
+                </div>
+            @endif
+            
+            <!-- Indicador de categorías -->
+            @if($uncategorizedCount > 0 || $categorizedCount > 0)
+                <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
+                    <div class="flex items-center justify-center gap-4 text-sm">
+                        @if($uncategorizedCount > 0)
+                            <div class="flex items-center gap-1">
+                                <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                <span class="text-gray-600 dark:text-gray-400">{{ $uncategorizedCount }} sin categoría</span>
+                            </div>
+                        @endif
+                        @if($categorizedCount > 0)
+                            <div class="flex items-center gap-1">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                                <span class="text-blue-600 dark:text-blue-400">{{ $categorizedCount }} con categoría</span>
+                            </div>
+                        @endif
+                    </div>
+                </div>
             @endif
         </div>
     @else
@@ -958,16 +1035,13 @@
             </div>
 
             <!-- Botones del modal -->
-            <div class="flex justify-end">
-                @if($hasChanges)
-                    <flux:button wire:click="saveChanges" variant="primary">
-                        Guardar cambios
-                    </flux:button>
-                @else
-                    <flux:modal.close>
-                        <flux:button variant="ghost">Cerrar</flux:button>
-                    </flux:modal.close>
-                @endif
+            <div class="flex justify-end gap-2">
+                <flux:button wire:click="saveChanges" variant="primary">
+                    Guardar cambios
+                </flux:button>
+                <flux:modal.close>
+                    <flux:button variant="ghost">Cerrar</flux:button>
+                </flux:modal.close>
             </div>
 </div> 
     </flux:modal>

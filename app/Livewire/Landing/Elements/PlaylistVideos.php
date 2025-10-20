@@ -12,6 +12,7 @@ class PlaylistVideos extends Component
     public $filteredVideos = [];
     public $currentUserType = null; // Pestaña activa del manual
     public $availableUserTypes = []; // Pestañas disponibles del manual
+    public $showUncategorizedVideos = false; // Controlar si mostrar videos sin categoría
     
     // Propiedades para paginación
     public $currentPage = 1;
@@ -122,6 +123,13 @@ class PlaylistVideos extends Component
                 return ($video['userType'] ?? '') === $this->currentUserType;
             });
             
+            // Si se quiere mostrar videos sin categoría, mostrar SOLO esos videos
+            if ($this->showUncategorizedVideos) {
+                $videosByUserType = array_filter($videos, function($video) {
+                    return empty($video['userType'] ?? '');
+                });
+            }
+            
             // Luego filtrar por término de búsqueda si existe
             if (empty($this->searchTerm)) {
                 $this->filteredVideos = $videosByUserType;
@@ -131,6 +139,11 @@ class PlaylistVideos extends Component
                     return str_contains(strtolower($video['title'] ?? ''), $searchLower) ||
                            str_contains(strtolower($video['description'] ?? ''), $searchLower);
                 });
+            }
+            
+            // Si no hay videos en la categoría seleccionada, mostrar todos los videos
+            if (empty($this->filteredVideos)) {
+                $this->filteredVideos = $this->sortVideosByCategory($videos);
             }
         }
         
@@ -187,6 +200,13 @@ class PlaylistVideos extends Component
             return "https://img.youtube.com/vi/{$youtubeId}/maxresdefault.jpg";
         }
         return null;
+    }
+    
+    public function toggleUncategorizedVideos()
+    {
+        $this->showUncategorizedVideos = !$this->showUncategorizedVideos;
+        $this->currentPage = 1; // Reset a la primera página
+        $this->filterVideos();
     }
 
     /**

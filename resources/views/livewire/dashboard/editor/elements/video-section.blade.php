@@ -69,8 +69,11 @@
                                 $embedUrl = "https://player.vimeo.com/video/" . $videoId;
                             }
                             
-                            // Agregar autoplay si está activado
-                            if (isset($content['autoplay']) && $content['autoplay']) {
+                            // DEBUG: Mostrar valor de autoplay
+                            // echo "<!-- DEBUG: autoplay = " . ($autoplay ? 'true' : 'false') . " -->";
+                            
+                            // Agregar autoplay SOLO si está explícitamente activado
+                            if ($autoplay === true) {
                                 $separator = strpos($embedUrl, '?') !== false ? '&' : '?';
                                 $embedUrl .= $separator . 'autoplay=1&mute=1';
                             }
@@ -122,8 +125,11 @@
                                 $embedUrl = "https://player.vimeo.com/video/" . $videoId;
                             }
                             
-                            // Agregar autoplay si está activado
-                            if (isset($content['autoplay']) && $content['autoplay']) {
+                            // DEBUG: Mostrar valor de autoplay
+                            // echo "<!-- DEBUG: autoplay = " . ($autoplay ? 'true' : 'false') . " -->";
+                            
+                            // Agregar autoplay SOLO si está explícitamente activado
+                            if ($autoplay === true) {
                                 $separator = strpos($embedUrl, '?') !== false ? '&' : '?';
                                 $embedUrl .= $separator . 'autoplay=1&mute=1';
                             }
@@ -409,6 +415,153 @@
                     <div class="max-h-80 overflow-y-auto">
                         <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-4">
                             @foreach($availableZajunaIcons as $iconClass)
+                                @php
+                                    $iconTranslations = [
+                                        '247' => 'Número 247',
+                                        'a' => 'Letra A',
+                                        'a-' => 'Letra A-',
+                                        'add' => 'Agregar',
+                                        'administration-server' => 'Servidor Administración',
+                                        'alert' => 'Alerta',
+                                        'api' => 'API',
+                                        'assitent' => 'Asistente',
+                                        'calendar-check' => 'Calendario Verificado',
+                                        'calendar' => 'Calendario',
+                                        'camp' => 'Campo',
+                                        'campesena' => 'Campesena',
+                                        'cancel' => 'Cancelar',
+                                        'certificated' => 'Certificado',
+                                        'change-image' => 'Cambiar Imagen',
+                                        'change' => 'Cambiar',
+                                        'clock' => 'Reloj',
+                                        'closed-eyes' => 'Ojos Cerrados',
+                                        'color' => 'Color',
+                                        'computer' => 'Computadora',
+                                        'conference' => 'Conferencia',
+                                        'contrast' => 'Contraste',
+                                        'conversation-1' => 'Conversación 1',
+                                        'conversation' => 'Conversación',
+                                        'cv' => 'CV',
+                                        'dashboard' => 'Panel',
+                                        'data-analyze' => 'Análisis Datos',
+                                        'dislexia' => 'Dislexia',
+                                        'document' => 'Documento',
+                                        'down' => 'Abajo',
+                                        'download-1' => 'Descargar 1',
+                                        'download' => 'Descargar',
+                                        'edit-text' => 'Editar Texto',
+                                        'edit' => 'Editar',
+                                        'educate' => 'Educar',
+                                        'email' => 'Correo',
+                                        'employment-sector' => 'Sector Empleo',
+                                        'evidence-a' => 'Evidencia A',
+                                        'evidence' => 'Evidencia',
+                                        'excelent' => 'Excelente',
+                                        'facebook' => 'Facebook',
+                                        'facetime' => 'Facetime',
+                                        'farmer' => 'Agricultor',
+                                        'feedback' => 'Retroalimentación',
+                                        'feel1' => 'Sentir 1',
+                                        'feel' => 'Sentir',
+                                        'field' => 'Campo',
+                                        'folder' => 'Carpeta',
+                                        'graduate' => 'Graduado',
+                                        'hans' => 'Hans',
+                                        'help-world' => 'Ayuda Mundial',
+                                        'help' => 'Ayuda',
+                                        'home' => 'Inicio',
+                                        'id' => 'ID',
+                                        'instagram' => 'Instagram',
+                                        'instruction' => 'Instrucción',
+                                        'instructors' => 'Instructores',
+                                        'integration' => 'Integración',
+                                        'investigation-1' => 'Investigación 1',
+                                        'investigation' => 'Investigación',
+                                        'key' => 'Llave',
+                                        'lawer' => 'Abogado',
+                                        'left' => 'Izquierda',
+                                        'level' => 'Nivel',
+                                        'library' => 'Biblioteca',
+                                        'listen' => 'Escuchar',
+                                        'loading' => 'Cargando',
+                                        'location' => 'Ubicación',
+                                        'locker' => 'Casillero',
+                                        'logo-zajuna' => 'Logo Zajuna',
+                                        'logout-a' => 'Cerrar Sesión A',
+                                        'logout' => 'Cerrar Sesión',
+                                        'math' => 'Matemáticas',
+                                        'meet' => 'Reunión',
+                                        'menu' => 'Menú',
+                                        'message' => 'Mensaje',
+                                        'metadata' => 'Metadatos',
+                                        'name' => 'Nombre',
+                                        'navegation' => 'Navegación',
+                                        'notebook' => 'Cuaderno',
+                                        'notification-c' => 'Notificación C',
+                                        'notification' => 'Notificación',
+                                        'numbers' => 'Números',
+                                        'open-eye' => 'Ojo Abierto',
+                                        'open-eye-2' => 'Ojo Abierto 2',
+                                        'paper' => 'Papel',
+                                        'pdf-download' => 'PDF Descarga',
+                                        'person' => 'Persona',
+                                        'point-refer' => 'Punto Referencia',
+                                        'pqr' => 'PQR',
+                                        'preview-picture' => 'Vista Previa',
+                                        'process' => 'Proceso',
+                                        'profile' => 'Perfil',
+                                        'prosecution' => 'Prosecución',
+                                        'red' => 'Rojo',
+                                        'relation' => 'Relación',
+                                        'relation-1' => 'Relación 1',
+                                        'relation-2' => 'Relación 2',
+                                        'resotore' => 'Restaurar',
+                                        'review' => 'Revisar',
+                                        'review-time' => 'Tiempo Revisión',
+                                        'right' => 'Derecha',
+                                        'search' => 'Buscar',
+                                        'security' => 'Seguridad',
+                                        'seeds' => 'Semillas',
+                                        'send-mensagge' => 'Enviar Mensaje',
+                                        'server-1' => 'Servidor 1',
+                                        'server' => 'Servidor',
+                                        'settings-2' => 'Configuración 2',
+                                        'settings-doc' => 'Configuración Doc',
+                                        'settings-folder' => 'Configuración Carpeta',
+                                        'settings-red' => 'Configuración Roja',
+                                        'settings-world' => 'Configuración Mundial',
+                                        'settings-1' => 'Configuración 1',
+                                        'settings' => 'Configuración',
+                                        'social-media' => 'Redes Sociales',
+                                        'sofia-plus' => 'Sofia Plus',
+                                        'star' => 'Estrella',
+                                        'support-1' => 'Soporte 1',
+                                        'support' => 'Soporte',
+                                        'team' => 'Equipo',
+                                        'teamwork' => 'Trabajo Equipo',
+                                        'test' => 'Prueba',
+                                        'time-line' => 'Línea Tiempo',
+                                        'time' => 'Tiempo',
+                                        'touch' => 'Tocar',
+                                        'training' => 'Entrenamiento',
+                                        'up' => 'Arriba',
+                                        'upgrade' => 'Actualizar',
+                                        'upload' => 'Subir',
+                                        'user-review' => 'Revisión Usuario',
+                                        'user-sena' => 'Usuario SENA',
+                                        'verficated' => 'Verificado',
+                                        'verificate' => 'Verificar',
+                                        'verified' => 'Verificado',
+                                        'video' => 'Video',
+                                        'voice' => 'Voz',
+                                        'voice-assistant' => 'Asistente Voz',
+                                        'win' => 'Ganar',
+                                        'x' => 'X',
+                                        'youtube' => 'YouTube'
+                                    ];
+                                    $iconName = str_replace('zicon-', '', $iconClass);
+                                    $translatedName = $iconTranslations[$iconName] ?? ucwords(str_replace('-', ' ', $iconName));
+                                @endphp
                                 <div wire:click="selectZajunaIcon('{{ $iconClass }}')" 
                                      class="group cursor-pointer p-3 rounded-lg border-2 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20
                                             @if($selectedZajunaIcon === $iconClass) border-blue-500 bg-blue-100 dark:bg-blue-900/40 @else border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 @endif
@@ -422,7 +575,7 @@
                                                      @if($selectedZajunaIcon === $iconClass) text-blue-600 dark:text-blue-400 font-medium @endif
                                                      w-full px-1 leading-tight break-words"
                                               style="pointer-events: none;">
-                                            {{ str_replace('zicon-', '', $iconClass) }}
+                                            {{ $translatedName }}
                                         </span>
                                     </div>
                                 </div>
@@ -512,6 +665,20 @@
                             <flux:checkbox wire:model.live="autoplay" label="Reproducción automática" />
                             <x-help.tooltip content="Activa esta opción para que el video se reproduzca automáticamente al cargar. Nota: algunos navegadores bloquean la reproducción automática." />
                         </div>
+                        
+                        <!-- DEBUG: Información del estado actual -->
+                        <div class="text-xs text-gray-500 dark:text-gray-400">
+                            Estado actual: {{ $autoplay ? 'AUTOPLAY ACTIVADO' : 'AUTOPLAY DESACTIVADO' }}
+                        </div>
+                        
+                        <!-- DEBUG: Botón para forzar autoplay off -->
+                        @if($autoplay)
+                            <div class="mt-2">
+                                <flux:button wire:click="forceAutoplayOff" variant="ghost" size="xs" class="text-red-600">
+                                    🔧 Forzar autoplay OFF (DEBUG)
+                                </flux:button>
+                            </div>
+                        @endif
                         
                         @if($autoplay)
                             <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3">

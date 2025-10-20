@@ -18,13 +18,37 @@
         <div class="space-y-6" x-data="{
             columns: {{ $content['columns'] }},
             colspan: {{ $content['colspan'] }},
+            minSize: true,
         }">
             <div>
                 <flux:heading size="lg">Editar sección</flux:heading>
-                <flux:text class="mt-2">Haz cambios a la sección.</flux:text>
+                <flux:text class="mt-2">Haz cambios a la sección. Las secciones tienen un tamaño mínimo para facilitar la edición.</flux:text>
             </div>
-            <flux:input label="Columnas" placeholder="columnas" x-model="columns" type="number" max="12" min="1" />
-            <flux:input label="Colspan" placeholder="colspan" x-model="colspan" type="number" max="12" min="1" />
+            
+            <div class="space-y-4">
+                <flux:field>
+                    <flux:label>Número de columnas</flux:label>
+                    <flux:input placeholder="1-12" x-model="columns" type="number" max="12" min="1" />
+                    <flux:text class="text-xs text-gray-500">Determina cuántas columnas tendrá esta sección</flux:text>
+                </flux:field>
+                
+                <flux:field>
+                    <flux:label>Ancho de la sección (colspan)</flux:label>
+                    <flux:input placeholder="1-12" x-model="colspan" type="number" max="12" min="1" />
+                    <flux:text class="text-xs text-gray-500">Determina cuánto espacio ocupa esta sección en su contenedor padre</flux:text>
+                </flux:field>
+                
+                <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <flux:text class="text-sm text-blue-800 dark:text-blue-200 font-medium">Tamaño mínimo garantizado</flux:text>
+                    </div>
+                    <flux:text class="text-xs text-blue-700 dark:text-blue-300 mt-1">Las secciones tienen un tamaño mínimo de 200px de ancho y 120px de alto para facilitar la edición sin superposiciones.</flux:text>
+                </div>
+            </div>
+            
             <div class="flex">
                 <flux:spacer />
                 <flux:button type="submit" variant="primary" @click="$dispatch('edit-element', {id: {{ $content['id'] }}, object: {columns: columns, colspan: colspan}}), $flux.modal('edit-element-{{ $content['id'] }}').close()">Guardar cambios</flux:button>

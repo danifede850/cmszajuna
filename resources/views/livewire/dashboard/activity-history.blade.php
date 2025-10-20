@@ -47,6 +47,8 @@
                                 <option value="created">Creación de página</option>
                                 <option value="edited">Edición de página</option>
                                 <option value="deleted">Eliminación de página</option>
+                                <option value="status_changed">Cambio de estado</option>
+                                <option value="page_updated">Actualización de página</option>
                             </optgroup>
                             <optgroup label="Elementos">
                                 <option value="element_added">Elemento agregado</option>
@@ -126,12 +128,15 @@
                                     @if(in_array($activity['action_type'], ['element_added', 'element_edited', 'element_deleted', 'element_moved', 'element_copied']))
                                         {{-- Actividades granulares - mostrar description completo --}}
                                         <span class="text-zinc-700 dark:text-zinc-300">{{ $activity['description'] }}</span>
-                                        <span class="text-zinc-500 dark:text-zinc-400">en</span>
+                                        <span class="text-zinc-500 dark:text-zinc-400">en la página</span>
                                         <a href="{{ $activity['page']['slug'] == 'home' ? '/' : '/' . $activity['page']['slug'] }}" 
                                            target="_blank"
                                            class="font-medium text-blue-600 dark:text-blue-400 hover:underline">
                                             {{ $activity['page']['name'] }}
                                         </a>
+                                    @elseif($activity['action_type'] == 'status_changed' || $activity['action_type'] == 'page_updated')
+                                        {{-- Cambios de estado o actualizaciones de página --}}
+                                        <span class="text-zinc-700 dark:text-zinc-300">{{ $activity['description'] }}</span>
                                     @else
                                         {{-- Actividades tradicionales --}}
                                         <span class="text-zinc-700 dark:text-zinc-300">{{ $activity['action_text'] }}</span>
