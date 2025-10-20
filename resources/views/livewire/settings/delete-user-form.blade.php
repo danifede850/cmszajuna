@@ -15,7 +15,7 @@ new class extends Component {
         $user = Auth::user();
         
         // Verificar que el usuario tenga permisos para eliminar su cuenta
-        if (!$user->hasRole('admin')) {
+        if (!$user->can('delete_own_account')) {
             session()->flash('error', 'No tienes permisos para eliminar tu cuenta.');
             return;
         }
@@ -34,7 +34,7 @@ new class extends Component {
      */
     public function canDeleteAccount(): bool
     {
-        return Auth::user()->hasRole('admin');
+        return Auth::user()->can('delete_own_account');
     }
 }; ?>
 
@@ -93,7 +93,7 @@ new class extends Component {
                 </h3>
                 <div class="mt-2 text-sm text-yellow-700">
                     <p>
-                        No tienes permisos para eliminar tu cuenta. Si necesitas eliminar tu cuenta, contacta a un administrador del sistema.
+                        No tienes permisos para eliminar tu cuenta. Solo los administradores y editores pueden eliminar sus propias cuentas. Si necesitas eliminar tu cuenta, contacta a un administrador del sistema.
                     </p>
                 </div>
             </div>

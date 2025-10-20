@@ -20,7 +20,7 @@
                 <div class="flex items-center space-x-4">
                     @auth
                         <span class="text-sm text-gray-600 dark:text-zinc-400">
-                            Hola, {{ auth()->user()->name }}
+                            Hola, {{ auth()->user()->name }} ({{ auth()->user()->primary_identifier }})
                         </span>
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf

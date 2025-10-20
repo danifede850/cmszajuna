@@ -61,7 +61,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
             'role' => ['required', 'string', 'in:user,admin,editor'],
             'documentType' => ['required', 'string', 'in:CC,TI,CE,PEP,PPT'],
-            'document' => ['required', 'string', 'max:20'],
+            'document' => ['required', 'string', 'max:20', 'unique:users,document_number'],
         ]);
 
         $validated['password'] = Hash::make($validated['password']);

@@ -88,4 +88,20 @@ class User extends Authenticatable
         
         return $this->formatted_document_type . ': ' . $this->document_number;
     }
+
+    /**
+     * Find user by document number for authentication
+     */
+    public static function findByDocument($documentNumber)
+    {
+        return static::where('document_number', $documentNumber)->first();
+    }
+
+    /**
+     * Get the primary identifier for display (document number)
+     */
+    public function getPrimaryIdentifierAttribute(): string
+    {
+        return $this->document_number ?? $this->email;
+    }
 }

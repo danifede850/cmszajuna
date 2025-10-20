@@ -11,8 +11,8 @@ use Livewire\Attributes\Validate;
 use Livewire\Volt\Component;
 
 new #[Layout('components.layouts.auth')] class extends Component {
-    #[Validate('required|string|email')]
-    public string $email = '';
+    #[Validate('required|string')]
+    public string $document_number = '';
 
     #[Validate('required|string')]
     public string $password = '';
@@ -28,11 +28,14 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+        // Buscar usuario por número de documento
+        $user = \App\Models\User::findByDocument($this->document_number);
+        
+        if (!$user || !Auth::attempt(['document_number' => $this->document_number, 'password' => $this->password], $this->remember)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'document_number' => __('auth.failed'),
             ]);
         }
 
@@ -68,7 +71,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     protected function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->email).'|'.request()->ip());
+        return Str::transliterate(Str::lower($this->document_number).'|'.request()->ip());
     }
 }; ?>
 
@@ -78,16 +81,16 @@ new #[Layout('components.layouts.auth')] class extends Component {
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
         <form wire:submit="login" class="flex flex-col gap-6">
-            <!-- Email Address -->
+            <!-- Document Number -->
             <flux:input
-                wire:model="email"
-                label="{{ __('correo') }}"
-                type="email"
-                name="email"
+                wire:model="document_number"
+                label="{{ __('Número de Documento') }}"
+                type="text"
+                name="document_number"
                 required
                 autofocus
-                autocomplete="email"
-                placeholder="tu@correo.com"
+                autocomplete="username"
+                placeholder="12345678"
             />
             <!-- Password -->
             <div class="relative">
