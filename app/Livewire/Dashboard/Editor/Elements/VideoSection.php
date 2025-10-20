@@ -375,10 +375,78 @@ class VideoSection extends Component
             'additionalTextSize' => $this->additionalTextSize
         ]);
         
+        // Registrar actividad granular
+        $this->logComponentActivity();
+        
         $this->hasChanges = false;
         
         // Cerrar el modal automáticamente después de guardar
         $this->dispatch('close-modal', name: 'edit-element-' . $this->content['id']);
+    }
+    
+    /**
+     * Registra la actividad del componente en el historial
+     */
+    private function logComponentActivity()
+    {
+        try {
+            $pageId = $this->pageId ?? null;
+            
+            if (!$pageId) {
+                $this->js("
+                    const savedPageId = localStorage.getItem('editor-selected-page-id');
+                    if (savedPageId) {
+                        \$wire.set('pageId', savedPageId);
+                        \$wire.logComponentActivityWithPageId(savedPageId);
+                    }
+                ");
+                return;
+            }
+            
+            $this->logComponentActivityWithPageId($pageId);
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad del componente: ' . $e->getMessage());
+        }
+    }
+    
+    /**
+     * Registra la actividad con el pageId específico
+     */
+    public function logComponentActivityWithPageId($pageId)
+    {
+        try {
+            $page = \App\Models\Page::find($pageId);
+            if (!$page) return;
+            
+            // Generar descripción del componente
+            $details = '';
+            if (!empty($this->videoTitle)) {
+                $details = ': "' . $this->videoTitle . '"';
+            } elseif (!empty($this->videoUrl)) {
+                $details = ': "' . basename($this->videoUrl) . '"';
+            }
+            
+            $description = "modificó el componente Sección de Video{$details}";
+            
+            // Registrar la actividad
+            \App\Models\PageActivity::create([
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                'page_id' => $pageId,
+                'action_type' => 'element_edited',
+                'section_name' => 'Principal',
+                'components_used' => ['Sección de Video'],
+                'description' => $description,
+                'details' => [
+                    'element_type' => 'Sección de Video',
+                    'action' => 'modificado',
+                    'details' => $details,
+                    'granular' => true
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad granular: ' . $e->getMessage());
+        }
     }
     
     private function getVideoEmbedUrl($url)

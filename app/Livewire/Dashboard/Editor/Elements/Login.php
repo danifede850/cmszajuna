@@ -64,6 +64,72 @@ class Login extends Component
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'colspan' => $this->colspan,
         ]);
+        
+        // Registrar actividad granular
+        $this->logComponentActivity();
+    }
+    
+    /**
+     * Registra la actividad del componente en el historial
+     */
+    private function logComponentActivity()
+    {
+        try {
+            $pageId = $this->pageId ?? null;
+            
+            if (!$pageId) {
+                $this->js("
+                    const savedPageId = localStorage.getItem('editor-selected-page-id');
+                    if (savedPageId) {
+                        \$wire.set('pageId', savedPageId);
+                        \$wire.logComponentActivityWithPageId(savedPageId);
+                    }
+                ");
+                return;
+            }
+            
+            $this->logComponentActivityWithPageId($pageId);
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad del componente: ' . $e->getMessage());
+        }
+    }
+    
+    /**
+     * Registra la actividad con el pageId específico
+     */
+    public function logComponentActivityWithPageId($pageId)
+    {
+        try {
+            $page = \App\Models\Page::find($pageId);
+            if (!$page) return;
+            
+            // Generar descripción del componente
+            $details = '';
+            if (!empty($this->title)) {
+                $details = ': "' . $this->title . '"';
+            }
+            
+            $description = "modificó el componente Login{$details}";
+            
+            // Registrar la actividad
+            \App\Models\PageActivity::create([
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                'page_id' => $pageId,
+                'action_type' => 'element_edited',
+                'section_name' => 'Principal',
+                'components_used' => ['Login'],
+                'description' => $description,
+                'details' => [
+                    'element_type' => 'Login',
+                    'action' => 'modificado',
+                    'details' => $details,
+                    'granular' => true
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad granular: ' . $e->getMessage());
+        }
     }
 
     public function toggleLogin()

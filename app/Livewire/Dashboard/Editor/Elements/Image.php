@@ -459,7 +459,79 @@ class Image extends Component
             'titlePosition' => $this->titlePosition,
         ]);
         
+        // Registrar actividad granular
+        $this->logComponentActivity();
+        
         $this->hasChanges = false;
+    }
+    
+    /**
+     * Registra la actividad del componente en el historial
+     */
+    private function logComponentActivity()
+    {
+        try {
+            // Obtener el pageId del localStorage o del componente padre
+            $pageId = $this->pageId ?? null;
+            
+            if (!$pageId) {
+                // Intentar obtener del localStorage vía JavaScript
+                $this->js("
+                    const savedPageId = localStorage.getItem('editor-selected-page-id');
+                    if (savedPageId) {
+                        \$wire.set('pageId', savedPageId);
+                        \$wire.logComponentActivityWithPageId(savedPageId);
+                    }
+                ");
+                return;
+            }
+            
+            $this->logComponentActivityWithPageId($pageId);
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad del componente: ' . $e->getMessage());
+        }
+    }
+    
+    /**
+     * Registra la actividad con el pageId específico
+     */
+    public function logComponentActivityWithPageId($pageId)
+    {
+        try {
+            $page = \App\Models\Page::find($pageId);
+            if (!$page) return;
+            
+            // Generar descripción del componente
+            $details = '';
+            if (!empty($this->alt)) {
+                $details = ': "' . $this->alt . '"';
+            } elseif (!empty($this->content['src'])) {
+                $details = ': "' . basename($this->content['src']) . '"';
+            } else {
+                $details = ' (sin descripción)';
+            }
+            
+            $description = "modificó el componente Imagen{$details}";
+            
+            // Registrar la actividad
+            \App\Models\PageActivity::create([
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                'page_id' => $pageId,
+                'action_type' => 'element_edited',
+                'section_name' => 'Principal',
+                'components_used' => ['Imagen'],
+                'description' => $description,
+                'details' => [
+                    'element_type' => 'Imagen',
+                    'action' => 'modificado',
+                    'details' => $details,
+                    'granular' => true
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad granular: ' . $e->getMessage());
+        }
     }
 
     public function render()

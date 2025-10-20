@@ -287,7 +287,74 @@ class InfoCard extends Component
             'padding' => $this->content['padding'] ?? '20px'
         ]);
         
+        // Registrar actividad granular
+        $this->logComponentActivity();
+        
         $this->hasChanges = false;
+    }
+    
+    /**
+     * Registra la actividad del componente en el historial
+     */
+    private function logComponentActivity()
+    {
+        try {
+            $pageId = $this->pageId ?? null;
+            
+            if (!$pageId) {
+                $this->js("
+                    const savedPageId = localStorage.getItem('editor-selected-page-id');
+                    if (savedPageId) {
+                        \$wire.set('pageId', savedPageId);
+                        \$wire.logComponentActivityWithPageId(savedPageId);
+                    }
+                ");
+                return;
+            }
+            
+            $this->logComponentActivityWithPageId($pageId);
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad del componente: ' . $e->getMessage());
+        }
+    }
+    
+    /**
+     * Registra la actividad con el pageId específico
+     */
+    public function logComponentActivityWithPageId($pageId)
+    {
+        try {
+            $page = \App\Models\Page::find($pageId);
+            if (!$page) return;
+            
+            // Generar descripción del componente
+            $details = '';
+            if (!empty($this->content['items']) && count($this->content['items']) > 0) {
+                $itemsCount = count($this->content['items']);
+                $details = ' (' . $itemsCount . ' elemento' . ($itemsCount != 1 ? 's' : '') . ')';
+            }
+            
+            $description = "modificó el componente Tarjeta Informativa{$details}";
+            
+            // Registrar la actividad
+            \App\Models\PageActivity::create([
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                'page_id' => $pageId,
+                'action_type' => 'element_edited',
+                'section_name' => 'Principal',
+                'components_used' => ['Tarjeta Informativa'],
+                'description' => $description,
+                'details' => [
+                    'element_type' => 'Tarjeta Informativa',
+                    'action' => 'modificado',
+                    'details' => $details,
+                    'granular' => true
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad granular: ' . $e->getMessage());
+        }
     }
     
     public function updated($propertyName)

@@ -303,7 +303,74 @@ class IconText extends Component
             'useZajunaIcon' => $this->useZajunaIcon
         ]);
         
+        // Registrar actividad granular
+        $this->logComponentActivity();
+        
         $this->hasChanges = false;
+    }
+    
+    /**
+     * Registra la actividad del componente en el historial
+     */
+    private function logComponentActivity()
+    {
+        try {
+            $pageId = $this->pageId ?? null;
+            
+            if (!$pageId) {
+                $this->js("
+                    const savedPageId = localStorage.getItem('editor-selected-page-id');
+                    if (savedPageId) {
+                        \$wire.set('pageId', savedPageId);
+                        \$wire.logComponentActivityWithPageId(savedPageId);
+                    }
+                ");
+                return;
+            }
+            
+            $this->logComponentActivityWithPageId($pageId);
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad del componente: ' . $e->getMessage());
+        }
+    }
+    
+    /**
+     * Registra la actividad con el pageId específico
+     */
+    public function logComponentActivityWithPageId($pageId)
+    {
+        try {
+            $page = \App\Models\Page::find($pageId);
+            if (!$page) return;
+            
+            // Generar descripción del componente
+            $details = '';
+            if (!empty($this->description)) {
+                $text = strip_tags($this->description);
+                $details = ': "' . (strlen($text) > 50 ? substr($text, 0, 47) . '...' : $text) . '"';
+            }
+            
+            $description = "modificó el componente Icono con Texto{$details}";
+            
+            // Registrar la actividad
+            \App\Models\PageActivity::create([
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
+                'page_id' => $pageId,
+                'action_type' => 'element_edited',
+                'section_name' => 'Principal',
+                'components_used' => ['Icono con Texto'],
+                'description' => $description,
+                'details' => [
+                    'element_type' => 'Icono con Texto',
+                    'action' => 'modificado',
+                    'details' => $details,
+                    'granular' => true
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error al registrar actividad granular: ' . $e->getMessage());
+        }
     }
     
     

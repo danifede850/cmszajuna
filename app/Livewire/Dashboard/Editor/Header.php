@@ -111,6 +111,7 @@ class Header extends Component
             // Obtener la vista anterior para comparación
             $previousView = $page->view;
             
+            
             // Inicializar variable para verificar si es la primera vez que se guarda
             $isFirstSave = empty($previousView) || !isset($previousView['sections']);
             
@@ -163,7 +164,15 @@ class Header extends Component
                     // Detectar componentes agregados o modificados
                     foreach ($currentComponents as $componentIndex => $component) {
                         $isNewComponent = !isset($previousComponents[$componentIndex]);
-                        $isModified = !$isNewComponent && $component != $previousComponents[$componentIndex];
+                        
+                        // Mejorar la detección de cambios usando comparación JSON
+                        $isModified = false;
+                        if (!$isNewComponent) {
+                            $currentJson = json_encode($component, JSON_SORT_KEYS);
+                            $previousJson = json_encode($previousComponents[$componentIndex], JSON_SORT_KEYS);
+                            $isModified = $currentJson !== $previousJson;
+                        }
+                        
                         
                         if ($isNewComponent || $isModified) {
                             // Obtener detalles significativos según el tipo de componente
