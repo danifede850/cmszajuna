@@ -1,22 +1,18 @@
 <div class="container mx-auto p-6 space-y-8" 
-     x-data="{
-        init() {
-            // Debug: Escuchar eventos de edición de páginas
-            $wire.on('page-edit-started', (data) => {
-                console.log('Página en edición:', data);
+     x-data="{}"
+     x-init="
+        $wire.on('page-edit-started', (data) => {
+            console.log('Página en edición:', data);
+        });
+        
+        $wire.on('page-updated-successfully', () => {
+            document.querySelectorAll('[x-ref^=&quot;edit-page-&quot;]').forEach(modal => {
+                if (modal._x_dataStack) {
+                    modal._x_dataStack[0].show = false;
+                }
             });
-            
-            // Manejar el éxito de actualización
-            $wire.on('page-updated-successfully', () => {
-                // Cerrar todos los modales de edición abiertos
-                document.querySelectorAll('[x-ref^=\"edit-page-\"]').forEach(modal => {
-                    //if (modal._x_dataStack) {
-                        modal._x_dataStack[0].show = false;
-                    
-                });
-            });
-        }
-     }">
+        });
+     ">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Panel de gestión -->
         <div class="lg:col-span-2 space-y-6">
