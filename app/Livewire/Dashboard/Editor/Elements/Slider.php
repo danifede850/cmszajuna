@@ -19,6 +19,7 @@ class Slider extends Component
     public $alt;
     public $redirect;
     public $colspan;
+    public $height = 'h-64';
     public $editingIndex = null;
     public $hasChanges = false;
     public $showFileManager = false;
@@ -35,6 +36,7 @@ class Slider extends Component
         }
         
         $this->colspan = $this->content['colspan'] ?? 1;
+        $this->height = $this->content['height'] ?? 'h-64';
         $this->refreshFiles();
     }
     
@@ -231,6 +233,7 @@ class Slider extends Component
         }
         
         $this->content['colspan'] = $this->colspan;
+        $this->content['height'] = $this->height;
         $this->hasChanges = true;
     }
     
@@ -248,7 +251,8 @@ class Slider extends Component
         // Enviar todos los cambios de una sola vez
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'slides' => $this->content['slides'], 
-            'colspan' => $this->colspan
+            'colspan' => $this->colspan,
+            'height' => $this->height
         ]);
         
         // Registrar actividad granular

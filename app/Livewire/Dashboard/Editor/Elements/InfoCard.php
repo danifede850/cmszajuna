@@ -278,6 +278,55 @@ class InfoCard extends Component
         $this->descriptionLinkTarget = '_self';
     }
     
+    /**
+     * Aplica un preset de colores coordinados
+     */
+    public function applyColorPreset($preset)
+    {
+        $presets = [
+            'green' => [
+                'bgColor' => '#22c55e',
+                'textColor' => '#ffffff',
+                'backgroundColor' => '#f0fdf4'
+            ],
+            'blue' => [
+                'bgColor' => '#3b82f6',
+                'textColor' => '#ffffff',
+                'backgroundColor' => '#eff6ff'
+            ],
+            'red' => [
+                'bgColor' => '#ef4444',
+                'textColor' => '#ffffff',
+                'backgroundColor' => '#fef2f2'
+            ],
+            'orange' => [
+                'bgColor' => '#f59e0b',
+                'textColor' => '#ffffff',
+                'backgroundColor' => '#fffbeb'
+            ],
+            'purple' => [
+                'bgColor' => '#8b5cf6',
+                'textColor' => '#ffffff',
+                'backgroundColor' => '#faf5ff'
+            ],
+            'cyan' => [
+                'bgColor' => '#06b6d4',
+                'textColor' => '#ffffff',
+                'backgroundColor' => '#ecfeff'
+            ]
+        ];
+        
+        if (isset($presets[$preset])) {
+            $this->bgColor = $presets[$preset]['bgColor'];
+            $this->textColor = $presets[$preset]['textColor'];
+            $this->backgroundColor = $presets[$preset]['backgroundColor'];
+            $this->hasChanges = true;
+            
+            // Forzar la actualización de la vista
+            $this->dispatch('$refresh');
+        }
+    }
+    
     public function saveChanges()
     {
         $this->dispatch('edit-element', id: $this->content['id'], object: [

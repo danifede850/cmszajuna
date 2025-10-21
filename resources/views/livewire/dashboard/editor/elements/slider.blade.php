@@ -1,5 +1,9 @@
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'photo'">
-    <div class="relative w-full overflow-hidden" x-data="{
+    <div class="relative w-full overflow-hidden {{ $height ?? 'h-64' }} {{ $height === 'aspect-video' ? 'aspect-video' : '' }} {{ $height === 'aspect-8-3' ? 'aspect-8-3' : '' }}" 
+         @if($height === 'aspect-8-3')
+         style="inline-size: 100%; block-size: auto; aspect-ratio: 8 / 3; border-radius: 12px;"
+         @endif
+         x-data="{
         activeSlide: 0,
         totalSlides: {{ count($content['slides']) }},
         autoplay: null,
@@ -37,25 +41,31 @@
         <!-- Slides Container -->
         <div class="flex transition-transform duration-500 ease-in-out" :style="{ transform: `translateX(-${activeSlide * 100}%)` }">
             @forelse ($content['slides'] as $index => $slide)
-                <div class="w-full flex-shrink-0">
+                        <div class="w-full flex-shrink-0 {{ $height === 'aspect-video' ? 'aspect-video' : ($height === 'aspect-8-3' ? 'aspect-8-3' : ($height ?? 'h-64')) }}"
+                             @if($height === 'aspect-8-3')
+                             style="inline-size: 100%; block-size: auto; aspect-ratio: 8 / 3;"
+                             @endif>
                     @if(isset($slide['redirect']) && $slide['redirect'])
-                        <a href="{{ $slide['redirect'] }}" target="_blank" class="block">
+                        <a href="{{ $slide['redirect'] }}" target="_blank" class="block h-full">
                             <img 
                                 src="{{ $slide['image'] }}" 
                                 alt="{{ $slide['alt'] ?? 'Slide ' . ($index + 1) }}" 
-                                class="w-full object-contain max-h-full"
+                                class="w-full h-full object-cover"
                             />
                         </a>
                     @else
                         <img 
                             src="{{ $slide['image'] }}" 
                             alt="{{ $slide['alt'] ?? 'Slide ' . ($index + 1) }}" 
-                            class="w-full object-contain max-h-full"
+                            class="w-full h-full object-cover"
                         />
                     @endif
                 </div>
             @empty
-                <div class="w-full flex-shrink-0 bg-zinc-100 dark:bg-zinc-800 aspect-video flex items-center justify-center">
+                <div class="w-full flex-shrink-0 {{ $height === 'aspect-video' ? 'aspect-video' : ($height === 'aspect-8-3' ? 'aspect-8-3' : ($height ?? 'h-64')) }} bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center"
+                     @if($height === 'aspect-8-3')
+                     style="inline-size: 100%; block-size: auto; aspect-ratio: 8 / 3;"
+                     @endif>
                     <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en el slider</p>
                 </div>
             @endforelse
@@ -262,9 +272,27 @@
                             </div>
                         @endif
                         
+                        <div class="mt-4">
+                            <div class="flex items-start gap-2 p-4">
+                                <flux:field class="flex-1">
+                                    <flux:label>Altura del slider</flux:label>
+                                    <flux:select wire:model="height">
+                                        <option value="h-32">Pequeño (128px)</option>
+                                        <option value="h-48">Mediano (192px)</option>
+                                        <option value="h-64">Grande (256px)</option>
+                                        <option value="h-80">Extra Grande (320px)</option>
+                                        <option value="h-96">Muy Grande (384px)</option>
+                                        <option value="aspect-video">16:9 (720px)</option>
+                                        <option value="aspect-8-3">8:3 (Personalizado)</option>
+                                    </flux:select>
+                                </flux:field>
+                                <x-help.tooltip content="Selecciona la altura fija del slider. Esto evita que el slider cambie de altura cuando las imágenes tienen diferentes dimensiones." />
+                            </div>
+                        </div>
+                        
                         <div class="mt-2">
                             <flux:button wire:click="updateColspan" variant="primary" size="sm">
-                                Actualizar ancho
+                                Actualizar configuración
                             </flux:button>
                         </div>
                     </div>

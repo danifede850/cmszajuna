@@ -535,9 +535,9 @@
                                     </div>
                                     <div class="w-full max-w-[140px]">
                                         <div class="flex flex-col items-center space-y-2">
-                                            <input type="color" wire:model="bgColor" 
+                                            <input type="color" wire:model.live="bgColor" 
                                                    class="w-12 h-12 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer shadow-sm hover:shadow-md transition-shadow">
-                                            <flux:input wire:model="bgColor" placeholder="#22c55e" 
+                                            <flux:input wire:model.live="bgColor" placeholder="#22c55e" 
                                                        class="w-full text-xs text-center font-mono" />
                                         </div>
                                     </div>
@@ -553,9 +553,9 @@
                                     </div>
                                     <div class="w-full max-w-[140px]">
                                         <div class="flex flex-col items-center space-y-2">
-                                            <input type="color" wire:model="textColor" 
+                                            <input type="color" wire:model.live="textColor" 
                                                    class="w-12 h-12 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer shadow-sm hover:shadow-md transition-shadow">
-                                            <flux:input wire:model="textColor" placeholder="#ffffff" 
+                                            <flux:input wire:model.live="textColor" placeholder="#ffffff" 
                                                        class="w-full text-xs text-center font-mono" />
                                         </div>
                                     </div>
@@ -571,9 +571,9 @@
                                     </div>
                                     <div class="w-full max-w-[140px]">
                                         <div class="flex flex-col items-center space-y-2">
-                                            <input type="color" wire:model="backgroundColor" 
+                                            <input type="color" wire:model.live="backgroundColor" 
                                                    class="w-12 h-12 border-2 border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer shadow-sm hover:shadow-md transition-shadow">
-                                            <flux:input wire:model="backgroundColor" placeholder="#f3f4f6" 
+                                            <flux:input wire:model.live="backgroundColor" placeholder="#f3f4f6" 
                                                        class="w-full text-xs text-center font-mono" />
                                         </div>
                                     </div>
@@ -599,13 +599,16 @@
                 <div class="mt-4">
                     <flux:text class="text-sm text-gray-600 dark:text-gray-400 mb-2">Presets populares:</flux:text>
                     <div class="flex gap-2 flex-wrap">
-                        <button type="button" wire:click="$set('bgColor', '#22c55e')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #22c55e;" title="Verde"></button>
-                        <button type="button" wire:click="$set('bgColor', '#3b82f6')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #3b82f6;" title="Azul"></button>
-                        <button type="button" wire:click="$set('bgColor', '#ef4444')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #ef4444;" title="Rojo"></button>
-                        <button type="button" wire:click="$set('bgColor', '#f59e0b')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #f59e0b;" title="Naranja"></button>
-                        <button type="button" wire:click="$set('bgColor', '#8b5cf6')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #8b5cf6;" title="Púrpura"></button>
-                        <button type="button" wire:click="$set('bgColor', '#06b6d4')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #06b6d4;" title="Cian"></button>
+                        <button type="button" wire:click="applyColorPreset('green')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #22c55e;" title="Verde - Aplica colores coordinados"></button>
+                        <button type="button" wire:click="applyColorPreset('blue')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #3b82f6;" title="Azul - Aplica colores coordinados"></button>
+                        <button type="button" wire:click="applyColorPreset('red')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #ef4444;" title="Rojo - Aplica colores coordinados"></button>
+                        <button type="button" wire:click="applyColorPreset('orange')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #f59e0b;" title="Naranja - Aplica colores coordinados"></button>
+                        <button type="button" wire:click="applyColorPreset('purple')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #8b5cf6;" title="Púrpura - Aplica colores coordinados"></button>
+                        <button type="button" wire:click="applyColorPreset('cyan')" class="w-8 h-8 rounded-full border-2 border-gray-300" style="background-color: #06b6d4;" title="Cian - Aplica colores coordinados"></button>
                     </div>
+                    <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        Los presets aplican colores coordinados a todos los campos: círculo, texto y fondo.
+                    </flux:text>
                 </div>
             </div>
 
