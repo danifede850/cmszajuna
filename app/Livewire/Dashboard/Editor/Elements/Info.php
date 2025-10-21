@@ -245,8 +245,13 @@ class Info extends Component
     public function addElement($itemIndex = null)
     {
         $this->validate([
-            'newElementText' => 'required|string',
+            'newElementText' => 'required|string|max:1000',
             'newElementImage' => 'nullable|image|max:2048',
+        ], [
+            'newElementText.required' => 'El texto del elemento es obligatorio.',
+            'newElementText.max' => 'El texto del elemento no puede exceder los 1000 caracteres.',
+            'newElementImage.image' => 'El archivo debe ser una imagen válida.',
+            'newElementImage.max' => 'La imagen no debe pesar más de 2MB.',
         ]);
         
         $imageUrl = '';
@@ -317,8 +322,13 @@ class Info extends Component
         if ($this->editingIndex === null || $this->editingElementIndex === null) return;
         
         $this->validate([
-            'editElementText' => 'required|string',
+            'editElementText' => 'required|string|max:1000',
             'editElementImage' => 'nullable|image|max:2048',
+        ], [
+            'editElementText.required' => 'El texto del elemento es obligatorio.',
+            'editElementText.max' => 'El texto del elemento no puede exceder los 1000 caracteres.',
+            'editElementImage.image' => 'El archivo debe ser una imagen válida.',
+            'editElementImage.max' => 'La imagen no debe pesar más de 2MB.',
         ]);
         
         // Obtener valores originales para logging
@@ -424,7 +434,10 @@ class Info extends Component
     public function addItem()
     {
         $this->validate([
-            'title' => 'required|string',
+            'title' => 'required|string|max:255',
+        ], [
+            'title.required' => 'El título del bloque es obligatorio.',
+            'title.max' => 'El título no puede exceder los 255 caracteres.',
         ]);
         
         $this->content['items'][] = [
@@ -452,7 +465,10 @@ class Info extends Component
         if ($this->editingIndex === null) return;
         
         $this->validate([
-            'title' => 'required|string',
+            'title' => 'required|string|max:255',
+        ], [
+            'title.required' => 'El título del bloque es obligatorio.',
+            'title.max' => 'El título no puede exceder los 255 caracteres.',
         ]);
         
         $item = &$this->content['items'][$this->editingIndex];
@@ -520,6 +536,15 @@ class Info extends Component
     
     public function saveChanges()
     {
+        $this->validate([
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
+        ]);
+        
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'], 
             'colspan' => $this->colspan
