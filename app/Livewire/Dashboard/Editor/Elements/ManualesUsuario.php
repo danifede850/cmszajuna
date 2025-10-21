@@ -112,7 +112,20 @@ class ManualesUsuario extends Component
             'label' => 'required|string|max:255',
             'image' => 'nullable|image|max:2048',
             'pdfFile' => 'nullable|mimes:pdf|max:10240',
+        ], [
+            'label.required' => 'El nombre de la pestaña es obligatorio.',
+            'label.max' => 'El nombre de la pestaña no puede exceder los 255 caracteres.',
+            'image.image' => 'El archivo debe ser una imagen válida.',
+            'image.max' => 'La imagen no debe pesar más de 2MB.',
+            'pdfFile.mimes' => 'El archivo debe ser un PDF válido.',
+            'pdfFile.max' => 'El PDF no debe pesar más de 10MB.',
         ]);
+        
+        // Validación condicional: debe tener imagen o PDF
+        if (empty($this->image) && empty($this->selectedImageFromManager) && empty($this->pdfFile) && empty($this->selectedPdfFromManager)) {
+            $this->addError('image', 'Debes seleccionar una imagen o un PDF.');
+            return;
+        }
 
         $imageUrl = '';
         $pdfUrl = '';
@@ -162,6 +175,13 @@ class ManualesUsuario extends Component
             'label' => 'required|string|max:255',
             'image' => 'nullable|image|max:2048',
             'pdfFile' => 'nullable|mimes:pdf|max:10240',
+        ], [
+            'label.required' => 'El nombre de la pestaña es obligatorio.',
+            'label.max' => 'El nombre de la pestaña no puede exceder los 255 caracteres.',
+            'image.image' => 'El archivo debe ser una imagen válida.',
+            'image.max' => 'La imagen no debe pesar más de 2MB.',
+            'pdfFile.mimes' => 'El archivo debe ser un PDF válido.',
+            'pdfFile.max' => 'El PDF no debe pesar más de 10MB.',
         ]);
 
         $tab = &$this->content['tabs'][$this->editingIndex];
@@ -227,6 +247,15 @@ class ManualesUsuario extends Component
 
     public function saveChanges()
     {
+        $this->validate([
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
+        ]);
+        
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'tabs' => $this->content['tabs'], 
             'colspan' => $this->colspan

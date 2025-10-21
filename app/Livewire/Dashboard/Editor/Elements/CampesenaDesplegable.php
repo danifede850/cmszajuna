@@ -120,6 +120,9 @@ class CampesenaDesplegable extends Component
         $this->validate([
             'newDesplegableTitle' => 'required|string|max:255',
             'newDesplegableZajunaIcon' => 'nullable|string',
+        ], [
+            'newDesplegableTitle.required' => 'El título del desplegable es obligatorio.',
+            'newDesplegableTitle.max' => 'El título del desplegable no puede exceder los 255 caracteres.',
         ]);
         
         $this->desplegables[] = [
@@ -148,6 +151,9 @@ class CampesenaDesplegable extends Component
         $this->validate([
             'editDesplegableTitle' => 'required|string|max:255',
             'editDesplegableZajunaIcon' => 'nullable|string',
+        ], [
+            'editDesplegableTitle.required' => 'El título del desplegable es obligatorio.',
+            'editDesplegableTitle.max' => 'El título del desplegable no puede exceder los 255 caracteres.',
         ]);
         
         $this->desplegables[$this->editingDesplegableIndex]['title'] = $this->editDesplegableTitle;
@@ -210,6 +216,9 @@ class CampesenaDesplegable extends Component
             'newElementVerVideo' => 'nullable|string',
             'newElementDescargarApp' => 'nullable|string',
             'newElementCartilla' => 'nullable|string',
+        ], [
+            'newElementName.required' => 'El nombre del elemento es obligatorio.',
+            'newElementName.max' => 'El nombre del elemento no puede exceder los 255 caracteres.',
         ]);
         
         $this->desplegables[$this->selectedDesplegableIndex]['elements'][] = [
@@ -248,6 +257,9 @@ class CampesenaDesplegable extends Component
             'editElementVerVideo' => 'nullable|string',
             'editElementDescargarApp' => 'nullable|string',
             'editElementCartilla' => 'nullable|string',
+        ], [
+            'editElementName.required' => 'El nombre del elemento es obligatorio.',
+            'editElementName.max' => 'El nombre del elemento no puede exceder los 255 caracteres.',
         ]);
         
         $this->desplegables[$this->selectedDesplegableIndex]['elements'][$this->editingElementIndex] = [
@@ -357,6 +369,17 @@ class CampesenaDesplegable extends Component
             'titleBackgroundColor' => 'required|string',
             'iconBackgroundColor' => 'required|string',
             'barBackgroundColor' => 'required|string',
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'generalTitle.required' => 'El título general es obligatorio.',
+            'generalTitle.max' => 'El título general no puede exceder los 255 caracteres.',
+            'titleBackgroundColor.required' => 'El color del título es obligatorio.',
+            'iconBackgroundColor.required' => 'El color del icono es obligatorio.',
+            'barBackgroundColor.required' => 'El color de la barra es obligatorio.',
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
         ]);
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [

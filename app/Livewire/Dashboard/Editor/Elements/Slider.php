@@ -236,6 +236,15 @@ class Slider extends Component
     
     public function saveChanges()
     {
+        $this->validate([
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
+        ]);
+        
         // Enviar todos los cambios de una sola vez
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'slides' => $this->content['slides'], 

@@ -414,6 +414,7 @@
                                 type="number" 
                                 min="1" 
                                 x-bind:max="parentColumns" />
+                            @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             <div class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
                                 <span x-show="parentColumns < 12">
                                     Máximo: <span x-text="parentColumns"></span> columnas (según la sección padre).

@@ -639,6 +639,7 @@
                                 min="1" 
                                 x-bind:max="parentColumns" 
                             />
+                            @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </flux:field>
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             Define cuántas columnas ocupa el componente. 

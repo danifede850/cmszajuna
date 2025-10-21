@@ -237,6 +237,7 @@
                                     type="number" 
                                     min="1" 
                                     x-bind:max="parentColumns" />
+                                @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </flux:field>
                             <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
                         </div>

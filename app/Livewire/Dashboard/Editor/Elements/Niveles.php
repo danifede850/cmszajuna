@@ -144,8 +144,15 @@ class Niveles extends Component
     {
         $this->validate([
             'image' => 'nullable|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
-            'name' => 'required|string',
-            'description' => 'required|string',
+            'name' => 'required|string|max:255',
+            'description' => 'required|string|max:1000',
+        ], [
+            'name.required' => 'El nombre del nivel es obligatorio.',
+            'name.max' => 'El nombre del nivel no puede exceder los 255 caracteres.',
+            'description.required' => 'La descripción es obligatoria.',
+            'description.max' => 'La descripción no puede exceder los 1000 caracteres.',
+            'image.mimes' => 'El archivo debe ser una imagen válida (JPG, JPEG, PNG, GIF, WebP, SVG).',
+            'image.max' => 'La imagen no debe pesar más de 5MB.',
         ]);
         
         $imagePath = null;
@@ -202,8 +209,15 @@ class Niveles extends Component
         
         $this->validate([
             'image' => 'nullable|mimes:jpg,jpeg,png,gif,webp,svg|max:5120',
-            'name' => 'required|string',
-            'description' => 'required|string',
+            'name' => 'required|string|max:255',
+            'description' => 'required|string|max:1000',
+        ], [
+            'name.required' => 'El nombre del nivel es obligatorio.',
+            'name.max' => 'El nombre del nivel no puede exceder los 255 caracteres.',
+            'description.required' => 'La descripción es obligatoria.',
+            'description.max' => 'La descripción no puede exceder los 1000 caracteres.',
+            'image.mimes' => 'El archivo debe ser una imagen válida (JPG, JPEG, PNG, GIF, WebP, SVG).',
+            'image.max' => 'La imagen no debe pesar más de 5MB.',
         ]);
         
         $item = &$this->content['items'][$this->editingIndex];
@@ -297,6 +311,15 @@ class Niveles extends Component
     
     public function saveChanges()
     {
+        $this->validate([
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
+        ]);
+        
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'],
             'colspan' => $this->content['colspan'],

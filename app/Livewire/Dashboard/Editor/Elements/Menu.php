@@ -245,8 +245,13 @@ class Menu extends Component
     {
         $this->validate([
             'icon' => 'nullable|mimes:jpg,jpeg,png,gif,svg,webp|max:2048',
-            'title' => 'required|string',
+            'title' => 'required|string|max:255',
             'redirect' => 'nullable|string',
+        ], [
+            'title.required' => 'El título del elemento es obligatorio.',
+            'title.max' => 'El título no puede exceder los 255 caracteres.',
+            'icon.mimes' => 'El archivo debe ser una imagen válida (JPG, PNG, GIF, SVG, WebP).',
+            'icon.max' => 'La imagen no debe pesar más de 2MB.',
         ]);
         
         $iconPath = null;
@@ -329,8 +334,13 @@ class Menu extends Component
         
         $this->validate([
             'icon' => 'nullable|mimes:jpg,jpeg,png,gif,svg,webp|max:2048',
-            'title' => 'required|string',
+            'title' => 'required|string|max:255',
             'redirect' => 'nullable|string',
+        ], [
+            'title.required' => 'El título del elemento es obligatorio.',
+            'title.max' => 'El título no puede exceder los 255 caracteres.',
+            'icon.mimes' => 'El archivo debe ser una imagen válida (JPG, PNG, GIF, SVG, WebP).',
+            'icon.max' => 'La imagen no debe pesar más de 2MB.',
         ]);
         
         $item = &$this->content['items'][$this->editingIndex];
@@ -456,6 +466,15 @@ class Menu extends Component
     
     public function saveChanges()
     {
+        $this->validate([
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
+        ]);
+        
         // Enviar todos los cambios de este elemento al editor contenedor para persistencia
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'items' => $this->content['items'] ?? [],

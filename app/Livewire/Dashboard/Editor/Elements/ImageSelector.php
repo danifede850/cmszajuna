@@ -121,8 +121,14 @@ class ImageSelector extends Component
         if ($this->image) {
             $this->validate([
                 'image' => 'required|mimes:jpg,jpeg,png,gif,webp,svg|max:2048',
-                'imageAlt' => 'nullable|string',
-                'imageLink' => 'nullable|string',
+                'imageAlt' => 'nullable|string|max:500',
+                'imageLink' => 'nullable|string|url',
+            ], [
+                'image.required' => 'Debes seleccionar una imagen.',
+                'image.mimes' => 'El archivo debe ser una imagen válida (JPG, PNG, GIF, WebP, SVG).',
+                'image.max' => 'La imagen no debe pesar más de 2MB.',
+                'imageAlt.max' => 'El texto alternativo no puede exceder los 500 caracteres.',
+                'imageLink.url' => 'La URL de enlace debe ser una URL válida.',
             ]);
             
             $storedPath = FileUpload::storeWithOriginalName($this->image, 'images', 'public');
@@ -134,12 +140,23 @@ class ImageSelector extends Component
                 'link' => $this->imageLink ?? '',
             ];
         } elseif ($this->selectedImageFromManager) {
+            $this->validate([
+                'imageAlt' => 'nullable|string|max:500',
+                'imageLink' => 'nullable|string|url',
+            ], [
+                'imageAlt.max' => 'El texto alternativo no puede exceder los 500 caracteres.',
+                'imageLink.url' => 'La URL de enlace debe ser una URL válida.',
+            ]);
+            
             $this->content['images'][] = [
                 'id' => uniqid(),
                 'src' => $this->selectedImageFromManager,
                 'alt' => $this->imageAlt ?? '',
                 'link' => $this->imageLink ?? '',
             ];
+        } else {
+            $this->addError('image', 'Debes seleccionar una imagen o subir un archivo.');
+            return;
         }
         
         $this->reset(['image', 'imageAlt', 'imageLink', 'selectedImageFromManager']);
@@ -160,8 +177,13 @@ class ImageSelector extends Component
         
         $this->validate([
             'image' => 'nullable|mimes:jpg,jpeg,png,gif,webp,svg|max:2048',
-            'imageAlt' => 'nullable|string',
-            'imageLink' => 'nullable|string',
+            'imageAlt' => 'nullable|string|max:500',
+            'imageLink' => 'nullable|string|url',
+        ], [
+            'image.mimes' => 'El archivo debe ser una imagen válida (JPG, PNG, GIF, WebP, SVG).',
+            'image.max' => 'La imagen no debe pesar más de 2MB.',
+            'imageAlt.max' => 'El texto alternativo no puede exceder los 500 caracteres.',
+            'imageLink.url' => 'La URL de enlace debe ser una URL válida.',
         ]);
         
         $item = &$this->content['images'][$this->editingIndex];

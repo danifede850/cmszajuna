@@ -117,6 +117,7 @@
                             min="1" 
                             x-bind:max="parentColumns" 
                             class="flex-1" />
+                        @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
                     </div>
                     <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -198,6 +199,7 @@
                         <flux:field class="flex-1">
                             <flux:label>Nombre de la pestaña</flux:label>
                             <flux:input wire:model="label" placeholder="Ej: Manual Instructor" />
+                            @error('label') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </flux:field>
                         <x-help.tooltip content="{{ config('help.manuales_usuario.tab_title') }}" />
                     </div>
