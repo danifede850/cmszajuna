@@ -1,5 +1,43 @@
 @props(['content', 'icon', 'noColspan' => false])
-<div class="card-element-container border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit @if(!$noColspan) col-span-{{ $content['colspan'] ?? 1 }} @endif @if(isset($content['type']) && $content['type'] === 'section' && isset($content['columns'])) grid grid-cols-{{ $content['columns'] }} @else grid grid-cols-1 @endif"
+@php
+    $colspan = $content['colspan'] ?? 1;
+    $columns = $content['columns'] ?? 1;
+    
+    // Mapear colspan a clases de Tailwind CSS
+    $gridColspanClasses = [
+        1 => 'col-span-1',
+        2 => 'col-span-2', 
+        3 => 'col-span-3',
+        4 => 'col-span-4',
+        5 => 'col-span-5',
+        6 => 'col-span-6',
+        7 => 'col-span-7',
+        8 => 'col-span-8',
+        9 => 'col-span-9',
+        10 => 'col-span-10',
+        11 => 'col-span-11',
+        12 => 'col-span-12'
+    ];
+    
+    $gridColumnClasses = [
+        1 => 'grid-cols-1',
+        2 => 'grid-cols-2', 
+        3 => 'grid-cols-3',
+        4 => 'grid-cols-4',
+        5 => 'grid-cols-5',
+        6 => 'grid-cols-6',
+        7 => 'grid-cols-7',
+        8 => 'grid-cols-8',
+        9 => 'grid-cols-9',
+        10 => 'grid-cols-10',
+        11 => 'grid-cols-11',
+        12 => 'grid-cols-12'
+    ];
+    
+    $gridColspanClass = $gridColspanClasses[$colspan] ?? 'col-span-1';
+    $gridColumnsClass = $gridColumnClasses[$columns] ?? 'grid-cols-1';
+@endphp
+<div class="card-element-container border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-md transition-all hover:shadow-lg m-2 gap-1 h-fit @if(!$noColspan) {{ $gridColspanClass }} @endif @if(isset($content['type']) && $content['type'] === 'section' && isset($content['columns'])) grid {{ $gridColumnsClass }} @else grid grid-cols-1 @endif"
     wire:key="card-element-{{ $content['id'] }}"
     x-data="{
     content: @js($content),

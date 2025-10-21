@@ -127,7 +127,7 @@
                                     Seleccionar del gestor
                                 </flux:button>
                                 
-                                <div class="text-center">ó</div>
+                                <div class="text-center">o</div>
                                 
                                 <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
                             </div>

@@ -11,6 +11,9 @@ use Livewire\Attributes\Validate;
 use Livewire\Volt\Component;
 
 new #[Layout('components.layouts.auth')] class extends Component {
+    #[Validate('required|string|in:CC,TI,CE,PEP,PPT')]
+    public string $document_type = '';
+
     #[Validate('required|string')]
     public string $document_number = '';
 
@@ -28,10 +31,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
         $this->ensureIsNotRateLimited();
 
-        // Buscar usuario por número de documento
-        $user = \App\Models\User::findByDocument($this->document_number);
+        // Buscar usuario por tipo y número de documento
+        $user = \App\Models\User::where('document_type', $this->document_type)
+                                ->where('document_number', $this->document_number)
+                                ->first();
         
-        if (!$user || !Auth::attempt(['document_number' => $this->document_number, 'password' => $this->password], $this->remember)) {
+        if (!$user || !Auth::attempt(['document_type' => $this->document_type, 'document_number' => $this->document_number, 'password' => $this->password], $this->remember)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -81,6 +86,23 @@ new #[Layout('components.layouts.auth')] class extends Component {
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
         <form wire:submit="login" class="flex flex-col gap-6">
+            <!-- Document Type -->
+            <flux:select
+                wire:model="document_type"
+                label="{{ __('Tipo de Documento') }}"
+                name="document_type"
+                required
+                autofocus
+                placeholder="Seleccionar tipo"
+            >
+                <option value="">Seleccionar tipo</option>
+                <option value="CC">Cédula de Ciudadanía</option>
+                <option value="TI">Tarjeta de Identidad</option>
+                <option value="CE">Cédula de Extranjería</option>
+                <option value="PEP">PEP</option>
+                <option value="PPT">Permiso por Protección Temporal</option>
+            </flux:select>
+            
             <!-- Document Number -->
             <flux:input
                 wire:model="document_number"
@@ -88,7 +110,6 @@ new #[Layout('components.layouts.auth')] class extends Component {
                 type="text"
                 name="document_number"
                 required
-                autofocus
                 autocomplete="username"
                 placeholder="12345678"
             />

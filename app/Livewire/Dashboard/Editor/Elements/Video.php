@@ -107,18 +107,18 @@ class Video extends Component
         // Valores por defecto para el componente general
         $this->colspan = $this->content['colspan'] ?? 12;
         
-        // Inicializar propiedades de tamaño (valores por defecto para nuevos videos)
-        $this->width = '';
-        $this->widthUnit = 'px';
-        $this->height = '';
-        $this->heightUnit = 'px';
-        $this->useCustomSize = false;
+        // Inicializar propiedades de tamaño desde el contenido o valores por defecto
+        $this->width = $this->content['width'] ?? '';
+        $this->widthUnit = $this->content['widthUnit'] ?? 'px';
+        $this->height = $this->content['height'] ?? '';
+        $this->heightUnit = $this->content['heightUnit'] ?? 'px';
+        $this->useCustomSize = $this->content['useCustomSize'] ?? false;
         
-        // Inicializar propiedades de fondo y título (valores por defecto para nuevos videos)
-        $this->backgroundColor = '#000000';
-        $this->showTitle = true;
-        $this->titlePosition = 'top';
-        $this->autoplay = false;
+        // Inicializar propiedades de fondo y título desde el contenido o valores por defecto
+        $this->backgroundColor = $this->content['backgroundColor'] ?? '#000000';
+        $this->showTitle = $this->content['showTitle'] ?? true;
+        $this->titlePosition = $this->content['titlePosition'] ?? 'top';
+        $this->autoplay = $this->content['autoplay'] ?? false;
         
         // Inicializar propiedades de accesibilidad (valores por defecto para nuevos videos)
         $this->altText = '';
@@ -271,13 +271,79 @@ class Video extends Component
             }
 
             $this->selectedVideoFromManager = $url;
+            $this->newVideoUrl = $url; // También actualizar el campo de URL
             $this->showFileManager = false;
 
-            session()->flash('video-success', 'Video seleccionado correctamente del gestor');
+            // Añadir el video inmediatamente
+            $this->addVideoFromManager($url);
+
+            session()->flash('video-success', 'Video seleccionado y añadido correctamente');
 
         } catch (\Exception $e) {
             $this->addError('videoFile', $e->getMessage());
         }
+    }
+
+    public function addVideoFromManager($url)
+    {
+        try {
+            // Obtener el nombre del archivo de la URL
+            $filename = basename($url);
+            $title = pathinfo($filename, PATHINFO_FILENAME);
+
+            // Agregar el video directamente
+            $this->content['videos'][] = [
+                'id' => uniqid('video_'),
+                'src' => $url,
+                'title' => $title,
+                'altText' => $title,
+                'width' => $this->width,
+                'widthUnit' => $this->widthUnit,
+                'height' => $this->height,
+                'heightUnit' => $this->heightUnit,
+                'useCustomSize' => $this->useCustomSize,
+                'backgroundColor' => $this->backgroundColor,
+                'showTitle' => $this->showTitle,
+                'titlePosition' => $this->titlePosition,
+                'autoplay' => $this->autoplay,
+            ];
+
+            $this->hasChanges = true;
+            
+            // Forzar el refresco de la vista
+            $this->dispatch('$refresh');
+
+        } catch (\Exception $e) {
+            $this->addError('selectedVideoFromManager', 'Error al añadir el video: ' . $e->getMessage());
+        }
+    }
+
+    public function updatedShowFileManager()
+    {
+        if ($this->showFileManager) {
+            $this->refreshFiles();
+        }
+    }
+
+    public function refreshView()
+    {
+        // Forzar el refresco de la vista y recargar el contenido
+        $this->dispatch('$refresh');
+        
+        // También refrescar los archivos si el gestor está abierto
+        if ($this->showFileManager) {
+            $this->refreshFiles();
+        }
+        
+        // Recargar el contenido desde el localStorage si es necesario
+        $this->js("
+            setTimeout(() => {
+                const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
+                window.location.reload();
+            }, 100);
+        ");
+        
+        session()->flash('video-success', 'Vista actualizada correctamente');
     }
     
         public function updateColspan()
@@ -313,6 +379,16 @@ class Video extends Component
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'colspan' => $this->colspan,
             'videos' => $this->content['videos'],
+            // Guardar propiedades de configuración avanzada
+            'width' => $this->width,
+            'widthUnit' => $this->widthUnit,
+            'height' => $this->height,
+            'heightUnit' => $this->heightUnit,
+            'useCustomSize' => $this->useCustomSize,
+            'backgroundColor' => $this->backgroundColor,
+            'showTitle' => $this->showTitle,
+            'titlePosition' => $this->titlePosition,
+            'autoplay' => $this->autoplay,
         ]);
         
         // Registrar actividad granular
@@ -472,6 +548,9 @@ class Video extends Component
         $this->reset(['newVideoTitle', 'newVideoAltText', 'newVideoFile', 'newVideoUrl', 'selectedVideoFromManager']);
         $this->hasChanges = true;
         
+        // Forzar el refresco de la vista
+        $this->dispatch('$refresh');
+        
         session()->flash('video-success', 'Video agregado correctamente');
     }
 
@@ -556,6 +635,9 @@ class Video extends Component
         $this->editVideoFile = null;
         $this->hasChanges = true;
         
+        // Forzar el refresco de la vista
+        $this->dispatch('$refresh');
+        
         session()->flash('video-success', 'Video actualizado correctamente');
     }
 
@@ -569,6 +651,10 @@ class Video extends Component
         if (isset($this->content['videos'][$index])) {
             array_splice($this->content['videos'], $index, 1);
             $this->hasChanges = true;
+            
+            // Forzar el refresco de la vista
+            $this->dispatch('$refresh');
+            
             session()->flash('video-success', 'Video eliminado correctamente');
         }
     }

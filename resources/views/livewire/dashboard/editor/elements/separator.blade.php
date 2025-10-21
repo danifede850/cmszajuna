@@ -1,10 +1,10 @@
-<div wire:key="separator-{{ $content['id'] }}">
-    <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'table-rows-split'">
-        <!-- Vista previa del Separador -->
-        <div class="w-full p-4 bg-[#04324d] rounded-lg 
-                    @if($textAlign === 'center') flex justify-center items-center gap-2
-                    @elseif($textAlign === 'right') flex justify-end items-center gap-2
-                    @else flex items-center gap-2 @endif">
+<div class="col-span-{{ $content['colspan'] ?? 1 }}">
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'table-rows-split'" :noColspan="true">
+    <!-- Vista previa del Separador -->
+    <div class="w-full p-4 bg-[#04324d] rounded-lg 
+                @if($textAlign === 'center') flex justify-center items-center gap-2
+                @elseif($textAlign === 'right') flex justify-end items-center gap-2
+                @else flex items-center gap-2 @endif">
             @if($showIcon)
                 @if(!empty($selectedZajunaIcon))
                     <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background-color: #39a900;">
@@ -16,9 +16,9 @@
                     <img class="size-6 w-6 h-6" src="https://zajuna.sena.edu.co/img/icons/pulgar-icon.svg" alt="SENA">
                 @endif
             @endif
-            <flux:text class="text-white font-bold text-lg">{{ $text }}</flux:text>
-        </div>
-    </x-dashboard.editor.card-elements>
+        <flux:text class="text-white font-bold text-lg">{{ $text }}</flux:text>
+    </div>
+</x-dashboard.editor.card-elements>
 
     <!-- Modal de edición -->
     <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] max-h-[90vh]">
@@ -186,15 +186,66 @@
             </div>
 
             <!-- Configuración del layout -->
-            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700" 
+                 x-data="{
+                    parentColumns: 12,
+                    currentColspan: {{ $colspan ?? 1 }},
+                    init() {
+                        this.getParentColumns();
+                    },
+                    getParentColumns() {
+                        try {
+                            const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
+                            const parentSection = this.findParentSection(editorPage, {{ $parentId ?? 'null' }});
+                            if (parentSection && parentSection.columns) {
+                                this.parentColumns = parentSection.columns;
+                            }
+                        } catch (e) {
+                            console.log('Error obteniendo columnas padre:', e);
+                        }
+                    },
+                    findParentSection(content, parentId) {
+                        if (!parentId) return null;
+                        for (let item of content) {
+                            if (item.id == parentId && item.type === 'section') {
+                                return item;
+                            }
+                            if (item.data && item.data.length > 0) {
+                                const found = this.findParentSection(item.data, parentId);
+                                if (found) return found;
+                            }
+                        }
+                        return null;
+                    },
+                    validateColspan() {
+                        if (this.currentColspan > this.parentColumns) {
+                            this.currentColspan = this.parentColumns;
+                            alert(`El ancho se ha limitado a ${this.parentColumns} columnas para evitar desbordamiento en la sección padre.`);
+                        }
+                        $wire.set('colspan', this.currentColspan);
+                    }
+                 }">
                 <flux:heading size="sm">Configuración del layout</flux:heading>
                 <div class="mt-4">
                     <div class="flex items-center gap-2">
-                        <flux:input wire:model.live="colspan" label="Ancho (1-12)" type="number" min="1" max="12" class="flex-1" />
+                        <flux:input 
+                            x-model="currentColspan" 
+                            @change="validateColspan()"
+                            label="Ancho (1-12)" 
+                            type="number" 
+                            min="1" 
+                            x-bind:max="parentColumns" 
+                            class="flex-1" />
                         <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
                     </div>
                     <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        Define cuántas columnas ocupa el componente (1-12).
+                        Define cuántas columnas ocupa el componente. 
+                        <span x-show="parentColumns < 12">
+                            Máximo: <span x-text="parentColumns"></span> columnas (según la sección padre).
+                        </span>
+                        <span x-show="parentColumns >= 12">
+                            Máximo: 12 columnas.
+                        </span>
                     </flux:text>
                 </div>
             </div>

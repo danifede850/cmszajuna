@@ -158,9 +158,9 @@
         <table class="min-w-full bg-white rounded-lg shadow text-black">
             <thead class="bg-gray-100">
                 <tr>
+                    <th class="py-2 px-4 border-b text-left">Documento</th>
                     <th class="py-2 px-4 border-b text-left">Nombre</th>
                     <th class="py-2 px-4 border-b text-left">Correo</th>
-                    <th class="py-2 px-4 border-b text-left">Documento</th>
                     <th class="py-2 px-4 border-b text-left">Rol</th>
                     <th class="py-2 px-4 border-b text-left">Acciones</th>
                 </tr>
@@ -168,8 +168,6 @@
             <tbody>
                 @forelse($users as $user)
                     <tr class="{{ $loop->even ? 'bg-gray-50' : '' }}">
-                        <td class="py-2 px-4 border-b">{{ $user->name }}</td>
-                        <td class="py-2 px-4 border-b">{{ $user->email }}</td>
                         <td class="py-2 px-4 border-b">
                             @if($user->document_type && $user->document_number)
                                 <div class="text-xs">
@@ -180,6 +178,8 @@
                                 <span class="text-gray-500 text-xs">No especificado</span>
                             @endif
                         </td>
+                        <td class="py-2 px-4 border-b">{{ $user->name }}</td>
+                        <td class="py-2 px-4 border-b">{{ $user->email }}</td>
                         <td class="py-2 px-4 border-b">
                             @if($user->roles->first())
                                 <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">{{ ucfirst($user->roles->first()->name) }}</span>

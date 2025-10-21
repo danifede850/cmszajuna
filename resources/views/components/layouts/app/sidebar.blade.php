@@ -61,9 +61,11 @@
 
                 <flux:menu.separator />
 
+                @can('manage_users')
                 <flux:menu.radio.group>
                     <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>{{ __('Ajustes') }}</flux:menu.item>
                 </flux:menu.radio.group>
+                @endcan
 
                 <flux:menu.separator />
 
@@ -109,9 +111,11 @@
 
                 <flux:menu.separator />
 
+                @can('manage_users')
                 <flux:menu.radio.group>
                     <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>{{ __('Ajustes') }}</flux:menu.item>
                 </flux:menu.radio.group>
+                @endcan
 
                 <flux:menu.separator />
 

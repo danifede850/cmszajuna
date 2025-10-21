@@ -12,6 +12,8 @@ class Separator extends Component
     use WithFileUploads;
     
     public $content;
+    public $parentId;
+    public $pageId;
     
     // Propiedades para edición
     public $text;
@@ -116,9 +118,24 @@ class Separator extends Component
     
     public function updatedColspan()
     {
-        // Validar que el colspan esté entre 1 y 12
-        $this->colspan = max(1, min(12, $this->colspan));
+        $maxColspan = $this->getMaxColspanFromParent();
+        
+        if ($this->colspan < 1) $this->colspan = 1;
+        if ($this->colspan > $maxColspan) {
+            $this->colspan = $maxColspan;
+            session()->flash('colspan-warning', "El ancho se ha limitado a {$maxColspan} columnas para evitar desbordamiento en la sección.");
+        }
+        
+        $this->content['colspan'] = $this->colspan;
         $this->hasChanges = true;
+    }
+    
+    public function getMaxColspanFromParent()
+    {
+        // Retornar 12 como máximo
+        // La validación real se hace en el frontend con Alpine.js
+        // que lee las columnas reales del padre desde localStorage
+        return 12;
     }
     
     public function updateContent()

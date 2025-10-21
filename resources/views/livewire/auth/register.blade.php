@@ -55,13 +55,15 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     public function register(): void
     {
-        $validated = $this->validate([
+        $validated =         $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', 'string', 'confirmed', 'min:8', 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/'],
             'role' => ['required', 'string', 'in:user,admin,editor'],
             'documentType' => ['required', 'string', 'in:CC,TI,CE,PEP,PPT'],
             'document' => ['required', 'string', 'max:20', 'unique:users,document_number'],
+        ], [
+            'password.regex' => 'La contraseña debe contener al menos una mayúscula, una minúscula y un número.',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
@@ -184,15 +186,26 @@ new #[Layout('components.layouts.auth')] class extends Component {
             />
 
             <!-- Password -->
-            <flux:input
-                wire:model="password"
-                label="{{ __('Password') }}"
-                type="password"
-                name="password"
-                required
-                autocomplete="new-password"
-                placeholder="Mínimo 8 caracteres"
-            />
+            <div>
+                <flux:input
+                    wire:model="password"
+                    label="{{ __('Password') }}"
+                    type="password"
+                    name="password"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Mínimo 8 caracteres"
+                />
+                <div class="mt-1 text-xs text-gray-600">
+                    <p>La contraseña debe contener al menos:</p>
+                    <ul class="list-disc list-inside ml-2">
+                        <li>Una letra mayúscula</li>
+                        <li>Una letra minúscula</li>
+                        <li>Un número</li>
+                        <li>Mínimo 8 caracteres</li>
+                    </ul>
+                </div>
+            </div>
 
             <!-- Confirm Password -->
             <flux:input

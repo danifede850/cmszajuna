@@ -12,7 +12,6 @@ new #[Layout('components.layouts.app')] class extends Component {
     public string $email = '';
     public string $document_type = '';
     public string $document_number = '';
-    public string $phone = '';
     public string $current_password = ''; // Para validar cambios sensibles
 
     /**
@@ -24,7 +23,6 @@ new #[Layout('components.layouts.app')] class extends Component {
         $this->email = Auth::user()->email;
         $this->document_type = Auth::user()->document_type ?? '';
         $this->document_number = Auth::user()->document_number ?? '';
-        $this->phone = Auth::user()->phone ?? '';
         $this->current_password = ''; // Siempre vacío al cargar
     }
 
@@ -54,9 +52,8 @@ new #[Layout('components.layouts.app')] class extends Component {
                 'max:255',
                 Rule::unique(User::class)->ignore($user->id)
             ],
-            'document_type' => ['nullable', 'string', 'in:cedula,cedula_extranjeria,pasaporte,tarjeta_identidad'],
+            'document_type' => ['nullable', 'string', 'in:CC,TI,CE,PEP,PPT'],
             'document_number' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
-            'phone' => ['nullable', 'string', 'max:15', 'regex:/^[+]?[0-9\s\-()]+$/'],
         ];
         
         $messages = [
@@ -75,7 +72,6 @@ new #[Layout('components.layouts.app')] class extends Component {
         // Convert empty strings to null for enum fields
         $validated['document_type'] = $validated['document_type'] ?: null;
         $validated['document_number'] = $validated['document_number'] ?: null;
-        $validated['phone'] = $validated['phone'] ?: null;
         
         $user->fill($validated);
 
@@ -156,10 +152,11 @@ new #[Layout('components.layouts.app')] class extends Component {
                 <div>
                     <flux:select wire:model="document_type" label="Tipo de Documento" placeholder="Seleccionar tipo">
                         <option value="">Seleccionar tipo</option>
-                        <option value="cedula">Cédula de Ciudadanía</option>
-                        <option value="cedula_extranjeria">Cédula de Extranjería</option>
-                        <option value="pasaporte">Pasaporte</option>
-                        <option value="tarjeta_identidad">Tarjeta de Identidad</option>
+                        <option value="CC">Cédula de Ciudadanía</option>
+                        <option value="TI">Tarjeta de Identidad</option>
+                        <option value="CE">Cédula de Extranjería</option>
+                        <option value="PEP">PEP</option>
+                        <option value="PPT">Permiso por Protección Temporal</option>
                     </flux:select>
                 </div>
                 
@@ -167,9 +164,6 @@ new #[Layout('components.layouts.app')] class extends Component {
                     <flux:input wire:model="document_number" label="Número de Documento" type="text" name="document_number" autocomplete="off" inputmode="numeric" />
                 </div>
             </div>
-            
-            <!-- Campo de Teléfono -->
-            <flux:input wire:model="phone" label="Teléfono" type="tel" name="phone" autocomplete="tel" placeholder="+57 300 123 4567" />
 
             <div>
 
@@ -214,7 +208,7 @@ new #[Layout('components.layouts.app')] class extends Component {
             </div>
 
             <div class="flex items-center gap-4">
-                <div class="flex items-center justify-end gap-4 ">
+                <div class="flex items-center justify-end gap-4 pt-4">
                     <flux:button variant="primary" type="submit" class="w-full">{{ __('Guardar') }}</flux:button>
                 </div>
 
@@ -246,8 +240,6 @@ new #[Layout('components.layouts.app')] class extends Component {
                 <a href="{{ route('settings.users') }}" class="text-blue-600 hover:underline">Ir a la gestión de usuarios</a>
             </div>
         @endcan
-
-        <livewire:settings.delete-user-form />
     </x-settings.layout>
 </section>
 
@@ -278,43 +270,14 @@ new #[Layout('components.layouts.app')] class extends Component {
         });
     }
 
-    // Función para campos de teléfono (permite números, espacios, guiones, paréntesis y +)
-    function makePhoneOnly(selector) {
-        const inputs = document.querySelectorAll(selector);
-        inputs.forEach(input => {
-            // Prevenir teclas no válidas para teléfono
-            input.addEventListener('keypress', function(e) {
-                const char = String.fromCharCode(e.charCode);
-                const allowedChars = /[0-9\s\-()+ ]/;
-                if (!allowedChars.test(char)) {
-                    e.preventDefault();
-                }
-            });
-            
-            // Limpiar caracteres no válidos al escribir
-            input.addEventListener('input', function() {
-                this.value = this.value.replace(/[^0-9\s\-()+ ]/g, '');
-            });
-            
-            // Prevenir pegar texto no válido
-            input.addEventListener('paste', function(e) {
-                e.preventDefault();
-                const pastedText = (e.clipboardData || window.clipboardData).getData('text');
-                const phoneOnly = pastedText.replace(/[^0-9\s\-()+ ]/g, '');
-                this.value = phoneOnly;
-            });
-        });
-    }
     
     // Aplicar cuando se carga la página
     document.addEventListener('DOMContentLoaded', function() {
         makeNumericOnly('input[name="document_number"]');
-        makePhoneOnly('input[name="phone"]');
     });
     
     // Aplicar cuando Livewire actualiza el DOM
     document.addEventListener('livewire:init', function() {
         makeNumericOnly('input[name="document_number"]');
-        makePhoneOnly('input[name="phone"]');
     });
 </script>

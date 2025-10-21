@@ -5,7 +5,7 @@
         <div class="flex justify-center">
             <div class="w-full">
                 <!-- Pestañas -->
-                <div class="flex w-full">
+                <div class="flex w-full text-center">
                     @foreach ($content['tabs'] as $index => $tab)
                         <div 
                             class="flex items-center justify-center w-1/4 max-w-[11.25rem] min-w-[6.25rem] h-12 text-white font-bold cursor-pointer rounded-t-xl transition-opacity duration-200 {{ $activeTab === $index ? 'bg-green-600 opacity-100' : 'bg-gray-500 opacity-50' }}"
