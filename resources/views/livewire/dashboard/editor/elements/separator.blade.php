@@ -52,6 +52,7 @@
                         <flux:input wire:model.live="text" label="Texto del separador" placeholder="Separador" class="flex-1" />
                         <x-help.tooltip content="{{ config('help.separators.text') }}" />
                     </div>
+                    @error('text') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     
                     <div>
                         <flux:field>
@@ -65,6 +66,7 @@
                                 <option value="right">Derecha</option>
                             </flux:select>
                         </flux:field>
+                        @error('textAlign') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </div>
                 </div>
             </div>

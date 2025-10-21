@@ -162,6 +162,8 @@
                                 placeholder="Ej: Video promocional del curso" 
                                 required
                             />
+                            @error('newVideoTitle') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                            @error('editVideoTitle') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </flux:field>
                         <x-help.tooltip content="{{ config('help.video.title') }}" />
                     </div>
@@ -175,6 +177,8 @@
                                 wire:model="{{ $editingVideoIndex !== null ? 'editVideoFile' : 'newVideoFile' }}" 
                                 accept="video/*"
                             />
+                            @error('newVideoFile') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                            @error('editVideoFile') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </flux:field>
                         <div wire:loading wire:target="newVideoFile,editVideoFile" class="text-sm text-blue-500 mt-1">
                             Subiendo video...
@@ -243,6 +247,8 @@
                                 placeholder="Describe brevemente el contenido del video para usuarios con discapacidad visual..."
                                 rows="3"
                             />
+                            @error('newVideoAltText') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                            @error('editVideoAltText') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             <div class="mt-1">
                                 <p class="text-xs text-gray-500 dark:text-zinc-400">
                                     Mejora la accesibilidad describiendo qué se muestra en el video. Máximo 500 caracteres.

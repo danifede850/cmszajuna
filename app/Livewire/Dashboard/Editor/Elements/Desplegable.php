@@ -178,11 +178,11 @@ class Desplegable extends Component
     {
         $this->validate([
             'title' => 'required|string|max:255',
-            'pdfUrl' => 'nullable|string',
-            'videoUrl' => 'nullable|string',
+            'pdfUrl' => 'required|string|url',
+            'videoUrl' => 'required|string|url',
             'offerUrl' => 'nullable|string',
             'offerText' => 'nullable|string|max:255',
-            'tipoFormacion' => 'nullable|string|in:tecnólogo,técnico',
+            'tipoFormacion' => 'required|string|in:tecnólogo,técnico',
             'especializacionPersonalizada' => 'nullable|string|max:100',
             'sniesCode' => 'nullable|string|max:20',
             'duracionPrograma' => 'nullable|string|max:100',
@@ -192,6 +192,14 @@ class Desplegable extends Component
             'requisitosIngreso' => 'nullable|string|max:1000',
             'objetivosPrograma' => 'nullable|string|max:1000',
             'urlInformacionAdicional' => 'nullable|string|max:500',
+        ], [
+            'title.required' => 'El título es obligatorio.',
+            'pdfUrl.required' => 'La URL del PDF es obligatoria.',
+            'pdfUrl.url' => 'La URL del PDF debe ser una URL válida.',
+            'videoUrl.required' => 'La URL del video es obligatoria.',
+            'videoUrl.url' => 'La URL del video debe ser una URL válida.',
+            'tipoFormacion.required' => 'El tipo de formación es obligatorio.',
+            'tipoFormacion.in' => 'El tipo de formación debe ser: tecnólogo o técnico.',
         ]);
         
         $this->content['items'][] = [

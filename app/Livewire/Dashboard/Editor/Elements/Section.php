@@ -32,6 +32,27 @@ class Section extends Component
     
     public function updateSectionConfig()
     {
+        // Validar campos obligatorios
+        $this->validate([
+            'content.columns' => 'required|integer|min:1|max:12',
+            'content.colspan' => 'required|integer|min:1|max:12',
+            'sectionBgColor' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
+            'sectionBorderRadius' => 'nullable|string|max:20',
+            'sectionPadding' => 'nullable|string|max:20',
+        ], [
+            'content.columns.required' => 'El número de columnas es obligatorio.',
+            'content.columns.integer' => 'El número de columnas debe ser un número entero.',
+            'content.columns.min' => 'El número mínimo de columnas es 1.',
+            'content.columns.max' => 'El número máximo de columnas es 12.',
+            'content.colspan.required' => 'El ancho de columna es obligatorio.',
+            'content.colspan.integer' => 'El ancho debe ser un número entero.',
+            'content.colspan.min' => 'El ancho mínimo es 1 columna.',
+            'content.colspan.max' => 'El ancho máximo es 12 columnas.',
+            'sectionBgColor.regex' => 'El color de fondo debe ser un código hexadecimal válido.',
+            'sectionBorderRadius.max' => 'El radio del borde no puede exceder los 20 caracteres.',
+            'sectionPadding.max' => 'El padding no puede exceder los 20 caracteres.',
+        ]);
+
         $this->content['showSectionBg'] = $this->showSectionBg;
         $this->content['sectionBgColor'] = $this->sectionBgColor;
         $this->content['sectionBorderRadius'] = $this->sectionBorderRadius;

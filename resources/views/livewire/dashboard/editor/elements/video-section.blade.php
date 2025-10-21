@@ -244,6 +244,7 @@
                                     placeholder="Ej: Información importante" 
                                     maxlength="50"
                                     x-on:input="$wire.buttonText = $event.target.value" />
+                                @error('buttonText') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </flux:field>
                             <x-help.tooltip content="{{ config('help.video_section.button_text') }}" />
                         </div>
@@ -596,6 +597,7 @@
                 <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                     <div class="col-span-8">
                         <flux:input wire:model.live="videoUrl" label="URL del video" placeholder="https://www.youtube.com/watch?v=... o archivo local..." />
+                        @error('videoUrl') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             Soporta URLs de YouTube, Vimeo o archivos de video locales (.mp4, .webm, .ogg).
                         </flux:text>
@@ -1075,6 +1077,7 @@
                         type="number" 
                         min="1" 
                         x-bind:max="parentColumns" />
+                    @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         Define cuántas columnas ocupa el componente. 
                         <span x-show="parentColumns < 12">

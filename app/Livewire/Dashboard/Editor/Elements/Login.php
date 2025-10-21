@@ -61,8 +61,21 @@ class Login extends Component
 
     public function saveChanges()
     {
+        // Validar campos obligatorios
+        $this->validate([
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
+        ]);
+
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'colspan' => $this->colspan,
+            'loginAdmin' => $this->loginAdmin,
+            'isCAP' => $this->isCAP,
+            'redes' => $this->redes
         ]);
         
         // Registrar actividad granular

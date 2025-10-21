@@ -145,6 +145,22 @@ class Separator extends Component
     
     public function saveChanges()
     {
+        // Validar campos obligatorios
+        $this->validate([
+            'text' => 'required|string|max:500',
+            'textAlign' => 'required|string|in:left,center,right',
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'text.required' => 'El texto del separador es obligatorio.',
+            'text.max' => 'El texto no puede exceder los 500 caracteres.',
+            'textAlign.required' => 'La alineación del texto es obligatoria.',
+            'textAlign.in' => 'La alineación debe ser: left, center o right.',
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
+        ]);
+
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'text' => $this->text,
             'separatorIcon' => $this->separatorIcon,

@@ -154,6 +154,7 @@
                     <flux:field class="flex-1">
                         <flux:label>Ancho (1-12)</flux:label>
                         <flux:input wire:model="colspan" type="number" min="1" max="12" />
+                        @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                     </flux:field>
                     <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
                 </div>

@@ -473,6 +473,9 @@ class SenaTv extends Component
             $finalSrc = $this->src;
         }
         
+        // Validar episodios
+        $this->validateEpisodes();
+        
         // Asegurar que el video principal está reflejado en la lista de episodios
         $this->updateMainVideoInEpisodes();
 
@@ -582,6 +585,30 @@ class SenaTv extends Component
         
         $this->episodes[] = $newEpisode;
         $this->hasChanges = true;
+    }
+    
+    public function validateEpisodes()
+    {
+        foreach ($this->episodes as $index => $episode) {
+            // Validar título del episodio
+            if (empty($episode['title'])) {
+                $this->addError('episodes.'.$index.'.title', 'El título del episodio es obligatorio.');
+            } elseif (strlen($episode['title']) > 255) {
+                $this->addError('episodes.'.$index.'.title', 'El título del episodio no puede exceder los 255 caracteres.');
+            }
+            
+            // Validar descripción del episodio
+            if (!empty($episode['description']) && strlen($episode['description']) > 500) {
+                $this->addError('episodes.'.$index.'.description', 'La descripción del episodio no puede exceder los 500 caracteres.');
+            }
+            
+            // Validar URL del episodio
+            if (!empty($episode['url'])) {
+                if (!$this->isValidYouTubeUrl($episode['url'])) {
+                    $this->addError('episodes.'.$index.'.url', 'La URL del episodio debe ser una URL válida de YouTube.');
+                }
+            }
+        }
     }
     
     public function removeEpisode($index)

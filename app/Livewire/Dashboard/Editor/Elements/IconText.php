@@ -280,10 +280,31 @@ class IconText extends Component
     public function saveChanges()
     {
         $this->validate([
-            'description' => 'required|string',
+            'description' => 'required|string|max:1000',
             'alt' => 'nullable|string|max:500',
             'textColor' => 'required|string',
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'description.required' => 'La descripción es obligatoria.',
+            'description.max' => 'La descripción no puede exceder los 1000 caracteres.',
+            'alt.max' => 'El texto alternativo no puede exceder los 500 caracteres.',
+            'textColor.required' => 'El color del texto es obligatorio.',
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
         ]);
+        
+        // Validación condicional: debe tener imagen o icono
+        if (!$this->useZajunaIcon && empty($this->image)) {
+            $this->addError('image', 'Debes seleccionar una imagen o un icono.');
+            return;
+        }
+        
+        if ($this->useZajunaIcon && empty($this->selectedZajunaIcon)) {
+            $this->addError('selectedZajunaIcon', 'Debes seleccionar un icono Zajuna.');
+            return;
+        }
         
         // Actualizar el contenido local
         $this->content['description'] = $this->description;

@@ -141,10 +141,10 @@
                                 <flux:field class="flex-1">
                                     <flux:label>Título</flux:label>
                                     <flux:input wire:model="title" placeholder="Título del desplegable" />
+                                    @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </flux:field>
                                 <x-help.tooltip content="{{ config('help.desplegables.item_title') }}" />
                             </div>
-                            @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El título es obligatorio' }}</span> @enderror
                         </div>
 
                         <div class="col-span-12">
@@ -158,6 +158,7 @@
                                     <option value="tecnólogo">Tecnólogo</option>
                                     <option value="técnico">Técnico</option>
                                 </flux:select>
+                                @error('tipoFormacion') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </flux:field>
                         </div>
 
@@ -310,6 +311,7 @@
                                     <x-help.tooltip content="URL o ruta del archivo PDF con información del programa" />
                                 </div>
                                 <flux:input wire:model="pdfUrl" placeholder="URL o ruta al archivo PDF" />
+                                @error('pdfUrl') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 <flux:text class="text-xs text-gray-500">Introduce la URL o ruta al archivo PDF desde el gestor de archivos</flux:text>
                             </flux:field>
                         </div>
@@ -321,6 +323,7 @@
                                     <x-help.tooltip content="URL del video informativo sobre el programa" />
                                 </div>
                                 <flux:input wire:model="videoUrl" placeholder="URL al video" />
+                                @error('videoUrl') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </flux:field>
                         </div>
 

@@ -30,12 +30,14 @@
                     <flux:label>Número de columnas</flux:label>
                     <flux:input placeholder="1-12" x-model="columns" type="number" max="12" min="1" />
                     <flux:text class="text-xs text-gray-500">Determina cuántas columnas tendrá esta sección</flux:text>
+                    @error('content.columns') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                 </flux:field>
                 
                 <flux:field>
                     <flux:label>Ancho de la sección (colspan)</flux:label>
                     <flux:input placeholder="1-12" x-model="colspan" type="number" max="12" min="1" />
                     <flux:text class="text-xs text-gray-500">Determina cuánto espacio ocupa esta sección en su contenedor padre</flux:text>
+                    @error('content.colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                 </flux:field>
                 
                 <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">

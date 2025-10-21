@@ -100,6 +100,9 @@
                     @error('image') 
                         <span class="text-red-500 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 5MB)' }}</span> 
                     @enderror
+                    @error('selectedZajunaIcon') 
+                        <span class="text-red-500 text-xs">{{ $message }}</span> 
+                    @enderror
                     
                     <div wire:loading wire:target="image" class="text-sm text-blue-500">
                         Subiendo imagen...
@@ -174,6 +177,7 @@
                     type="number" 
                     min="1" 
                     max="12" />
+                @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                 <flux:text class="text-xs text-gray-500">
                     Define cuántas columnas ocupa el componente (1 = estrecho, 12 = ancho completo)
                 </flux:text>

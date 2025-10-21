@@ -94,13 +94,13 @@
                                     <flux:field class="flex-1">
                                         <flux:label>URL del video de YouTube</flux:label>
                                         <flux:input wire:model.blur="src" wire:change="updateContent" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/..." />
+                                        @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                                             Acepta URLs de YouTube en formato: youtube.com/watch?v=ID, youtu.be/ID o youtube.com/embed/ID
                                         </flux:text>
                                     </flux:field>
                                     <x-help.tooltip content="{{ config('help.youtube.src') }}" />
                                 </div>
-                                @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
                         @else
                             <!-- Configuración para video local -->
@@ -156,10 +156,10 @@
                                 <flux:field class="flex-1">
                                     <flux:label>Título del video (opcional)</flux:label>
                                     <flux:input wire:model.blur="title" wire:change="updateContent" placeholder="Título que aparecerá sobre el video" />
+                                    @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </flux:field>
                                 <x-help.tooltip content="{{ config('help.videos.title') }}" />
                             </div>
-                            @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                         
                         <!-- Texto Alternativo (Accesibilidad) -->
@@ -294,6 +294,7 @@
                             type="number" 
                             min="1" 
                             x-bind:max="parentColumns" />
+                        @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             Define cuántas columnas ocupa el componente. 
                             <span x-show="parentColumns < 12">

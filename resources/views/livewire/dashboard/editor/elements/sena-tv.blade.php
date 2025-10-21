@@ -244,13 +244,13 @@
                                     <flux:field class="flex-1">
                                         <flux:label>URL del programa de SENA TV en YouTube</flux:label>
                                         <flux:input wire:model.live="src" wire:change="updateContent" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/..." />
+                                        @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                                             Acepta URLs de YouTube en formato: youtube.com/watch?v=ID, youtu.be/ID o youtube.com/embed/ID
                                         </flux:text>
                                     </flux:field>
                                     <x-help.tooltip content="{{ config('help.sena-tv.src') }}" />
                                 </div>
-                                @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                             </div>
                         @else
                             <!-- Configuración para video local -->
@@ -323,10 +323,10 @@
                                 <flux:field class="flex-1">
                                     <flux:label>Título del programa</flux:label>
                                     <flux:input wire:model.live="title" wire:change="updateContent" placeholder="Ej: Aprendiendo con SENA TV - Tecnología Agropecuaria" />
+                                    @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </flux:field>
                                 <x-help.tooltip content="{{ config('help.sena-tv.title') }}" />
                             </div>
-                            @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                         
                         <div class="col-span-12">
@@ -334,10 +334,10 @@
                                 <flux:field class="flex-1">
                                     <flux:label>Descripción del contenido</flux:label>
                                     <flux:textarea wire:model.live="description" wire:change="updateContent" placeholder="Describe brevemente el contenido educativo del programa..." rows="3" />
+                                    @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </flux:field>
                                 <x-help.tooltip content="{{ config('help.sena-tv.description') }}" />
                             </div>
-                            @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                         
                         <!-- Texto Alternativo (Accesibilidad) -->
@@ -391,10 +391,10 @@
                                 <flux:field class="flex-1">
                                     <flux:label>Colspan</flux:label>
                                     <flux:input wire:model.blur="colspan" wire:change="updateContent" type="number" max="12" min="1" />
+                                    @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </flux:field>
                                 <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
                             </div>
-                            @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                         </div>
                     </div>
                 </div>
@@ -446,6 +446,7 @@
                                                     wire:change="updateContent"
                                                     placeholder="Título del episodio..."
                                                 />
+                                                @error('episodes.'.$index.'.title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                             </flux:field>
                                         </div>
                                         <flux:button 
@@ -473,6 +474,7 @@
                                                     placeholder="Descripción del episodio..."
                                                     rows="2"
                                                 />
+                                                @error('episodes.'.$index.'.description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                             </flux:field>
                                         </div>
                                         
@@ -487,6 +489,7 @@
                                                     wire:change="updateContent"
                                                     placeholder="https://youtube.com/watch?v=..."
                                                 />
+                                                @error('episodes.'.$index.'.url') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                             </flux:field>
                                         </div>
                                         

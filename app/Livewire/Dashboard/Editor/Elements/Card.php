@@ -313,10 +313,22 @@ class Card extends Component
     public function saveChanges()
     {
         $this->validate([
-            'description' => 'nullable|string',
-            'image' => 'nullable|string',
-            'alt' => 'nullable|string|max:500',
+            'description' => 'required|string|max:1000',
+            'image' => 'required|string',
+            'alt' => 'required|string|max:500',
             'imageUrl' => 'nullable|url',
+            'colspan' => 'required|integer|min:1|max:12',
+        ], [
+            'description.required' => 'La descripción es obligatoria.',
+            'description.max' => 'La descripción no puede exceder los 1000 caracteres.',
+            'image.required' => 'La imagen es obligatoria.',
+            'alt.required' => 'El texto alternativo es obligatorio.',
+            'alt.max' => 'El texto alternativo no puede exceder los 500 caracteres.',
+            'imageUrl.url' => 'La URL de enlace debe ser una URL válida.',
+            'colspan.required' => 'El ancho de columna es obligatorio.',
+            'colspan.integer' => 'El ancho debe ser un número entero.',
+            'colspan.min' => 'El ancho mínimo es 1 columna.',
+            'colspan.max' => 'El ancho máximo es 12 columnas.',
         ]);
         
         // Actualizar el contenido local también
