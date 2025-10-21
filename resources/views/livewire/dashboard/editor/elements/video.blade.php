@@ -74,15 +74,6 @@
             <flux:text class="text-zinc-500 dark:text-zinc-400">No hay videos agregados</flux:text>
             <flux:text class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Haga clic en el icono de editar para añadir videos</flux:text>
             
-            <!-- Botón para refrescar la vista -->
-            <div class="mt-4">
-                <flux:button wire:click="refreshView" variant="ghost" size="sm" class="text-blue-600">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                    Actualizar vista
-                </flux:button>
-            </div>
         </div>
     @endif
 
@@ -591,23 +582,14 @@
             @endif
 
             <!-- Botones finales -->
-            <div class="flex justify-between">
-                <flux:button wire:click="refreshView" variant="ghost" class="text-blue-600">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                    Actualizar vista
+            <div class="flex justify-end space-x-3">
+                <flux:button @click="$flux.modal('edit-element-{{ $content['id'] }}').close()" variant="ghost">
+                    Cerrar
                 </flux:button>
                 
-                <div class="flex space-x-3">
-                    <flux:button @click="$flux.modal('edit-element-{{ $content['id'] }}').close()" variant="ghost">
-                        Cerrar
-                    </flux:button>
-                    
-                    <flux:button wire:click="saveChanges" variant="primary">
-                        Guardar configuración
-                    </flux:button>
-                </div>
+                <flux:button wire:click="saveChanges" variant="primary">
+                    Guardar configuración
+                </flux:button>
             </div>
         </div>
     </flux:modal>
