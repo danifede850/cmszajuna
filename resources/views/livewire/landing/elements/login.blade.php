@@ -25,7 +25,7 @@
 
 <x-landing.elements :content="$content">
     <div class="p-2">
-        <div class=" w-fit mx-auto  flex flex-row gap-4 ">
+        <div class=" w-fit mx-auto  md:flex md:flex-row md:gap-4 ">
             <div class="bg-[#e6e6e6] rounded-[50px] h-fit p-[40px] w-full flex flex-col ">
                 <div class="flex gap-4 ">
                     <a href="#" class="text-[#04324d] font-bold text-[13px] {{ $showStudentForm ? 'underline' : '' }}" 
@@ -92,7 +92,7 @@
                     </form>
                 @endif
             </div>
-            <div class="flex flex-col gap-3 justify-center">
+            <div class="flex md:flex-col gap-3 justify-center pt-4">
                 @foreach($redes as $red)
                     <a href="{{ $red['url'] }}" target="_blank">
                         <img src="{{ $red['image'] }}" alt="{{ $red['name'] }}" class="w-8 h-8" />

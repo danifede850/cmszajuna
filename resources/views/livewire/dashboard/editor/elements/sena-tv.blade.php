@@ -60,7 +60,7 @@
             <!-- Columna derecha: Lista de episodios -->
             <div>
                 @if($showEpisodes && !empty($episodes))
-                    <div class="space-y-2 p-2" style=" scrollbar-width: thin; scrollbar-color: #10b981 #f3f4f6; overflow-y: auto; max-height: 300px;">
+                    <div class="space-y-2 p-2" style=" scrollbar-width: thin; scrollbar-color: #10b981 #f3f4f6; overflow-y: auto;">
                         @foreach($episodes as $index => $episode)
                             <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-all cursor-pointer relative {{ ($currentVideo === $this->getYouTubeEmbedUrl($episode['url'] ?? '')) ? 'ring-2 ring-green-500 bg-green-50 dark:bg-green-900/20' : '' }} {{ isset($episode['isMain']) && $episode['isMain'] ? 'border-blue-300 dark:border-blue-600' : '' }}"
                                  wire:click="selectEpisode({{ $index }})"
