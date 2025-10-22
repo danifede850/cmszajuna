@@ -243,7 +243,7 @@
                                 <div class="flex items-start gap-2 p-4">
                                     <flux:field class="flex-1">
                                         <flux:label>URL del programa de SENA TV en YouTube</flux:label>
-                                        <flux:input wire:model.live="src" wire:change="updateContent" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/..." />
+                                        <flux:input wire:model.live="src" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/..." />
                                         @error('src') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                         <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                                             Acepta URLs de YouTube en formato: youtube.com/watch?v=ID, youtu.be/ID o youtube.com/embed/ID
@@ -322,7 +322,7 @@
                             <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Título del programa</flux:label>
-                                    <flux:input wire:model.live="title" wire:change="updateContent" placeholder="Ej: Aprendiendo con SENA TV - Tecnología Agropecuaria" />
+                                    <flux:input wire:model.live="title" placeholder="Ej: Aprendiendo con SENA TV - Tecnología Agropecuaria" />
                                     @error('title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </flux:field>
                                 <x-help.tooltip content="{{ config('help.sena-tv.title') }}" />
@@ -333,7 +333,7 @@
                             <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Descripción del contenido</flux:label>
-                                    <flux:textarea wire:model.live="description" wire:change="updateContent" placeholder="Describe brevemente el contenido educativo del programa..." rows="3" />
+                                    <flux:textarea wire:model.live="description" placeholder="Describe brevemente el contenido educativo del programa..." rows="3" />
                                     @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </flux:field>
                                 <x-help.tooltip content="{{ config('help.sena-tv.description') }}" />
@@ -390,7 +390,7 @@
                             <div class="flex items-start gap-2 p-4">
                                 <flux:field class="flex-1">
                                     <flux:label>Colspan</flux:label>
-                                    <flux:input wire:model.blur="colspan" wire:change="updateContent" type="number" max="12" min="1" />
+                                    <flux:input wire:model.blur="colspan" type="number" max="12" min="1" />
                                     @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                 </flux:field>
                                 <x-help.tooltip content="{{ config('help.sections.colspan') }}" />
@@ -443,7 +443,6 @@
                                                 </div>
                                                 <flux:input 
                                                     wire:model.live="episodes.{{ $index }}.title" 
-                                                    wire:change="updateContent"
                                                     placeholder="Título del episodio..."
                                                 />
                                                 @error('episodes.'.$index.'.title') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
@@ -461,8 +460,8 @@
                                         </flux:button>
                                     </div>
                                     
-                                    <div class="grid grid-cols-12 gap-3">
-                                        <div class="col-span-12">
+                                    <div class=" gap-3 ">
+                                        <div class="col-span-12 gap-3">
                                             <flux:field>
                                                 <div class="flex items-center gap-2">
                                                     <flux:label class="text-sm">Descripción</flux:label>
@@ -470,7 +469,6 @@
                                                 </div>
                                                 <flux:textarea 
                                                     wire:model.live="episodes.{{ $index }}.description" 
-                                                    wire:change="updateContent"
                                                     placeholder="Descripción del episodio..."
                                                     rows="2"
                                                 />
@@ -478,7 +476,7 @@
                                             </flux:field>
                                         </div>
                                         
-                                        <div class="col-span-6">
+                                        <div class="">
                                             <flux:field>
                                                 <div class="flex items-center gap-2">
                                                     <flux:label class="text-sm">URL del episodio</flux:label>
@@ -486,14 +484,13 @@
                                                 </div>
                                                 <flux:input 
                                                     wire:model.live="episodes.{{ $index }}.url" 
-                                                    wire:change="updateContent"
                                                     placeholder="https://youtube.com/watch?v=..."
                                                 />
                                                 @error('episodes.'.$index.'.url') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                                             </flux:field>
                                         </div>
                                         
-                                        <div class="col-span-3">
+                                        <div class="">
                                             <flux:field>
                                                 <div class="flex items-center gap-2">
                                                     <flux:label class="text-sm">Duración</flux:label>
@@ -501,13 +498,12 @@
                                                 </div>
                                                 <flux:input 
                                                     wire:model.blur="episodes.{{ $index }}.duration" 
-                                                    wire:change="updateContent"
                                                     placeholder="30:00"
                                                 />
                                             </flux:field>
                                         </div>
                                         
-                                        <div class="col-span-3">
+                                        <div class="">
                                             <flux:field>
                                                 <div class="flex items-center gap-2">
                                                     <flux:label class="text-sm">Fecha</flux:label>
@@ -515,7 +511,6 @@
                                                 </div>
                                                 <flux:input 
                                                     wire:model.blur="episodes.{{ $index }}.date" 
-                                                    wire:change="updateContent"
                                                     type="date"
                                                 />
                                             </flux:field>

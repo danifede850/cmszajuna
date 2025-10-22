@@ -242,7 +242,8 @@ class SenaTv extends Component
     public function updateContent()
     {
         $this->hasChanges = true;
-        $this->updatePreview();
+        // Solo actualizar vista previa sin disparar eventos globales
+        $this->updatePreviewOnly();
     }
     
     public function updatePreview()
@@ -273,6 +274,25 @@ class SenaTv extends Component
             'videoType' => $this->videoType,
             'autoplay' => $this->autoplay,
         ]);
+    }
+    
+    /**
+     * Actualiza solo la vista previa local sin disparar eventos globales
+     */
+    public function updatePreviewOnly()
+    {
+        // Si estamos viendo el video principal, actualizar la vista previa
+        $mainVideoUrl = $this->getYouTubeEmbedUrl($this->src);
+        if ($this->currentVideo === $this->getYouTubeEmbedUrl($this->content['src'] ?? '') || 
+            $this->currentVideo === $mainVideoUrl || 
+            empty($this->currentVideo)) {
+            $this->currentVideo = $mainVideoUrl;
+            $this->currentTitle = $this->title;
+            $this->currentDescription = $this->description;
+        }
+        
+        // Actualizar el video principal en la lista de episodios
+        $this->updateMainVideoInEpisodes();
     }
     
     private function updateMainVideoInEpisodes()
@@ -317,17 +337,17 @@ class SenaTv extends Component
     // Listeners para actualizar vista previa en tiempo real
     public function updatedSrc()
     {
-        $this->updatePreview();
+        $this->updatePreviewOnly();
     }
     
     public function updatedTitle()
     {
-        $this->updatePreview();
+        $this->updatePreviewOnly();
     }
     
     public function updatedDescription()
     {
-        $this->updatePreview();
+        $this->updatePreviewOnly();
     }
     
     // Listeners adicionales para tiempo real (mientras escribes)
@@ -340,8 +360,8 @@ class SenaTv extends Component
             $tempTitle = $property === 'title' ? $value : $this->title;
             $tempDescription = $property === 'description' ? $value : $this->description;
             
-            // Actualizar vista previa con valores temporales
-            $this->updatePreviewWithValues($tempSrc, $tempTitle, $tempDescription);
+            // Actualizar vista previa con valores temporales (sin disparar eventos globales)
+            $this->updatePreviewWithValuesOnly($tempSrc, $tempTitle, $tempDescription);
         }
     }
     
@@ -372,6 +392,25 @@ class SenaTv extends Component
             'videoType' => $this->videoType,
             'autoplay' => $this->autoplay,
         ]);
+    }
+    
+    /**
+     * Actualiza vista previa con valores temporales sin disparar eventos globales
+     */
+    private function updatePreviewWithValuesOnly($src, $title, $description)
+    {
+        // Si estamos viendo el video principal, actualizar la vista previa
+        $mainVideoUrl = $this->getYouTubeEmbedUrl($src);
+        if ($this->currentVideo === $this->getYouTubeEmbedUrl($this->content['src'] ?? '') || 
+            $this->currentVideo === $this->getYouTubeEmbedUrl($this->src) || 
+            empty($this->currentVideo)) {
+            $this->currentVideo = $mainVideoUrl;
+            $this->currentTitle = $title;
+            $this->currentDescription = $description;
+        }
+        
+        // Actualizar el video principal en la lista de episodios con valores temporales
+        $this->updateMainVideoInEpisodesWithValues($src, $title, $description);
     }
     
     private function updateMainVideoInEpisodesWithValues($src, $title, $description)
@@ -702,7 +741,7 @@ class SenaTv extends Component
         );
 
         // Sincronizar vista previa inmediata
-        $this->updatePreview();
+        $this->updatePreviewOnly();
         $this->hasChanges = true;
     }
     
