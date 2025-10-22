@@ -21,7 +21,7 @@
         }
     }
 }" x-init="loadEditorData(); setInterval(() => checkForPageUpdates(), 2000)">
-    <div class="flex justify-between items-center">
+    <div class="md:flex justify-between items-center grid grid-cols-1 gap-4">
         <div>
             <flux:heading size="xl">Editor de páginas</flux:heading>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -67,7 +67,7 @@
                 </div>
             @endif
         </div>
-        <div class="flex gap-2">
+        <div class="md:flex gap-2 grid grid-cols-1 gap-2">
             @php
                 if ($pageId) {
                     $page = $pages->firstWhere('id', $pageId);
@@ -83,7 +83,7 @@
             <a href="{{ $previewUrl }}" target="_blank">
                 <flux:button variant="ghost" icon="eye">Vista previa</flux:button>
             </a>
-            <div class="flex items-center gap-2">
+            <div class="md:flex items-center gap-2">
                 <select 
                     x-ref="pageSelector"
                     wire:model.live="pageId" 
