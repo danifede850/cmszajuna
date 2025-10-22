@@ -32,7 +32,14 @@
     }
 @endphp
 
-<div class="bg-white dark:bg-zinc-900 rounded-lg shadow-lg overflow-hidden">
+<div class="rounded-lg shadow-lg overflow-hidden"
+     style="background-color: {{ $content['backgroundColor'] ?? '#ffffff' }}; 
+            padding: {{ ($content['padding'] ?? 'medium') === 'custom' ? ($content['customPadding'] ?? '16px') : match($content['padding'] ?? 'medium') {
+                'small' => '8px',
+                'medium' => '16px', 
+                'large' => '24px',
+                default => '16px'
+            } }};">
     @if(isset($content['image']) && !empty($content['image']))
         <div class="w-full {{ $imageHeightClass }} overflow-hidden">
             @if(isset($content['imageUrl']) && !empty($content['imageUrl']))
@@ -56,7 +63,7 @@
     @endif
     
     @if(isset($content['description']) && !empty($content['description']))
-        <div class="p-6">
+        <div style="background-color: {{ $content['textBackgroundColor'] ?? '#ffffff' }}; padding: 8px; border-radius: 0px 0px 8px 8px;">
             @php
                 $textSizeClass = match($content['textSize'] ?? 'base') {
                     'xs' => 'text-xs',

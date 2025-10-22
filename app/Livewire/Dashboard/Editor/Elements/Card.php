@@ -31,6 +31,12 @@ class Card extends Component
     public $textWeight = 'normal'; // normal, medium, semibold, bold
     public $textStyle = 'normal'; // normal, italic
     public $textColor = '#374151'; // Color por defecto (gray-700)
+    
+    // Propiedades de diseño
+    public $backgroundColor = '#ffffff'; // Color de fondo del card
+    public $padding = 'medium'; // small, medium, large, custom
+    public $customPadding = '16px'; // Padding personalizado cuando se selecciona 'custom'
+    public $textBackgroundColor = '#ffffff'; // Color de fondo del área de descripción
     public $showFileManager = false;
     public $selectedImageFromManager = null;
     public $hasChanges = false;
@@ -69,6 +75,10 @@ class Card extends Component
         $this->content['textWeight'] = $this->content['textWeight'] ?? 'normal';
         $this->content['textStyle'] = $this->content['textStyle'] ?? 'normal';
         $this->content['textColor'] = $this->content['textColor'] ?? '#374151';
+        $this->content['backgroundColor'] = $this->content['backgroundColor'] ?? '#ffffff';
+        $this->content['padding'] = $this->content['padding'] ?? 'medium';
+        $this->content['customPadding'] = $this->content['customPadding'] ?? '16px';
+        $this->content['textBackgroundColor'] = $this->content['textBackgroundColor'] ?? '#ffffff';
         $this->colspan = $this->content['colspan'] ?? 1;
         
         // Cargar valores en las propiedades de edición
@@ -83,6 +93,10 @@ class Card extends Component
         $this->textWeight = $this->content['textWeight'];
         $this->textStyle = $this->content['textStyle'];
         $this->textColor = $this->content['textColor'];
+        $this->backgroundColor = $this->content['backgroundColor'];
+        $this->padding = $this->content['padding'];
+        $this->customPadding = $this->content['customPadding'];
+        $this->textBackgroundColor = $this->content['textBackgroundColor'];
         
         // Inicializar arrays
         $this->files = [];
@@ -282,6 +296,31 @@ class Card extends Component
         $this->hasChanges = true;
     }
     
+    public function updatedBackgroundColor()
+    {
+        $this->content['backgroundColor'] = $this->backgroundColor;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedPadding()
+    {
+        $this->content['padding'] = $this->padding;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedCustomPadding()
+    {
+        $this->content['customPadding'] = $this->customPadding;
+        $this->hasChanges = true;
+    }
+    
+    public function updatedTextBackgroundColor()
+    {
+        $this->content['textBackgroundColor'] = $this->textBackgroundColor;
+        $this->hasChanges = true;
+    }
+    
+    
     public function updateColspan()
     {
         $maxColspan = $this->getMaxColspanFromParent();
@@ -343,6 +382,10 @@ class Card extends Component
         $this->content['textWeight'] = $this->textWeight;
         $this->content['textStyle'] = $this->textStyle;
         $this->content['textColor'] = $this->textColor;
+        $this->content['backgroundColor'] = $this->backgroundColor;
+        $this->content['padding'] = $this->padding;
+        $this->content['customPadding'] = $this->customPadding;
+        $this->content['textBackgroundColor'] = $this->textBackgroundColor;
         $this->content['colspan'] = $this->colspan;
         
         $this->dispatch('edit-element', id: $this->content['id'], object: [
@@ -357,6 +400,10 @@ class Card extends Component
             'textWeight' => $this->textWeight,
             'textStyle' => $this->textStyle,
             'textColor' => $this->textColor,
+            'backgroundColor' => $this->backgroundColor,
+            'padding' => $this->padding,
+            'customPadding' => $this->customPadding,
+            'textBackgroundColor' => $this->textBackgroundColor,
             'colspan' => $this->colspan
         ]);
         

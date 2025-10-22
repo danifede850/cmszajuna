@@ -4,8 +4,8 @@
             <!-- Imagen/Icono a la izquierda -->
             <div class="flex-shrink-0">
                 @if($content['useZajunaIcon'] && $content['zajunaIcon'])
-                    <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center">
-                        <i class="{{ $content['zajunaIcon'] }} text-2xl text-blue-600" 
+                    <div class="w-16 h-16 rounded-lg flex items-center justify-center" style="background-color: {{ $content['iconBackgroundColor'] ?? '#3B82F6' }}">
+                        <i class="{{ $content['zajunaIcon'] }} text-2xl text-white" 
                            style="font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal;"></i>
                     </div>
                 @elseif($content['image'])

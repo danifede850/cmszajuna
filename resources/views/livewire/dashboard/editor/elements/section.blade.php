@@ -18,6 +18,9 @@
         <div class="space-y-6" x-data="{
             columns: {{ $content['columns'] }},
             colspan: {{ $content['colspan'] }},
+            showSectionBg: {{ $content['showSectionBg'] ?? 'false' }},
+            sectionBgColor: '{{ $content['sectionBgColor'] ?? '#f8f9fa' }}',
+            sectionPadding: '{{ $content['sectionPadding'] ?? '20px' }}',
             minSize: true,
         }">
             <div>
@@ -40,6 +43,34 @@
                     @error('content.colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
                 </flux:field>
                 
+                <!-- Configuración de estilo -->
+                <div class="border-t pt-4">
+                    <flux:heading size="sm" class="mb-4">Configuración de estilo</flux:heading>
+                    
+                    <flux:field>
+                        <flux:label>Padding de la sección</flux:label>
+                        <flux:input placeholder="20px" x-model="sectionPadding" type="text" />
+                        <flux:text class="text-xs text-gray-500">Espaciado interno de la sección (ej: 20px, 1rem, 2em)</flux:text>
+                    </flux:field>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <flux:checkbox x-model="showSectionBg" label="Mostrar color de fondo" />
+                        </div>
+                        
+                        <div x-show="showSectionBg" class="space-y-2">
+                            <flux:field>
+                                <flux:label>Color de fondo</flux:label>
+                                <div class="flex gap-2">
+                                    <flux:input x-model="sectionBgColor" type="color" class="w-16 h-10" />
+                                    <flux:input x-model="sectionBgColor" type="text" placeholder="#f8f9fa" class="flex-1" />
+                                </div>
+                                <flux:text class="text-xs text-gray-500">Color de fondo de la sección</flux:text>
+                            </flux:field>
+                        </div>
+                    </div>
+                </div>
+                
                 <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                     <div class="flex items-center gap-2">
                         <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -53,7 +84,7 @@
             
             <div class="flex">
                 <flux:spacer />
-                <flux:button type="submit" variant="primary" @click="$dispatch('edit-element', {id: {{ $content['id'] }}, object: {columns: columns, colspan: colspan}}), $flux.modal('edit-element-{{ $content['id'] }}').close()">Guardar cambios</flux:button>
+                <flux:button type="submit" variant="primary" @click="$dispatch('edit-element', {id: {{ $content['id'] }}, object: {columns: columns, colspan: colspan, showSectionBg: showSectionBg, sectionBgColor: sectionBgColor, sectionPadding: sectionPadding}}), $flux.modal('edit-element-{{ $content['id'] }}').close()">Guardar cambios</flux:button>
             </div>
         </div>
     </flux:modal>

@@ -21,6 +21,7 @@ class IconText extends Component
     public $image;
     public $alt; // Texto alternativo para accesibilidad
     public $textColor;
+    public $iconBackgroundColor; // Color de fondo del icono
     public $colspan;
     public $hasChanges = false;
     
@@ -91,6 +92,7 @@ class IconText extends Component
         $this->content['image'] = $this->content['image'] ?? '';
         $this->content['alt'] = $this->content['alt'] ?? '';
         $this->content['textColor'] = $this->content['textColor'] ?? '#374151';
+        $this->content['iconBackgroundColor'] = $this->content['iconBackgroundColor'] ?? '#3B82F6';
         $this->content['colspan'] = $this->content['colspan'] ?? 1;
         $this->content['zajunaIcon'] = $this->content['zajunaIcon'] ?? '';
         $this->content['useZajunaIcon'] = $this->content['useZajunaIcon'] ?? false;
@@ -100,6 +102,7 @@ class IconText extends Component
         $this->image = $this->content['image'];
         $this->alt = $this->content['alt'];
         $this->textColor = $this->content['textColor'];
+        $this->iconBackgroundColor = $this->content['iconBackgroundColor'];
         $this->colspan = $this->content['colspan'];
         $this->selectedZajunaIcon = $this->content['zajunaIcon'];
         $this->useZajunaIcon = $this->content['useZajunaIcon'];
@@ -126,6 +129,12 @@ class IconText extends Component
         $this->hasChanges = true;
     }
     
+    public function updatedIconBackgroundColor()
+    {
+        $this->content['iconBackgroundColor'] = $this->iconBackgroundColor;
+        $this->hasChanges = true;
+    }
+    
     public function updatedColspan()
     {
         $this->content['colspan'] = $this->colspan;
@@ -134,15 +143,18 @@ class IconText extends Component
     
     public function updatedUseZajunaIcon()
     {
+        // Convertir a boolean
+        $this->useZajunaIcon = $this->useZajunaIcon === 'true' || $this->useZajunaIcon === true;
         $this->content['useZajunaIcon'] = $this->useZajunaIcon;
         $this->hasChanges = true;
         
-        // Si cambia a usar iconos, limpiar la imagen
+        // Limpiar datos según el modo seleccionado
         if ($this->useZajunaIcon) {
+            // Modo icono: limpiar imagen
             $this->content['image'] = '';
             $this->image = '';
         } else {
-            // Si cambia a usar imágenes, limpiar el icono
+            // Modo imagen: limpiar icono
             $this->content['zajunaIcon'] = '';
             $this->selectedZajunaIcon = '';
         }
@@ -310,6 +322,7 @@ class IconText extends Component
         $this->content['description'] = $this->description;
         $this->content['alt'] = $this->alt;
         $this->content['textColor'] = $this->textColor;
+        $this->content['iconBackgroundColor'] = $this->iconBackgroundColor;
         $this->content['colspan'] = $this->colspan;
         $this->content['zajunaIcon'] = $this->selectedZajunaIcon;
         $this->content['useZajunaIcon'] = $this->useZajunaIcon;
@@ -319,6 +332,7 @@ class IconText extends Component
             'image' => $this->content['image'],
             'alt' => $this->alt,
             'textColor' => $this->textColor,
+            'iconBackgroundColor' => $this->iconBackgroundColor,
             'colspan' => $this->colspan,
             'zajunaIcon' => $this->selectedZajunaIcon,
             'useZajunaIcon' => $this->useZajunaIcon

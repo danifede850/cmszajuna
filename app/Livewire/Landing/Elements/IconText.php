@@ -19,6 +19,7 @@ class IconText extends Component
         $this->content['description'] = $this->content['description'] ?? '';
         $this->content['image'] = $this->content['image'] ?? '';
         $this->content['textColor'] = $this->content['textColor'] ?? '#374151';
+        $this->content['iconBackgroundColor'] = $this->content['iconBackgroundColor'] ?? '#3B82F6';
         $this->content['colspan'] = $this->content['colspan'] ?? 1;
         $this->content['zajunaIcon'] = $this->content['zajunaIcon'] ?? '';
         $this->content['useZajunaIcon'] = $this->content['useZajunaIcon'] ?? false;

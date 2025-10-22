@@ -5,8 +5,8 @@
             <!-- Imagen/Icono a la izquierda -->
             <div class="flex-shrink-0">
                 @if($content['useZajunaIcon'] && $content['zajunaIcon'])
-                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-                        <i class="{{ $content['zajunaIcon'] }} text-2xl text-blue-600 dark:text-blue-400" 
+                    <div class="w-16 h-16 rounded-lg flex items-center justify-center" style="background-color: {{ $content['iconBackgroundColor'] ?? '#3B82F6' }}">
+                        <i class="{{ $content['zajunaIcon'] }} text-2xl text-white" 
                            style="font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal;"></i>
                     </div>
                 @elseif($content['image'])
@@ -82,78 +82,89 @@
                 </flux:field>
             </div>
 
-            @if(!$useZajunaIcon)
-                <!-- Imagen -->
-                <div class="space-y-4">
-                    <div class="flex space-x-2">
-                        <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-                            </svg>
-                            Seleccionar del gestor
-                        </flux:button>
-                        
-                        <div class="text-center">ó</div>
-                        
-                        <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
-                    </div>
-                    @error('image') 
-                        <span class="text-red-500 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 5MB)' }}</span> 
-                    @enderror
-                    @error('selectedZajunaIcon') 
-                        <span class="text-red-500 text-xs">{{ $message }}</span> 
-                    @enderror
-                    
-                    <div wire:loading wire:target="image" class="text-sm text-blue-500">
-                        Subiendo imagen...
-                    </div>
-                    
-                    @if($content['image'])
-                        <div class="border rounded-lg p-2 bg-gray-50 dark:bg-zinc-900">
-                            <p class="text-xs text-gray-500 mb-1">Imagen actual:</p>
-                            <img src="{{ $content['image'] }}" alt="Vista previa" class="h-16 w-auto object-contain">
-                        </div>
-                    @endif
-                    
-                    <!-- Texto Alternativo (Accesibilidad) -->
-                    <div class="mt-4">
-                        <div class="flex items-center gap-2">
-                            <flux:field class="flex-1">
-                                <flux:label>Texto alternativo (accesibilidad)</flux:label>
-                                <flux:textarea wire:model.live="alt" rows="3" placeholder="Describe la imagen para usuarios con discapacidades visuales y lectores de pantalla..." />
-                                <div class="flex justify-between items-center mt-1">
-                                    <flux:text class="text-xs text-gray-500 dark:text-gray-400">
-                                        Describe el contenido de la imagen para accesibilidad
-                                    </flux:text>
-                                    <span class="text-xs {{ strlen($alt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
-                                        {{ strlen($alt ?? '') }}/500 caracteres
-                                    </span>
-                                </div>
-                            </flux:field>
-                            <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla." />
-                        </div>
-                    </div>
-                </div>
-            @else
-                <!-- Iconos Zajuna -->
-                <div class="space-y-4">
-                    <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" class="w-full">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            <!-- Sección de Imagen -->
+            <div class="space-y-4" x-show="!$wire.useZajunaIcon">
+                <div class="flex space-x-2">
+                    <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
                         </svg>
-                        {{ $selectedZajunaIcon ? 'Cambiar icono' : 'Seleccionar icono Zajuna' }}
+                        Seleccionar del gestor
                     </flux:button>
                     
-                    @if($selectedZajunaIcon)
-                        <div class="border rounded-lg p-4 bg-gray-50 dark:bg-zinc-900 text-center">
-                            <p class="text-xs text-gray-500 mb-2">Icono seleccionado:</p>
-                            <i class="{{ $selectedZajunaIcon }} text-3xl text-blue-600 dark:text-blue-400 mb-2" 
-                               style="font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal;"></i>
-                            <p class="text-xs text-gray-600">{{ str_replace(['zicon-', '-'], ['', ' '], $selectedZajunaIcon) }}</p>
-                        </div>
-                    @endif
+                    <div class="text-center">ó</div>
+                    
+                    <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
                 </div>
-            @endif
+                @error('image') 
+                    <span class="text-red-500 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 5MB)' }}</span> 
+                @enderror
+                
+                <div wire:loading wire:target="image" class="text-sm text-blue-500">
+                    Subiendo imagen...
+                </div>
+                
+                @if($content['image'])
+                    <div class="border rounded-lg p-2 bg-gray-50 dark:bg-zinc-900">
+                        <p class="text-xs text-gray-500 mb-1">Imagen actual:</p>
+                        <img src="{{ $content['image'] }}" alt="Vista previa" class="h-16 w-auto object-contain">
+                    </div>
+                @endif
+                
+                <!-- Texto Alternativo (Accesibilidad) -->
+                <div class="mt-4">
+                    <div class="flex items-center gap-2">
+                        <flux:field class="flex-1">
+                            <flux:label>Texto alternativo (accesibilidad)</flux:label>
+                            <flux:textarea wire:model.live="alt" rows="3" placeholder="Describe la imagen para usuarios con discapacidades visuales y lectores de pantalla..." />
+                            <div class="flex justify-between items-center mt-1">
+                                <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                    Describe el contenido de la imagen para accesibilidad
+                                </flux:text>
+                                <span class="text-xs {{ strlen($alt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                    {{ strlen($alt ?? '') }}/500 caracteres
+                                </span>
+                            </div>
+                        </flux:field>
+                        <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla." />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Iconos Zajuna -->
+            <div class="space-y-4" x-show="$wire.useZajunaIcon">
+                <flux:button wire:click="$toggle('showZajunaIcons')" variant="ghost" class="w-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                    </svg>
+                    {{ $selectedZajunaIcon ? 'Cambiar icono' : 'Seleccionar icono Zajuna' }}
+                </flux:button>
+                
+                @if($selectedZajunaIcon)
+                    <div class="border rounded-lg p-4 bg-gray-50 dark:bg-zinc-900 text-center">
+                        <p class="text-xs text-gray-500 mb-2">Icono seleccionado:</p>
+                        <div class="w-16 h-16 mx-auto rounded-lg flex items-center justify-center mb-2" style="background-color: {{ $iconBackgroundColor }}">
+                            <i class="{{ $selectedZajunaIcon }} text-2xl text-white" 
+                               style="font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal;"></i>
+                        </div>
+                        <p class="text-xs text-gray-600">{{ str_replace(['zicon-', '-'], ['', ' '], $selectedZajunaIcon) }}</p>
+                    </div>
+                @endif
+                
+                <!-- Color de fondo del icono -->
+                <div class="space-y-4">
+                    <flux:field>
+                        <div class="flex items-center gap-2">
+                            <flux:label>Color de fondo del icono</flux:label>
+                            <x-help.tooltip content="Selecciona el color de fondo para el icono Zajuna" />
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <input type="color" wire:model.live="iconBackgroundColor" class="w-full h-10 rounded border">
+                            <flux:input wire:model.live="iconBackgroundColor" placeholder="#3B82F6" class="w-24" />
+                        </div>
+                    </flux:field>
+                </div>
+            </div>
 
             <!-- Color del texto -->
             <div class="space-y-4">
@@ -451,8 +462,8 @@
                 <div class="flex items-center space-x-3">
                     <div class="flex-shrink-0">
                         @if($useZajunaIcon && $selectedZajunaIcon)
-                            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-                                <i class="{{ $selectedZajunaIcon }} text-xl text-blue-600 dark:text-blue-400" 
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center" style="background-color: {{ $iconBackgroundColor }}">
+                                <i class="{{ $selectedZajunaIcon }} text-xl text-white" 
                                    style="font-family: 'zajunaicons' !important; font-style: normal; font-weight: normal;"></i>
                             </div>
                         @elseif($image)

@@ -23,7 +23,7 @@
                         </div>
                         <!-- Texto del botón -->
                         <div class="px-4 py-1.5 text-sm font-medium rounded-lg"
-                             style="background-color: #04324d; color: white;">
+                             style="background-color: #04324d; color: white; position: absolute;left: 46px; z-index: -10;">
                             {{ $buttonText }}
                         </div>
                     </div>

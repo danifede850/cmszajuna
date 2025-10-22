@@ -9,7 +9,7 @@
                     <!-- Círculo con número -->
                     <div class="flex-shrink-0">
                         <div class="w-12 h-12 rounded-full font-bold text-lg shadow-lg flex items-center justify-center border-4"
-                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left:-21px; top:29px;">
+                             style="background-color: {{ $item['bgColor'] ?? '#22c55e' }}; color: {{ $item['textColor'] ?? '#ffffff' }}; z-index: 10; position: absolute; left:-21px; top:20px;">
                             @if(!empty($item['number']))
                                 {{ $item['number'] }}
                             @elseif(!empty($item['selectedZajunaIcon']))

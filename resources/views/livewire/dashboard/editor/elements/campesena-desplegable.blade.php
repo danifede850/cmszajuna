@@ -13,7 +13,7 @@
             
             @if(count($desplegables) > 0)
                 @foreach($desplegables as $desplegableIndex => $desplegable)
-                    <div class="relative overflow-hidden p-[10px]" x-data="{ open: false }">
+                    <div class="relative overflow-hidden p-[10px] pt-[29px]" x-data="{ open: false }">
                         <!-- Contenedor principal del botón -->
                         <div @click="open = !open" class="relative flex items-center cursor-pointer">
                             <!-- Elemento azul con estilos específicos -->

@@ -1,7 +1,14 @@
 <div class="col-span-{{ $this->getValidColspan() }}">
 <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'identification'">
     <!-- Vista previa del Card -->
-    <div class="bg-white dark:bg-zinc-800 rounded-xl shadow-lg overflow-hidden border border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600">
+    <div class="rounded-xl shadow-lg overflow-hidden border border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600"
+         style="background-color: {{ $content['backgroundColor'] ?? '#ffffff' }}; 
+                padding: {{ ($content['padding'] ?? 'medium') === 'custom' ? ($content['customPadding'] ?? '16px') : match($content['padding'] ?? 'medium') {
+                    'small' => '8px',
+                    'medium' => '16px', 
+                    'large' => '24px',
+                    default => '16px'
+                } }};">
         @if($content['image'])
             <div class="w-full overflow-hidden">
                 @php
@@ -52,7 +59,7 @@
             </div>
         @endif
         
-        <div class="p-4">
+        <div style="background-color: {{ $content['textBackgroundColor'] ?? '#ffffff' }}; padding: 8px; border-radius: 0px 0px 8px 8px;">
             @if($content['description'])
                 @php
                     $textSizeClass = match($content['textSize'] ?? 'base') {
@@ -383,6 +390,93 @@
                             </div>
                         </div>
                     @endif
+                </div>
+            </div>
+
+            <!-- Configuración de diseño -->
+            <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                <flux:heading size="sm">Diseño del card</flux:heading>
+                
+                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
+                    <!-- Color de fondo -->
+                    <div class="col-span-12">
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Color de fondo</flux:label>
+                                <div class="flex items-center space-x-3">
+                                    <flux:input type="color" wire:model="backgroundColor" class="w-16 h-10" />
+                                    <flux:input wire:model="backgroundColor" placeholder="#ffffff" class="flex-grow" />
+                                </div>
+                                <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">Selecciona un color o introduce un código hexadecimal</flux:text>
+                            </flux:field>
+                            <x-help.tooltip content="Color de fondo del card. Puedes usar colores hexadecimales, nombres de colores o valores RGB." />
+                        </div>
+                    </div>
+                    
+                    <!-- Padding -->
+                    <div class="col-span-6">
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Padding</flux:label>
+                                <flux:select wire:model="padding">
+                                    <option value="small">Pequeño (8px)</option>
+                                    <option value="medium">Mediano (16px)</option>
+                                    <option value="large">Grande (24px)</option>
+                                    <option value="custom">Personalizado</option>
+                                </flux:select>
+                            </flux:field>
+                            <x-help.tooltip content="Espaciado interno del card. El padding personalizado te permite definir un valor específico." />
+                        </div>
+                    </div>
+                    
+                    <!-- Padding personalizado -->
+                    @if($padding === 'custom')
+                        <div class="col-span-6">
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Padding personalizado</flux:label>
+                                    <flux:input wire:model="customPadding" placeholder="16px" />
+                                    <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">Ejemplo: 16px, 1rem, 20px 10px</flux:text>
+                                </flux:field>
+                                <x-help.tooltip content="Define el padding personalizado. Puedes usar px, rem, em o valores con múltiples lados como '20px 10px'." />
+                            </div>
+                        </div>
+                    @endif
+                </div>
+                
+                <!-- Fondo del área de descripción -->
+                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
+                    <div class="col-span-12">
+                        <div class="flex items-center gap-2">
+                            <flux:field class="flex-1">
+                                <flux:label>Color de fondo del área de descripción</flux:label>
+                                <div class="flex items-center space-x-3">
+                                    <flux:input type="color" wire:model="textBackgroundColor" class="w-16 h-10" />
+                                    <flux:input wire:model="textBackgroundColor" placeholder="#ffffff" class="flex-grow" />
+                                </div>
+                                <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">Color de fondo para el área donde aparece la descripción</flux:text>
+                            </flux:field>
+                            <x-help.tooltip content="Color de fondo que se aplicará al área de descripción del card." />
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vista previa del diseño -->
+                <div class="mt-4 p-4 bg-white dark:bg-zinc-900 border rounded-lg">
+                    <flux:text class="text-xs text-gray-500 dark:text-gray-400 mb-2">Vista previa del diseño:</flux:text>
+                    <div class="min-h-[60px] flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600"
+                         style="background-color: {{ $backgroundColor }}; 
+                                padding: {{ $padding === 'custom' ? $customPadding : match($padding) {
+                                    'small' => '8px',
+                                    'medium' => '16px', 
+                                    'large' => '24px',
+                                    default => '16px'
+                                } }};">
+                        <div class="text-center">
+                            <div class="w-8 h-8 bg-gray-400 dark:bg-gray-600 rounded mb-2 mx-auto"></div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400">Vista previa del card</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
