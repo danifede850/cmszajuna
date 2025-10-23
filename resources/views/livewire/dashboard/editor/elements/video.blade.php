@@ -212,7 +212,7 @@
                                 </video>
                                 <div class="flex-1 min-w-0">
                                     <p class="text-xs text-green-700 dark:text-green-300 font-semibold mb-1 whitespace-normal break-all">
-                                        ✅ Video seleccionado:
+                                        ✅ Video preparado para añadir:
                                     </p>
                                     <div class="max-w-xs overflow-x-auto">
                                         <p class="text-sm text-green-700 dark:text-green-300 whitespace-normal break-all">
@@ -232,7 +232,7 @@
                                     <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
-                                    Ahora completa el título y haz clic en "{{ $editingVideoIndex !== null ? 'Actualizar video' : 'Añadir video' }}" para agregarlo al componente.
+                                    El video está listo. Completa el título y haz clic en "{{ $editingVideoIndex !== null ? 'Actualizar video' : 'Añadir video' }}" para agregarlo al componente.
                                 </p>
                             </div>
                         </div>

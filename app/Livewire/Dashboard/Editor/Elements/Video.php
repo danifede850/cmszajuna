@@ -274,16 +274,19 @@ class Video extends Component
             $this->newVideoUrl = $url; // También actualizar el campo de URL
             $this->showFileManager = false;
 
-            // Añadir el video inmediatamente
-            $this->addVideoFromManager($url);
+            // NO añadir el video automáticamente, solo prepararlo para ser añadido
+            // El video se añadirá cuando el usuario haga clic en "Añadir video"
 
-            session()->flash('video-success', 'Video seleccionado y añadido correctamente');
+            session()->flash('video-success', 'Video seleccionado correctamente. Completa el título y haz clic en "Añadir video".');
 
         } catch (\Exception $e) {
             $this->addError('videoFile', $e->getMessage());
         }
     }
 
+    // MÉTODO COMENTADO: Ya no se usa para evitar duplicación de videos
+    // El video se añade ahora solo cuando el usuario hace clic en "Añadir video"
+    /*
     public function addVideoFromManager($url)
     {
         try {
@@ -317,6 +320,7 @@ class Video extends Component
             $this->addError('selectedVideoFromManager', 'Error al añadir el video: ' . $e->getMessage());
         }
     }
+    */
 
     public function updatedShowFileManager()
     {
