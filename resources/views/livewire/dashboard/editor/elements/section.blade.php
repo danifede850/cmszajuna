@@ -22,7 +22,7 @@
         <div class="space-y-6" x-data="{
             columns: {{ $content['columns'] }},
             colspan: {{ $content['colspan'] }},
-            showSectionBg: {{ $content['showSectionBg'] ?? 'false' ? 'true' : 'false' }},
+            showSectionBg: false,
             sectionBgColor: '{{ $content['sectionBgColor'] ?? '#f8f9fa' }}',
             sectionPadding: '{{ $content['sectionPadding'] ?? '20px' }}',
             minSize: true,
