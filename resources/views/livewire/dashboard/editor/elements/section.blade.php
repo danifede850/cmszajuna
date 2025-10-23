@@ -1,4 +1,8 @@
-<section>
+@php
+    $colspan = $content['colspan'] ?? 1;
+    $colspanClass = $colspan > 1 ? 'col-span-' . $colspan : '';
+@endphp
+<section class="{{ $colspanClass }}">
     <x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'square-3-stack-3d'">
         @if (count($content['data']) > 0)
             @foreach ($content['data'] as $child)
