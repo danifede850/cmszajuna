@@ -283,7 +283,7 @@
     <flux:modal.trigger name="add-content-{{ $contentId }}">
         <flux:button icon="plus" :size="$size" :variant="$variant">{{ !$size ? "Añadir contenido" : "" }}</flux:button>
     </flux:modal.trigger>
-    <flux:modal name="add-content-{{ $contentId }}" class="md:w-3/4 lg:w-2/3">
+    <flux:modal name="add-content-{{ $contentId }}" class="md:w-3/4 lg:w-2/3 max-w-7xl">
         <div class="space-y-6" 
              x-data="{ 
             showHelpModal: false, 
@@ -596,7 +596,7 @@
             
             <!-- Modal de Ayuda -->
             <div x-show="showHelpModal" x-transition.opacity class="fixed inset-0 z-[9999] flex items-center justify-center bg-black bg-opacity-50 p-4" @click.self="showHelpModal = false" style="align-items: center !important; justify-content: center !important;">
-                <div class="bg-white dark:bg-zinc-800 rounded-lg shadow-xl max-w-md w-full mx-auto my-auto" @click.stop style="margin: auto !important;">
+                <div class="bg-white dark:bg-zinc-800 rounded-lg shadow-xl max-w-7xl w-full mx-auto my-auto" @click.stop style="margin: auto !important;">
                     <!-- Header del modal -->
                     <div class="flex items-center justify-between p-4 border-b border-zinc-200 dark:border-zinc-700">
                         <h3 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100" x-text="currentHelp.title"></h3>
