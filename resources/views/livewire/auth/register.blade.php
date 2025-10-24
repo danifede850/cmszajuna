@@ -96,7 +96,9 @@ new #[Layout('components.layouts.auth')] class extends Component {
         Auth::login($user);
         
         // Regenerar la sesión para asegurar que los permisos se carguen
-        request()->session()->regenerate();
+        if (request()->hasSession()) {
+            request()->session()->regenerate();
+        }
 
         // Redirigir al dashboard principal que maneja la lógica de permisos
         $this->redirect(route('dashboard', absolute: false), navigate: true);

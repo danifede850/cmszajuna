@@ -13,7 +13,13 @@ class ProfileUpdateTest extends TestCase
 
     public function test_profile_page_is_displayed(): void
     {
-        $this->actingAs($user = User::factory()->create());
+        $user = User::factory()->create();
+        
+        // Asignar rol de admin para que pueda acceder a la configuración
+        $user->assignRole('admin');
+        $user->refresh();
+        
+        $this->actingAs($user);
 
         $this->get('/settings/profile')->assertOk();
     }
@@ -21,12 +27,17 @@ class ProfileUpdateTest extends TestCase
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();
+        
+        // Asignar rol de admin para que pueda acceder a la configuración
+        $user->assignRole('admin');
+        $user->refresh();
 
         $this->actingAs($user);
 
         $response = Volt::test('settings.profile')
             ->set('name', 'Test User')
             ->set('email', 'test@example.com')
+            ->set('current_password', 'password')
             ->call('updateProfileInformation');
 
         $response->assertHasNoErrors();
@@ -41,6 +52,10 @@ class ProfileUpdateTest extends TestCase
     public function test_email_verification_status_is_unchanged_when_email_address_is_unchanged(): void
     {
         $user = User::factory()->create();
+        
+        // Asignar rol de admin para que pueda acceder a la configuración
+        $user->assignRole('admin');
+        $user->refresh();
 
         $this->actingAs($user);
 
@@ -57,6 +72,10 @@ class ProfileUpdateTest extends TestCase
     public function test_user_can_delete_their_account(): void
     {
         $user = User::factory()->create();
+        
+        // Asignar rol de admin para que pueda acceder a la configuración
+        $user->assignRole('admin');
+        $user->refresh();
 
         $this->actingAs($user);
 
@@ -75,6 +94,10 @@ class ProfileUpdateTest extends TestCase
     public function test_correct_password_must_be_provided_to_delete_account(): void
     {
         $user = User::factory()->create();
+        
+        // Asignar rol de admin para que pueda acceder a la configuración
+        $user->assignRole('admin');
+        $user->refresh();
 
         $this->actingAs($user);
 

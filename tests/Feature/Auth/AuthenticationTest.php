@@ -23,13 +23,14 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $response = LivewireVolt::test('auth.login')
-            ->set('email', $user->email)
+            ->set('document_type', $user->document_type)
+            ->set('document_number', $user->document_number)
             ->set('password', 'password')
             ->call('login');
 
         $response
             ->assertHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('dashboard.editor', absolute: false));
 
         $this->assertAuthenticated();
     }
