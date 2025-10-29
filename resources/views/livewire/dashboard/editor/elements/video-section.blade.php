@@ -594,15 +594,60 @@
             <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
                 <flux:heading size="sm">Video</flux:heading>
                 
-                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
-                    <div class="col-span-8">
-                        <flux:input wire:model.live="videoUrl" label="URL del video" placeholder="https://www.youtube.com/watch?v=... o archivo local..." />
-                        @error('videoUrl') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
-                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            Soporta URLs de YouTube, Vimeo o archivos de video locales (.mp4, .webm, .ogg).
-                        </flux:text>
-                    </div>
+                <div class="mt-4">
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Selecciona un video:</p>
                     
+                    <div class="space-y-3">
+                        <!-- Botón para abrir gestor de archivos de video -->
+                        <flux:button wire:click="$toggle('showVideoFileManager')" variant="primary" class="w-full justify-center">
+                            📁 Seleccionar del gestor de archivos
+                        </flux:button>
+                        
+                        <!-- Separador con "o" -->
+                        <div class="relative">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-zinc-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400">o</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Campo para subir archivo de video -->
+                        <flux:field>
+                            <flux:label>Subir archivo de video</flux:label>
+                            <flux:input wire:model="videoFile" type="file" accept="video/*" class="w-full" />
+                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                Formatos soportados: MP4, WebM, OGG, AVI, MOV, MKV, FLV, WMV (máx. 100MB)
+                            </flux:text>
+                            @error('videoFile')
+                                <flux:text class="text-xs text-red-500 mt-1">{{ $message }}</flux:text>
+                            @enderror
+                        </flux:field>
+                        
+                        <!-- Separador con "o" -->
+                        <div class="relative">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-zinc-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400">o</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Campo para URL de YouTube o Vimeo -->
+                        <flux:field>
+                            <flux:label>URL de YouTube o Vimeo</flux:label>
+                            <flux:input wire:model.live="videoUrl" placeholder="https://www.youtube.com/watch?v=... o https://vimeo.com/..." />
+                            <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                Solo URLs de YouTube o Vimeo
+                            </flux:text>
+                            @error('videoUrl') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                        </flux:field>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-4 mt-4 p-4">
                     <div class="col-span-4">
                         <div class="flex items-center gap-2">
                             <flux:field class="flex-1">
@@ -634,30 +679,6 @@
                             <x-help.tooltip content="Texto alternativo para accesibilidad. Describe el contenido del video para usuarios con discapacidades visuales y lectores de pantalla." />
                         </div>
                     </div>
-                </div>
-
-                <!-- Campo para subir archivo de video -->
-                <div class="mt-4">
-                    <div class="flex items-center gap-2">
-                        <flux:field class="flex-1">
-                            <flux:label>Subir archivo de video</flux:label>
-                            <flux:input wire:model="videoFile" type="file" accept="video/*" class="w-full" />
-                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            Formatos soportados: MP4, WebM, OGG, AVI, MOV, MKV, FLV, WMV (máx. 100MB)
-                        </flux:text>
-                            @error('videoFile')
-                                <flux:text class="text-xs text-red-500 mt-1">{{ $message }}</flux:text>
-                            @enderror
-                        </flux:field>
-                        <x-help.tooltip content="{{ config('help.video_section.video_file') }}" />
-                    </div>
-                </div>
-
-                <!-- Botón para abrir gestor de archivos de video -->
-                <div class="mt-4">
-                    <flux:button wire:click="$toggle('showVideoFileManager')" variant="ghost" class="w-full">
-                        📁 Seleccionar del gestor
-                    </flux:button>
                 </div>
 
                 <!-- Configuración de autoplay -->

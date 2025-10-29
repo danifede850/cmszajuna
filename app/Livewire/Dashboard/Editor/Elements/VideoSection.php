@@ -354,14 +354,14 @@ class VideoSection extends Component
         // Validar campos obligatorios
         $this->validate([
             'buttonText' => 'required|string|max:255',
-            'videoUrl' => 'required|string|url',
+            'videoUrl' => 'required|string',
             'videoTitle' => 'required|string|max:255',
             'colspan' => 'required|integer|min:1|max:12',
         ], [
             'buttonText.required' => 'El texto del botón es obligatorio.',
             'buttonText.max' => 'El texto del botón no puede exceder los 255 caracteres.',
             'videoUrl.required' => 'La URL del video es obligatoria.',
-            'videoUrl.url' => 'La URL del video debe ser una URL válida.',
+            'videoUrl.string' => 'La URL del video debe ser una cadena de texto válida.',
             'videoTitle.required' => 'El título del video es obligatorio.',
             'videoTitle.max' => 'El título del video no puede exceder los 255 caracteres.',
             'colspan.required' => 'El ancho de columna es obligatorio.',
@@ -369,6 +369,12 @@ class VideoSection extends Component
             'colspan.min' => 'El ancho mínimo es 1 columna.',
             'colspan.max' => 'El ancho máximo es 12 columnas.',
         ]);
+        
+        // Validar que videoUrl sea una URL válida o una ruta de archivo local
+        if (!filter_var($this->videoUrl, FILTER_VALIDATE_URL) && !str_starts_with($this->videoUrl, '/storage/')) {
+            $this->addError('videoUrl', 'La URL del video debe ser una URL válida (YouTube/Vimeo) o usar el gestor de archivos para seleccionar un video local.');
+            return;
+        }
 
         $this->dispatch('edit-element', id: $this->content['id'], object: [
             'buttonText' => $this->buttonText,

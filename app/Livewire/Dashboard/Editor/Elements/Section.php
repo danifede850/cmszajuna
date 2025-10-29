@@ -11,6 +11,7 @@ class Section extends Component
     public $sectionBgColor;
     public $sectionBorderRadius;
     public $sectionPadding;
+    public $colspan;
 
     public $parentId;
     public $pageId;
@@ -19,6 +20,7 @@ class Section extends Component
     {
         $this->content['columns'] = $this->content['columns'] ?? 1;
         $this->content['colspan'] = $this->content['colspan'] ?? 1;
+        $this->colspan = $this->content['colspan'];
         $this->showSectionBg = $this->content['showSectionBg'] ?? false;
         $this->sectionBgColor = $this->content['sectionBgColor'] ?? '#f8f9fa';
         $this->sectionBorderRadius = $this->content['sectionBorderRadius'] ?? '12px';
@@ -57,6 +59,66 @@ class Section extends Component
         $this->content['sectionBgColor'] = $this->sectionBgColor;
         $this->content['sectionBorderRadius'] = $this->sectionBorderRadius;
         $this->content['sectionPadding'] = $this->sectionPadding;
+    }
+    
+    public function updateColspan()
+    {
+        // Validar que el colspan no exceda las columnas de la sección padre
+        $maxColspan = $this->getMaxColspanFromParent();
+        
+        if ($this->colspan < 1) $this->colspan = 1;
+        if ($this->colspan > $maxColspan) {
+            $this->colspan = $maxColspan;
+            session()->flash('colspan-warning', "El ancho se ha limitado a {$maxColspan} columnas para evitar desbordamiento en la sección padre.");
+        }
+        
+        $this->content['colspan'] = $this->colspan;
+    }
+    
+    public function getMaxColspanFromParent()
+    {
+        // Si no hay parentId, retornar 12 (el máximo)
+        if (!$this->parentId) {
+            return 12;
+        }
+        
+        // Obtener la página actual
+        try {
+            $page = \App\Models\Page::find($this->pageId);
+            if (!$page) {
+                return 12;
+            }
+            
+            $content = $page->content;
+            $parentSection = $this->findParentSection($content, $this->parentId);
+            
+            if ($parentSection && isset($parentSection['columns'])) {
+                return (int) $parentSection['columns'];
+            }
+        } catch (\Exception $e) {
+            \Log::warning('Error al obtener columnas del padre: ' . $e->getMessage());
+        }
+        
+        return 12;
+    }
+    
+    private function findParentSection($content, $parentId)
+    {
+        foreach ($content as $item) {
+            if ($item['id'] == $parentId && $item['type'] === 'section') {
+                return $item;
+            }
+            
+            // Buscar recursivamente en elementos anidados
+            if (isset($item['data']) && is_array($item['data'])) {
+                $found = $this->findParentSection($item['data'], $parentId);
+                if ($found) {
+                    return $found;
+                }
+            }
+        }
+        
+        return null;
     }
 
     public function render()

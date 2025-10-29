@@ -26,6 +26,40 @@
             sectionBgColor: '{{ $content['sectionBgColor'] ?? '#f8f9fa' }}',
             sectionPadding: '{{ $content['sectionPadding'] ?? '20px' }}',
             minSize: true,
+            parentColumns: 12,
+            init() {
+                this.getParentColumns();
+            },
+            getParentColumns() {
+                try {
+                    const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
+                    const parentSection = this.findParentSection(editorPage, {{ $parentId ?? 'null' }});
+                    if (parentSection && parentSection.columns) {
+                        this.parentColumns = parentSection.columns;
+                    }
+                } catch (e) {
+                    console.error('Error al obtener columnas del padre:', e);
+                }
+            },
+            findParentSection(content, parentId) {
+                if (!parentId) return null;
+                for (let item of content) {
+                    if (item.id === parentId && item.type === 'section') {
+                        return item;
+                    }
+                    if (item.data && item.data.length > 0) {
+                        const found = this.findParentSection(item.data, parentId);
+                        if (found) return found;
+                    }
+                }
+                return null;
+            },
+            validateColspan() {
+                if (this.colspan > this.parentColumns) {
+                    this.colspan = this.parentColumns;
+                    alert(`El ancho se ha limitado a ${this.parentColumns} columnas para evitar desbordamiento en la sección padre.`);
+                }
+            }
         }">
             <div>
                 <flux:heading size="lg">Editar sección</flux:heading>
@@ -42,9 +76,37 @@
                 
                 <flux:field>
                     <flux:label>Ancho de la sección (colspan)</flux:label>
-                    <flux:input placeholder="1-12" x-model="colspan" type="number" max="12" min="1" />
-                    <flux:text class="text-xs text-gray-500">Determina cuánto espacio ocupa esta sección en su contenedor padre</flux:text>
+                    <div class="flex items-center gap-2">
+                        <flux:input 
+                            placeholder="1-12" 
+                            x-model.number="colspan" 
+                            type="number" 
+                            x-bind:max="parentColumns" 
+                            min="1"
+                            @change="validateColspan()"
+                            class="flex-1" />
+                    </div>
+                    <flux:text class="text-xs text-gray-500">
+                        Determina cuánto espacio ocupa esta sección en su contenedor padre. 
+                        <span x-show="parentColumns < 12">
+                            Máximo: <span x-text="parentColumns"></span> columnas (según la sección padre).
+                        </span>
+                        <span x-show="parentColumns >= 12">
+                            Máximo: 12 columnas.
+                        </span>
+                    </flux:text>
                     @error('content.colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                    
+                    @if(session('colspan-warning'))
+                        <div class="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
+                            <div class="flex items-start">
+                                <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                                <p class="text-amber-800 dark:text-amber-200 text-xs">{{ session('colspan-warning') }}</p>
+                            </div>
+                        </div>
+                    @endif
                 </flux:field>
                 
                 <!-- Configuración de estilo -->
