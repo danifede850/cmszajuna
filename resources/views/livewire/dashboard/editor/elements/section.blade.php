@@ -66,7 +66,7 @@
                 <flux:text class="mt-2">Haz cambios a la sección. Las secciones tienen un tamaño mínimo para facilitar la edición.</flux:text>
             </div>
             
-            <div class="space-y-4">
+            <div class="space-y-4 p-2">
                 <flux:field>
                     <flux:label>Número de columnas</flux:label>
                     <flux:input placeholder="1-12" x-model="columns" type="number" max="12" min="1" />
