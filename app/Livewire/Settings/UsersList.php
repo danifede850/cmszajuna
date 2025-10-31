@@ -5,6 +5,7 @@ namespace App\Livewire\Settings;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\User;
+use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
 
 class UsersList extends Component
@@ -36,6 +37,7 @@ class UsersList extends Component
         'selectedRole.required' => 'Debes seleccionar un rol para el usuario.',
         'document_number.regex' => 'El número de documento debe contener solo números.',
         'document_number.min' => 'El número de documento debe tener al menos 6 dígitos.',
+        'document_number.unique' => 'Ya existe un usuario con ese tipo y número de documento.',
     ];
 
     public function mount()
@@ -60,14 +62,25 @@ class UsersList extends Component
 
     public function createUser()
     {
-        $this->validate();
-        $user = User::create([
-            'name' => $this->name,
-            'email' => $this->email,
-            'password' => bcrypt($this->password ?: 'password'),
-            'document_type' => $this->document_type ?: null,
-            'document_number' => $this->document_number ?: null,
-        ]);
+        $this->validate(array_merge($this->rules, [
+            'document_number' => [
+                'nullable', 'string', 'max:20', 'regex:/^[0-9]+$/', 'min:6',
+                Rule::unique('users', 'document_number')->where(fn ($q) => $q->where('document_type', $this->document_type)),
+            ],
+        ]));
+        try {
+            $user = User::create([
+                'name' => $this->name,
+                'email' => $this->email,
+                'password' => bcrypt($this->password ?: 'password'),
+                'document_type' => $this->document_type ?: null,
+                'document_number' => $this->document_number ?: null,
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Manejar violación de índice único (document_type + document_number)
+            $this->addError('document_number', 'Ya existe un usuario con ese tipo y número de documento.');
+            return;
+        }
         
         if ($this->selectedRole) {
             $user->assignRole($this->selectedRole);
@@ -102,7 +115,12 @@ class UsersList extends Component
             'password' => 'nullable|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
             'selectedRole' => 'required|exists:roles,name',
             'document_type' => 'nullable|string|in:CC,TI,CE,PEP,PPT',
-            'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/|min:6',
+            'document_number' => [
+                'nullable', 'string', 'max:20', 'regex:/^[0-9]+$/', 'min:6',
+                Rule::unique('users', 'document_number')
+                    ->ignore($this->user_id)
+                    ->where(fn ($q) => $q->where('document_type', $this->document_type)),
+            ],
         ]);
         $user = User::findOrFail($this->user_id);
         $data = [
@@ -114,7 +132,12 @@ class UsersList extends Component
         if ($this->password) {
             $data['password'] = bcrypt($this->password);
         }
-        $user->update($data);
+        try {
+            $user->update($data);
+        } catch (\Illuminate\Database\QueryException $e) {
+            $this->addError('document_number', 'Ya existe un usuario con ese tipo y número de documento.');
+            return;
+        }
         
         // Actualizar rol
         $user->syncRoles([$this->selectedRole]);

@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
@@ -61,9 +62,15 @@ new #[Layout('components.layouts.auth')] class extends Component {
             'password' => ['required', 'string', 'confirmed', 'min:8', 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/'],
             'role' => ['required', 'string', 'in:user,admin,editor'],
             'documentType' => ['required', 'string', 'in:CC,TI,CE,PEP,PPT'],
-            'document' => ['required', 'string', 'max:20', 'unique:users,document_number'],
+            'document' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('users', 'document_number')->where(fn ($q) => $q->where('document_type', $this->documentType)),
+            ],
         ], [
             'password.regex' => 'La contraseña debe contener al menos una mayúscula, una minúscula y un número.',
+            'document.unique' => 'Ya existe un usuario con ese tipo y número de documento.',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
