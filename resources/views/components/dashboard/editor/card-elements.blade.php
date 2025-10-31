@@ -166,7 +166,17 @@
                     <flux:icon :name="$icon" class="w-4 h-4" />
                 </div>
                 <flux:heading size="sm" class="text-zinc-800 dark:text-zinc-200 font-semibold capitalize">
-                    {{ $content['type'] }}
+                    @php
+                        $displayType = $content['type'] ?? '';
+                        if ($displayType === 'campesena-radial') {
+                            $displayType = 'CampeSENA Radial';
+                        } elseif ($displayType === 'playlist-videos') {
+                            $displayType = 'Lista Videos';
+                        } else {
+                            $displayType = str_replace('-', ' ', $displayType);
+                        }
+                    @endphp
+                    {{ $displayType }}
                     @if (isset($content['columns']))
                         <span class="text-xs text-zinc-500 dark:text-zinc-400 ml-2">{{ $content['columns'] }} columna(s)</span>
                     @endif

@@ -558,7 +558,10 @@
                                 
                                 <div class="h-16 bg-zinc-50 dark:bg-zinc-800 rounded flex items-center justify-center mb-3 mt-2 group-hover:bg-slate-100 dark:group-hover:bg-zinc-700 transition-colors">
                                     <div class="w-3/4 h-10 bg-white dark:bg-zinc-700 rounded border border-zinc-200 dark:border-zinc-600 shadow-sm flex items-center justify-center">
-                                        <span class="text-zinc-500 dark:text-zinc-400 text-xs font-medium capitalize" x-text="element.type"></span>
+                                        <span class="text-zinc-500 dark:text-zinc-400 text-xs font-medium capitalize" x-text="
+                                            element.type === 'campesena-radial' ? 'CampeSENA Radial' :
+                                            (element.type === 'playlist-videos' ? 'Lista Videos' : element.type.replace('-', ' '))
+                                        "></span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-center gap-2">
@@ -567,7 +570,10 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                                         </svg>
                                     </div>
-                                    <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300 capitalize" x-text="element.type === 'campesena-radial' ? 'CampeSENA Radial' : element.type.replace('-', ' ')"></p>
+                                    <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300 capitalize" x-text="
+                                        element.type === 'campesena-radial' ? 'CampeSENA Radial' :
+                                        (element.type === 'playlist-videos' ? 'Lista Videos' : element.type.replace('-', ' '))
+                                    "></p>
                                 </div>
                             </button>
                             <div class="absolute top-2 right-2 z-10">
