@@ -7,35 +7,35 @@
 
     </div>
     <div class="container mx-auto flex gap-4 items-center px-8 py-[40px] md:flex-row flex-col   ">
-        <div>
+        <div class="pr-0 md:pr-[10%]">
              <a href="#" class="col-span-1">
                  <img src="https://zajuna.sena.edu.co/img/logos/ministerio-logo-color.svg" alt="Ministerio del Trabajo"
-                     class="w-full max-w-xs mx-auto">
+                     class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
              </a>
          </div>
-        <div class=" grid grid-cols-2 gap-4 md:flex">
+        <div class="grid grid-cols-2 gap-[34px] md:flex">
             <!-- Organizaciones Solidarias -->
             <a href="#" class="flex justify-center">
                 <img src="https://zajuna.sena.edu.co/img/logos/iOss-logo-color.svg" alt="Organizaciones Solidarias"
-                    class="w-full max-w-[200px]">
+                    class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
             </a>
     
             <!-- Servicio de Empleo -->
             <a href="#" class="flex justify-center">
                 <img src="https://zajuna.sena.edu.co/img/logos/iEmpleo-logo-color.svg" alt="Servicio de Empleo"
-                    class="w-full max-w-[200px]">
+                    class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
             </a>
     
             <!-- SuperSubsidio -->
             <a href="#" class="flex justify-center">
                 <img src="https://zajuna.sena.edu.co/img/logos/iSuperSubsidio-logo-color.svg" alt="SuperSubsidio"
-                    class="w-full max-w-[200px]">
+                    class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
             </a>
     
             <!-- Colpensiones -->
             <a href="#" class="flex justify-center">
                 <img src="https://zajuna.sena.edu.co/img/logos/iColpensiones-logo-color.svg" alt="Colpensiones"
-                    class="w-full max-w-[200px]">
+                    class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
             </a>
     
         </div>
