@@ -19,10 +19,12 @@
     <div class="bg-[#04324d] px-4" x-data="{ isOpen: false }">
         <div class="container mx-auto py-4 flex flex-col lg:flex-row lg:justify-end items-center">
             <ul class="hidden lg:flex items-center gap-2 text-white">
+                
+                
                 @foreach ($menu as $index => $item)
                 <li>
                     <a class="flex items-center gap-2 hover:text-[#39a900]" 
-                       href="{{ $item->url }}" 
+                       href="{{ str_starts_with($item->url, 'http') ? $item->url : './' . ltrim($item->url, '/') }}"
                        target="{{ $item->target }}"
                     >
                         {{ $item->name }}
@@ -37,11 +39,6 @@
                              style="transform-box: fill-box; transform-origin: top"
                              src="https://zajuna.sena.edu.co/img/icons/campana.png" 
                              alt="Notification">
-                        @endif
-                        @if ($item->target === '_blank')
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
                         @endif
                         @if (!$loop->last)
                         <span class="ml-1 text-white">|</span>
@@ -62,10 +59,22 @@
                     x-transition:leave-start="opacity-100 transform scale-100"
                     x-transition:leave-end="opacity-0 transform scale-90"
                     class="flex flex-col items-start gap-2 text-white w-full">
+                    @auth
+                    <li>
+                        <a class="flex items-center gap-2 hover:text-[#39a900] bg-[#39a900] text-white px-3 py-1 rounded-lg" 
+                           href="{{ route('dashboard.editor') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            Volver al Editor
+                        </a>
+                    </li>
+                    @endauth
+                    
                     @foreach ($menu as $item)
                     <li>
                         <a class="flex items-center gap-2 hover:text-[#39a900]" 
-                           href="{{ $item->url }}"
+                           href="{{ str_starts_with($item->url, 'http') ? $item->url : '/' . ltrim($item->url, '/') }}"
                            target="{{ $item->target }}"
                         >
                             {{ $item->name }}
@@ -80,11 +89,6 @@
                                  style="transform-box: fill-box; transform-origin: top"
                                  src="https://zajuna.sena.edu.co/img/icons/campana.png" 
                                  alt="Notification">
-                            @endif
-                            @if ($item->target === '_blank')
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                            </svg>
                             @endif
                         </a>
                     </li>

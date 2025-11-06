@@ -15,6 +15,9 @@
 
         <flux:navlist class="w-64">            
             <flux:navlist.group heading="Herramientas">
+                <flux:navlist.item href="{{ route('dashboard.admin') }}" icon="folder" wire:navigate>
+                    panel de Administración
+                </flux:navlist.item>
                 <flux:navlist.item href="{{ route('dashboard.editor') }}" icon="pencil-square" wire:navigate>
                     Editor de páginas
                 </flux:navlist.item>
@@ -50,7 +53,7 @@
 
                             <div class="grid flex-1 text-left text-sm leading-tight">
                                 <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
-                                <span class="truncate text-xs">{{ auth()->user()->email }}</span>
+                                <span class="truncate text-xs">{{ auth()->user()->primary_identifier }}</span>
                             </div>
                         </div>
                     </div>
@@ -58,16 +61,18 @@
 
                 <flux:menu.separator />
 
+                @can('manage_users')
                 <flux:menu.radio.group>
-                    <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>{{ __('Settings') }}</flux:menu.item>
+                    <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>{{ __('Ajustes') }}</flux:menu.item>
                 </flux:menu.radio.group>
+                @endcan
 
                 <flux:menu.separator />
 
                 <form method="POST" action="{{ route('logout') }}" class="w-full">
                     @csrf
                     <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
-                        {{ __('Log Out') }}
+                        {{ __('Cerrar sesión') }}
                     </flux:menu.item>
                 </form>
             </flux:menu>
@@ -98,7 +103,7 @@
 
                             <div class="grid flex-1 text-left text-sm leading-tight">
                                 <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
-                                <span class="truncate text-xs">{{ auth()->user()->email }}</span>
+                                <span class="truncate text-xs">{{ auth()->user()->primary_identifier }}</span>
                             </div>
                         </div>
                     </div>
@@ -106,16 +111,18 @@
 
                 <flux:menu.separator />
 
+                @can('manage_users')
                 <flux:menu.radio.group>
-                    <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>Settings</flux:menu.item>
+                    <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>{{ __('Ajustes') }}</flux:menu.item>
                 </flux:menu.radio.group>
+                @endcan
 
                 <flux:menu.separator />
 
                 <form method="POST" action="{{ route('logout') }}" class="w-full">
                     @csrf
                     <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
-                        {{ __('Log Out') }}
+                        {{ __('Cerrar sesión') }}
                     </flux:menu.item>
                 </form>
             </flux:menu>
@@ -124,7 +131,7 @@
 
     {{ $slot }}
     
-    <livewire:toast /> 
+    <livewire:toast />
     @fluxScripts
 </body>
 

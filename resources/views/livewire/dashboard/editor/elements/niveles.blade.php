@@ -1,0 +1,601 @@
+<x-dashboard.editor.card-elements :content="$content" :icon="$content['icon'] ?? 'layers'">
+    @if (count($content['items'] ?? []) > 0)
+        <div class="flex flex-col gap-4">
+            @foreach ($content['items'] as $index => $item)
+                <div class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        @if(!empty($item['image']))
+                            <img src="{{ $item['image'] }}" alt="Imagen del nivel" class=" object-cover rounded" />
+                        @else
+                            <div class="w-full h-20 flex items-center justify-center rounded" style="background-color: {{ $content['nombre_background_color'] ?? '#15803d' }}; color: {{ $content['nombre_text_color'] ?? '#ffffff' }};">
+                                <span class="font-semibold">{{ $item['name'] ?? 'Sin nombre' }}</span>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="p-4 text-center">
+                        
+                        <p class="text-gray-700 text-sm">
+                            {{ $item['description'] ?? 'Afianzamiento de herramientas básicas para la comunicación en inglés.' }}
+                        </p>
+                    </div>
+                    <div class="flex">
+                        <a href="{{ !empty($item['pdf_url']) ? $item['pdf_url'] : '#' }}" target="_blank" class="w-1/2" style="background:{{ $content['pdf_button_color'] ?? '#04324d' }}; color:{{ $content['pdf_text_color'] ?? '#ffffff' }}; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['pdf_url']) ? ' opacity-50 pointer-events-none' : '' }}">Ver PDF</a>
+                        <a href="{{ !empty($item['inscripcion_url']) ? $item['inscripcion_url'] : '#' }}" target="_blank" class="w-1/2" style="background:{{ $content['inscripcion_button_color'] ?? '#FFA900' }}; color:{{ $content['inscripcion_text_color'] ?? '#222222' }}; font-weight:bold; padding:0.5rem; text-align:center; transition:background 0.2s;{{ empty($item['inscripcion_url']) ? ' opacity-50 pointer-events-none' : '' }}">Inscríbete</a>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @else
+        <div class="w-full aspect-video flex flex-col items-center justify-center bg-zinc-100 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-600">
+            <div class="text-zinc-400 dark:text-zinc-500 mb-2">
+                <flux:icon name="layers" class="w-12 h-12" />
+            </div>
+            <flux:text class="text-zinc-500 dark:text-zinc-400">No hay niveles</flux:text>
+            <flux:text class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Haga clic en el icono de editar para agregar niveles</flux:text>
+        </div>
+    @endif
+
+    <div
+        x-data="{
+            closeModal(name) {
+                $flux.modal(name).close();
+            }
+        }"
+        @close-modal.window="closeModal($event.detail.name)"
+    >
+        <flux:modal name="edit-element-{{ $content['id'] }}" class="md:w-[800px] overflow-y-auto max-h-[90vh]">
+            <div class="space-y-6" wire:key="niveles-edit-{{ $content['id'] }}">
+                <div>
+                    <flux:heading size="lg">Editar Niveles</flux:heading>
+                    
+                </div>
+
+                <!-- Añadir nuevo nivel -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <flux:heading size="sm">Añadir nuevo nivel</flux:heading>
+                    
+                    <div class="grid grid-cols-1 gap-4 mt-4 p-4">
+                        <div class="col-span-12">
+                            <div class="flex space-x-2">
+                                <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                    </svg>
+                                    Seleccionar del gestor
+                                </flux:button>
+                                
+                                <div class="text-center">ó</div>
+                                
+                                <flux:input type="file" wire:model="image" accept="image/*,.svg" class="flex-grow" />
+                            </div>
+                            @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 5MB)' }}</span> @enderror
+                            <div wire:loading wire:target="image" class="text-sm text-blue-500 mt-1">
+                                Subiendo imagen...
+                            </div>
+                        </div>
+
+                        @if($selectedImageFromManager)
+                            <div class="col-span-12">
+                                <div class="border rounded-lg p-2 bg-white dark:bg-zinc-900">
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Imagen seleccionada:</p>
+                                    <div class="flex items-center">
+                                        <img src="{{ $selectedImageFromManager }}" alt="Imagen seleccionada" class="h-16 w-auto object-contain mr-2">
+                                        <div class="truncate text-sm">{{ basename($selectedImageFromManager) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                        
+                        <div class="col-span-12">
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Nombre del nivel</flux:label>
+                                    <x-help.tooltip content="{{ config('help.niveles.name') }}" />
+                                </div>
+                                <flux:input wire:model="name" placeholder="Ej: Nivel Básico, Nivel Intermedio..." />
+                            </flux:field>
+                            @error('name') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El nombre del nivel es obligatorio' }}</span> @enderror
+                        </div>
+                        
+                        <div class="col-span-12">
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>Descripción</flux:label>
+                                    <x-help.tooltip content="{{ config('help.niveles.description') }}" />
+                                </div>
+                                <flux:textarea wire:model="description" placeholder="Descripción del nivel" rows="3" />
+                            </flux:field>
+                            @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La descripción es obligatoria' }}</span> @enderror
+                        </div>
+                        
+                        <!-- Texto Alternativo (Accesibilidad) -->
+                        <div class="col-span-12">
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Texto alternativo de la imagen (accesibilidad)</flux:label>
+                                    <flux:textarea wire:model.live="alt" rows="3" placeholder="Describe la imagen del nivel para usuarios con discapacidades visuales..." />
+                                    <div class="flex justify-between items-center mt-1">
+                                        <flux:text class="text-xs text-gray-500 dark:text-gray-400">
+                                            Describe el contenido de la imagen para accesibilidad
+                                        </flux:text>
+                                        <span class="text-xs {{ strlen($alt ?? '') > 450 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
+                                            {{ strlen($alt ?? '') }}/500 caracteres
+                                        </span>
+                                    </div>
+                                </flux:field>
+                                <x-help.tooltip content="Texto alternativo para accesibilidad. Describe detalladamente la imagen para usuarios con discapacidades visuales y lectores de pantalla." />
+                            </div>
+                        </div>
+
+                        <div class="col-span-12">
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>URL del PDF (opcional)</flux:label>
+                                    <x-help.tooltip content="{{ config('help.niveles.pdf_url') }}" />
+                                </div>
+                                <flux:input wire:model="pdf_url" placeholder="https://ejemplo.com/archivo.pdf" />
+                            </flux:field>
+                        </div>
+                        <div class="col-span-12">
+                            <flux:field>
+                                <div class="flex items-center gap-2">
+                                    <flux:label>URL de inscripción (opcional)</flux:label>
+                                    <x-help.tooltip content="{{ config('help.niveles.inscripcion_url') }}" />
+                                </div>
+                                <flux:input wire:model="inscripcion_url" placeholder="https://ejemplo.com/inscribete" />
+                            </flux:field>
+                        </div>
+
+                        <div class="col-span-12">
+                            <flux:button wire:click="addItem" variant="primary" class="w-full">
+                                <div wire:loading.remove wire:target="addItem,image">Añadir nivel</div>
+                                <div wire:loading wire:target="addItem,image">Procesando...</div>
+                            </flux:button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colspan configuración -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700" 
+                     x-data="{
+                        parentColumns: 12,
+                        currentColspan: {{ $colspan ?? 1 }},
+                        init() {
+                            this.getParentColumns();
+                        },
+                        getParentColumns() {
+                            try {
+                                const editorPage = JSON.parse(localStorage.getItem('editor-page')) || [];
+                                const parentSection = this.findParentSection(editorPage, {{ $parentId ?? 'null' }});
+                                if (parentSection && parentSection.columns) {
+                                    this.parentColumns = parentSection.columns;
+                                }
+                            } catch (e) {
+                                console.log('Error obteniendo columnas padre:', e);
+                            }
+                        },
+                        findParentSection(content, parentId) {
+                            if (!parentId) return null;
+                            for (let item of content) {
+                                if (item.id == parentId && item.type === 'section') {
+                                    return item;
+                                }
+                                if (item.data && item.data.length > 0) {
+                                    const found = this.findParentSection(item.data, parentId);
+                                    if (found) return found;
+                                }
+                            }
+                            return null;
+                        },
+                        validateColspan() {
+                            if (this.currentColspan > this.parentColumns) {
+                                this.currentColspan = this.parentColumns;
+                                alert(`El ancho se ha limitado a ${this.parentColumns} columnas para evitar desbordamiento en la sección padre.`);
+                            }
+                            $wire.set('colspan', this.currentColspan);
+                        }
+                     }">
+                    <flux:heading size="sm">Configuración del bloque</flux:heading>
+                    <div class="mt-4">
+                        <flux:input 
+                            x-model="currentColspan" 
+                            @change="validateColspan()"
+                            label="Ancho (1-12)" 
+                            type="number" 
+                            min="1" 
+                            x-bind:max="parentColumns" />
+                        @error('colspan') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message }}</span> @enderror
+                        <flux:text class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Define cuántas columnas ocupa el componente. 
+                            <span x-show="parentColumns < 12">
+                                Máximo: <span x-text="parentColumns"></span> columnas (según la sección padre).
+                            </span>
+                            <span x-show="parentColumns >= 12">
+                                Máximo: 12 columnas.
+                            </span>
+                        </flux:text>
+                        
+                        @if(session('colspan-warning'))
+                            <div class="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
+                                <div class="flex items-start">
+                                    <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                    </svg>
+                                    <p class="text-amber-800 dark:text-amber-200 text-xs">{{ session('colspan-warning') }}</p>
+                                </div>
+                            </div>
+                        @endif
+                        
+                        <div class="mt-2">
+                            <flux:button wire:click="updateColspan" variant="primary" size="sm">
+                                Actualizar ancho
+                            </flux:button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuración de colores de botones -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <flux:heading size="sm">Colores de botones</flux:heading>
+                    <div class="grid grid-cols-2 gap-4 mt-4 p-4">
+                        <div class="col-span-2">
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">Personaliza los colores de los botones "Ver PDF" e "Inscríbete"</p>
+                        </div>
+                        
+                        <!-- Botón Ver PDF -->
+                        <div class="col-span-1">
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color fondo - Ver PDF</flux:label>
+                                    <flux:input wire:model.live="pdf_button_color" wire:change="updateButtonColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.add_content.niveles_pdf_button_color') }}" />
+                            </div>
+                        </div>
+                        <div class="col-span-1">
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color texto - Ver PDF</flux:label>
+                                    <flux:input wire:model.live="pdf_text_color" wire:change="updateButtonColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.add_content.niveles_pdf_text_color') }}" />
+                            </div>
+                        </div>
+                        
+                        <!-- Botón Inscríbete -->
+                        <div class="col-span-1">
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color fondo - Inscríbete</flux:label>
+                                    <flux:input wire:model.live="inscripcion_button_color" wire:change="updateButtonColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.add_content.niveles_inscripcion_button_color') }}" />
+                            </div>
+                        </div>
+                        <div class="col-span-1">
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color texto - Inscríbete</flux:label>
+                                    <flux:input wire:model.live="inscripcion_text_color" wire:change="updateButtonColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.add_content.niveles_inscripcion_text_color') }}" />
+                            </div>
+                        </div>
+                        
+                        <!-- Vista previa de botones -->
+                        <div class="col-span-2">
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-2">Vista previa:</p>
+                            <div class="flex space-x-2">
+                                <div class="w-1/2 text-center py-2 px-3 rounded text-sm font-bold" 
+                                     style="background-color: {{ $pdf_button_color }}; color: {{ $pdf_text_color }};">
+                                    Ver PDF
+                                </div>
+                                <div class="w-1/2 text-center py-2 px-3 rounded text-sm font-bold" 
+                                     style="background-color: {{ $inscripcion_button_color }}; color: {{ $inscripcion_text_color }};">
+                                    Inscríbete
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-span-2">
+                            <flux:button wire:click="updateButtonColors" variant="primary" size="sm" class="w-full">
+                                Actualizar colores
+                            </flux:button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuración de colores del nombre del nivel (sin imagen) -->
+                <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                    <flux:heading size="sm">Colores del nombre del nivel</flux:heading>
+                    <div class="grid grid-cols-2 gap-4 mt-4">
+                        <div class="col-span-2">
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">Personaliza los colores cuando no hay imagen del nivel</p>
+                        </div>
+                        
+                        <!-- Color de fondo del nombre -->
+                        <div class="col-span-1">
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color de fondo</flux:label>
+                                    <flux:input wire:model.live="nombre_background_color" wire:change="updateNombreColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.add_content.niveles_nombre_background_color') }}" />
+                            </div>
+                        </div>
+                        <div class="col-span-1">
+                            <div class="flex items-center gap-2">
+                                <flux:field class="flex-1">
+                                    <flux:label>Color del texto</flux:label>
+                                    <flux:input wire:model.live="nombre_text_color" wire:change="updateNombreColors" type="color" class="w-full h-10" />
+                                </flux:field>
+                                <x-help.tooltip content="{{ config('help.add_content.niveles_nombre_text_color') }}" />
+                            </div>
+                        </div>
+                        
+                        <!-- Vista previa del nombre -->
+                        <div class="col-span-2">
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-2">Vista previa:</p>
+                            <div class="w-full h-20 flex items-center justify-center rounded" 
+                                 style="background-color: {{ $nombre_background_color }}; color: {{ $nombre_text_color }};">
+                                <span class="font-semibold">Ejemplo Nivel</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-span-2">
+                            <flux:button wire:click="updateNombreColors" variant="primary" size="sm" class="w-full">
+                                Actualizar colores del nombre
+                            </flux:button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edición de nivel -->
+                @if($editingIndex !== null)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <flux:heading size="sm">Editando Nivel {{ $editingIndex + 1 }}</flux:heading>
+                        
+                        @if(isset($content['items'][$editingIndex]['image']) && !empty($content['items'][$editingIndex]['image']))
+                            <div class="mt-2 mb-4">
+                                <p class="text-sm text-zinc-500 mb-1">Imagen actual:</p>
+                                <img src="{{ $content['items'][$editingIndex]['image'] }}" alt="{{ $content['items'][$editingIndex]['alt'] }}" class="w-full h-auto rounded">
+                            </div>
+                        @endif
+                        
+                        <div class="grid grid-cols-1 gap-4 mt-4 p-4">
+                            <div class="col-span-12">
+                                <div class="flex space-x-2">
+                                    <flux:button wire:click="$toggle('showFileManager')" variant="ghost" class="flex-grow">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                                        </svg>
+                                        Cambiar imagen
+                                    </flux:button>
+                                    
+                                    <div class="text-center">ó</div>
+                                    
+                                    <flux:input type="file" wire:model="image" label="Imagen (opcional)" accept="image/*" />
+                                </div>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Deja vacío para mantener la imagen actual.</p>
+                                @error('image') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El archivo debe ser una imagen (máx 5MB)' }}</span> @enderror
+                                <div wire:loading wire:target="image" class="text-sm text-blue-500 mt-1">
+                                    Subiendo imagen...
+                                </div>
+                            </div>
+                            
+                            <div class="col-span-12">
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Nombre del nivel</flux:label>
+                                        <x-help.tooltip content="{{ config('help.niveles.name') }}" />
+                                    </div>
+                                    <flux:input wire:model="name" placeholder="Ej: Nivel Básico, Nivel Intermedio..." />
+                                </flux:field>
+                                @error('name') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'El nombre del nivel es obligatorio' }}</span> @enderror
+                            </div>
+                            
+                            <div class="col-span-12">
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>Descripción</flux:label>
+                                        <x-help.tooltip content="{{ config('help.niveles.description') }}" />
+                                    </div>
+                                    <flux:textarea wire:model="description" rows="3" />
+                                </flux:field>
+                                @error('description') <span class="text-red-500 dark:text-red-400 text-xs">{{ $message ?? 'La descripción es obligatoria' }}</span> @enderror
+                            </div>
+
+                            <div class="col-span-12">
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>URL del PDF (opcional)</flux:label>
+                                        <x-help.tooltip content="{{ config('help.niveles.pdf_url') }}" />
+                                    </div>
+                                    <flux:input wire:model="pdf_url" placeholder="https://ejemplo.com/archivo.pdf" />
+                                </flux:field>
+                            </div>
+                            <div class="col-span-12">
+                                <flux:field>
+                                    <div class="flex items-center gap-2">
+                                        <flux:label>URL de inscripción (opcional)</flux:label>
+                                        <x-help.tooltip content="{{ config('help.niveles.inscripcion_url') }}" />
+                                    </div>
+                                    <flux:input wire:model="inscripcion_url" placeholder="https://ejemplo.com/inscribete" />
+                                </flux:field>
+                            </div>
+
+                            <div class="col-span-12 flex space-x-2">
+                                <flux:button wire:click="updateItem" variant="primary">
+                                    <div wire:loading.remove wire:target="updateItem,image">Guardar cambios</div>
+                                    <div wire:loading wire:target="updateItem,image">Procesando...</div>
+                                </flux:button>
+                                <flux:button wire:click="$set('editingIndex', null)" variant="ghost">
+                                    Cancelar
+                                </flux:button>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                <!-- Lista de niveles -->
+                @if(count($content['items'] ?? []) > 0)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <flux:heading size="sm">Niveles</flux:heading>
+                        
+                        <div class="mt-4 space-y-4">
+                            @foreach($content['items'] as $index => $item)
+                                <div class="flex items-center border rounded-lg p-3 bg-white dark:bg-zinc-900 dark:border-zinc-700">
+                                    <!-- Número del nivel -->
+                                    <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">
+                                        {{ $index + 1 }}
+                                    </div>
+                                    
+                                    <div class="w-16 h-12 flex-shrink-0 bg-gray-100 rounded overflow-hidden">
+                                        @if(isset($item['image']) && !empty($item['image']))
+                                            <img src="{{ $item['image'] }}" alt="Imagen del nivel" class="w-full h-full object-cover">
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                                <span class="text-xs">Sin img</span>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    
+                                    <div class="ml-4 flex-grow min-w-0 overflow-hidden">
+                                        <p class="text-sm font-medium text-zinc-900 dark:text-white truncate">{{ $item['name'] ?? 'Sin nombre' }}</p>
+                                        <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">{{ $item['description'] ?? 'Sin descripción' }}</p>
+                                    </div>
+                                    
+                                    <div class="flex flex-col space-y-1 flex-shrink-0 ml-2">
+                                        <button wire:click="moveItemUp({{ $index }})" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 p-1" @if($index === 0) disabled @endif>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                            </svg>
+                                        </button>
+                                        
+                                        <button wire:click="moveItemDown({{ $index }})" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 p-1" @if($index === count($content['items']) - 1) disabled @endif>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="flex space-x-1 flex-shrink-0 ml-2">
+                                        <button wire:click="editItem({{ $index }})" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                        </button>
+                                        
+                                        <button wire:click="removeItem({{ $index }})" class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 p-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+                
+                <!-- Gestor de archivos -->
+                @if($showFileManager)
+                    <div class="border rounded-lg p-4 bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700">
+                        <div class="flex justify-between items-center mb-3">
+                            <flux:heading size="sm">Seleccionar imagen existente</flux:heading>
+                            <flux:button wire:click="$toggle('showFileManager')" variant="ghost" size="sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </flux:button>
+                        </div>
+                        
+                        <!-- Navegación de directorios -->
+                        <div class="flex items-center space-x-1 mb-3 p-2 bg-white dark:bg-zinc-900 rounded-lg">
+                            <button wire:click="goToParentDirectory" class="p-1 rounded hover:bg-gray-200 dark:hover:bg-zinc-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                            
+                            <div class="text-xs text-gray-600 dark:text-zinc-300 truncate">
+                                <span wire:click="navigateTo('')" class="cursor-pointer hover:underline">Root</span>
+                                @if($currentPath)
+                                    @foreach(explode('/', $currentPath) as $index => $folder)
+                                        <span class="mx-1">/</span>
+                                        <span 
+                                            wire:click="navigateTo('{{ implode('/', array_slice(explode('/', $currentPath), 0, $index + 1)) }}')"
+                                            class="cursor-pointer hover:underline"
+                                        >
+                                            {{ $folder }}
+                                        </span>
+                                    @endforeach
+                                @endif
+                            </div>
+                        </div>
+                        
+                        <!-- Directorios -->
+                        @if(count($directories) > 0)
+                            <div class="mb-3">
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Carpetas:</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    @foreach($directories as $directory)
+                                        <div wire:click="navigateTo('{{ $directory['path'] }}')" 
+                                             class="flex items-center p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                            </svg>
+                                            <span class="text-sm truncate">{{ $directory['name'] }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                        
+                        <!-- Archivos de imágenes -->
+                        <div>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Imágenes:</p>
+                            @if(count($files) > 0)
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    @foreach($files as $file)
+                                        <div wire:click="selectImageFromManager('{{ $file['url'] }}')" 
+                                             class="p-2 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700">
+                                            <img src="{{ $file['url'] }}" alt="{{ $file['name'] }}" class="w-full aspect-square object-cover mb-1 rounded">
+                                            <p class="text-xs truncate">{{ $file['name'] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="p-4 bg-white dark:bg-zinc-900 rounded-lg text-center">
+                                    <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en esta carpeta</p>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        @if($hasChanges)
+                            <span class="text-amber-500 dark:text-amber-400 text-sm flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                Cambios sin guardar
+                            </span>
+                        @endif
+                    </div>
+                    <div class="flex space-x-3">
+                        <flux:button @click="$flux.modal('edit-element-{{ $content['id'] }}').close()" variant="ghost">
+                            Cancelar
+                        </flux:button>
+                        <flux:button wire:click="saveChanges" variant="primary" >
+                            <div wire:loading.remove wire:target="saveChanges">Guardar cambios</div>
+                            <div wire:loading wire:target="saveChanges">Guardando...</div>
+                        </flux:button>
+                    </div>
+                </div>
+            </div>
+        </flux:modal>
+    </div>
+</x-dashboard.editor.card-elements>

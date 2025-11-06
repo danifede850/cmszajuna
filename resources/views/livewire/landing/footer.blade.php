@@ -6,40 +6,39 @@
         </div>
 
     </div>
-    <div class="container mx-auto grid gap-4 items-center px-8 py-[40px]
-             md:grid-cols-2 lg:grid-cols-[1.88fr_repeat(4,_1fr)] justify-items-start">
-
-        <!-- Ministerio del Trabajo -->
-        <a href="#" class="col-span-1">
-            <img src="https://zajuna.sena.edu.co/img/logos/ministerio-logo-color.svg" alt="Ministerio del Trabajo"
-                class="w-full max-w-xs mx-auto">
-        </a>
-
-
-        <!-- Organizaciones Solidarias -->
-        <a href="#" class="flex justify-center">
-            <img src="https://zajuna.sena.edu.co/img/logos/iOss-logo-color.svg" alt="Organizaciones Solidarias"
-                class="w-full max-w-[200px]">
-        </a>
-
-        <!-- Servicio de Empleo -->
-        <a href="#" class="flex justify-center">
-            <img src="https://zajuna.sena.edu.co/img/logos/iEmpleo-logo-color.svg" alt="Servicio de Empleo"
-                class="w-full max-w-[200px]">
-        </a>
-
-        <!-- SuperSubsidio -->
-        <a href="#" class="flex justify-center">
-            <img src="https://zajuna.sena.edu.co/img/logos/iSuperSubsidio-logo-color.svg" alt="SuperSubsidio"
-                class="w-full max-w-[200px]">
-        </a>
-
-        <!-- Colpensiones -->
-        <a href="#" class="flex justify-center">
-            <img src="https://zajuna.sena.edu.co/img/logos/iColpensiones-logo-color.svg" alt="Colpensiones"
-                class="w-full max-w-[200px]">
-        </a>
-
+    <div class="container mx-auto flex gap-4 items-center px-8 py-[40px] md:flex-row flex-col   ">
+        <div class="pr-0 md:pr-[10%]">
+             <a href="#" class="col-span-1">
+                 <img src="https://zajuna.sena.edu.co/img/logos/ministerio-logo-color.svg" alt="Ministerio del Trabajo"
+                     class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
+             </a>
+         </div>
+        <div class="grid grid-cols-2 gap-[34px] md:flex">
+            <!-- Organizaciones Solidarias -->
+            <a href="#" class="flex justify-center">
+                <img src="https://zajuna.sena.edu.co/img/logos/iOss-logo-color.svg" alt="Organizaciones Solidarias"
+                    class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
+            </a>
+    
+            <!-- Servicio de Empleo -->
+            <a href="#" class="flex justify-center">
+                <img src="https://zajuna.sena.edu.co/img/logos/iEmpleo-logo-color.svg" alt="Servicio de Empleo"
+                    class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
+            </a>
+    
+            <!-- SuperSubsidio -->
+            <a href="#" class="flex justify-center">
+                <img src="https://zajuna.sena.edu.co/img/logos/iSuperSubsidio-logo-color.svg" alt="SuperSubsidio"
+                    class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
+            </a>
+    
+            <!-- Colpensiones -->
+            <a href="#" class="flex justify-center">
+                <img src="https://zajuna.sena.edu.co/img/logos/iColpensiones-logo-color.svg" alt="Colpensiones"
+                    class="w-full max-w-[280px] grayscale hover:grayscale-0 transition-all duration-300">
+            </a>
+    
+        </div>
     </div>
 
 
@@ -145,7 +144,7 @@
     </div>
 
     <div class="container mx-auto py-8 p-8">
-        <div class="grid grid-cols-2">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="w-full ">
                 <h3 class="font-bold text-2xl">SERVICIO NACIONAL DE APRENDIZAJE SENA</h3>
                 <h3 class="font-bold text-2xl">DIRECCIÓN GENERAL</h3>
@@ -160,6 +159,7 @@
                 <h1>Líneas de atención al ciudadanos, empresarios y línea PQRS: Bogotá +(57) 601 736 60 60 - Línea
                     gratuita y resto del país 018000 910270</h1>
             </div>
+            
             <div class="w-full flex flex-col justify-end items-center">
                 <img src="https://zajuna.sena.edu.co/img/logos/sena-logo.svg" alt="" width="100px">
                 <img src="https://zajuna.sena.edu.co/img/logos/normas-iso-logos.svg" alt="" width="50%">
@@ -169,7 +169,7 @@
         <br>
 
 
-        <div class="flex gap-4 items-center">
+        <div class="flex gap-4 items-center md:flex flex-wrap">
             <svg xmlns="http://www.w3.org/2000/svg" height="14" width="14"
                 viewBox="0 0 512 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.-->
                 <path fill="#159013"

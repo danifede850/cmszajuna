@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
 use ZipArchive;
+use App\Helpers\VideoHelper;
 
 class FileManager extends Component
 {
@@ -17,26 +18,53 @@ class FileManager extends Component
     public $directories = [];
     public $currentPath = '';
     public $fileUpload;
+    public $multipleFiles = [];
     public $newDirectoryName = '';
     public $selectedFiles = [];
     public $viewMode = 'grid';
     public $sortBy = 'name';
     public $sortDirection = 'asc';
     public $searchTerm = '';
-    public $disk = 'public';
+    public $disk = 'public'; // Solo almacenamiento público
     public $moveToPath = '';
     public $movingFiles = false;
     public $directoryTree = [];
+    public $fileManagerMode = 'normal'; // normal o selector
+    public $uploadProgress = [];
+    public $uploadingMultiple = false;
+    public $renamingFile = null;
+    public $newFileName = '';
+    public $renameMode = false;
+    public $showRenameModal = false;
     
     protected $listeners = [
         'refreshFileManager' => 'refreshFiles',
         'fileDeleted' => 'refreshFiles',
         'directoryCreated' => 'refreshFiles',
     ];
+    
+    public function updatedSearchTerm()
+    {
+        \Log::info('FileManager: Búsqueda actualizada', [
+            'searchTerm' => $this->searchTerm,
+            'currentPath' => $this->currentPath
+        ]);
+        $this->refreshFiles();
+    }
+    
+    public function performSearch()
+    {
+        \Log::info('FileManager: Ejecutando búsqueda', [
+            'searchTerm' => $this->searchTerm,
+            'currentPath' => $this->currentPath
+        ]);
+        $this->refreshFiles();
+    }
 
-    public function mount($path = '')
+    public function mount($path = '', $fileManagerMode = 'normal')
     {
         $this->currentPath = $path;
+        $this->fileManagerMode = $fileManagerMode;
         $this->refreshFiles();
     }
 
@@ -56,6 +84,14 @@ class FileManager extends Component
                     continue;
                 }
                 
+                // Si estamos en modo selector, solo procesamos imágenes
+                $extension = File::extension($path);
+                $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                
+                if ($this->fileManagerMode === 'selector' && !in_array(strtolower($extension), $allowedExtensions)) {
+                    continue;
+                }
+                
                 try {
                     $size = Storage::disk($this->disk)->size($path);
                     $lastModified = Storage::disk($this->disk)->lastModified($path);
@@ -67,18 +103,15 @@ class FileManager extends Component
                         $mimeType = 'application/octet-stream';
                     }
                     
-                    $fileUrl = '';
-                    // Solo generar URL si el disco es público
-                    if ($this->disk === 'public') {
-                        $fileUrl = $this->getFileUrl($path);
-                    }
+                    // Generar URL del archivo
+                    $fileUrl = Storage::url($path);
                     
                     $this->files[] = [
                         'name' => basename($path),
                         'path' => $path,
                         'size' => $this->formatSize($size),
                         'last_modified' => $lastModified,
-                        'extension' => File::extension($path),
+                        'extension' => $extension,
                         'mime_type' => $mimeType,
                         'url' => $fileUrl,
                     ];
@@ -100,6 +133,19 @@ class FileManager extends Component
                     'path' => $path,
                     'last_modified' => 0, // Los directorios no tienen esta propiedad directamente
                 ];
+            }
+            
+            // Aplicar filtro de búsqueda si existe
+            if (!empty($this->searchTerm)) {
+                $searchTerm = strtolower(trim($this->searchTerm));
+                
+                $this->files = array_filter($this->files, function($file) use ($searchTerm) {
+                    return Str::contains(strtolower($file['name']), $searchTerm);
+                });
+                
+                $this->directories = array_filter($this->directories, function($dir) use ($searchTerm) {
+                    return Str::contains(strtolower($dir['name']), $searchTerm);
+                });
             }
             
             $this->sortItems();
@@ -129,21 +175,10 @@ class FileManager extends Component
 
     protected function getFileUrl($path)
     {
-        if ($this->disk === 'public') {
-            return asset('storage/' . $path);
-        }
-        
-        // Para otros discos, simplemente devolvemos una cadena vacía
-        // ya que no todos los drivers soportan generación de URLs
-        return '';
+        return Storage::url($path);
     }
 
-    public function changeDisk($disk)
-    {
-        $this->disk = $disk;
-        $this->currentPath = '';
-        $this->refreshFiles();
-    }
+
 
     public function sortItems()
     {
@@ -201,6 +236,12 @@ class FileManager extends Component
     public function goToParentDirectory()
     {
         if (empty($this->currentPath)) {
+            return; // Ya estamos en el directorio raíz
+        }
+        
+        // Si no contiene '/', estamos en un subdirectorio directo del raíz
+        if (!str_contains($this->currentPath, '/')) {
+            $this->navigateTo(''); // Ir al directorio raíz
             return;
         }
         
@@ -210,29 +251,219 @@ class FileManager extends Component
 
     public function uploadFile()
     {
-        $this->validate([
-            'fileUpload' => 'required|file|max:10240', // 10MB máximo
-        ]);
-        
-        $filename = $this->fileUpload->getClientOriginalName();
-        $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
-        
-        // Si ya existe un archivo con el mismo nombre, añadimos un timestamp
-        if (Storage::disk($this->disk)->exists($path)) {
-            $nameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
-            $extension = pathinfo($filename, PATHINFO_EXTENSION);
-            $filename = $nameWithoutExt . '_' . time() . '.' . $extension;
+        try {
+            \Log::info('FileManager: Iniciando uploadFile', [
+                'fileUpload_exists' => !is_null($this->fileUpload),
+                'currentPath' => $this->currentPath,
+                'disk' => $this->disk
+            ]);
+            
+            // Validación más específica para videos
+            $validatedData = $this->validate([
+                'fileUpload' => 'required|file|max:102400', // Aumentado a 100MB para videos
+            ], [
+                'fileUpload.required' => 'Debes seleccionar un archivo para subir.',
+                'fileUpload.file' => 'El elemento seleccionado debe ser un archivo válido.',
+                'fileUpload.max' => 'El archivo no debe superar los 100MB.',
+            ]);
+            
+            if (!$this->fileUpload) {
+                \Log::error('FileManager: fileUpload es null después de validación');
+                $this->addError('fileUpload', 'No se pudo procesar el archivo seleccionado.');
+                return;
+            }
+            
+            $filename = $this->fileUpload->getClientOriginalName();
+            $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
             $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
+            
+            // Obtener información del archivo
+            $mimeType = $this->fileUpload->getMimeType();
+            $fileSize = $this->fileUpload->getSize();
+            
+            // Log para debugging
+            \Log::info('Subiendo archivo', [
+                'filename' => $filename,
+                'extension' => $extension,
+                'mime_type' => $mimeType,
+                'size' => $fileSize,
+                'path' => $path
+            ]);
+            
+            // Verificar si es un video y validar el formato
+            $isVideo = str_starts_with($mimeType, 'video/') || in_array($extension, ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv', 'flv', 'm4v', 'mkv']);
+            
+            if ($isVideo) {
+                $allowedVideoFormats = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv', 'flv', 'm4v', 'mkv'];
+                if (!in_array($extension, $allowedVideoFormats)) {
+                    $this->addError('fileUpload', 'Formato de video no soportado. Use: ' . implode(', ', $allowedVideoFormats));
+                    return;
+                }
+                
+                // Verificar tamaño específico para videos (100MB)
+                if ($fileSize > 104857600) { // 100MB en bytes
+                    $this->addError('fileUpload', 'Los videos no pueden superar los 100MB. Tamaño actual: ' . $this->formatSize($fileSize));
+                    return;
+                }
+            }
+            
+            // Si ya existe un archivo con el mismo nombre, lo eliminamos para sobrescribirlo con el nuevo
+            if (Storage::disk($this->disk)->exists($path)) {
+                Storage::disk($this->disk)->delete($path);
+            }
+            
+            // Intentar guardar el archivo
+            $storedPath = $this->fileUpload->storeAs($this->currentPath, $filename, $this->disk);
+            
+            // Verificar que el archivo se guardó correctamente
+            if (!$storedPath || !Storage::disk($this->disk)->exists($path)) {
+                throw new \Exception('El archivo no se pudo guardar correctamente en: ' . $path);
+            }
+            
+            // Verificar el tamaño del archivo guardado
+            $savedSize = Storage::disk($this->disk)->size($path);
+            \Log::info('Archivo guardado', [
+                'stored_path' => $storedPath,
+                'final_path' => $path,
+                'saved_size' => $savedSize,
+                'original_size' => $fileSize
+            ]);
+            
+            // Limpiar el fileUpload después de subir correctamente
+            $this->reset('fileUpload');
+            $this->refreshFiles();
+            
+            // Notificar éxito y cerrar modal
+            $message = $isVideo ? 'Video subido correctamente' : 'Archivo subido correctamente';
+            $this->dispatch('file-uploaded', ['message' => $message]);
+            $this->dispatch('close-upload-modal');
+            
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Re-lanzar errores de validación para que se muestren correctamente
+            throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Error al subir archivo', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            $this->addError('fileUpload', 'Error al subir el archivo: ' . $e->getMessage());
         }
-        
-        $this->fileUpload->storeAs($this->currentPath, $filename, $this->disk);
-        
-        $this->reset('fileUpload');
-        $this->refreshFiles();
-        $this->dispatch('file-uploaded', ['message' => 'Archivo subido correctamente']);
-        
-        // Cerrar el modal de carga de archivos
-        $this->dispatch('close-upload-modal');
+    }
+
+    public function uploadMultipleFiles()
+    {
+        try {
+            $this->uploadingMultiple = true;
+            $this->uploadProgress = [];
+            
+            $validatedData = $this->validate([
+                'multipleFiles.*' => 'required|file|max:102400', // Aumentado a 100MB para videos
+            ], [
+                'multipleFiles.*.required' => 'Todos los archivos son requeridos.',
+                'multipleFiles.*.file' => 'Todos los elementos deben ser archivos válidos.',
+                'multipleFiles.*.max' => 'Ningún archivo debe superar los 100MB.',
+            ]);
+            
+            if (empty($this->multipleFiles)) {
+                $this->addError('multipleFiles', 'Debes seleccionar al menos un archivo para subir.');
+                $this->uploadingMultiple = false;
+                return;
+            }
+            
+            $uploadedCount = 0;
+            $errorCount = 0;
+            $errorMessages = [];
+            
+            foreach ($this->multipleFiles as $index => $file) {
+                try {
+                    $filename = $file->getClientOriginalName();
+                    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+                    $path = $this->currentPath ? $this->currentPath . '/' . $filename : $filename;
+                    
+                    // Obtener información del archivo
+                    $mimeType = $file->getMimeType();
+                    $fileSize = $file->getSize();
+                    
+                    // Verificar formato si es imagen (para modo selector de imágenes)
+                    if ($this->fileManagerMode === 'selector') {
+                        $allowedImageFormats = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                        if (!in_array($extension, $allowedImageFormats)) {
+                            $errorMessages[] = "El archivo {$filename} no es una imagen válida.";
+                            $errorCount++;
+                            continue;
+                        }
+                    }
+                    
+                    // Verificar si es un video y validar el formato
+                    $isVideo = str_starts_with($mimeType, 'video/') || in_array($extension, ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv', 'flv', 'm4v', 'mkv']);
+                    
+                    if ($isVideo) {
+                        $allowedVideoFormats = ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv', 'flv', 'm4v', 'mkv'];
+                        if (!in_array($extension, $allowedVideoFormats)) {
+                            $errorMessages[] = "Formato de video no soportado para {$filename}. Use: " . implode(', ', $allowedVideoFormats);
+                            $errorCount++;
+                            continue;
+                        }
+                        
+                        // Verificar tamaño específico para videos (100MB)
+                        if ($fileSize > 104857600) { // 100MB en bytes
+                            $errorMessages[] = "El video {$filename} supera los 100MB permitidos. Tamaño: " . $this->formatSize($fileSize);
+                            $errorCount++;
+                            continue;
+                        }
+                    }
+                    
+                    // Si ya existe un archivo con el mismo nombre, lo eliminamos para sobrescribirlo con el nuevo
+                    if (Storage::disk($this->disk)->exists($path)) {
+                        Storage::disk($this->disk)->delete($path);
+                    }
+                    
+                    // Intentar guardar el archivo
+                    $storedPath = $file->storeAs($this->currentPath, $filename, $this->disk);
+                    
+                    // Verificar que el archivo se guardó correctamente
+                    if (!$storedPath || !Storage::disk($this->disk)->exists($path)) {
+                        throw new \Exception('El archivo no se pudo guardar correctamente');
+                    }
+                    
+                    $uploadedCount++;
+                    $this->uploadProgress[$index] = 100;
+                    
+                } catch (\Exception $e) {
+                    $errorMessages[] = "Error al subir {$filename}: " . $e->getMessage();
+                    $errorCount++;
+                }
+            }
+            
+            // Limpiar los archivos después de subir
+            $this->reset(['multipleFiles', 'uploadProgress']);
+            $this->uploadingMultiple = false;
+            $this->refreshFiles();
+            
+            // Mostrar mensajes de resultado
+            if ($uploadedCount > 0) {
+                $successMessage = "Se subieron correctamente {$uploadedCount} archivo(s).";
+                if ($errorCount > 0) {
+                    $successMessage .= " {$errorCount} archivo(s) tuvieron errores.";
+                }
+                $this->dispatch('files-uploaded', ['message' => $successMessage]);
+            }
+            
+            if (!empty($errorMessages)) {
+                foreach ($errorMessages as $errorMessage) {
+                    $this->addError('multipleFiles', $errorMessage);
+                }
+            }
+            
+            // Cerrar modal si todo salió bien
+            if ($errorCount === 0) {
+                $this->dispatch('close-upload-modal');
+            }
+            
+        } catch (\Exception $e) {
+            $this->uploadingMultiple = false;
+            $this->addError('multipleFiles', 'Error general al subir archivos: ' . $e->getMessage());
+        }
     }
 
     public function createDirectory()
@@ -308,7 +539,7 @@ class FileManager extends Component
                 'type' => 'image',
                 'url' => $file['url'],
             ];
-        } elseif (in_array($extension, ['mp4', 'webm', 'ogg'])) {
+        } elseif (in_array($extension, ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv'])) {
             return [
                 'type' => 'video',
                 'url' => $file['url'],
@@ -349,20 +580,7 @@ class FileManager extends Component
         return round($size, 2) . ' ' . $units[$i];
     }
 
-    public function search()
-    {
-        $this->refreshFiles();
-        
-        if (!empty($this->searchTerm)) {
-            $this->files = array_filter($this->files, function($file) {
-                return Str::contains(strtolower($file['name']), strtolower($this->searchTerm));
-            });
-            
-            $this->directories = array_filter($this->directories, function($dir) {
-                return Str::contains(strtolower($dir['name']), strtolower($this->searchTerm));
-            });
-        }
-    }
+
     
     public function toggleViewMode()
     {
@@ -588,6 +806,123 @@ class FileManager extends Component
         $this->moveToPath = '';
         $this->directoryTree = [];
     }
+
+    public function selectFileForEditor($filePath)
+    {
+        if ($this->fileManagerMode === 'selector') {
+            $fileUrl = $this->getFileUrl($filePath);
+            $this->dispatch('image-selected', imagePath: $fileUrl);
+        }
+    }
+
+    public function toggleRenameMode()
+    {
+        $this->renameMode = !$this->renameMode;
+        if (!$this->renameMode) {
+            $this->cancelRename();
+        }
+    }
+
+    public function startRename($filePath, $isDirectory = false)
+    {
+        \Log::info('RENAME: Abriendo modal', ['path' => $filePath, 'isDirectory' => $isDirectory]);
+        
+        $this->renamingFile = [
+            'path' => $filePath,
+            'is_directory' => $isDirectory,
+            'name' => basename(rtrim($filePath, '/'))
+        ];
+        $this->newFileName = $this->renamingFile['name'];
+        $this->showRenameModal = true;
+        
+        \Log::info('RENAME: Modal abierto', ['showModal' => $this->showRenameModal, 'newFileName' => $this->newFileName]);
+    }
+
+    public function cancelRename()
+    {
+        $this->renamingFile = null;
+        $this->newFileName = '';
+        $this->showRenameModal = false;
+    }
+
+    public function confirmRename()
+    {
+        \Log::info('RENAME: Iniciando', ['file' => $this->renamingFile['path'] ?? 'null', 'newName' => $this->newFileName]);
+        
+        if (!$this->renamingFile || empty($this->newFileName)) {
+            \Log::info('RENAME: Cancelado - datos vacíos');
+            return;
+        }
+
+        $oldPath = $this->renamingFile['path'];
+        $newPath = $this->newFileName;
+        
+        \Log::info('RENAME: Intentando', ['from' => $oldPath, 'to' => $newPath]);
+
+        try {
+            if (Storage::disk($this->disk)->exists($oldPath)) {
+                // Verificar si el destino ya existe
+                if (Storage::disk($this->disk)->exists($newPath)) {
+                    \Log::error('RENAME: Destino ya existe', ['newPath' => $newPath]);
+                    $this->dispatch('files-error', ['message' => 'Ya existe un archivo o carpeta con ese nombre']);
+                    return;
+                }
+                
+                // Usar PHP nativo que funciona tanto para archivos como directorios
+                $fullOldPath = Storage::disk($this->disk)->path($oldPath);
+                $fullNewPath = Storage::disk($this->disk)->path($newPath);
+                
+                \Log::info('RENAME: Rutas completas', ['old' => $fullOldPath, 'new' => $fullNewPath]);
+                
+                if (rename($fullOldPath, $fullNewPath)) {
+                    \Log::info('RENAME: ¡Éxito con PHP nativo!');
+                    $this->dispatch('files-moved', ['message' => 'Renombrado correctamente']);
+                    $this->renamingFile = null;
+                    $this->newFileName = '';
+                    $this->showRenameModal = false;
+                    $this->refreshFiles();
+                } else {
+                    \Log::error('RENAME: PHP rename() falló');
+                    $this->dispatch('files-error', ['message' => 'Error al renombrar']);
+                }
+            } else {
+                \Log::error('RENAME: Archivo no existe', ['path' => $oldPath]);
+                $this->dispatch('files-error', ['message' => 'El archivo no existe']);
+            }
+            
+        } catch (\Exception $e) {
+            \Log::error('RENAME: Excepción', ['error' => $e->getMessage()]);
+            $this->dispatch('files-error', ['message' => 'Error: ' . $e->getMessage()]);
+        }
+    }
+
+    private function renameDirectory($oldPath, $newPath)
+    {
+        // Obtener todos los archivos del directorio
+        $allFiles = $this->getAllFilesInDirectory($oldPath);
+        
+        // Crear el nuevo directorio
+        Storage::disk($this->disk)->makeDirectory($newPath);
+        
+        // Mover todos los archivos
+        foreach ($allFiles as $file) {
+            $relativePath = Str::after($file, $oldPath . '/');
+            $fileDestination = $newPath . '/' . $relativePath;
+            
+            // Crear directorio destino si no existe
+            $fileDestDir = dirname($fileDestination);
+            if (!Storage::disk($this->disk)->exists($fileDestDir)) {
+                Storage::disk($this->disk)->makeDirectory($fileDestDir);
+            }
+            
+            // Mover archivo
+            Storage::disk($this->disk)->move($file, $fileDestination);
+        }
+        
+        // Eliminar directorio original
+        Storage::disk($this->disk)->deleteDirectory($oldPath);
+    }
+
 
     public function render()
     {

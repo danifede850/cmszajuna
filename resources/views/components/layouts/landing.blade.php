@@ -11,12 +11,20 @@
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    <!-- Fuente de iconos Zajuna -->
+    <link rel="stylesheet" href="{{ asset('zajunaicons/style-fixed.css') }}">
+    
     @livewireStyles
 </head>
 
 <body>
     <livewire:landing.navbar />
     {{ $slot }}
+    
+    <!-- Botón de Accesibilidad Nativo (como en gov.co) -->
+    <x-accessibility-native />
+    
     @livewireScripts
     <livewire:landing.footer />
 </body>

@@ -2,12 +2,140 @@
 
 @import '../../vendor/livewire/flux/dist/flux.css';
 
+/* Definir capas CSS para asegurar que los toasts estén en la capa más alta */
+@layer toast-layer {
+    [data-flux-toast],
+    [data-flux-toast-container],
+    .flux-toast,
+    .flux-toast-container {
+        z-index: 999999 !important;
+        position: fixed !important;
+    }
+}
+
+/* Zajuna Icons Font - Importar al principio para evitar conflictos */
+@import url('/zajunaicons/style-fixed.css');
+
+/* ========================================
+   ANIMACIONES PERSONALIZADAS PARA TOOLTIPS DE AYUDA
+   ======================================== */
+
+/* Animaciones personalizadas para tooltips de ayuda */
+@keyframes wiggle {
+    0%, 7% { transform: rotateZ(0); }
+    15% { transform: rotateZ(-15deg); }
+    20% { transform: rotateZ(10deg); }
+    25% { transform: rotateZ(-10deg); }
+    30% { transform: rotateZ(6deg); }
+    35% { transform: rotateZ(-4deg); }
+    40%, 100% { transform: rotateZ(0); }
+}
+
+@keyframes slideInDown {
+    from {
+        transform: translate3d(0, -100%, 0);
+        visibility: visible;
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes heartbeat {
+    0% { transform: scale(1); }
+    14% { transform: scale(1.1); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    70% { transform: scale(1); }
+}
+
+@keyframes glow {
+    from {
+        box-shadow: 0 0 5px -10px #3b82f6;
+    }
+    to {
+        box-shadow: 0 0 20px -2px #3b82f6;
+    }
+}
+
+/* Clases de utilidad personalizadas */
+.animate-wiggle {
+    animation: wiggle 2s linear infinite;
+}
+
+.animate-slideInDown {
+    animation: slideInDown 0.5s ease-out;
+}
+
+.animate-fadeIn {
+    animation: fadeIn 0.3s ease-in;
+}
+
+.animate-heartbeat {
+    animation: heartbeat 2s ease-in-out infinite;
+}
+
+.animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+/* Efectos hover personalizados para tooltips */
+.help-tooltip-enhanced {
+    @apply relative transition-all duration-300 ease-in-out;
+}
+
+.help-tooltip-enhanced:hover {
+    @apply transform scale-110;
+    filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
+}
+
+/* Indicador pulsante más llamativo */
+.pulse-indicator {
+    position: relative;
+}
+
+.pulse-indicator::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    background: radial-gradient(circle, #3b82f6 0%, #1d4ed8 100%);
+    border-radius: 50%;
+    animation: heartbeat 2s ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+}
+
+/* Estilos adicionales para iconos Zajuna */
+[class^="zicon-"],
+[class*=" zicon-"] {
+    font-family: 'zajunaicons' !important;
+    speak: never;
+    font-style: normal !important;
+    font-weight: normal !important;
+    font-variant: normal !important;
+    text-transform: none !important;
+    line-height: 1 !important;
+    display: inline-block !important;
+
+    /* Better Font Rendering */
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+}
+
 @source "../views";
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
 @custom-variant dark (&:where(.dark, .dark *));
+
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -63,11 +191,25 @@ select:focus[data-flux-control] {
 }
 
 @keyframes ring {
-    0% { transform: rotate(0deg); }
-    25% { transform: rotate(15deg); }
-    50% { transform: rotate(0deg); }
-    75% { transform: rotate(-15deg); }
-    100% { transform: rotate(0deg); }
+    0% {
+        transform: rotate(0deg);
+    }
+
+    25% {
+        transform: rotate(15deg);
+    }
+
+    50% {
+        transform: rotate(0deg);
+    }
+
+    75% {
+        transform: rotate(-15deg);
+    }
+
+    100% {
+        transform: rotate(0deg);
+    }
 }
 
 .grid-cols-2 {
@@ -156,4 +298,534 @@ select:focus[data-flux-control] {
 
 .col-span-12 {
     @apply col-span-12;
+}
+
+/* Utilidades para line-clamp */
+.line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+}
+
+.line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.line-clamp-none {
+    overflow: visible;
+    display: block;
+    -webkit-box-orient: horizontal;
+    -webkit-line-clamp: none;
+}
+
+/* Clases para truncar texto con múltiples líneas */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Reglas básicas de colspan */
+.col-span-1 {
+    grid-column: span 1 / span 1 !important;
+}
+
+.col-span-2 {
+    grid-column: span 2 / span 2 !important;
+}
+
+.col-span-3 {
+    grid-column: span 3 / span 3 !important;
+}
+
+/* ========================================
+   BREAKPOINTS PERSONALIZADOS
+   ======================================== */
+:root {
+    --bp-small: 480px;
+    --bp-medium: 767px;
+    --bp-large: 1200px;
+    --web-margin: 1366px;
+}
+
+/* ========================================
+   RESPONSIVE: En móvil todos los colspan = 1
+   En tablet y desktop mantener el colspan configurado
+   ======================================== */
+@media (max-width: 767px) {
+    /* Solo en móvil (<767px): Forzar ancho completo */
+    .col-span-1, .col-span-2, .col-span-3, .col-span-4,
+    .col-span-5, .col-span-6, .col-span-7, .col-span-8,
+    .col-span-9, .col-span-10, .col-span-11, .col-span-12 {
+        grid-column: span 1 / span 1 !important;
+    }
+}
+
+/* En tablet (≥767px) y desktop: Mantener colspan original */
+
+/* Prevenir desbordamiento en contenedores grid */
+.grid[class*="grid-cols-"] {
+    overflow-y: auto;
+}
+
+/* Prevenir desbordamiento en elementos con colspan */
+[class*="col-span-"] {
+    min-width: 0;
+
+}
+
+/* Excepción específica para video-sections que necesitan mostrar botones fuera del contenedor */
+[class*="col-span-"] .border.border-black.rounded-lg.shadow-lg.p-6.relative {
+    overflow: visible !important;
+}
+
+/* Contenedores de elementos del editor */
+[class*="col-span-"]>* {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    hyphens: auto;
+}
+
+/* Tamaño mínimo para secciones editables - reducido para evitar superposiciones */
+.card-element-container {
+    min-height: 120px;
+    min-width: 200px;
+}
+
+/* Mejora específica para secciones anidadas */
+.grid[class*="grid-cols-"] .card-element-container {
+    min-height: 100px;
+    min-width: 180px;
+}
+
+/* Asegurar que los botones de edición siempre sean accesibles */
+.card-element-container .flex.justify-between {
+    min-height: 60px;
+}
+
+/* Mejoras para dispositivos móviles - tamaños reducidos */
+@media (max-width: 768px) {
+    .card-element-container {
+        min-height: 100px;
+        min-width: 150px;
+    }
+    
+    .grid[class*="grid-cols-"] .card-element-container {
+        min-height: 80px;
+        min-width: 130px;
+    }
+}
+
+/* Mejoras para tablets - tamaños reducidos */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .card-element-container {
+        min-height: 110px;
+        min-width: 170px;
+    }
+    
+    .grid[class*="grid-cols-"] .card-element-container {
+        min-height: 90px;
+        min-width: 150px;
+    }
+}
+
+/* Asegurar que los botones de edición sean siempre clickeables */
+.card-element-container .flex.gap-1.items-center {
+    min-height: 40px;
+    padding: 4px 0;
+}
+
+/* Mejorar la visibilidad de los elementos en secciones pequeñas */
+.card-element-container:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Evitar superposiciones en el grid */
+.grid[class*="grid-cols-"] {
+    gap: 8px !important;
+}
+
+/* Asegurar que las secciones no se tapen entre sí */
+.card-element-container {
+    position: relative;
+    z-index: 1;
+}
+
+.card-element-container:hover {
+    z-index: 10;
+}
+
+/* Mejorar el espaciado entre elementos */
+.card-element-container .m-2 {
+    margin: 4px !important;
+}
+
+/* Específico para elementos desplegables */
+[class*="col-span-"] .space-y-2,
+[class*="col-span-"] .space-y-4,
+[class*="col-span-"] .space-y-6 {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+/* Prevenir desbordamiento en contenido de desplegables */
+[class*="col-span-"] .p-4,
+[class*="col-span-"] .p-3,
+[class*="col-span-"] .p-6 {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Asegurar que los elementos flex no se desborden */
+[class*="col-span-"] .flex {
+    min-width: 0;
+}
+
+/* Contenido de texto que puede desbordarse */
+[class*="col-span-"] h3,
+[class*="col-span-"] p,
+[class*="col-span-"] span,
+[class*="col-span-"] a {
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
+}
+
+.boton-fijo-inferior {
+    position: fixed;
+    bottom: 24px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.boton-fijo-inferior>* {
+    pointer-events: auto;
+}
+
+.boton-fijo-lateral-derecho {
+    position: fixed;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    z-index: 9999;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: slideInRight 0.3s ease-out;
+}
+
+.boton-fijo-lateral-derecho>* {
+    pointer-events: auto;
+    position: relative;
+    z-index: 10000;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 56px;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    backdrop-filter: blur(10px);
+}
+
+.boton-fijo-lateral-derecho>*:hover {
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.boton-fijo-lateral-derecho>*:active {
+    transform: scale(0.95);
+    transition: all 0.1s ease;
+}
+
+/* Animación de entrada */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateY(-50%) translateX(100px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+    }
+}
+
+/* Efecto de pulso para llamar la atención */
+.boton-fijo-lateral-derecho>*::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    opacity: 0;
+    animation: pulse 2s infinite;
+    z-index: -1;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 0.3;
+    }
+
+    100% {
+        transform: scale(1.2);
+        opacity: 0;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .boton-fijo-lateral-derecho {
+        right: 16px;
+        bottom: 24px;
+        top: auto;
+        transform: none;
+    }
+}
+
+/* Botón inferior mejorado */
+.boton-fijo-inferior-mejorado {
+    
+    bottom: 24px;
+
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+/* ========================================
+   ESTILOS PARA TOAST NOTIFICATIONS
+   ======================================== */
+
+/* Asegurar que los toasts tengan el z-index más alto posible */
+[data-flux-toast] {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+/* Toast container con z-index ultra alto */
+.flux-toast-container {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+/* Toast individual con z-index ultra alto */
+.flux-toast {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+/* Asegurar que los toasts no se oculten detrás de otros elementos */
+[data-flux-toast],
+[data-flux-toast] * {
+    z-index: 999999 !important;
+}
+
+/* Forzar que todos los elementos de toast estén en el top layer */
+[data-flux-toast] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    pointer-events: none !important;
+}
+
+[data-flux-toast] > * {
+    pointer-events: auto !important;
+    z-index: 999999 !important;
+}
+
+/* Específico para el contenedor de toasts de Flux */
+[data-flux-toast-container] {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+/* Asegurar que los toasts aparezcan por encima de todo */
+.flux-toast,
+.flux-toast-container,
+[data-flux-toast],
+[data-flux-toast-container] {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+.boton-fijo-inferior-mejorado>* {
+    pointer-events: auto;
+    position: relative;
+    z-index: 10000;
+    border: none;
+    border-radius: 16px;
+    min-width: 56px;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    backdrop-filter: blur(10px);
+}
+
+
+
+.boton-fijo-inferior-mejorado>*:active {
+    transform: scale(0.95);
+    transition: all 0.1s ease;
+}
+
+/* Animación de entrada desde abajo */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(100px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Efecto de pulso para el botón inferior */
+.boton-fijo-inferior-mejorado>*::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    opacity: 0;
+    animation: pulseBottom 2s infinite;
+    z-index: -1;
+}
+
+@keyframes pulseBottom {
+    0% {
+        transform: scale(1);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 0.3;
+    }
+
+    100% {
+        transform: scale(1.2);
+        opacity: 0;
+    }
+}
+
+/* Responsive para botón inferior */
+@media (max-width: 768px) {
+    .boton-fijo-inferior-mejorado {
+        bottom: 16px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+    }
+}
+
+/* ===== FIX COMPLETO PARA INFO-CARD - EVITAR RECORTE DEL CÍRCULO ===== */
+
+/* Contenedor principal de la info-card */
+.info-card-container {
+    overflow: visible !important;
+    position: relative;
+    padding: 0.5rem; /* Espacio adicional para el círculo */
+    margin: 0.5rem 0; /* Margen para evitar solapamiento */
+}
+
+/* Todos los contenedores grid que contengan info-cards */
+[class*="col-span-"]:has(.info-card-container),
+[class*="grid"]:has(.info-card-container) {
+    overflow: visible !important;
+}
+
+/* El contenedor del círculo - asegurar z-index y overflow */
+.info-card-container .flex-shrink-0 {
+    overflow: visible !important;
+    z-index: 20;
+    position: relative;
+}
+
+/* Contenedores padre que podrían recortar */
+.space-y-4:has(.info-card-container),
+.space-y-6:has(.info-card-container),
+.gap-4:has(.info-card-container),
+.gap-6:has(.info-card-container) {
+    overflow: visible !important;
+}
+
+/* Contenedores div genéricos */
+div:has(.info-card-container) {
+    overflow: visible !important;
+}
+
+/* Asegurar que el contenedor de la página principal permita overflow */
+.w-full:has(.info-card-container),
+.max-w-7xl:has(.info-card-container),
+.container:has(.info-card-container) {
+    overflow: visible !important;
+}
+
+/* Fix específico para círculos que se extienden fuera del contenedor */
+.info-card-container .rounded-full {
+    position: relative;
+    z-index: 25;
+}
+
+/* Asegurar que no haya clipping en contenedores flex */
+.flex:has(.info-card-container) {
+    overflow: visible !important;
 }

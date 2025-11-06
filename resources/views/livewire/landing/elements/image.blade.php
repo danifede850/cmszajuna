@@ -1,3 +1,189 @@
 <x-landing.elements :content="$content">
-    <img src="{{ $content['src'] }}" alt="{{ $content['alt'] }}" class="object-cover rounded-2xl">
+    @php
+        $style = '';
+        $classes = 'object-cover rounded-2xl max-w-full overflow-hidden';
+        
+        // Configuración de tamaño personalizado
+        if (isset($content['useCustomSize']) && $content['useCustomSize']) {
+            $styles = [];
+            if (!empty($content['width'])) {
+                $styles[] = 'width: ' . $content['width'] . ($content['widthUnit'] ?? 'px');
+            }
+            if (!empty($content['height'])) {
+                $styles[] = 'height: ' . $content['height'] . ($content['heightUnit'] ?? 'px');
+            }
+            $style = implode('; ', $styles);
+        } else {
+            $classes .= ' w-full';
+        }
+        
+        // Configuración de animación
+        if (isset($content['hasAnimation']) && $content['hasAnimation']) {
+            $animationType = $content['animationType'] ?? 'margin';
+            $duration = $content['animationDuration'] ?? '150ms';
+            
+            $transition = match($animationType) {
+                'margin' => "transition: margin {$duration} ease-in-out, opacity {$duration} ease-in-out;",
+                'transform' => "transition: transform {$duration} ease-in-out, opacity {$duration} ease-in-out;",
+                'opacity' => "transition: opacity {$duration} ease-in-out, transform {$duration} ease-in-out;",
+                'scale' => "transition: transform {$duration} ease-in-out;",
+                default => "transition: margin {$duration} ease-in-out, opacity {$duration} ease-in-out;"
+            };
+            
+            if ($style) {
+                $style .= ' ' . $transition;
+            } else {
+                $style = $transition;
+            }
+            
+            // Agregar clases hover para la animación multi-propiedad
+            $classes .= match($animationType) {
+                'margin' => ' hover:mx-1 hover:opacity-95',
+                'transform' => ' hover:-translate-y-1 hover:opacity-98',
+                'opacity' => ' hover:opacity-90 hover:scale-102',
+                'scale' => ' hover:scale-105',
+                default => ' hover:mx-1 hover:opacity-95'
+            };
+        }
+    @endphp
+    
+@php
+    $colspan = $content['colspan'] ?? 1;
+    $widthClass = match($colspan) {
+        1 => 'w-full',
+        2 => 'w-1/6',  // 2/12 = 1/6
+        3 => 'w-1/4',  // 3/12 = 1/4
+        4 => 'w-1/3',  // 4/12 = 1/3
+        6 => 'w-1/2',  // 6/12 = 1/2
+        8 => 'w-2/3',  // 8/12 = 2/3
+        9 => 'w-3/4',  // 9/12 = 3/4
+        12 => 'w-full',
+        default => 'w-full'
+    };
+@endphp
+
+    @php
+        // Configuración del fondo y título para la imagen
+        $backgroundColor = $content['backgroundColor'] ?? '#000000';
+        $showTitle = $content['showTitle'] ?? false;
+        $showDescription = $content['showDescription'] ?? false;
+        $titlePosition = $content['titlePosition'] ?? 'top';
+        
+        // Debug: verificar valores
+        // dd([
+        //     'showTitle' => $showTitle,
+        //     'imageTitle' => $content['imageTitle'] ?? '',
+        //     'titlePosition' => $titlePosition,
+        //     'showDescription' => $showDescription,
+        //     'imageDescription' => $content['imageDescription'] ?? ''
+        // ]);
+    @endphp
+
+    <div class="{{ $widthClass }} overflow-hidden" 
+         x-data="{
+             scheduleEnabled: {{ isset($content['scheduleEnabled']) && $content['scheduleEnabled'] ? 'true' : 'false' }},
+             startAt: '{{ $content['startAt'] ?? '' }}',
+             endAt: '{{ $content['endAt'] ?? '' }}',
+             isVisible: true,
+             parseDate(dateStr) {
+                 if (!dateStr) return null;
+                 
+                 // Intentar formato ISO primero
+                 let date = new Date(dateStr);
+                 if (!isNaN(date.getTime())) return date;
+                 
+                 // Intentar formato español DD/MM/YYYY, HH:MM
+                 const match = dateStr.match(/(\d{2})\/(\d{2})\/(\d{4}),?\s*(\d{1,2}):(\d{2})\s*(a\.m\.|p\.m\.)?/i);
+                 if (match) {
+                     let [, day, month, year, hour, minute, period] = match;
+                     hour = parseInt(hour);
+                     minute = parseInt(minute);
+                     
+                     // Convertir AM/PM a 24h
+                     if (period && period.toLowerCase().includes('p') && hour !== 12) {
+                         hour += 12;
+                     } else if (period && period.toLowerCase().includes('a') && hour === 12) {
+                         hour = 0;
+                     }
+                     
+                     return new Date(year, month - 1, day, hour, minute);
+                 }
+                 
+                 return null;
+             },
+             computeVisibility() {
+                 if (!this.scheduleEnabled) { 
+                     this.isVisible = true; 
+                     return; 
+                 }
+                 
+                 const now = new Date();
+                 let startOk = true;
+                 let endOk = true;
+                 
+                 if (this.startAt) {
+                     const startDate = this.parseDate(this.startAt);
+                     if (startDate) {
+                         startOk = now >= startDate;
+                     }
+                 }
+                 
+                 if (this.endAt) {
+                     const endDate = this.parseDate(this.endAt);
+                     if (endDate) {
+                         endOk = now <= endDate;
+                     }
+                 }
+                 
+                 this.isVisible = startOk && endOk;
+             }
+         }"
+         x-init="computeVisibility(); setInterval(() => computeVisibility(), 10000);"
+    >
+        <template x-if="isVisible">
+            <div class="w-full rounded-2xl overflow-hidden shadow-lg" style="background-color: {{ $backgroundColor }};">
+                <!-- Título encima de la imagen -->
+                @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']) && isset($content['titlePosition']) && $content['titlePosition'] === 'top')
+                    <div class="px-6 py-4 text-center">
+                        <h3 class="text-xl font-bold text-white drop-shadow-lg">{{ $content['imageTitle'] }}</h3>
+                    </div>
+                @endif
+                
+                <div class="relative">
+                    @if(!empty($content['redirect']))
+                        <a href="{{ $content['redirect'] }}" target="_blank" class="block">
+                            <img 
+                                src="{{ $content['src'] }}" 
+                                alt="{{ $content['alt'] }}" 
+                                class="{{ $classes }}"
+                                @if($style) style="{{ $style }}" @endif
+                            >
+                        </a>
+                    @else
+                        <img 
+                            src="{{ $content['src'] }}" 
+                            alt="{{ $content['alt'] }}" 
+                            class="{{ $classes }}"
+                            @if($style) style="{{ $style }}" @endif
+                        >
+                    @endif
+                    
+                    <!-- Descripción superpuesta sobre la imagen -->
+                    @if(isset($content['showDescription']) && $content['showDescription'] && !empty($content['imageDescription']))
+                        <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-75 text-white p-4">
+                            <p class="text-sm">{{ $content['imageDescription'] }}</p>
+                        </div>
+                    @endif
+                </div>
+                
+                <!-- Título debajo de la imagen -->
+                @if(isset($content['showTitle']) && $content['showTitle'] && !empty($content['imageTitle']) && isset($content['titlePosition']) && $content['titlePosition'] === 'bottom')
+                    <div class="px-6 py-4 text-center">
+                        <h3 class="text-xl font-bold text-white drop-shadow-lg">{{ $content['imageTitle'] }}</h3>
+                    </div>
+                @endif
+            </div>
+        </template>
+        
+    </div>
 </x-landing.elements>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo - Validación Número de Documento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .input-error {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2) !important;
+        }
+        .input-warning {
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important;
+        }
+        .input-success {
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen py-8">
+    <div class="container mx-auto max-w-4xl px-4">
+        <h1 class="text-3xl font-bold text-center mb-8 text-gray-800">
+            🔢 Demo - Validación Número de Documento
+        </h1>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Prueba la Validación en Tiempo Real</h2>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-semibold mb-2 text-gray-700">Número de Documento</label>
+                <input 
+                    type="text" 
+                    id="documentInput"
+                    placeholder="Solo números (ej: 12345678)" 
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200 transition-all duration-200"
+                    title="Solo se permiten números"
+                    maxlength="20"
+                    oninput="validateDocumentNumber(this)"
+                >
+                <div id="documentFeedback" class="mt-2 text-sm"></div>
+                <small class="text-gray-500 text-xs mt-1 block">
+                    ✅ Permitido: solo números (0-9)<br>
+                    📏 Longitud: 6-20 dígitos<br>
+                    ❌ No permitido: letras, espacios, símbolos
+                </small>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Ejemplos válidos -->
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <h3 class="font-semibold text-green-800 mb-3">✅ Ejemplos Válidos</h3>
+                    <div class="space-y-2">
+                        <button onclick="testDocument('12345678')" class="block w-full text-left px-3 py-1 bg-white border border-green-300 rounded hover:bg-green-100 text-sm">12345678 (Cédula típica)</button>
+                        <button onclick="testDocument('1234567890')" class="block w-full text-left px-3 py-1 bg-white border border-green-300 rounded hover:bg-green-100 text-sm">1234567890 (10 dígitos)</button>
+                        <button onclick="testDocument('123456')" class="block w-full text-left px-3 py-1 bg-white border border-green-300 rounded hover:bg-green-100 text-sm">123456 (Mínimo válido)</button>
+                        <button onclick="testDocument('12345678901234567890')" class="block w-full text-left px-3 py-1 bg-white border border-green-300 rounded hover:bg-green-100 text-sm">12345678901234567890 (Máximo)</button>
+                        <button onclick="testDocument('987654321')" class="block w-full text-left px-3 py-1 bg-white border border-green-300 rounded hover:bg-green-100 text-sm">987654321 (9 dígitos)</button>
+                    </div>
+                </div>
+                
+                <!-- Ejemplos inválidos -->
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <h3 class="font-semibold text-red-800 mb-3">❌ Ejemplos Inválidos</h3>
+                    <div class="space-y-2">
+                        <button onclick="testDocument('12345')" class="block w-full text-left px-3 py-1 bg-white border border-red-300 rounded hover:bg-red-100 text-sm">12345 (muy corto)</button>
+                        <button onclick="testDocument('12345abc')" class="block w-full text-left px-3 py-1 bg-white border border-red-300 rounded hover:bg-red-100 text-sm">12345abc (con letras)</button>
+                        <button onclick="testDocument('123-456-789')" class="block w-full text-left px-3 py-1 bg-white border border-red-300 rounded hover:bg-red-100 text-sm">123-456-789 (con guiones)</button>
+                        <button onclick="testDocument('123 456 789')" class="block w-full text-left px-3 py-1 bg-white border border-red-300 rounded hover:bg-red-100 text-sm">123 456 789 (con espacios)</button>
+                        <button onclick="testDocument('12345678@')" class="block w-full text-left px-3 py-1 bg-white border border-red-300 rounded hover:bg-red-100 text-sm">12345678@ (con símbolos)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Comparación con campo nombre -->
+        <div class="bg-blue-50 rounded-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-blue-800">🔄 Comparación: Nombre vs Documento</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-700">Campo Nombre (solo texto)</label>
+                    <input 
+                        type="text" 
+                        placeholder="Juan Pérez García-López" 
+                        class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200"
+                        oninput="validateNameInput(this)"
+                    >
+                    <small class="text-gray-500 text-xs mt-1 block">Permite: letras, espacios, tildes, guiones, apostrofes</small>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-700">Campo Documento (solo números)</label>
+                    <input 
+                        type="text" 
+                        placeholder="12345678" 
+                        inputmode="numeric"
+                        class="border border-gray-300 rounded px-3 py-2 w-full focus:ring focus:ring-blue-200"
+                        oninput="validateDocumentNumber(this)"
+                        maxlength="20"
+                    >
+                    <small class="text-gray-500 text-xs mt-1 block">Permite: solo números (6-20 dígitos)</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Información técnica -->
+        <div class="bg-gray-50 rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">📋 Información Técnica</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Validación Backend (PHP)</h3>
+                    <div class="bg-gray-800 text-green-400 p-3 rounded text-sm font-mono">
+                        'document_number' => 'nullable|string|max:20|regex:/^[0-9]+$/|min:6'
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Validación Frontend (JavaScript)</h3>
+                    <div class="bg-gray-800 text-green-400 p-3 rounded text-sm font-mono">
+                        /[^0-9]/g
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <h3 class="font-semibold text-gray-800 mb-2">Características Implementadas</h3>
+                <ul class="list-disc list-inside text-gray-700 space-y-1">
+                    <li>✅ Validación en tiempo real mientras el usuario escribe</li>
+                    <li>✅ Bloquea automáticamente letras y símbolos especiales</li>
+                    <li>✅ Limitación automática a 20 dígitos máximo</li>
+                    <li>✅ Validación de longitud mínima (6 dígitos)</li>
+                    <li>✅ Feedback visual inmediato (colores de borde)</li>
+                    <li>✅ Teclado numérico en móviles (inputmode="numeric")</li>
+                    <li>✅ Campo opcional (nullable) - no siempre requerido</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="text-center mt-8">
+            <p class="text-gray-600">
+                🚀 <strong>Ambas validaciones están listas para usar en producción</strong><br>
+                Ve a <code class="bg-gray-200 px-2 py-1 rounded">/dashboard/settings/users</code> para gestionar usuarios
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Función para validar el número de documento (igual que en el sistema real)
+        function validateDocumentNumber(input) {
+            // Permitir solo números
+            const originalValue = input.value;
+            const cleanedValue = originalValue.replace(/[^0-9]/g, '');
+            
+            const feedback = input.nextElementSibling?.id === 'documentFeedback' ? 
+                             document.getElementById('documentFeedback') : null;
+            
+            if (originalValue !== cleanedValue) {
+                input.value = cleanedValue;
+                input.classList.add('input-warning');
+                if (feedback) {
+                    feedback.innerHTML = '⚠️ <span class="text-orange-600">Caracteres no numéricos eliminados automáticamente</span>';
+                }
+                
+                setTimeout(() => {
+                    input.classList.remove('input-warning');
+                    validateLength(input, feedback);
+                }, 1000);
+            } else {
+                validateLength(input, feedback);
+            }
+            
+            // Limitar a 20 dígitos
+            if (input.value.length > 20) {
+                input.value = input.value.substring(0, 20);
+            }
+        }
+        
+        function validateLength(input, feedback) {
+            const value = input.value;
+            input.classList.remove('input-warning', 'input-error', 'input-success');
+            
+            if (value.length === 0) {
+                if (feedback) feedback.innerHTML = '';
+            } else if (value.length < 6) {
+                input.classList.add('input-error');
+                if (feedback) {
+                    feedback.innerHTML = '❌ <span class="text-red-600">Mínimo 6 dígitos requeridos</span>';
+                }
+            } else if (value.length >= 6 && value.length <= 20) {
+                input.classList.add('input-success');
+                if (feedback) {
+                    feedback.innerHTML = '✅ <span class="text-green-600">Número de documento válido (' + value.length + ' dígitos)</span>';
+                }
+            }
+        }
+        
+        // Función para validar el nombre (para comparación)
+        function validateNameInput(input) {
+            const validPattern = /[^a-zA-ZáéíóúÁÉÍÓÚàèìòùÀÈÌÒÙâêîôûÂÊÎÔÛäëïöüÄËÏÖÜñÑçÇ\s\.\-\']/g;
+            const originalValue = input.value;
+            const cleanedValue = originalValue.replace(validPattern, '');
+            
+            if (originalValue !== cleanedValue) {
+                input.value = cleanedValue;
+                input.classList.add('input-warning');
+                
+                setTimeout(() => {
+                    input.classList.remove('input-warning');
+                    if (cleanedValue.length > 0) {
+                        input.classList.add('input-success');
+                    }
+                }, 1000);
+            } else if (cleanedValue.length > 0) {
+                input.classList.remove('input-warning', 'input-error');
+                input.classList.add('input-success');
+            }
+            
+            // Capitalizar y limpiar espacios múltiples
+            input.value = input.value.replace(/\s{2,}/g, ' ');
+            input.value = input.value.replace(/\b\w/g, function(l) { 
+                return l.toUpperCase(); 
+            });
+        }
+        
+        // Función para probar documentos de ejemplo
+        function testDocument(document) {
+            const input = document.getElementById('documentInput');
+            input.value = document;
+            validateDocumentNumber(input);
+        }
+        
+        // Limpiar clases al enfocar
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.classList.remove('input-warning', 'input-error', 'input-success');
+            });
+        });
+    </script>
+</body>
+</html>

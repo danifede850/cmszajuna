@@ -69,7 +69,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <x-auth-header title="Reset password" description="Please enter your new password below" />
+    <x-auth-header title="Crear nueva contraseña" description="Por favor, ingresa y confirma tu nueva contraseña para acceder al CMS" />
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
@@ -78,42 +78,44 @@ new #[Layout('components.layouts.auth')] class extends Component {
         <!-- Email Address -->
         <flux:input
             wire:model="email"
-            id="email"
-            label="{{ __('Email') }}"
+            label="{{ __('Correo Electronico') }}"
             type="email"
             name="email"
             required
-            autocomplete="email"
+            autocomplete="username"
+            placeholder="tu@correo.com"
         />
 
         <!-- Password -->
         <flux:input
             wire:model="password"
-            id="password"
-            label="{{ __('Password') }}"
+            label="{{ __('Nueva contraseña') }}"
             type="password"
             name="password"
             required
             autocomplete="new-password"
-            placeholder="Password"
+            placeholder="Mínimo 8 caracteres"
         />
 
         <!-- Confirm Password -->
         <flux:input
             wire:model="password_confirmation"
-            id="password_confirmation"
-            label="{{ __('Confirm password') }}"
+            label="{{ __('Confirmar nueva contraseña') }}"
             type="password"
             name="password_confirmation"
             required
             autocomplete="new-password"
-            placeholder="Confirm password"
+            placeholder="Confirma tu nueva contraseña"
         />
 
-        <div class="flex items-center justify-end">
-            <flux:button type="submit" variant="primary" class="w-full">
-                {{ __('Reset password') }}
+        <div class="flex flex-col gap-4">
+            <flux:button variant="primary" type="submit" class="w-full">
+                {{ __('Cambiar contraseña') }}
             </flux:button>
+            
+            <flux:link href="{{ route('login') }}" class="text-center text-sm" wire:navigate>
+                {{ __('Volver al inicio de sesión') }}
+            </flux:link>
         </div>
     </form>
 </div>

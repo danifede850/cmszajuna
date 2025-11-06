@@ -38,25 +38,34 @@
             }"
             @mouseenter="stopAutoplay()"
             @mouseleave="startAutoplay()"
-            class="relative w-full overflow-hidden rounded-lg"
+            class="relative w-full overflow-hidden rounded-lg {{ $content['height'] === 'aspect-video' ? 'aspect-video' : ($content['height'] === 'aspect-8-3' ? 'aspect-8-3' : ($content['height'] ?? 'h-64')) }}"
+            @if($content['height'] === 'aspect-8-3')
+            style="inline-size: 100%; block-size: auto; aspect-ratio: 8 / 3; border-radius: 12px;"
+            @endif
         >
             <!-- Slides Container - Efecto de slide con translateX -->
             <div class="flex transition-transform duration-500 ease-in-out" 
                  :style="{ transform: `translateX(-${activeSlide * 100}%)` }">
                 <template x-for="(slide, index) in slides" :key="slide.id">
-                    <div class="w-full flex-shrink-0">
-                        <a :href="slide.redirect || '#'" :class="{'cursor-default': !slide.redirect}" class="block">
+                    <div class="w-full flex-shrink-0 {{ $content['height'] === 'aspect-video' ? 'aspect-video' : ($content['height'] === 'aspect-8-3' ? 'aspect-8-3' : ($content['height'] ?? 'h-64')) }}"
+                         @if($content['height'] === 'aspect-8-3')
+                         style="inline-size: 100%; block-size: auto; aspect-ratio: 8 / 3;"
+                         @endif>
+                        <a :href="slide.redirect || '#'" :class="{'cursor-default': !slide.redirect}" class="block h-full">
                             <img 
                                 :src="slide.image" 
                                 :alt="slide.alt || ''" 
-                                class="w-full h-auto object-contain"
+                                class="w-full h-full object-cover"
                             />
                         </a>
                     </div>
                 </template>
                 
                 <!-- Mensaje cuando no hay diapositivas -->
-                <div x-show="totalSlides === 0" class="w-full flex-shrink-0 bg-zinc-100 dark:bg-zinc-800 aspect-video flex items-center justify-center">
+                <div x-show="totalSlides === 0" class="w-full flex-shrink-0 {{ $content['height'] === 'aspect-video' ? 'aspect-video' : ($content['height'] === 'aspect-8-3' ? 'aspect-8-3' : ($content['height'] ?? 'h-64')) }} bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center"
+                     @if($content['height'] === 'aspect-8-3')
+                     style="inline-size: 100%; block-size: auto; aspect-ratio: 8 / 3;"
+                     @endif>
                     <p class="text-zinc-500 dark:text-zinc-400">No hay imágenes en el slider</p>
                 </div>
             </div>

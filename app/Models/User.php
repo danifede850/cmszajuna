@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasRoles;
 
     /**
      * The attributes that are mass assignable.
@@ -22,6 +23,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'document_type',
+        'document_number',
+        'phone',
     ];
 
     /**
@@ -56,5 +60,48 @@ class User extends Authenticatable
             ->explode(' ')
             ->map(fn (string $name) => Str::of($name)->substr(0, 1))
             ->implode('');
+    }
+
+    /**
+     * Get the formatted document type
+     */
+    public function getFormattedDocumentTypeAttribute(): string
+    {
+        return match($this->document_type) {
+            'CC' => 'Cédula de Ciudadanía',
+            'TI' => 'Tarjeta de Identidad',
+            'CE' => 'Cédula de Extranjería',
+            'PEP' => 'PEP',
+            'PPT' => 'Permiso por Protección Temporal',
+            default => 'No especificado'
+        };
+    }
+
+    /**
+     * Get full document information
+     */
+    public function getFullDocumentAttribute(): string
+    {
+        if (!$this->document_type || !$this->document_number) {
+            return 'No especificado';
+        }
+        
+        return $this->formatted_document_type . ': ' . $this->document_number;
+    }
+
+    /**
+     * Find user by document number for authentication
+     */
+    public static function findByDocument($documentNumber)
+    {
+        return static::where('document_number', $documentNumber)->first();
+    }
+
+    /**
+     * Get the primary identifier for display (document number)
+     */
+    public function getPrimaryIdentifierAttribute(): string
+    {
+        return $this->document_number ?? $this->email;
     }
 }

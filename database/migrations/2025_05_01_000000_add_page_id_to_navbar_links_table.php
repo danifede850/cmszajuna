@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('navbar_links', function (Blueprint $table) {
+            // Agregar campo page_id si no existe
+            if (!Schema::hasColumn('navbar_links', 'page_id')) {
+                $table->foreignId('page_id')->nullable()->constrained('pages')->onDelete('set null');
+            }
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('navbar_links', function (Blueprint $table) {
+            $table->dropForeign(['page_id']);
+            $table->dropColumn('page_id');
+        });
+    }
+}; 
